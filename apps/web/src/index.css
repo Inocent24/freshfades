@@ -25,10 +25,22 @@
     --color-ring: var(--ring);
     --font-serif: Georgia, "Times New Roman", serif;
     --font-sans: Inter, system-ui, -apple-system, sans-serif;
+    --font-display: "Cinzel", Georgia, serif;
     --radius-sm: calc(var(--radius) - 4px);
     --radius-md: calc(var(--radius) - 2px);
     --radius-lg: var(--radius);
     --radius-xl: calc(var(--radius) + 4px);
+    --animate-ticker: ticker 36s linear infinite;
+    --animate-pulse-dot: pulse-dot 2s ease-in-out infinite;
+
+    @keyframes ticker {
+        0% { transform: translateX(0); }
+        100% { transform: translateX(-50%); }
+    }
+    @keyframes pulse-dot {
+        0%, 100% { opacity: 0.2; }
+        50% { opacity: 1; }
+    }
 }
 
 /* Light theme — the clean SaaS dashboard (staff/owner side) */

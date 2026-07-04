@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Cinzel:wght@700&display=swap" rel="stylesheet">
+  <style>
+    @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+    button{cursor:pointer;transition:filter .18s ease;}
+    button:hover{filter:brightness(1.15);}
+    button:active{filter:brightness(.88);}
+    button:focus-visible{outline:2px solid rgba(201,168,76,.6);outline-offset:2px;}
+    input:focus,select:focus{border-color:#C9A84C !important;outline:none !important;}
+    *{margin:0;padding:0;box-sizing:border-box;}
+    html,body{background:#111111;color:#1A1A1A;font-family:'Inter',sans-serif;overflow-x:hidden;height:100%;}
+    ::-webkit-scrollbar{width:4px;background:#0D0D0D;}
+    ::-webkit-scrollbar-thumb{background:#2A2A2A;border-radius:2px;}
+    input,select,textarea{font-family:'Inter',sans-serif;}
+    [data-sidebar]{display:flex;}
+    @media(max-width:900px){[data-sidebar]{display:none;}}
+  </style>
+</helmet>
+
+<div style="display:flex;min-height:100vh">
+
+  <!-- ══ SIDEBAR ══ -->
+  <aside data-sidebar style="width:240px;flex-shrink:0;background:#111111;border-right:1px solid rgba(255,255,255,.07);flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto">
+
+    <!-- Logo -->
+    <div style="padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,.07)">
+      <div style="display:flex;align-items:center;gap:10px">
+        <svg viewBox="0 0 56 68" style="width:28px;height:34px;flex-shrink:0">
+          <path d="M28 3L53 12L53 40Q53 62 28 66Q3 62 3 40L3 12Z" fill="white"/>
+          <circle cx="15" cy="16" r="5.5" fill="none" stroke="#910006" stroke-width="2.2"/>
+          <circle cx="21" cy="25" r="4.5" fill="none" stroke="#910006" stroke-width="2.2"/>
+          <line x1="15" y1="21" x2="21" y2="22" stroke="#910006" stroke-width="1.8" stroke-linecap="round"/>
+          <line x1="24" y1="28" x2="40" y2="47" stroke="#910006" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="41" cy="16" r="5.5" fill="none" stroke="#29ABE2" stroke-width="2.2"/>
+          <circle cx="35" cy="25" r="4.5" fill="none" stroke="#29ABE2" stroke-width="2.2"/>
+          <line x1="41" y1="21" x2="35" y2="22" stroke="#29ABE2" stroke-width="1.8" stroke-linecap="round"/>
+          <line x1="32" y1="28" x2="16" y2="47" stroke="#29ABE2" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="28" cy="37" r="2.5" fill="#777" stroke="white" stroke-width=".5"/>
+        </svg>
+        <div>
+          <p style="font-family:Cinzel,Georgia,serif;font-size:13px;font-weight:700;color:#F5F3EE;letter-spacing:1px">FRESHFADES</p>
+          <p style="font-size:9px;color:#484848;letter-spacing:1.5px;margin-top:2px">MANAGER PORTAL</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Branch badge (locked) -->
+    <div style="padding:14px 14px 12px;border-bottom:1px solid rgba(255,255,255,.07)">
+      <p style="font-size:9px;letter-spacing:2px;color:#484848;margin-bottom:8px;font-weight:600">YOUR BRANCH</p>
+      <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:7px;background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.2)">
+        <div style="width:7px;height:7px;border-radius:50%;background:#C9A84C;flex-shrink:0"></div>
+        <span style="font-size:12px;font-weight:600;color:#C9A84C">{{ branchName }}</span>
+      </div>
+    </div>
+
+    <!-- Shift status -->
+    <div style="padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.07)">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <p style="font-size:9px;letter-spacing:2px;color:#484848;font-weight:600">SHIFT</p>
+        <span style="{{ shiftBadgeStyle }}">{{ shiftLabel }}</span>
+      </div>
+      <button style="{{ shiftBtnStyle }}" onClick="{{ toggleShift }}">{{ shiftBtnText }}</button>
+      <p style="font-size:10px;color:#484848;margin-top:6px">{{ shiftTime }}</p>
+    </div>
+
+    <!-- Nav -->
+    <nav style="padding:14px 14px;flex:1">
+      <p style="font-size:9px;letter-spacing:2px;color:#484848;margin-bottom:10px;font-weight:600">MAIN MENU</p>
+      <div style="display:flex;flex-direction:column;gap:2px">
+        <button style="{{ navOverviewStyle }}" onClick="{{ goOverview }}">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" style="flex-shrink:0"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
+          Today's Overview
+        </button>
+        <button style="{{ navApptsStyle }}" onClick="{{ goAppts }}">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" style="flex-shrink:0"><rect x="1" y="3" width="14" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 1v4M11 1v4M1 7h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Appointments
+        </button>
+        <button style="{{ navStaffStyle }}" onClick="{{ goStaff }}">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" style="flex-shrink:0"><circle cx="8" cy="5" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2 14c0-3.314 2.686-5 6-5s6 1.686 6 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Staff & Clock-In
+        </button>
+        <button style="{{ navInventoryStyle }}" onClick="{{ goInventory }}">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" style="flex-shrink:0"><rect x="2" y="2" width="12" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 8h6M8 5v6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Inventory
+        </button>
+        <button style="{{ navReportStyle }}" onClick="{{ goReport }}">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" style="flex-shrink:0"><rect x="3" y="1" width="10" height="14" rx="1.5" stroke="currentColor" stroke-width="1.4"/><path d="M6 5h4M6 8h4M6 11h2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          Shift Report
+        </button>
+      </div>
+    </nav>
+
+    <!-- Manager footer -->
+    <div style="padding:14px;border-top:1px solid rgba(255,255,255,.07)">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="width:30px;height:30px;border-radius:50%;background:#29ABE2;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <span style="font-size:12px;font-weight:700;color:#fff">M</span>
+        </div>
+        <div>
+          <p style="font-size:12px;font-weight:600;color:#F5F3EE">Manager</p>
+          <p style="font-size:10px;color:#484848">{{ branchName }}</p>
+        </div>
+        <a href="./FreshFades Dashboard.dc.html" style="margin-left:auto;display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:6px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);cursor:pointer;text-decoration:none" title="Owner Dashboard">
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M10 2l4 4-4 4M14 6H6a4 4 0 0 0 0 8h1" stroke="#6B6660" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ══ MAIN ══ -->
+  <main style="flex:1;background:#F5F3EE;min-height:100vh;overflow-y:auto">
+
+    <!-- Top bar -->
+    <div style="background:white;border-bottom:1px solid #E8E5DF;padding:0 28px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100">
+      <div>
+        <h1 style="font-size:16px;font-weight:700;color:#111;font-family:Georgia,serif">{{ pageTitle }}</h1>
+        <p style="font-size:11px;color:#9A9590;margin-top:1px">{{ branchName }} · Wednesday, 2 July 2025</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="position:relative;cursor:pointer">
+          <div style="width:34px;height:34px;border-radius:8px;background:#F5F3EE;border:1px solid #E8E5DF;display:flex;align-items:center;justify-content:center">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M8 2a5 5 0 0 1 5 5v2l1 2H2l1-2V7a5 5 0 0 1 5-5zM6.5 13a1.5 1.5 0 0 0 3 0" stroke="#6B6660" stroke-width="1.4" stroke-linecap="round"/></svg>
+          </div>
+          <div style="position:absolute;top:-3px;right:-3px;width:14px;height:14px;background:#C9A84C;border-radius:50%;display:flex;align-items:center;justify-content:center">
+            <span style="font-size:8px;font-weight:700;color:#111">2</span>
+          </div>
+        </div>
+        <button style="background:#111;color:#C9A84C;font-size:11px;font-weight:600;letter-spacing:1px;padding:8px 16px;border-radius:4px;border:none;cursor:pointer;white-space:nowrap" onClick="{{ goReport }}">+ END-OF-DAY REPORT</button>
+      </div>
+    </div>
+
+    <div style="padding:24px 28px">
+
+      <!-- ══ OVERVIEW ══ -->
+      <sc-if value="{{ isOverview }}" hint-placeholder-val="{{ true }}">
+        <div>
+          <!-- Daily target banner -->
+          <div style="background:linear-gradient(135deg,#111 0%,#1C1A14 100%);border-radius:12px;padding:18px 24px;margin-bottom:20px;display:flex;align-items:center;gap:24px;flex-wrap:wrap">
+            <div>
+              <p style="font-size:9px;letter-spacing:2px;color:#C9A84C;font-weight:700;margin-bottom:4px">TODAY'S TARGET</p>
+              <p style="font-family:Georgia,serif;font-size:26px;font-weight:700;color:#F5F3EE;font-variant-numeric:tabular-nums">MK 120,000</p>
+            </div>
+            <div style="flex:1;min-width:160px">
+              <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+                <span style="font-size:11px;color:#9A9590">Progress</span>
+                <span style="font-size:11px;font-weight:700;color:#C9A84C">{{ targetPct }}%</span>
+              </div>
+              <div style="height:8px;background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden">
+                <div style="{{ targetBarStyle }}"></div>
+              </div>
+              <p style="font-size:10px;color:#6B6660;margin-top:5px">{{ revenueToday }} earned · {{ remaining }} remaining</p>
+            </div>
+            <div style="text-align:right">
+              <p style="font-size:10px;color:#6B6660;margin-bottom:3px">Next service in</p>
+              <p style="font-size:18px;font-weight:700;color:#F5F3EE;font-variant-numeric:tabular-nums">14 min</p>
+            </div>
+          </div>
+
+          <!-- KPI row -->
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:20px">
+            <sc-for list="{{ kpiCards }}" as="kpi" hint-placeholder-count="4">
+              <div style="background:white;border:1px solid #E8E5DF;border-radius:12px;padding:18px 20px">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+                  <p style="font-size:10px;font-weight:600;color:#9A9590;letter-spacing:.5px">{{ kpi.label }}</p>
+                  <div style="{{ kpi.iconBg }}">{{ kpi.icon }}</div>
+                </div>
+                <p style="font-size:26px;font-weight:700;color:#111;font-variant-numeric:tabular-nums;font-family:Georgia,serif;letter-spacing:-0.5px">{{ kpi.value }}</p>
+                <div style="display:flex;align-items:center;gap:5px;margin-top:5px">
+                  <span style="{{ kpi.deltaStyle }}">{{ kpi.delta }}</span>
+                  <span style="font-size:11px;color:#9A9590">vs yesterday</span>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+
+          <div style="display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:20px">
+            <!-- Today's queue -->
+            <div style="background:white;border:1px solid #E8E5DF;border-radius:12px;padding:22px">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
+                <h3 style="font-size:14px;font-weight:700;color:#111">Today's Queue</h3>
+                <button style="background:none;border:none;font-size:12px;color:#C9A84C;font-weight:600;cursor:pointer" onClick="{{ goAppts }}">View all →</button>
+              </div>
+              <div style="display:flex;flex-direction:column">
+                <sc-for list="{{ todayAppts }}" as="appt" hint-placeholder-count="5">
+                  <div style="display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #F5F3EE">
+                    <div style="width:36px;height:36px;border-radius:50%;background:#F5F3EE;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                      <span style="font-size:13px;font-weight:700;color:#C9A84C">{{ appt.initial }}</span>
+                    </div>
+                    <div style="flex:1;min-width:0">
+                      <p style="font-size:13px;font-weight:600;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ appt.client }}</p>
+                      <p style="font-size:11px;color:#9A9590">{{ appt.service }} · {{ appt.barber }}</p>
+                    </div>
+                    <div style="text-align:right;flex-shrink:0">
+                      <p style="font-size:12px;font-weight:600;color:#111">{{ appt.time }}</p>
+                      <span style="{{ appt.statusStyle }}">{{ appt.status }}</span>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+
+            <!-- Busy hours -->
+            <div style="background:white;border:1px solid #E8E5DF;border-radius:12px;padding:22px">
+              <h3 style="font-size:14px;font-weight:700;color:#111;margin-bottom:4px">Busy Hours</h3>
+              <p style="font-size:11px;color:#9A9590;margin-bottom:16px">Bookings by hour</p>
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <sc-for list="{{ heatmap }}" as="hm" hint-placeholder-count="8">
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <span style="font-size:10px;color:#9A9590;width:36px;flex-shrink:0">{{ hm.hour }}</span>
+                    <div style="flex:1;height:14px;background:#F5F3EE;border-radius:3px;overflow:hidden">
+                      <div style="{{ hm.barStyle }}"></div>
+                    </div>
+                    <span style="font-size:10px;color:#9A9590;width:14px;text-align:right">{{ hm.count }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+
+          <!-- No-show alerts + staff on-duty -->
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+            <div style="background:white;border:1px solid #E8E5DF;border-radius:12px;padding:22px">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px">
+                <div style="width:8px;height:8px;border-radius:50%;background:#EF4444"></div>
+                <h3 style="font-size:14px;font-weight:700;color:#111">No-Show Alerts</h3>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:10px">
+                <sc-for list="{{ noShows }}" as="ns" hint-placeholder-count="2">
+                  <div style="background:#FFF8F8;border:1px solid #FECACA;border-radius:8px;padding:12px">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start">
+                      <div>
+                        <p style="font-size:12px;font-weight:700;color:#111">{{ ns.name }}</p>
+                        <p style="font-size:11px;color:#9A9590;margin-top:2px">{{ ns.service }}</p>
+                        <p style="font-size:10px;color:#EF4444;margin-top:4px;font-weight:600">{{ ns.strikes }} strikes</p>
+                      </div>
+                      <span style="{{ ns.tagStyle }}">{{ ns.tag }}</span>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+
+            <!-- Staff on duty -->
+            <div style="background:white;border:1px solid #E8E5DF;border-radius:12px;padding:22px">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+                <h3 style="font-size:14px;font-weight:700;color:#111">Staff On Duty</h3>
+                <button style="background:none;border:none;font-size:12px;color:#C9A84C;font-weight:600;cursor:pointer" onClick="{{ goStaff }}">Manage →</button>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:10px">
+                <sc-for list="{{ staffDuty }}" as="st" hint-placeholder-count="3">
+                  <div style="display:flex;align-items:center;gap:10px;padding:10px;background:#F9F7F4;border-radius:8px">
+                    <div style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#C9A84C22,#C9A84C44);border:2px solid #C9A84C;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                      <span style="font-size:13px;font-weight:700;color:#C9A84C">{{ st.initial }}</span>
+                    </div>
+                    <div style="flex:1">
+                      <p style="font-size:12px;font-weight:600;color:#111">{{ st.name }}</p>
+                      <p style="font-size:10px;color:#9A9590">{{ st.role }} · {{ st.clientsToday }} clients today</p>
+                    </div>
+                    <span style="{{ st.clockStyle }}">{{ st.clockLabel }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ══ APPOINTMENTS ══ -->
+      <sc-if value="{{ isAppts }}" hint-placeholder-val="{{ false }}">
+        <div>
+          <div style="background:white;border:1px solid #E8E5DF;border-radius:12px;padding:16px 20px;margin-bottom:18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <select style="border:1px solid #E8E5DF;border-radius:6px;padding:7px 12px;font-size:13px;color:#111;background:white;cursor:pointer">
+              <option>All Statuses</option>
+              <option>Confirmed</option>
+              <option>In Progress</option>
+              <option>Completed</option>
+              <option>No-show</option>
+            </select>
+            <select style="border:1px solid #E8E5DF;border-radius:6px;padding:7px 12px;font-size:13px;color:#111;background:white;cursor:pointer">
+              <option>All Barbers</option>
+              <option>Chisomo Phiri</option>
+              <option>Kondwani Mwale</option>
+              <option>Takondwa Banda</option>
+            </select>
+            <div style="flex:1"></div>
+            <button style="background:#C9A84C;border:none;color:#111;font-size:12px;font-weight:700;letter-spacing:1px;padding:8px 20px;cursor:pointer;border-radius:6px">+ NEW BOOKING</button>
+          </div>
+
+          <div style="background:white;border:1px solid #E8E5DF;border-radius:12px;overflow:hidden">
+            <div style="display:grid;grid-template-columns:80px 1fr 1.2fr 1fr .8fr .8fr 100px;padding:12px 20px;background:#F9F7F4;border-bottom:1px solid #E8E5DF">
+              <span style="font-size:10px;font-weight:700;color:#9A9590;letter-spacing:.8px">TIME</span>
+              <span style="font-size:10px;font-weight:700;color:#9A9590;letter-spacing:.8px">CLIENT</span>
+              <span style="font-size:10px;font-weight:700;color:#9A9590;letter-spacing:.8px">SERVICE</span>
+              <span style="font-size:10px;font-weight:700;color:#9A9590;letter-spacing:.8px">BARBER</span>
+              <span style="font-size:10px;font-weight:700;color:#9A9590;letter-spacing:.8px">PRICE</span>
+              <span style="font-size:10px;font-weight:700;color:#9A9590;letter-spacing:.8px">STATUS</span>
+              <span style="font-size:10px;font-weight:700;color:#9A9590;letter-spacing:.8px">ACTION</span>
+            </div>
+            <sc-for list="{{ allAppts }}" as="appt" hint-placeholder-count="8">
+              <div style="display:grid;grid-template-columns:80px 1fr 1.2fr 1fr .8fr .8fr 100px;padding:14px 20px;border-bottom:1px solid #F5F3EE;align-items:center">
+                <span style="font-size:13px;font-weight:600;color:#111">{{ appt.time }}</span>
+                <div>
+                  <p style="font-size:13px;font-weight:600;color:#111">{{ appt.client }}</p>
+                  <p style="font-size:11px;color:#9A9590">{{ appt.phone }}</p>
+                </div>
+                <span style="font-size:12px;color:#6B6660">{{ appt.service }}</span>
+                <span style="font-size:12px;color:#6B6660">{{ appt.barber }}</span>
+                <span style="font-size:13px;font-weight:600;color:#111;font-variant-numeric:tabular-nums">{{ appt.price }}</span>
+                <span style="{{ appt.statusStyle }}">{{ appt.status }}</span>
+                <button style="background:none;border:1px solid #E8E5DF;color:#6B6660;font-size:11px;font-weight:500;padding:5px 10px;border-radius:5px;cursor:pointer" onClick="{{ appt.onMark }}">Mark done</button>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ══ STAFF & CLOCK-IN ══ -->
+      <sc-if value="{{ isStaff }}" hint-placeholder-val="{{ false }}">
+        <div>
+          <!-- Clock-in status bar -->
+          <div style="background:white;border:1px solid #E8E5DF;border-radius:12px;padding:16px 22px;margin-bottom:18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+            <div>
+              <p style="font-size:10px;letter-spacing:1.5px;color:#9A9590;font-weight:600;margin-bottom:2px">CLOCKED IN TODAY</p>
+              <p style="font-size:22px;font-weight:700;color:#111;font-family:Georgia,serif">{{ clockedInCount }} / {{ totalStaff }}</p>
+            </div>
+            <div style="width:1px;height:40px;background:#E8E5DF;flex-shrink:0"></div>
+            <div>
+              <p style="font-size:10px;letter-spacing:1.5px;color:#9A9590;font-weight:600;margin-bottom:2px">TOTAL CLIENTS TODAY</p>
+              <p style="font-size:22px;font-weight:700;color:#111;font-family:Georgia,serif">{{ totalClientsToday }}</p>
+            </div>
+            <div style="width:1px;height:40px;background:#E8E5DF;flex-shrink:0"></div>
+            <div>
+              <p style="font-size:10px;letter-spacing:1.5px;color:#9A9590;font-weight:600;margin-bottom:2px">BRANCH REVENUE TODAY</p>
+              <p style="font-size:22px;font-weight:700;color:#111;font-family:Georgia,serif;font-variant-numeric:tabular-nums">{{ revenueToday }}</p>
+            </div>
+          </div>
+
+          <!-- Staff cards -->
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:24px">
+            <sc-for list="{{ staffCards }}" as="st" hint-placeholder-count="3">
+              <div style="background:white;border:1px solid #E8E5DF;border-radius:12px;padding:22px">
+                <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px">
+                  <div style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#C9A84C22,#C9A84C44);border:2px solid #C9A84C;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                    <span style="font-family:Georgia,serif;font-size:20px;font-weight:700;color:#C9A84C">{{ st.initial }}</span>
+                  </div>
+                  <div style="flex:1">
+                    <p style="font-size:14px;font-weight:700;color:#111">{{ st.name }}</p>
+                    <p style="font-size:11px;color:#9A9590;margin-top:2px">{{ st.role }}</p>
+                  </div>
+                  <span style="{{ st.clockBadge }}">{{ st.clockLabel }}</span>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:9px;margin-bottom:16px">
+                  <div style="display:flex;justify-content:space-between">
+                    <span style="font-size:12px;color:#9A9590">Clocked in</span>
+                    <span style="font-size:12px;font-weight:600;color:#111">{{ st.clockIn }}</span>
+                  </div>
+                  <div style="display:flex;justify-content:space-between">
+                    <span style="font-size:12px;color:#9A9590">Clients today</span>
+                    <span style="font-size:12px;font-weight:700;color:#111">{{ st.clientsToday }}</span>
+                  </div>
+                  <div style="display:flex;justify-content:space-between">
+                    <span style="font-size:12px;color:#9A9590">Revenue today</span>
+                    <span style="font-size:12px;font-weight:700;color:#111;font-variant-numeric:tabular-nums">{{ st.revenueToday }}</span>
+                  </div>
+                  <div style="display:flex;justify-content:space-between">
+                    <span style="font-size:12px;color:#9A9590">Avg rating</span>
+                    <div style="display:flex;align-items:center;gap:4px">
+                      <span style="color:#C9A84C;font-size:12px">★</span>
+                      <span style="font-size:12px;font-weight:700;color:#111">{{ st.rating }}</span>
+                    </div>
+                  </div>
+                </div>
+                <!-- Weekly progress -->
+                <div>
+                  <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+                    <span style="font-size:10px;color:#9A9590">Weekly target</span>
+                    <span style="font-size:10px;font-weight:600;color:#111">{{ st.targetPct }}%</span>
+                  </div>
+                  <div style="height:5px;background:#F5F3EE;border-radius:3px;overflow:hidden">
+                    <div style="{{ st.targetBarStyle }}"></div>
+                  </div>
+                </div>
+                <!-- Clock action -->
+                <button style="{{ st.clockBtnStyle }}" onClick="{{ st.onClock }}">{{ st.clockBtnText }}</button>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ══ INVENTORY ══ -->
+      <sc-if value="{{ isInventory }}" hint-placeholder-val="{{ false }}">
+        <div>
+          <div style="background:#FFF8ED;border:1px solid #F59E0B44;border-radius:12px;padding:16px 20px;margin-bottom:18px;display:flex;align-items:center;gap:12px">
+            <div style="width:32px;height:32px;border-radius:8px;background:#F59E0B22;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2L14 13H2L8 2Z" stroke="#F59E0B" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 7v3M8 11.5v.5" stroke="#F59E0B" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </div>
+            <p style="font-size:13px;color:#92400E;font-weight:500"><strong>2 items</strong> running low — request restocking from owner.</p>
+            <button style="margin-left:auto;background:#F59E0B;border:none;color:#111;font-size:11px;font-weight:700;padding:8px 16px;border-radius:6px;cursor:pointer;letter-spacing:.5px">REQUEST RESTOCK</button>
+          </div>
+
+          <div style="background:white;border:1px solid #E8E5DF;border-radius:12px">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid #E8E5DF">
+              <h3 style="font-size:14px;font-weight:700;color:#111">Stock Items</h3>
+              <button onClick="{{ toggleAddItem }}" style="background:#C9A84C;border:none;color:#111;font-size:11px;font-weight:700;letter-spacing:1px;padding:7px 16px;border-radius:6px;cursor:pointer">+ ADD ITEM</button>
+            </div>
+            <div style="display:grid;grid-template-columns:2fr 1fr 120px 1fr 1fr 60px;padding:12px 20px;background:#F9F7F4;border-bottom:1px solid #E8E5DF">
+              <span style="font-size:10px;font-weight:700;color:#9A9590;letter-spacing:.8px">PRODUCT</span>
+              <span style="font-size:10px;font-weight:700;color:#9A9590;letter-spacing:.8px">CATEGORY</span>
+              <span style="font-size:10px;font-weight:700;color:#9A9590;letter-spacing:.8px">IN STOCK</span>
+              <span style="font-size:10px;font-weight:700;color:#9A9590;letter-spacing:.8px">SELL PRICE</span>
+              <span style="font-size:10px;font-weight:700;color:#9A9590;letter-spacing:.8px">STATUS</span>
+              <span style="font-size:10px;font-weight:700;color:#9A9590;letter-spacing:.8px"></span>
+            </div>
+            <sc-for list="{{ inventory }}" as="item" hint-placeholder-count="6">
+              <div style="display:grid;grid-template-columns:2fr 1fr 120px 1fr 1fr 60px;padding:12px 20px;border-bottom:1px solid #F5F3EE;align-items:center">
+                <span style="font-size:13px;font-weight:600;color:#111">{{ item.name }}</span>
+                <span style="font-size:12px;color:#9A9590">{{ item.category }}</span>
+                <div style="display:flex;align-items:center;gap:6px">
+                  <button onClick="{{ item.onDec }}" style="width:22px;height:22px;border-radius:4px;border:1px solid #E8E5DF;background:white;color:#6B6660;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1">−</button>
+                  <span style="font-size:13px;font-weight:700;color:{{ item.stockColor }};min-width:20px;text-align:center">{{ item.stock }}</span>
+                  <button onClick="{{ item.onInc }}" style="width:22px;height:22px;border-radius:4px;border:1px solid #E8E5DF;background:white;color:#6B6660;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1">+</button>
+                </div>
+                <span style="font-size:13px;color:#111;font-variant-numeric:tabular-nums">{{ item.price }}</span>
+                <span style="{{ item.statusStyle }}">{{ item.status }}</span>
+                <button onClick="{{ item.onDelete }}" style="background:none;border:none;color:#CBCAC8;font-size:16px;cursor:pointer;padding:4px;border-radius:4px;display:flex;align-items:center;justify-content:center" title="Remove">✕</button>
+              </div>
+            </sc-for>
+            <sc-if value="{{ showAddItem }}" hint-placeholder-val="{{ false }}">
+              <div style="border-top:2px dashed #E8E5DF;padding:18px 20px;background:#FAFAF8">
+                <p style="font-size:10px;font-weight:700;color:#9A9590;letter-spacing:1.5px;margin-bottom:14px">NEW ITEM</p>
+                <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:10px;align-items:flex-end">
+                  <div>
+                    <p style="font-size:10px;font-weight:600;color:#6B6660;margin-bottom:5px">PRODUCT NAME</p>
+                    <input value="{{ newName }}" onInput="{{ onNewName }}" placeholder="e.g. Hair Pomade" style="width:100%;border:1px solid #E8E5DF;border-radius:6px;padding:8px 10px;font-size:13px;color:#111;outline:none;background:white"></input>
+                  </div>
+                  <div>
+                    <p style="font-size:10px;font-weight:600;color:#6B6660;margin-bottom:5px">CATEGORY</p>
+                    <select value="{{ newCategory }}" onChange="{{ onNewCategory }}" style="width:100%;border:1px solid #E8E5DF;border-radius:6px;padding:8px 10px;font-size:13px;color:#111;background:white;cursor:pointer">
+                      <option>Hair</option>
+                      <option>Beard</option>
+                      <option>Skin</option>
+                      <option>Styling</option>
+                      <option>Tools</option>
+                    </select>
+                  </div>
+                  <div>
+                    <p style="font-size:10px;font-weight:600;color:#6B6660;margin-bottom:5px">IN STOCK</p>
+                    <input value="{{ newStock }}" onInput="{{ onNewStock }}" type="number" placeholder="0" style="width:100%;border:1px solid #E8E5DF;border-radius:6px;padding:8px 10px;font-size:13px;color:#111;outline:none;background:white"></input>
+                  </div>
+                  <div>
+                    <p style="font-size:10px;font-weight:600;color:#6B6660;margin-bottom:5px">PRICE (MK)</p>
+                    <input value="{{ newPrice }}" onInput="{{ onNewPrice }}" placeholder="e.g. 15000" style="width:100%;border:1px solid #E8E5DF;border-radius:6px;padding:8px 10px;font-size:13px;color:#111;outline:none;background:white"></input>
+                  </div>
+                  <div style="display:flex;gap:8px">
+                    <button onClick="{{ addItem }}" style="background:#111;border:none;color:#C9A84C;font-size:11px;font-weight:700;padding:9px 18px;border-radius:6px;cursor:pointer;white-space:nowrap">SAVE</button>
+                    <button onClick="{{ toggleAddItem }}" style="background:none;border:1px solid #E8E5DF;color:#9A9590;font-size:13px;padding:9px 12px;border-radius:6px;cursor:pointer">✕</button>
+                  </div>
+                </div>
+              </div>
+            </sc-if>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ══ SHIFT REPORT ══ -->
+      <sc-if value="{{ isReport }}" hint-placeholder-val="{{ false }}">
+        <div>
+          <!-- Summary cards -->
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:22px">
+            <sc-for list="{{ reportKpis }}" as="rk" hint-placeholder-count="4">
+              <div style="background:white;border:1px solid #E8E5DF;border-radius:12px;padding:18px 20px">
+                <p style="font-size:10px;font-weight:600;color:#9A9590;letter-spacing:.5px;margin-bottom:10px">{{ rk.label }}</p>
+                <p style="font-size:24px;font-weight:700;color:#111;font-family:Georgia,serif;font-variant-numeric:tabular-nums">{{ rk.value }}</p>
+                <p style="{{ rk.noteStyle }}">{{ rk.note }}</p>
+              </div>
+            </sc-for>
+          </div>
+
+          <!-- Report form -->
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px">
+            <div style="background:white;border:1px solid #E8E5DF;border-radius:12px;padding:24px">
+              <h3 style="font-size:14px;font-weight:700;color:#111;margin-bottom:4px">End-of-Day Notes</h3>
+              <p style="font-size:11px;color:#9A9590;margin-bottom:16px">Send daily summary to owner</p>
+              <div style="display:flex;flex-direction:column;gap:12px">
+                <div>
+                  <p style="font-size:11px;font-weight:600;color:#6B6660;margin-bottom:6px">Issues / Incidents</p>
+                  <textarea style="width:100%;border:1px solid #E8E5DF;border-radius:8px;padding:10px 12px;font-size:13px;color:#111;resize:none;outline:none;height:80px" placeholder="Any incidents, complaints, or issues today..."></textarea>
+                </div>
+                <div>
+                  <p style="font-size:11px;font-weight:600;color:#6B6660;margin-bottom:6px">Inventory Requests</p>
+                  <textarea style="width:100%;border:1px solid #E8E5DF;border-radius:8px;padding:10px 12px;font-size:13px;color:#111;resize:none;outline:none;height:60px" placeholder="Products that need restocking..."></textarea>
+                </div>
+                <div>
+                  <p style="font-size:11px;font-weight:600;color:#6B6660;margin-bottom:6px">General Notes</p>
+                  <textarea style="width:100%;border:1px solid #E8E5DF;border-radius:8px;padding:10px 12px;font-size:13px;color:#111;resize:none;outline:none;height:60px" placeholder="Anything else to report..."></textarea>
+                </div>
+                <button style="background:#111;border:none;color:#C9A84C;font-size:12px;font-weight:700;letter-spacing:1.5px;padding:13px;border-radius:6px;cursor:pointer;width:100%" onClick="{{ sendReport }}">SEND REPORT TO OWNER ↗</button>
+              </div>
+            </div>
+
+            <!-- Auto-generated summary -->
+            <div style="background:linear-gradient(160deg,#111 0%,#1A1A14 100%);border-radius:12px;padding:24px">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+                <div>
+                  <p style="font-size:9px;letter-spacing:2px;color:#C9A84C;font-weight:700;margin-bottom:4px">AUTO-GENERATED</p>
+                  <h3 style="font-size:14px;font-weight:700;color:#F5F3EE">Daily Summary</h3>
+                </div>
+                <span style="font-size:10px;color:#484848">{{ branchName }}</span>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:12px">
+                <sc-for list="{{ reportLines }}" as="rl" hint-placeholder-count="6">
+                  <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.06)">
+                    <span style="font-size:12px;color:#6B6660">{{ rl.label }}</span>
+                    <span style="{{ rl.valStyle }}">{{ rl.value }}</span>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="margin-top:20px;padding:14px;background:rgba(201,168,76,.08);border:1px solid rgba(201,168,76,.2);border-radius:8px">
+                <p style="font-size:10px;letter-spacing:1px;color:#C9A84C;font-weight:700;margin-bottom:4px">SHIFT STATUS</p>
+                <p style="font-size:13px;color:#F5F3EE;font-weight:600">{{ shiftSummary }}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Barber breakdown table -->
+          <div style="background:white;border:1px solid #E8E5DF;border-radius:12px;overflow:hidden">
+            <div style="padding:18px 22px;border-bottom:1px solid #E8E5DF">
+              <h3 style="font-size:14px;font-weight:700;color:#111">Barber Performance — Today</h3>
+            </div>
+            <div style="display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr 1fr;padding:10px 22px;background:#F9F7F4;border-bottom:1px solid #E8E5DF">
+              <span style="font-size:10px;font-weight:700;color:#9A9590;letter-spacing:.5px">BARBER</span>
+              <span style="font-size:10px;font-weight:700;color:#9A9590;letter-spacing:.5px">CLOCK IN</span>
+              <span style="font-size:10px;font-weight:700;color:#9A9590;letter-spacing:.5px">CLIENTS</span>
+              <span style="font-size:10px;font-weight:700;color:#9A9590;letter-spacing:.5px">REVENUE</span>
+              <span style="font-size:10px;font-weight:700;color:#9A9590;letter-spacing:.5px">STATUS</span>
+            </div>
+            <sc-for list="{{ staffCards }}" as="st" hint-placeholder-count="3">
+              <div style="display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr 1fr;padding:14px 22px;border-bottom:1px solid #F5F3EE;align-items:center">
+                <div style="display:flex;align-items:center;gap:9px">
+                  <div style="width:28px;height:28px;border-radius:50%;background:#F5F3EE;display:flex;align-items:center;justify-content:center">
+                    <span style="font-size:11px;font-weight:700;color:#C9A84C">{{ st.initial }}</span>
+                  </div>
+                  <span style="font-size:13px;font-weight:600;color:#111">{{ st.name }}</span>
+                </div>
+                <span style="font-size:12px;color:#6B6660">{{ st.clockIn }}</span>
+                <span style="font-size:13px;font-weight:700;color:#111">{{ st.clientsToday }}</span>
+                <span style="font-size:13px;font-weight:700;color:#111;font-variant-numeric:tabular-nums">{{ st.revenueToday }}</span>
+                <span style="{{ st.clockBadge }}">{{ st.clockLabel }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = {
+    view: 'overview', shiftOpen: true, staffClocked: [true, true, false],
+    showAddItem: false,
+    newName: '', newCategory: 'Hair', newStock: '', newPrice: '',
+    inventory: [
+      { name:'Signature Matte Pomade', category:'Hair', stock:'3', stockColor:'#EF4444', price:'MK15,000', status:'LOW STOCK', statusStyle:'font-size:9px;font-weight:700;padding:3px 8px;border-radius:3px;background:#FFF5F5;color:#EF4444' },
+      { name:'Sandalwood Beard Elixir', category:'Beard', stock:'2', stockColor:'#EF4444', price:'MK18,000', status:'LOW STOCK', statusStyle:'font-size:9px;font-weight:700;padding:3px 8px;border-radius:3px;background:#FFF5F5;color:#EF4444' },
+      { name:'Black Mask Treatment', category:'Skin', stock:'4', stockColor:'#F59E0B', price:'MK12,000', status:'LOW', statusStyle:'font-size:9px;font-weight:700;padding:3px 8px;border-radius:3px;background:#FFF8ED;color:#F59E0B' },
+      { name:'Styling Clay Wax', category:'Styling', stock:'11', stockColor:'#22C55E', price:'MK9,500', status:'OK', statusStyle:'font-size:9px;font-weight:700;padding:3px 8px;border-radius:3px;background:#F0FDF4;color:#15803D' },
+      { name:'Pro-Series Cordless Clipper', category:'Tools', stock:'7', stockColor:'#22C55E', price:'MK85,000', status:'OK', statusStyle:'font-size:9px;font-weight:700;padding:3px 8px;border-radius:3px;background:#F0FDF4;color:#15803D' },
+      { name:'Precision Beard Trimmer', category:'Tools', stock:'5', stockColor:'#22C55E', price:'MK45,000', status:'OK', statusStyle:'font-size:9px;font-weight:700;padding:3px 8px;border-radius:3px;background:#F0FDF4;color:#15803D' },
+    ],
+  };
+
+  branchName = localStorage.getItem('ff_branch') || 'Salima – Kamuzu Road';
+
+  componentDidMount() {
+    const branch = localStorage.getItem('ff_branch') || 'Salima – Kamuzu Road';
+    this.branchName = branch;
+    const saved = localStorage.getItem('ff_inv_' + branch);
+    if (saved) try { this.setState({ inventory: JSON.parse(saved) }); } catch(e) {}
+  }
+
+  componentDidUpdate(_, prev) {
+    if (prev.inventory !== this.state.inventory) {
+      localStorage.setItem('ff_inv_' + this.branchName, JSON.stringify(this.state.inventory));
+    }
+  }
+
+  nav(view) { this.setState({ view }); }
+
+  navStyle(active) {
+    return {
+      display: 'flex', alignItems: 'center', gap: '9px', width: '100%',
+      background: active ? 'rgba(201,168,76,.12)' : 'none',
+      border: 'none', borderRadius: '7px', padding: '9px 11px', cursor: 'pointer',
+      fontSize: '13px', fontWeight: active ? '600' : '400',
+      color: active ? '#C9A84C' : '#9A9590',
+      fontFamily: 'Inter,sans-serif', textAlign: 'left', transition: 'all .15s',
+    };
+  }
+
+  renderVals() {
+    const { view, shiftOpen, staffClocked } = this.state;
+
+    // Shift
+    const shiftLabel = shiftOpen ? 'OPEN' : 'CLOSED';
+    const shiftBadgeStyle = shiftOpen
+      ? 'font-size:9px;font-weight:700;padding:3px 8px;border-radius:3px;background:#F0FDF4;color:#15803D'
+      : 'font-size:9px;font-weight:700;padding:3px 8px;border-radius:3px;background:#F5F3EE;color:#9A9590';
+    const shiftBtnText = shiftOpen ? 'CLOSE SHIFT' : 'OPEN SHIFT';
+    const shiftBtnStyle = `width:100%;border:none;border-radius:5px;padding:8px;font-size:11px;font-weight:700;letter-spacing:1px;cursor:pointer;background:${shiftOpen ? 'rgba(239,68,68,.12)' : 'rgba(34,197,94,.12)'};color:${shiftOpen ? '#EF4444' : '#22C55E'}`;
+    const shiftTime = shiftOpen ? 'Opened at 08:00 AM' : 'Shift closed';
+    const toggleShift = () => this.setState({ shiftOpen: !shiftOpen });
+
+    // Target
+    const revenueNow = 95000;
+    const target = 120000;
+    const targetPct = Math.round((revenueNow / target) * 100);
+    const revenueToday = 'MK ' + (revenueNow / 1000).toFixed(0) + ',000';
+    const remaining = 'MK ' + ((target - revenueNow) / 1000).toFixed(0) + ',000';
+    const targetBarStyle = `height:100%;width:${targetPct}%;background:linear-gradient(90deg,#C9A84C,#E8C97A);border-radius:4px;transition:width .5s`;
+
+    // KPIs
+    const kpiCards = [
+      { label: 'REVENUE TODAY', value: 'MK95,000', delta: '↑ 8%', deltaStyle: 'font-size:11px;color:#22C55E;font-weight:600', icon: '₲', iconBg: 'width:28px;height:28px;border-radius:6px;background:#F0FDF4;display:flex;align-items:center;justify-content:center;font-size:14px;color:#22C55E;font-weight:700' },
+      { label: 'BOOKINGS TODAY', value: '11', delta: '↑ 2', deltaStyle: 'font-size:11px;color:#22C55E;font-weight:600', icon: '📅', iconBg: 'width:28px;height:28px;border-radius:6px;background:#EFF6FF;display:flex;align-items:center;justify-content:center;font-size:13px' },
+      { label: 'WALK-INS', value: '5', delta: '↑ 1', deltaStyle: 'font-size:11px;color:#22C55E;font-weight:600', icon: '🚶', iconBg: 'width:28px;height:28px;border-radius:6px;background:#FFF7ED;display:flex;align-items:center;justify-content:center;font-size:13px' },
+      { label: 'NO-SHOWS', value: '1', delta: '— same', deltaStyle: 'font-size:11px;color:#9A9590;font-weight:600', icon: '⚠', iconBg: 'width:28px;height:28px;border-radius:6px;background:#FFF5F5;display:flex;align-items:center;justify-content:center;font-size:13px' },
+    ];
+
+    // Heatmap
+    const hours = ['08:00','09:00','10:00','11:00','12:00','14:00','15:00','16:00'];
+    const counts = [2, 4, 3, 5, 2, 4, 3, 1];
+    const maxCount = 5;
+    const heatmap = hours.map((h, i) => ({
+      hour: h, count: counts[i],
+      barStyle: `height:100%;width:${Math.round((counts[i]/maxCount)*100)}%;background:${counts[i]>=4?'#C9A84C':counts[i]>=3?'#E8C97A':'#E8E5DF'};border-radius:3px`,
+    }));
+
+    // Appointments
+    const statusColors = {
+      'CONFIRMED': 'background:#EFF6FF;color:#1D4ED8',
+      'COMPLETED': 'background:#F0FDF4;color:#15803D',
+      'IN PROGRESS': 'background:#FFF7ED;color:#C2410C',
+      'NO-SHOW': 'background:#FFF5F5;color:#EF4444',
+    };
+    const apptData = [
+      { time:'08:00', client:'Chisomo Banda', phone:'+265 991 234 567', service:'Haircut & Shave', barber:'Chisomo Phiri', price:'MK10,000', status:'COMPLETED' },
+      { time:'09:00', client:'Takondwa Mwale', phone:'+265 888 123 456', service:'Magic Powder Shave', barber:'Kondwani Mwale', price:'MK12,000', status:'COMPLETED' },
+      { time:'10:00', client:'Kondwani Phiri', phone:'+265 999 876 543', service:'Beard Trim', barber:'Chisomo Phiri', price:'MK5,000', status:'IN PROGRESS' },
+      { time:'11:00', client:'Bright Tembo', phone:'+265 887 654 321', service:'Facial Steaming', barber:'Kondwani Mwale', price:'MK15,000', status:'CONFIRMED' },
+      { time:'12:00', client:'Pilirani Nkosi', phone:'+265 883 444 555', service:'Haircut & Shave', barber:'Chisomo Phiri', price:'MK10,000', status:'NO-SHOW' },
+      { time:'14:00', client:'James Chirwa', phone:'+265 888 999 000', service:'Hair Design', barber:'Kondwani Mwale', price:'MK18,000', status:'CONFIRMED' },
+      { time:'15:00', client:'Violet Nyirenda', phone:'+265 991 777 888', service:'Beard Trim', barber:'Chisomo Phiri', price:'MK5,000', status:'CONFIRMED' },
+      { time:'16:00', client:'Mercy Kumwenda', phone:'+265 992 111 222', service:'Haircut & Shave', barber:'Kondwani Mwale', price:'MK10,000', status:'CONFIRMED' },
+    ];
+    const todayAppts = apptData.slice(0, 5).map(a => ({
+      ...a, initial: a.client[0],
+      statusStyle: `font-size:9px;font-weight:700;letter-spacing:.5px;padding:3px 8px;border-radius:3px;${statusColors[a.status]}`,
+    }));
+    const allAppts = apptData.map(a => ({
+      ...a, initial: a.client[0],
+      statusStyle: `font-size:9px;font-weight:700;letter-spacing:.5px;padding:3px 8px;border-radius:3px;${statusColors[a.status]}`,
+      onMark: () => {},
+    }));
+
+    // No-shows
+    const noShows = [
+      { name:'Pilirani Nkosi', service:'Haircut & Shave · 12:00', strikes:'3 strikes', tag:'BLOCKED', tagStyle:'font-size:9px;font-weight:700;padding:3px 8px;border-radius:3px;background:#EF4444;color:#fff' },
+      { name:'James Chirwa', service:'Beard Trim · 2× missed', strikes:'2 strikes', tag:'WARN', tagStyle:'font-size:9px;font-weight:700;padding:3px 8px;border-radius:3px;background:#FFF7ED;color:#F59E0B' },
+    ];
+
+    // Staff
+    const staffNames = ['Chisomo Phiri', 'Kondwani Mwale', 'Takondwa Banda'];
+    const staffInitials = ['C', 'K', 'T'];
+    const staffRoles = ['Senior Barber · Fades', 'Master Barber · Designs', 'Barber · Beard & Skin'];
+    const clientsArr = [6, 5, 0];
+    const revenueArr = ['MK60,000', 'MK52,000', 'MK—'];
+    const ratings = ['4.9', '5.0', '4.7'];
+    const targets = [82, 74, 0];
+    const staffCards = staffNames.map((n, i) => ({
+      name: n, initial: staffInitials[i], role: staffRoles[i],
+      clockIn: staffClocked[i] ? '08:05 AM' : 'Not in',
+      clientsToday: String(clientsArr[i]),
+      revenueToday: revenueArr[i],
+      rating: ratings[i],
+      targetPct: targets[i],
+      clockLabel: staffClocked[i] ? 'ON DUTY' : 'OFF',
+      clockBadge: staffClocked[i]
+        ? 'font-size:9px;font-weight:700;padding:3px 8px;border-radius:3px;background:#F0FDF4;color:#15803D'
+        : 'font-size:9px;font-weight:700;padding:3px 8px;border-radius:3px;background:#F5F3EE;color:#9A9590',
+      targetBarStyle: `height:100%;width:${targets[i]}%;background:${targets[i]>70?'#C9A84C':'#E8C97A'};border-radius:3px`,
+      clockBtnText: staffClocked[i] ? 'CLOCK OUT' : 'CLOCK IN',
+      clockBtnStyle: `width:100%;margin-top:14px;border:none;border-radius:6px;padding:9px;font-size:11px;font-weight:700;letter-spacing:1px;cursor:pointer;background:${staffClocked[i]?'rgba(239,68,68,.1)':'rgba(34,197,94,.1)'};color:${staffClocked[i]?'#EF4444':'#22C55E'}`,
+      onClock: () => {
+        const next = [...staffClocked];
+        next[i] = !next[i];
+        this.setState({ staffClocked: next });
+      },
+    }));
+
+    const staffDuty = staffCards.map(s => ({ ...s }));
+    const clockedInCount = staffClocked.filter(Boolean).length;
+    const totalStaff = staffNames.length;
+    const totalClientsToday = clientsArr.reduce((a, b) => a + b, 0);
+
+    // Inventory
+    const rawInventory = this.state.inventory;
+    const { showAddItem, newName, newCategory, newStock, newPrice } = this.state;
+
+    const stockStyle = (n) => {
+      const ni = parseInt(n) || 0;
+      return ni <= 3 ? { color: '#EF4444', status: 'LOW STOCK', statusStyle: 'font-size:9px;font-weight:700;padding:3px 8px;border-radius:3px;background:#FFF5F5;color:#EF4444' }
+        : ni <= 5 ? { color: '#F59E0B', status: 'LOW', statusStyle: 'font-size:9px;font-weight:700;padding:3px 8px;border-radius:3px;background:#FFF8ED;color:#F59E0B' }
+        : { color: '#22C55E', status: 'OK', statusStyle: 'font-size:9px;font-weight:700;padding:3px 8px;border-radius:3px;background:#F0FDF4;color:#15803D' };
+    };
+
+    const inventory = rawInventory.map((item, i) => ({
+      ...item,
+      onDelete: () => this.setState({ inventory: rawInventory.filter((_, j) => j !== i) }),
+      onInc: () => {
+        const next = [...rawInventory];
+        const n = (parseInt(next[i].stock) || 0) + 1;
+        const s = stockStyle(n);
+        next[i] = { ...next[i], stock: String(n), stockColor: s.color, status: s.status, statusStyle: s.statusStyle };
+        this.setState({ inventory: next });
+      },
+      onDec: () => {
+        const next = [...rawInventory];
+        const n = Math.max(0, (parseInt(next[i].stock) || 0) - 1);
+        const s = stockStyle(n);
+        next[i] = { ...next[i], stock: String(n), stockColor: s.color, status: s.status, statusStyle: s.statusStyle };
+        this.setState({ inventory: next });
+      },
+    }));
+    const toggleAddItem = () => this.setState({ showAddItem: !this.state.showAddItem, newName: '', newCategory: 'Hair', newStock: '', newPrice: '' });
+    const onNewName = e => this.setState({ newName: e.target.value });
+    const onNewCategory = e => this.setState({ newCategory: e.target.value });
+    const onNewStock = e => this.setState({ newStock: e.target.value });
+    const onNewPrice = e => this.setState({ newPrice: e.target.value });
+    const addItem = () => {
+      const { newName, newCategory, newStock, newPrice, inventory } = this.state;
+      if (!newName.trim() || !newStock || !newPrice) return;
+      const n = parseInt(newStock) || 0;
+      const stockColor = n <= 3 ? '#EF4444' : n <= 5 ? '#F59E0B' : '#22C55E';
+      const status = n <= 3 ? 'LOW STOCK' : n <= 5 ? 'LOW' : 'OK';
+      const statusStyle = n <= 3
+        ? 'font-size:9px;font-weight:700;padding:3px 8px;border-radius:3px;background:#FFF5F5;color:#EF4444'
+        : n <= 5
+        ? 'font-size:9px;font-weight:700;padding:3px 8px;border-radius:3px;background:#FFF8ED;color:#F59E0B'
+        : 'font-size:9px;font-weight:700;padding:3px 8px;border-radius:3px;background:#F0FDF4;color:#15803D';
+      const raw = parseInt(String(newPrice).replace(/[^0-9]/g, '')) || 0;
+      const price = 'MK' + raw.toLocaleString();
+      this.setState({
+        inventory: [...inventory, { name: newName.trim(), category: newCategory, stock: String(n), stockColor, price, status, statusStyle }],
+        showAddItem: false, newName: '', newCategory: 'Hair', newStock: '', newPrice: '',
+      });
+    };
+
+    // Shift report
+    const reportKpis = [
+      { label:'TOTAL REVENUE', value:'MK95,000', note:'↑ 8% vs yesterday', noteStyle:'font-size:11px;color:#22C55E;font-weight:600;margin-top:6px' },
+      { label:'TOTAL CLIENTS', value:'11', note:'5 walk-ins · 6 bookings', noteStyle:'font-size:11px;color:#9A9590;margin-top:6px' },
+      { label:'NO-SHOWS', value:'1', note:'↑ 0 vs yesterday', noteStyle:'font-size:11px;color:#9A9590;margin-top:6px' },
+      { label:'AVG PER CLIENT', value:'MK8,636', note:'', noteStyle:'font-size:11px;color:#9A9590;margin-top:6px' },
+    ];
+    const reportLines = [
+      { label:'Branch', value:this.branchName, valStyle:'font-size:12px;font-weight:600;color:#F5F3EE' },
+      { label:'Date', value:'Wednesday, 2 July 2025', valStyle:'font-size:12px;color:#9A9590' },
+      { label:'Shift opened', value:'08:00 AM', valStyle:'font-size:12px;color:#9A9590' },
+      { label:'Total revenue', value:'MK 95,000', valStyle:'font-size:13px;font-weight:700;color:#C9A84C;font-variant-numeric:tabular-nums' },
+      { label:'Clients served', value:'11', valStyle:'font-size:13px;font-weight:700;color:#F5F3EE' },
+      { label:'No-shows', value:'1', valStyle:'font-size:12px;color:#EF4444;font-weight:600' },
+    ];
+    const shiftSummary = shiftOpen ? 'Shift in progress — not yet closed' : 'Shift closed · Ready to submit';
+
+    return {
+      branchName: this.branchName,
+      pageTitle: ({ overview:'Today\'s Overview', appts:'Appointments', staff:'Staff & Clock-In', inventory:'Inventory', report:'Shift Report' })[view] || 'Overview',
+      shiftLabel, shiftBadgeStyle, shiftBtnText, shiftBtnStyle, shiftTime, toggleShift,
+      targetPct, targetBarStyle, revenueToday, remaining,
+      kpiCards, heatmap,
+      todayAppts, allAppts,
+      noShows,
+      staffCards, staffDuty, clockedInCount, totalStaff, totalClientsToday,
+      inventory, showAddItem, newName, newCategory, newStock, newPrice,
+      toggleAddItem, onNewName, onNewCategory, onNewStock, onNewPrice, addItem,
+      reportKpis, reportLines, shiftSummary,
+      sendReport: () => alert('Daily report sent to owner ✓'),
+      isOverview: view === 'overview',
+      isAppts: view === 'appts',
+      isStaff: view === 'staff',
+      isInventory: view === 'inventory',
+      isReport: view === 'report',
+      navOverviewStyle: this.navStyle(view === 'overview'),
+      navApptsStyle: this.navStyle(view === 'appts'),
+      navStaffStyle: this.navStyle(view === 'staff'),
+      navInventoryStyle: this.navStyle(view === 'inventory'),
+      navReportStyle: this.navStyle(view === 'report'),
+      goOverview: () => this.nav('overview'),
+      goAppts: () => this.nav('appts'),
+      goStaff: () => this.nav('staff'),
+      goInventory: () => this.nav('inventory'),
+      goReport: () => this.nav('report'),
+    };
+  }
+}
+</script>
+</body>
+</html>

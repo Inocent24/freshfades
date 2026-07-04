@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Cinzel:wght@700&display=swap" rel="stylesheet">
+  <style>
+    @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+    button{cursor:pointer;transition:filter .18s ease;}
+    button:hover{filter:brightness(1.15);}
+    button:active{filter:brightness(.88);}
+    button:focus-visible{outline:2px solid rgba(201,168,76,.6);outline-offset:2px;}
+    input:focus,select:focus{border-color:#C9A84C !important;outline:none !important;}
+    *{margin:0;padding:0;box-sizing:border-box;}
+    html,body{background:#111111;color:#1A1A1A;font-family:'Inter',sans-serif;overflow-x:hidden;height:100%;}
+    ::-webkit-scrollbar{width:4px;background:#0D0D0D;}
+    ::-webkit-scrollbar-thumb{background:#2A2A2A;border-radius:2px;}
+    input,select{font-family:'Inter',sans-serif;}
+    [data-sidebar]{display:flex;}
+    @media(max-width:900px){[data-sidebar]{display:none;} [data-topbar-branch]{display:flex;}}
+    @media(min-width:901px){[data-topbar-branch]{display:none;}}
+  </style>
+</helmet>
+
+<div style="display:flex;min-height:100vh">
+
+  <!-- ══ SIDEBAR ══ -->
+  <aside data-sidebar style="width:240px;flex-shrink:0;background:#111111;border-right:1px solid rgba(255,255,255,.07);flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto">
+
+    <!-- Logo -->
+    <div style="padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,.07)">
+      <div style="display:flex;align-items:center;gap:10px">
+        <svg viewBox="0 0 56 68" style="width:28px;height:34px;flex-shrink:0">
+          <path d="M28 3L53 12L53 40Q53 62 28 66Q3 62 3 40L3 12Z" fill="white"/>
+          <circle cx="15" cy="16" r="5.5" fill="none" stroke="#910006" stroke-width="2.2"/>
+          <circle cx="21" cy="25" r="4.5" fill="none" stroke="#910006" stroke-width="2.2"/>
+          <line x1="15" y1="21" x2="21" y2="22" stroke="#910006" stroke-width="1.8" stroke-linecap="round"/>
+          <line x1="24" y1="28" x2="40" y2="47" stroke="#910006" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="41" cy="16" r="5.5" fill="none" stroke="#29ABE2" stroke-width="2.2"/>
+          <circle cx="35" cy="25" r="4.5" fill="none" stroke="#29ABE2" stroke-width="2.2"/>
+          <line x1="41" y1="21" x2="35" y2="22" stroke="#29ABE2" stroke-width="1.8" stroke-linecap="round"/>
+          <line x1="32" y1="28" x2="16" y2="47" stroke="#29ABE2" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="28" cy="37" r="2.5" fill="#777" stroke="white" stroke-width=".5"/>
+        </svg>
+        <div>
+          <p style="font-family:Cinzel,Georgia,serif;font-size:13px;font-weight:700;color:#F5F3EE;letter-spacing:1px">FRESHFADES</p>
+          <p style="font-size:9px;color:#484848;letter-spacing:1.5px;margin-top:2px">GROOMIQ DASHBOARD</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Branch switcher -->
+    <div style="padding:14px 14px 12px;border-bottom:1px solid rgba(255,255,255,.07)">
+      <p style="font-size:9px;letter-spacing:2px;color:#484848;margin-bottom:8px;font-weight:600">ACTIVE BRANCH</p>
+      <sc-for list="{{ branchOptions }}" as="br" hint-placeholder-count="3">
+        <div style="{{ br.sidebarStyle }}" onClick="{{ br.onClick }}">
+          <div style="{{ br.dotStyle }}"></div>
+          <span style="font-size:12px;font-weight:500;color:{{ br.textColor }}">{{ br.name }}</span>
+        </div>
+      </sc-for>
+    </div>
+
+    <!-- Nav -->
+    <nav style="padding:14px 14px;flex:1">
+      <p style="font-size:9px;letter-spacing:2px;color:#484848;margin-bottom:10px;font-weight:600">MAIN MENU</p>
+      <div style="display:flex;flex-direction:column;gap:2px">
+        <button style="{{ navOverviewStyle }}" onClick="{{ goOverview }}">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" style="flex-shrink:0"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
+          Overview
+        </button>
+        <button style="{{ navApptsStyle }}" onClick="{{ goAppts }}">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" style="flex-shrink:0"><rect x="1" y="3" width="14" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 1v4M11 1v4M1 7h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Appointments
+        </button>
+        <button style="{{ navStaffStyle }}" onClick="{{ goStaff }}">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" style="flex-shrink:0"><circle cx="8" cy="5" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2 14c0-3.314 2.686-5 6-5s6 1.686 6 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Staff
+        </button>
+        <button style="{{ navRevenueStyle }}" onClick="{{ goRevenue }}">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" style="flex-shrink:0"><path d="M2 12L6 8l3 3 5-6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Revenue
+        </button>
+        <button style="{{ navInventoryStyle }}" onClick="{{ goInventory }}">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" style="flex-shrink:0"><rect x="2" y="2" width="12" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 8h6M8 5v6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Inventory
+        </button>
+        <button style="{{ navLoyaltyStyle }}" onClick="{{ goLoyalty }}">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" style="flex-shrink:0"><path d="M8 2l1.8 3.6L14 6.4l-3 2.9.7 4.1L8 11.5l-3.7 1.9.7-4.1L2 6.4l4.2-.8L8 2z" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linejoin="round"/></svg>
+          Loyalty
+        </button>
+      </div>
+    </nav>
+
+    <!-- User footer -->
+    <div style="padding:14px;border-top:1px solid rgba(255,255,255,.07)">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="width:30px;height:30px;border-radius:50%;background:#C9A84C;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <span style="font-size:12px;font-weight:700;color:#111">O</span>
+        </div>
+        <div>
+          <p style="font-size:12px;font-weight:600;color:#F5F3EE">Owner</p>
+          <p style="font-size:10px;color:#484848">All Branches</p>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ══ MAIN CONTENT ══ -->
+  <main style="flex:1;background:#F5F3EE;min-height:100vh;overflow-y:auto">
+
+    <!-- Top bar -->
+    <div style="background:white;border-bottom:1px solid #E8E5DF;padding:0 28px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100">
+      <div style="display:flex;align-items:center;gap:16px">
+        <div>
+          <h1 style="font-size:16px;font-weight:700;color:#111;font-family:Georgia,serif">{{ pageTitle }}</h1>
+          <p style="font-size:11px;color:#9A9590;margin-top:1px">{{ activeBranchName }} · Tuesday, 1 July 2025</p>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <!-- Notification bell -->
+        <div style="position:relative;cursor:pointer">
+          <div style="width:34px;height:34px;border-radius:8px;background:#F5F3EE;border:1px solid #E8E5DF;display:flex;align-items:center;justify-content:center">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M8 2a5 5 0 0 1 5 5v2l1 2H2l1-2V7a5 5 0 0 1 5-5zM6.5 13a1.5 1.5 0 0 0 3 0" stroke="#6B6660" stroke-width="1.4" stroke-linecap="round"/></svg>
+          </div>
+          <div style="position:absolute;top:-3px;right:-3px;width:14px;height:14px;background:#C9A84C;border-radius:50%;display:flex;align-items:center;justify-content:center">
+            <span style="font-size:8px;font-weight:700;color:#111">{{ alertCount }}</span>
+          </div>
+        </div>
+        <a href="./FreshFades.dc.html" style="background:#111;color:#C9A84C;font-size:11px;font-weight:600;letter-spacing:1px;padding:8px 16px;border-radius:4px;text-decoration:none;white-space:nowrap">VIEW SITE ↗</a>
+      </div>
+    </div>
+
+    <div style="padding:24px 28px;animation:fadeIn .3s ease">
+
+      <!-- ══ OVERVIEW ══ -->
+      <sc-if value="{{ isOverview }}" hint-placeholder-val="{{ true }}">
+        <div>
+          <!-- KPI Cards -->
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:24px">
+            <sc-for list="{{ kpiCards }}" as="kpi" hint-placeholder-count="4">
+              <div style="background:white;border:1px solid #E8E5DF;border-radius:12px;padding:20px 22px">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px">
+                  <p style="font-size:11px;font-weight:600;color:#9A9590;letter-spacing:.5px">{{ kpi.label }}</p>
+                  <div style="{{ kpi.iconBg }}">{{ kpi.icon }}</div>
+                </div>
+                <p style="font-size:28px;font-weight:700;color:#111;font-variant-numeric:tabular-nums;font-family:Georgia,serif;letter-spacing:-0.5px">{{ kpi.value }}</p>
+                <div style="display:flex;align-items:center;gap:5px;margin-top:6px">
+                  <span style="{{ kpi.deltaStyle }}">{{ kpi.delta }}</span>
+                  <span style="font-size:11px;color:#9A9590">vs yesterday</span>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+
+          <div style="display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:24px">
+            <!-- Revenue chart -->
+            <div style="background:white;border:1px solid #E8E5DF;border-radius:12px;padding:22px">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:22px">
+                <div>
+                  <h3 style="font-size:14px;font-weight:700;color:#111;margin-bottom:2px">Weekly Revenue</h3>
+                  <p style="font-size:11px;color:#9A9590">{{ activeBranchName }}</p>
+                </div>
+                <div style="background:#F5F3EE;border-radius:6px;padding:4px">
+                  <span style="font-size:11px;font-weight:600;color:#C9A84C;padding:4px 10px">This Week</span>
+                </div>
+              </div>
+              <!-- Bar chart -->
+              <div style="display:flex;align-items:flex-end;gap:8px;height:130px;padding-bottom:8px;border-bottom:1px solid #F0EDE8">
+                <sc-for list="{{ revenueChart }}" as="bar" hint-placeholder-count="7">
+                  <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%">
+                    <div style="flex:1;width:100%;display:flex;align-items:flex-end">
+                      <div style="{{ bar.barStyle }}"></div>
+                    </div>
+                    <span style="font-size:9px;color:#9A9590;letter-spacing:.5px">{{ bar.day }}</span>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px">
+                <p style="font-size:12px;color:#9A9590">Total this week</p>
+                <p style="font-size:18px;font-weight:700;color:#111;font-variant-numeric:tabular-nums">{{ weekRevenue }}</p>
+              </div>
+            </div>
+
+            <!-- Demand heatmap (hour by day) -->
+            <div style="background:white;border:1px solid #E8E5DF;border-radius:12px;padding:22px">
+              <h3 style="font-size:14px;font-weight:700;color:#111;margin-bottom:4px">Busy Hours</h3>
+              <p style="font-size:11px;color:#9A9590;margin-bottom:16px">Bookings by hour today</p>
+              <div style="display:flex;flex-direction:column;gap:7px">
+                <sc-for list="{{ heatmap }}" as="hm" hint-placeholder-count="8">
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <span style="font-size:10px;color:#9A9590;width:36px;flex-shrink:0">{{ hm.hour }}</span>
+                    <div style="flex:1;height:14px;background:#F5F3EE;border-radius:3px;overflow:hidden">
+                      <div style="{{ hm.barStyle }}"></div>
+                    </div>
+                    <span style="font-size:10px;color:#9A9590;width:16px;text-align:right">{{ hm.count }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+
+          <!-- Today's appointments quick view + No-show alert -->
+          <div style="display:grid;grid-template-columns:2fr 1fr;gap:16px">
+            <div style="background:white;border:1px solid #E8E5DF;border-radius:12px;padding:22px">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
+                <h3 style="font-size:14px;font-weight:700;color:#111">Today's Queue</h3>
+                <button style="background:none;border:none;font-size:12px;color:#C9A84C;font-weight:600;cursor:pointer" onClick="{{ goAppts }}">View all →</button>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:0">
+                <sc-for list="{{ todayAppts }}" as="appt" hint-placeholder-count="5">
+                  <div style="display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #F5F3EE">
+                    <div style="width:36px;height:36px;border-radius:50%;background:#F5F3EE;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                      <span style="font-size:13px;font-weight:700;color:#C9A84C">{{ appt.initial }}</span>
+                    </div>
+                    <div style="flex:1;min-width:0">
+                      <p style="font-size:13px;font-weight:600;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ appt.client }}</p>
+                      <p style="font-size:11px;color:#9A9590">{{ appt.service }} · {{ appt.barber }}</p>
+                    </div>
+                    <div style="text-align:right;flex-shrink:0">
+                      <p style="font-size:12px;font-weight:600;color:#111">{{ appt.time }}</p>
+                      <span style="{{ appt.statusStyle }}">{{ appt.status }}</span>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+
+            <!-- No-show tracker -->
+            <div style="background:white;border:1px solid #E8E5DF;border-radius:12px;padding:22px">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px">
+                <div style="width:8px;height:8px;border-radius:50%;background:#EF4444"></div>
+                <h3 style="font-size:14px;font-weight:700;color:#111">No-Show Alerts</h3>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:10px">
+                <sc-for list="{{ noShows }}" as="ns" hint-placeholder-count="3">
+                  <div style="background:#FFF8F8;border:1px solid #FECACA;border-radius:8px;padding:12px">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start">
+                      <div>
+                        <p style="font-size:12px;font-weight:700;color:#111">{{ ns.name }}</p>
+                        <p style="font-size:11px;color:#9A9590;margin-top:2px">{{ ns.service }}</p>
+                        <p style="font-size:10px;color:#EF4444;margin-top:4px;font-weight:600">{{ ns.strikes }} strikes</p>
+                      </div>
+                      <sc-if value="{{ ns.blocked }}" hint-placeholder-val="{{ false }}">
+                        <span style="background:#EF4444;color:#fff;font-size:9px;font-weight:700;letter-spacing:.5px;padding:3px 7px;border-radius:3px">BLOCKED</span>
+                      </sc-if>
+                      <sc-if value="{{ ns.warn }}" hint-placeholder-val="{{ false }}">
+                        <span style="background:#F59E0B;color:#111;font-size:9px;font-weight:700;letter-spacing:.5px;padding:3px 7px;border-radius:3px">WARN</span>
+                      </sc-if>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ══ APPOINTMENTS ══ -->
+      <sc-if value="{{ isAppts }}" hint-placeholder-val="{{ false }}">
+        <div>
+          <!-- Filters -->
+          <div style="background:white;border:1px solid #E8E5DF;border-radius:12px;padding:16px 20px;margin-bottom:18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <select style="border:1px solid #E8E5DF;border-radius:6px;padding:7px 12px;font-size:13px;color:#111;background:white;cursor:pointer">
+              <option>All Statuses</option>
+              <option>Confirmed</option>
+              <option>Completed</option>
+              <option>No-show</option>
+            </select>
+            <select style="border:1px solid #E8E5DF;border-radius:6px;padding:7px 12px;font-size:13px;color:#111;background:white;cursor:pointer">
+              <option>All Barbers</option>
+              <option>Chisomo Phiri</option>
+              <option>Kondwani Mwale</option>
+              <option>Takondwa Banda</option>
+            </select>
+            <div style="flex:1"></div>
+            <button style="background:#C9A84C;border:none;color:#111;font-size:12px;font-weight:700;letter-spacing:1px;padding:8px 20px;cursor:pointer;border-radius:6px">+ NEW BOOKING</button>
+          </div>
+
+          <!-- Appointments table -->
+          <div style="background:white;border:1px solid #E8E5DF;border-radius:12px;overflow:hidden">
+            <div style="display:grid;grid-template-columns:1fr 1.4fr 1fr 1fr .8fr .8fr;gap:0;padding:12px 20px;background:#F9F7F4;border-bottom:1px solid #E8E5DF">
+              <span style="font-size:10px;font-weight:700;color:#9A9590;letter-spacing:1px">TIME</span>
+              <span style="font-size:10px;font-weight:700;color:#9A9590;letter-spacing:1px">CLIENT</span>
+              <span style="font-size:10px;font-weight:700;color:#9A9590;letter-spacing:1px">SERVICE</span>
+              <span style="font-size:10px;font-weight:700;color:#9A9590;letter-spacing:1px">BARBER</span>
+              <span style="font-size:10px;font-weight:700;color:#9A9590;letter-spacing:1px">PRICE</span>
+              <span style="font-size:10px;font-weight:700;color:#9A9590;letter-spacing:1px">STATUS</span>
+            </div>
+            <sc-for list="{{ allAppts }}" as="appt" hint-placeholder-count="10">
+              <div style="display:grid;grid-template-columns:1fr 1.4fr 1fr 1fr .8fr .8fr;gap:0;padding:14px 20px;border-bottom:1px solid #F5F3EE;align-items:center">
+                <span style="font-size:13px;font-weight:600;color:#111">{{ appt.time }}</span>
+                <div>
+                  <p style="font-size:13px;font-weight:600;color:#111">{{ appt.client }}</p>
+                  <p style="font-size:11px;color:#9A9590">{{ appt.phone }}</p>
+                </div>
+                <span style="font-size:12px;color:#6B6660">{{ appt.service }}</span>
+                <span style="font-size:12px;color:#6B6660">{{ appt.barber }}</span>
+                <span style="font-size:13px;font-weight:600;color:#111;font-variant-numeric:tabular-nums">{{ appt.price }}</span>
+                <span style="{{ appt.statusStyle }}">{{ appt.status }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ══ STAFF ══ -->
+      <sc-if value="{{ isStaff }}" hint-placeholder-val="{{ false }}">
+        <div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:24px">
+            <sc-for list="{{ staffCards }}" as="st" hint-placeholder-count="3">
+              <div style="background:white;border:1px solid #E8E5DF;border-radius:12px;padding:22px">
+                <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px">
+                  <div style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#C9A84C22,#C9A84C44);border:2px solid #C9A84C;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                    <span style="font-family:Georgia,serif;font-size:20px;font-weight:700;color:#C9A84C">{{ st.initial }}</span>
+                  </div>
+                  <div>
+                    <p style="font-size:14px;font-weight:700;color:#111">{{ st.name }}</p>
+                    <p style="font-size:11px;color:#9A9590;margin-top:2px">{{ st.role }}</p>
+                  </div>
+                  <span style="{{ st.activeBadge }}">{{ st.activeLabel }}</span>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:10px">
+                  <div style="display:flex;justify-content:space-between">
+                    <span style="font-size:12px;color:#9A9590">Today's clients</span>
+                    <span style="font-size:12px;font-weight:700;color:#111">{{ st.clientsToday }}</span>
+                  </div>
+                  <div style="display:flex;justify-content:space-between">
+                    <span style="font-size:12px;color:#9A9590">Revenue today</span>
+                    <span style="font-size:12px;font-weight:700;color:#111;font-variant-numeric:tabular-nums">{{ st.revenueToday }}</span>
+                  </div>
+                  <div style="display:flex;justify-content:space-between">
+                    <span style="font-size:12px;color:#9A9590">Avg rating</span>
+                    <div style="display:flex;align-items:center;gap:4px">
+                      <span style="color:#C9A84C;font-size:12px">★</span>
+                      <span style="font-size:12px;font-weight:700;color:#111">{{ st.rating }}</span>
+                    </div>
+                  </div>
+                  <div style="display:flex;justify-content:space-between">
+                    <span style="font-size:12px;color:#9A9590">No-shows flagged</span>
+                    <span style="font-size:12px;font-weight:700;color:{{ st.noShowColor }}">{{ st.noShows }}</span>
+                  </div>
+                </div>
+                <!-- Revenue bar -->
+                <div style="margin-top:16px">
+                  <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+                    <span style="font-size:10px;color:#9A9590">Weekly target</span>
+                    <span style="font-size:10px;font-weight:600;color:#111">{{ st.targetPct }}%</span>
+                  </div>
+                  <div style="height:5px;background:#F5F3EE;border-radius:3px;overflow:hidden">
+                    <div style="{{ st.targetBarStyle }}"></div>
+                  </div>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+
+          <!-- Leaderboard -->
+          <div style="background:white;border:1px solid #E8E5DF;border-radius:12px;padding:22px">
+            <h3 style="font-size:14px;font-weight:700;color:#111;margin-bottom:18px">Performance Leaderboard — This Week</h3>
+            <div style="display:grid;grid-template-columns:32px 1.5fr 1fr 1fr 1fr 1fr;gap:0;padding:10px 16px;background:#F9F7F4;border-radius:8px 8px 0 0">
+              <span style="font-size:10px;font-weight:700;color:#9A9590">#</span>
+              <span style="font-size:10px;font-weight:700;color:#9A9590;letter-spacing:.5px">BARBER</span>
+              <span style="font-size:10px;font-weight:700;color:#9A9590;letter-spacing:.5px">CLIENTS</span>
+              <span style="font-size:10px;font-weight:700;color:#9A9590;letter-spacing:.5px">REVENUE</span>
+              <span style="font-size:10px;font-weight:700;color:#9A9590;letter-spacing:.5px">RATING</span>
+              <span style="font-size:10px;font-weight:700;color:#9A9590;letter-spacing:.5px">RETENTION</span>
+            </div>
+            <sc-for list="{{ leaderboard }}" as="lb" hint-placeholder-count="3">
+              <div style="display:grid;grid-template-columns:32px 1.5fr 1fr 1fr 1fr 1fr;gap:0;padding:14px 16px;border-bottom:1px solid #F5F3EE;align-items:center">
+                <span style="{{ lb.rankStyle }}">{{ lb.rank }}</span>
+                <div style="display:flex;align-items:center;gap:9px">
+                  <div style="width:28px;height:28px;border-radius:50%;background:#F5F3EE;display:flex;align-items:center;justify-content:center">
+                    <span style="font-size:12px;font-weight:700;color:#C9A84C">{{ lb.initial }}</span>
+                  </div>
+                  <span style="font-size:13px;font-weight:600;color:#111">{{ lb.name }}</span>
+                </div>
+                <span style="font-size:13px;font-weight:600;color:#111">{{ lb.clients }}</span>
+                <span style="font-size:13px;font-weight:600;color:#111;font-variant-numeric:tabular-nums">{{ lb.revenue }}</span>
+                <div style="display:flex;align-items:center;gap:3px"><span style="color:#C9A84C">★</span><span style="font-size:13px;font-weight:600;color:#111">{{ lb.rating }}</span></div>
+                <span style="font-size:13px;font-weight:600;color:#22C55E">{{ lb.retention }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ══ REVENUE ══ -->
+      <sc-if value="{{ isRevenue }}" hint-placeholder-val="{{ false }}">
+        <div>
+          <!-- Branch revenue comparison -->
+          <div style="background:white;border:1px solid #E8E5DF;border-radius:12px;padding:24px;margin-bottom:18px">
+            <h3 style="font-size:14px;font-weight:700;color:#111;margin-bottom:4px">All-Branch Revenue — July 2025</h3>
+            <p style="font-size:11px;color:#9A9590;margin-bottom:24px">Comparison across all 3 locations</p>
+            <div style="display:flex;flex-direction:column;gap:18px">
+              <sc-for list="{{ branchRevenue }}" as="br" hint-placeholder-count="3">
+                <div>
+                  <div style="display:flex;justify-content:space-between;margin-bottom:7px">
+                    <span style="font-size:13px;font-weight:600;color:#111">{{ br.name }}</span>
+                    <span style="font-size:13px;font-weight:700;color:#111;font-variant-numeric:tabular-nums">{{ br.revenue }}</span>
+                  </div>
+                  <div style="height:10px;background:#F5F3EE;border-radius:5px;overflow:hidden">
+                    <div style="{{ br.barStyle }}"></div>
+                  </div>
+                  <p style="font-size:11px;color:#9A9590;margin-top:5px">{{ br.clients }} clients · avg {{ br.avg }}/visit</p>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+
+          <!-- Monthly summary cards -->
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px">
+            <div style="background:white;border:1px solid #E8E5DF;border-radius:12px;padding:20px">
+              <p style="font-size:11px;color:#9A9590;font-weight:600;letter-spacing:.5px;margin-bottom:10px">TOTAL REVENUE</p>
+              <p style="font-size:26px;font-weight:700;color:#111;font-family:Georgia,serif;font-variant-numeric:tabular-nums">MK 2.4M</p>
+              <p style="font-size:11px;color:#22C55E;font-weight:600;margin-top:6px">↑ 18% vs last month</p>
+            </div>
+            <div style="background:white;border:1px solid #E8E5DF;border-radius:12px;padding:20px">
+              <p style="font-size:11px;color:#9A9590;font-weight:600;letter-spacing:.5px;margin-bottom:10px">TOTAL CLIENTS</p>
+              <p style="font-size:26px;font-weight:700;color:#111;font-family:Georgia,serif;font-variant-numeric:tabular-nums">241</p>
+              <p style="font-size:11px;color:#22C55E;font-weight:600;margin-top:6px">↑ 24 new this month</p>
+            </div>
+            <div style="background:white;border:1px solid #E8E5DF;border-radius:12px;padding:20px">
+              <p style="font-size:11px;color:#9A9590;font-weight:600;letter-spacing:.5px;margin-bottom:10px">AVG PER VISIT</p>
+              <p style="font-size:26px;font-weight:700;color:#111;font-family:Georgia,serif;font-variant-numeric:tabular-nums">MK 9,960</p>
+              <p style="font-size:11px;color:#22C55E;font-weight:600;margin-top:6px">↑ MK 640 vs last month</p>
+            </div>
+            <div style="background:white;border:1px solid #E8E5DF;border-radius:12px;padding:20px">
+              <p style="font-size:11px;color:#9A9590;font-weight:600;letter-spacing:.5px;margin-bottom:10px">NO-SHOW RATE</p>
+              <p style="font-size:26px;font-weight:700;color:#111;font-family:Georgia,serif;font-variant-numeric:tabular-nums">6.2%</p>
+              <p style="font-size:11px;color:#EF4444;font-weight:600;margin-top:6px">↑ 1.1% vs last month</p>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ══ INVENTORY ══ -->
+      <sc-if value="{{ isInventory }}" hint-placeholder-val="{{ false }}">
+        <div>
+          <!-- Low stock alerts -->
+          <div style="background:#FFF8ED;border:1px solid #F59E0B44;border-radius:12px;padding:16px 20px;margin-bottom:18px;display:flex;align-items:center;gap:12px">
+            <div style="width:32px;height:32px;border-radius:8px;background:#F59E0B22;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2L14 13H2L8 2Z" stroke="#F59E0B" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 7v3M8 11.5v.5" stroke="#F59E0B" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </div>
+            <p style="font-size:13px;color:#92400E;font-weight:500"><strong>3 items</strong> are running low and need restocking soon.</p>
+          </div>
+
+          <div style="background:white;border:1px solid #E8E5DF;border-radius:12px">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid #E8E5DF">
+              <h3 style="font-size:14px;font-weight:700;color:#111">Stock Items</h3>
+              <button onClick="{{ toggleAddItem }}" style="background:#C9A84C;border:none;color:#111;font-size:11px;font-weight:700;letter-spacing:1px;padding:7px 16px;border-radius:6px;cursor:pointer">+ ADD ITEM</button>
+            </div>
+            <div style="display:grid;grid-template-columns:2fr 1fr 120px 1fr 1fr 60px;padding:12px 20px;background:#F9F7F4;border-bottom:1px solid #E8E5DF">
+              <span style="font-size:10px;font-weight:700;color:#9A9590;letter-spacing:.8px">PRODUCT</span>
+              <span style="font-size:10px;font-weight:700;color:#9A9590;letter-spacing:.8px">CATEGORY</span>
+              <span style="font-size:10px;font-weight:700;color:#9A9590;letter-spacing:.8px">IN STOCK</span>
+              <span style="font-size:10px;font-weight:700;color:#9A9590;letter-spacing:.8px">SELL PRICE</span>
+              <span style="font-size:10px;font-weight:700;color:#9A9590;letter-spacing:.8px">STATUS</span>
+              <span style="font-size:10px;font-weight:700;color:#9A9590;letter-spacing:.8px"></span>
+            </div>
+            <sc-for list="{{ inventory }}" as="item" hint-placeholder-count="6">
+              <div style="display:grid;grid-template-columns:2fr 1fr 120px 1fr 1fr 60px;padding:12px 20px;border-bottom:1px solid #F5F3EE;align-items:center">
+                <span style="font-size:13px;font-weight:600;color:#111">{{ item.name }}</span>
+                <span style="font-size:12px;color:#9A9590">{{ item.category }}</span>
+                <div style="display:flex;align-items:center;gap:6px">
+                  <button onClick="{{ item.onDec }}" style="width:22px;height:22px;border-radius:4px;border:1px solid #E8E5DF;background:white;color:#6B6660;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1">−</button>
+                  <span style="font-size:13px;font-weight:700;color:{{ item.stockColor }};min-width:20px;text-align:center">{{ item.stock }}</span>
+                  <button onClick="{{ item.onInc }}" style="width:22px;height:22px;border-radius:4px;border:1px solid #E8E5DF;background:white;color:#6B6660;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1">+</button>
+                </div>
+                <span style="font-size:13px;color:#111;font-variant-numeric:tabular-nums">{{ item.price }}</span>
+                <span style="{{ item.statusStyle }}">{{ item.status }}</span>
+                <button onClick="{{ item.onDelete }}" style="background:none;border:none;color:#CBCAC8;font-size:16px;cursor:pointer;padding:4px;border-radius:4px;display:flex;align-items:center;justify-content:center" title="Remove">✕</button>
+              </div>
+            </sc-for>
+            <sc-if value="{{ showAddItem }}" hint-placeholder-val="{{ false }}">
+              <div style="border-top:2px dashed #E8E5DF;padding:18px 20px;background:#FAFAF8">
+                <p style="font-size:10px;font-weight:700;color:#9A9590;letter-spacing:1.5px;margin-bottom:14px">NEW ITEM</p>
+                <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:10px;align-items:flex-end">
+                  <div>
+                    <p style="font-size:10px;font-weight:600;color:#6B6660;margin-bottom:5px">PRODUCT NAME</p>
+                    <input value="{{ newName }}" onInput="{{ onNewName }}" placeholder="e.g. Hair Pomade" style="width:100%;border:1px solid #E8E5DF;border-radius:6px;padding:8px 10px;font-size:13px;color:#111;outline:none;background:white"></input>
+                  </div>
+                  <div>
+                    <p style="font-size:10px;font-weight:600;color:#6B6660;margin-bottom:5px">CATEGORY</p>
+                    <select value="{{ newCategory }}" onChange="{{ onNewCategory }}" style="width:100%;border:1px solid #E8E5DF;border-radius:6px;padding:8px 10px;font-size:13px;color:#111;background:white;cursor:pointer">
+                      <option>Hair</option>
+                      <option>Beard</option>
+                      <option>Skin</option>
+                      <option>Styling</option>
+                      <option>Tools</option>
+                    </select>
+                  </div>
+                  <div>
+                    <p style="font-size:10px;font-weight:600;color:#6B6660;margin-bottom:5px">IN STOCK</p>
+                    <input value="{{ newStock }}" onInput="{{ onNewStock }}" type="number" placeholder="0" style="width:100%;border:1px solid #E8E5DF;border-radius:6px;padding:8px 10px;font-size:13px;color:#111;outline:none;background:white"></input>
+                  </div>
+                  <div>
+                    <p style="font-size:10px;font-weight:600;color:#6B6660;margin-bottom:5px">PRICE (MK)</p>
+                    <input value="{{ newPrice }}" onInput="{{ onNewPrice }}" placeholder="e.g. 15000" style="width:100%;border:1px solid #E8E5DF;border-radius:6px;padding:8px 10px;font-size:13px;color:#111;outline:none;background:white"></input>
+                  </div>
+                  <div style="display:flex;gap:8px">
+                    <button onClick="{{ addItem }}" style="background:#111;border:none;color:#C9A84C;font-size:11px;font-weight:700;padding:9px 18px;border-radius:6px;cursor:pointer;white-space:nowrap">SAVE</button>
+                    <button onClick="{{ toggleAddItem }}" style="background:none;border:1px solid #E8E5DF;color:#9A9590;font-size:13px;padding:9px 12px;border-radius:6px;cursor:pointer">✕</button>
+                  </div>
+                </div>
+              </div>
+            </sc-if>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ══ LOYALTY ══ -->
+      <sc-if value="{{ isLoyalty }}" hint-placeholder-val="{{ false }}">
+        <div>
+          <!-- Summary cards -->
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:22px">
+            <div style="background:white;border:1px solid #E8E5DF;border-radius:12px;padding:20px">
+              <p style="font-size:10px;color:#9A9590;font-weight:600;letter-spacing:.5px;margin-bottom:10px">ACTIVE MEMBERS</p>
+              <p style="font-size:28px;font-weight:700;color:#111;font-family:Georgia,serif">184</p>
+              <p style="font-size:11px;color:#22C55E;font-weight:600;margin-top:6px">↑ 22 this month</p>
+            </div>
+            <div style="background:white;border:1px solid #E8E5DF;border-radius:12px;padding:20px">
+              <p style="font-size:10px;color:#9A9590;font-weight:600;letter-spacing:.5px;margin-bottom:10px">POINTS ISSUED</p>
+              <p style="font-size:28px;font-weight:700;color:#111;font-family:Georgia,serif;font-variant-numeric:tabular-nums">18,400</p>
+              <p style="font-size:11px;color:#22C55E;font-weight:600;margin-top:6px">↑ 2,100 this week</p>
+            </div>
+            <div style="background:white;border:1px solid #E8E5DF;border-radius:12px;padding:20px">
+              <p style="font-size:10px;color:#9A9590;font-weight:600;letter-spacing:.5px;margin-bottom:10px">REDEMPTIONS</p>
+              <p style="font-size:28px;font-weight:700;color:#111;font-family:Georgia,serif;font-variant-numeric:tabular-nums">31</p>
+              <p style="font-size:11px;color:#9A9590;font-weight:500;margin-top:6px">Free cuts redeemed</p>
+            </div>
+            <div style="background:white;border:1px solid #E8E5DF;border-radius:12px;padding:20px">
+              <p style="font-size:10px;color:#9A9590;font-weight:600;letter-spacing:.5px;margin-bottom:10px">NEAR MILESTONE</p>
+              <p style="font-size:28px;font-weight:700;color:#C9A84C;font-family:Georgia,serif;font-variant-numeric:tabular-nums">12</p>
+              <p style="font-size:11px;color:#9A9590;font-weight:500;margin-top:6px">Clients at 9/10 visits</p>
+            </div>
+          </div>
+
+          <!-- How it works -->
+          <div style="background:linear-gradient(135deg,#111 0%,#1A1A1A 100%);border-radius:12px;padding:24px;margin-bottom:22px;display:flex;align-items:center;gap:32px;flex-wrap:wrap">
+            <div>
+              <p style="font-size:10px;letter-spacing:2px;color:#C9A84C;margin-bottom:8px;font-weight:700">HOW POINTS WORK</p>
+              <p style="font-size:13px;color:#9A9590;line-height:1.7">Every visit = <span style="color:#F5F3EE;font-weight:600">10 points</span> · Every MK1,000 tip = <span style="color:#F5F3EE;font-weight:600">1 point</span><br/>10 visits = <span style="color:#C9A84C;font-weight:600">1 free haircut</span> redeemed at any branch</p>
+            </div>
+            <div style="display:flex;gap:8px;margin-left:auto">
+              <button style="background:#C9A84C;border:none;color:#111;font-size:11px;font-weight:700;letter-spacing:1px;padding:10px 20px;cursor:pointer;border-radius:6px">EXPORT MEMBERS</button>
+              <button style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#F5F3EE;font-size:11px;font-weight:600;letter-spacing:1px;padding:10px 20px;cursor:pointer;border-radius:6px">SEND REMINDER SMS</button>
+            </div>
+          </div>
+
+          <!-- Top loyalty clients table -->
+          <div style="background:white;border:1px solid #E8E5DF;border-radius:12px;overflow:hidden">
+            <div style="padding:18px 22px;border-bottom:1px solid #E8E5DF;display:flex;justify-content:space-between;align-items:center">
+              <h3 style="font-size:14px;font-weight:700;color:#111">Top Loyalty Members</h3>
+              <span style="font-size:11px;color:#9A9590">All branches</span>
+            </div>
+            <div style="display:grid;grid-template-columns:28px 1.5fr 1fr 1fr 1fr 1fr;padding:10px 22px;background:#F9F7F4;border-bottom:1px solid #E8E5DF">
+              <span style="font-size:10px;font-weight:700;color:#9A9590">#</span>
+              <span style="font-size:10px;font-weight:700;color:#9A9590;letter-spacing:.5px">CLIENT</span>
+              <span style="font-size:10px;font-weight:700;color:#9A9590;letter-spacing:.5px">BRANCH</span>
+              <span style="font-size:10px;font-weight:700;color:#9A9590;letter-spacing:.5px">VISITS</span>
+              <span style="font-size:10px;font-weight:700;color:#9A9590;letter-spacing:.5px">POINTS</span>
+              <span style="font-size:10px;font-weight:700;color:#9A9590;letter-spacing:.5px">STATUS</span>
+            </div>
+            <sc-for list="{{ loyaltyMembers }}" as="m" hint-placeholder-count="8">
+              <div style="display:grid;grid-template-columns:28px 1.5fr 1fr 1fr 1fr 1fr;padding:13px 22px;border-bottom:1px solid #F5F3EE;align-items:center">
+                <span style="font-size:12px;font-weight:700;color:#9A9590">{{ m.rank }}</span>
+                <div style="display:flex;align-items:center;gap:9px">
+                  <div style="width:28px;height:28px;border-radius:50%;background:#F5F3EE;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                    <span style="font-size:11px;font-weight:700;color:#C9A84C">{{ m.initial }}</span>
+                  </div>
+                  <div>
+                    <p style="font-size:13px;font-weight:600;color:#111">{{ m.name }}</p>
+                    <p style="font-size:10px;color:#9A9590">{{ m.phone }}</p>
+                  </div>
+                </div>
+                <span style="font-size:12px;color:#6B6660">{{ m.branch }}</span>
+                <span style="font-size:13px;font-weight:700;color:#111;font-variant-numeric:tabular-nums">{{ m.visits }}</span>
+                <span style="font-size:13px;font-weight:700;color:#C9A84C;font-variant-numeric:tabular-nums">{{ m.points }} pts</span>
+                <span style="{{ m.statusStyle }}">{{ m.statusLabel }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = {
+    view: 'overview', branch: 0,
+    showAddItem: false,
+    newName: '', newCategory: 'Hair', newStock: '', newPrice: '',
+    inventory: [
+      { name: 'Signature Matte Pomade', category: 'Hair', stock: '3', stockColor: '#EF4444', price: 'MK15,000', status: 'LOW STOCK', statusStyle: 'font-size:9px;font-weight:700;padding:3px 8px;border-radius:3px;background:#FFF5F5;color:#EF4444' },
+      { name: 'Sandalwood Beard Elixir', category: 'Beard', stock: '2', stockColor: '#EF4444', price: 'MK18,000', status: 'LOW STOCK', statusStyle: 'font-size:9px;font-weight:700;padding:3px 8px;border-radius:3px;background:#FFF5F5;color:#EF4444' },
+      { name: 'Black Mask Treatment', category: 'Skin', stock: '4', stockColor: '#F59E0B', price: 'MK12,000', status: 'LOW', statusStyle: 'font-size:9px;font-weight:700;padding:3px 8px;border-radius:3px;background:#FFF8ED;color:#F59E0B' },
+      { name: 'Styling Clay Wax', category: 'Styling', stock: '11', stockColor: '#22C55E', price: 'MK9,500', status: 'OK', statusStyle: 'font-size:9px;font-weight:700;padding:3px 8px;border-radius:3px;background:#F0FDF4;color:#15803D' },
+      { name: 'Pro-Series Cordless Clipper', category: 'Tools', stock: '7', stockColor: '#22C55E', price: 'MK85,000', status: 'OK', statusStyle: 'font-size:9px;font-weight:700;padding:3px 8px;border-radius:3px;background:#F0FDF4;color:#15803D' },
+      { name: 'Precision Beard Trimmer', category: 'Tools', stock: '5', stockColor: '#22C55E', price: 'MK45,000', status: 'OK', statusStyle: 'font-size:9px;font-weight:700;padding:3px 8px;border-radius:3px;background:#F0FDF4;color:#15803D' },
+    ],
+  };
+
+  branchData = [
+    { name: 'Mulanje' },
+    { name: 'Salima – Kamuzu Road' },
+    { name: 'Salima – Market' },
+  ];
+
+  componentDidMount() {
+    const saved = localStorage.getItem('ff_inv_owner');
+    if (saved) try { this.setState({ inventory: JSON.parse(saved) }); } catch(e) {}
+  }
+
+  componentDidUpdate(_, prev) {
+    if (prev.inventory !== this.state.inventory) {
+      localStorage.setItem('ff_inv_owner', JSON.stringify(this.state.inventory));
+    }
+  }
+
+  nav(view) { this.setState({ view }); }
+
+  navStyle(active) {
+    return {
+      display: 'flex', alignItems: 'center', gap: '9px', width: '100%', background: active ? 'rgba(201,168,76,.12)' : 'none',
+      border: 'none', borderRadius: '7px', padding: '9px 11px', cursor: 'pointer',
+      fontSize: '13px', fontWeight: active ? '600' : '400', color: active ? '#C9A84C' : '#9A9590',
+      fontFamily: 'Inter,sans-serif', textAlign: 'left', transition: 'all .15s',
+    };
+  }
+
+  badge(text, color, bg) {
+    return `background:${bg};color:${color};font-size:9px;font-weight:700;letter-spacing:.5px;padding:3px 8px;border-radius:3px;white-space:nowrap;display:inline-block`;
+  }
+
+  renderVals() {
+    const { view, branch } = this.state;
+    const activeBranch = this.branchData[branch];
+
+    const branchOptions = this.branchData.map((b, i) => ({
+      name: b.name,
+      onClick: () => this.setState({ branch: i }),
+      sidebarStyle: { display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 10px', borderRadius: '7px', cursor: 'pointer', marginBottom: '2px', background: branch === i ? 'rgba(201,168,76,.1)' : 'none' },
+      dotStyle: { width: '7px', height: '7px', borderRadius: '50%', background: branch === i ? '#C9A84C' : '#333', flexShrink: 0 },
+      textColor: branch === i ? '#C9A84C' : '#6B6660',
+    }));
+
+    const kpiData = [
+      { label: 'REVENUE TODAY', value: branch === 0 ? 'MK95,000' : branch === 1 ? 'MK112,000' : 'MK78,500', delta: '↑ 12%', deltaStyle: 'font-size:11px;color:#22C55E;font-weight:600', icon: '₲', iconBg: 'width:28px;height:28px;border-radius:6px;background:#F0FDF4;display:flex;align-items:center;justify-content:center;font-size:14px;color:#22C55E;font-weight:700' },
+      { label: 'BOOKINGS TODAY', value: branch === 0 ? '9' : branch === 1 ? '12' : '7', delta: '↑ 3', deltaStyle: 'font-size:11px;color:#22C55E;font-weight:600', icon: '📅', iconBg: 'width:28px;height:28px;border-radius:6px;background:#EFF6FF;display:flex;align-items:center;justify-content:center;font-size:13px' },
+      { label: 'WALK-INS', value: branch === 0 ? '4' : branch === 1 ? '6' : '3', delta: '↑ 1', deltaStyle: 'font-size:11px;color:#22C55E;font-weight:600', icon: '🚶', iconBg: 'width:28px;height:28px;border-radius:6px;background:#FFF7ED;display:flex;align-items:center;justify-content:center;font-size:13px' },
+      { label: 'NO-SHOWS', value: branch === 0 ? '1' : branch === 1 ? '0' : '2', delta: branch === 2 ? '↑ 2' : '—', deltaStyle: branch === 2 ? 'font-size:11px;color:#EF4444;font-weight:600' : 'font-size:11px;color:#9A9590;font-weight:600', icon: '⚠', iconBg: 'width:28px;height:28px;border-radius:6px;background:#FFF5F5;display:flex;align-items:center;justify-content:center;font-size:13px' },
+    ];
+
+    const days = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+    const vals = branch === 0 ? [45000, 72000, 58000, 95000, 110000, 88000, 34000] : branch === 1 ? [62000, 88000, 74000, 112000, 130000, 102000, 48000] : [38000, 55000, 44000, 78500, 92000, 70000, 22000];
+    const maxVal = Math.max(...vals);
+    const revenueChart = days.map((d, i) => ({
+      day: d,
+      barStyle: `width:100%;height:${Math.round((vals[i] / maxVal) * 100)}%;background:${i === 3 ? '#C9A84C' : '#E8E5DF'};border-radius:3px 3px 0 0;transition:all .3s`,
+    }));
+    const weekRevenue = 'MK ' + (vals.reduce((a, b) => a + b, 0) / 1000).toFixed(0) + 'K';
+
+    const hours = ['08:00', '09:00', '10:00', '11:00', '12:00', '14:00', '15:00', '16:00'];
+    const counts = [2, 4, 3, 5, 2, 4, 3, 1];
+    const maxCount = Math.max(...counts);
+    const heatmap = hours.map((h, i) => ({
+      hour: h, count: counts[i],
+      barStyle: `height:100%;width:${Math.round((counts[i] / maxCount) * 100)}%;background:${counts[i] >= 4 ? '#C9A84C' : counts[i] >= 3 ? '#E8C97A' : '#E8E5DF'};border-radius:3px;transition:all .3s`,
+    }));
+
+    const apptStatuses = ['CONFIRMED', 'COMPLETED', 'IN PROGRESS', 'CONFIRMED', 'NO-SHOW'];
+    const statusColors = { 'CONFIRMED': 'background:#EFF6FF;color:#1D4ED8', 'COMPLETED': 'background:#F0FDF4;color:#15803D', 'IN PROGRESS': 'background:#FFF7ED;color:#C2410C', 'NO-SHOW': 'background:#FFF5F5;color:#EF4444' };
+    const clients = ['Chisomo Banda', 'Takondwa Mwale', 'Kondwani Phiri', 'Bright Tembo', 'Mercy Kumwenda'];
+    const services = ['Haircut & Shave', 'Magic Powder Shave', 'Beard Trim', 'Facial Steaming', 'Haircut & Shave'];
+    const barbers = ['Chisomo Phiri', 'Kondwani Mwale', 'Takondwa Banda', 'Chisomo Phiri', 'Kondwani Mwale'];
+    const times = ['08:00', '09:00', '10:00', '11:00', '12:00'];
+    const prices = ['MK10,000', 'MK12,000', 'MK5,000', 'MK15,000', 'MK10,000'];
+    const phones = ['+265 991 234 567', '+265 888 123 456', '+265 999 876 543', '+265 887 654 321', '+265 992 111 222'];
+
+    const todayAppts = clients.slice(0, 5).map((c, i) => ({
+      client: c, service: services[i], barber: barbers[i], time: times[i], initial: c[0],
+      status: apptStatuses[i],
+      statusStyle: `font-size:9px;font-weight:700;letter-spacing:.5px;padding:3px 8px;border-radius:3px;${statusColors[apptStatuses[i]]}`,
+    }));
+
+    const allAppts = clients.map((c, i) => ({
+      client: c, service: services[i], barber: barbers[i], time: times[i],
+      phone: phones[i], price: prices[i], status: apptStatuses[i], initial: c[0],
+      statusStyle: `font-size:9px;font-weight:700;letter-spacing:.5px;padding:3px 8px;border-radius:3px;${statusColors[apptStatuses[i]]}`,
+    }));
+
+    const noShows = [
+      { name: 'Pilirani Nkosi', service: 'Haircut & Shave · 3× missed', strikes: '3', blocked: true, warn: false },
+      { name: 'James Chirwa', service: 'Beard Trim · 2× missed', strikes: '2', blocked: false, warn: true },
+      { name: 'Violet Nyirenda', service: 'Hair Designs · 1× missed', strikes: '1', blocked: false, warn: false },
+    ];
+
+    const staffCards = [
+      { name: 'Chisomo Phiri', initial: 'C', role: 'Senior Barber · Fades & Tapers', clientsToday: '6', revenueToday: 'MK60,000', rating: '4.9', noShows: '0', noShowColor: '#22C55E', targetPct: 82, activeLabel: 'ACTIVE', activeBadge: 'margin-left:auto;background:#F0FDF4;color:#15803D;font-size:9px;font-weight:700;padding:3px 8px;border-radius:3px', targetBarStyle: 'height:100%;width:82%;background:#C9A84C;border-radius:3px' },
+      { name: 'Kondwani Mwale', initial: 'K', role: 'Master Barber · Hair Designs', clientsToday: '5', revenueToday: 'MK52,000', rating: '5.0', noShows: '1', noShowColor: '#F59E0B', targetPct: 74, activeLabel: 'ACTIVE', activeBadge: 'margin-left:auto;background:#F0FDF4;color:#15803D;font-size:9px;font-weight:700;padding:3px 8px;border-radius:3px', targetBarStyle: 'height:100%;width:74%;background:#C9A84C;border-radius:3px' },
+      { name: 'Takondwa Banda', initial: 'T', role: 'Barber · Beard & Skin', clientsToday: '3', revenueToday: 'MK27,000', rating: '4.7', noShows: '0', noShowColor: '#22C55E', targetPct: 55, activeLabel: 'BREAK', activeBadge: 'margin-left:auto;background:#FFF7ED;color:#C2410C;font-size:9px;font-weight:700;padding:3px 8px;border-radius:3px', targetBarStyle: 'height:100%;width:55%;background:#E8C97A;border-radius:3px' },
+    ];
+
+    const leaderboard = [
+      { rank: '1', initial: 'C', name: 'Chisomo Phiri', clients: '42', revenue: 'MK420K', rating: '4.9', retention: '91%', rankStyle: 'font-size:14px;font-weight:700;color:#C9A84C' },
+      { rank: '2', initial: 'K', name: 'Kondwani Mwale', clients: '38', revenue: 'MK390K', rating: '5.0', retention: '88%', rankStyle: 'font-size:14px;font-weight:700;color:#9A9590' },
+      { rank: '3', initial: 'T', name: 'Takondwa Banda', clients: '29', revenue: 'MK261K', rating: '4.7', retention: '79%', rankStyle: 'font-size:14px;font-weight:700;color:#CD7F32' },
+    ];
+
+    const branchRevenue = [
+      { name: 'Salima – Kamuzu Road', revenue: 'MK 982,000', clients: '98', avg: 'MK10,020', barStyle: 'height:100%;width:100%;background:#C9A84C;border-radius:5px' },
+      { name: 'Mulanje', revenue: 'MK 876,000', clients: '88', avg: 'MK9,954', barStyle: 'height:100%;width:89%;background:#E8C97A;border-radius:5px' },
+      { name: 'Salima – Market', revenue: 'MK 542,000', clients: '55', avg: 'MK9,854', barStyle: 'height:100%;width:55%;background:#E8E5DF;border-radius:5px' },
+    ];
+
+    const rawInventory = this.state.inventory;
+    const { showAddItem, newName, newCategory, newStock, newPrice } = this.state;
+
+    const stockStyle = (n) => {
+      const ni = parseInt(n) || 0;
+      return ni <= 3 ? { color: '#EF4444', status: 'LOW STOCK', statusStyle: 'font-size:9px;font-weight:700;padding:3px 8px;border-radius:3px;background:#FFF5F5;color:#EF4444' }
+        : ni <= 5 ? { color: '#F59E0B', status: 'LOW', statusStyle: 'font-size:9px;font-weight:700;padding:3px 8px;border-radius:3px;background:#FFF8ED;color:#F59E0B' }
+        : { color: '#22C55E', status: 'OK', statusStyle: 'font-size:9px;font-weight:700;padding:3px 8px;border-radius:3px;background:#F0FDF4;color:#15803D' };
+    };
+
+    const inventory = rawInventory.map((item, i) => ({
+      ...item,
+      onDelete: () => this.setState({ inventory: rawInventory.filter((_, j) => j !== i) }),
+      onInc: () => {
+        const next = [...rawInventory];
+        const n = (parseInt(next[i].stock) || 0) + 1;
+        const s = stockStyle(n);
+        next[i] = { ...next[i], stock: String(n), stockColor: s.color, status: s.status, statusStyle: s.statusStyle };
+        this.setState({ inventory: next });
+      },
+      onDec: () => {
+        const next = [...rawInventory];
+        const n = Math.max(0, (parseInt(next[i].stock) || 0) - 1);
+        const s = stockStyle(n);
+        next[i] = { ...next[i], stock: String(n), stockColor: s.color, status: s.status, statusStyle: s.statusStyle };
+        this.setState({ inventory: next });
+      },
+    }));
+    const toggleAddItem = () => this.setState({ showAddItem: !this.state.showAddItem, newName: '', newCategory: 'Hair', newStock: '', newPrice: '' });
+    const onNewName = e => this.setState({ newName: e.target.value });
+    const onNewCategory = e => this.setState({ newCategory: e.target.value });
+    const onNewStock = e => this.setState({ newStock: e.target.value });
+    const onNewPrice = e => this.setState({ newPrice: e.target.value });
+    const addItem = () => {
+      const { newName, newCategory, newStock, newPrice, inventory } = this.state;
+      if (!newName.trim() || !newStock || !newPrice) return;
+      const n = parseInt(newStock) || 0;
+      const stockColor = n <= 3 ? '#EF4444' : n <= 5 ? '#F59E0B' : '#22C55E';
+      const status = n <= 3 ? 'LOW STOCK' : n <= 5 ? 'LOW' : 'OK';
+      const statusStyle = n <= 3
+        ? 'font-size:9px;font-weight:700;padding:3px 8px;border-radius:3px;background:#FFF5F5;color:#EF4444'
+        : n <= 5
+        ? 'font-size:9px;font-weight:700;padding:3px 8px;border-radius:3px;background:#FFF8ED;color:#F59E0B'
+        : 'font-size:9px;font-weight:700;padding:3px 8px;border-radius:3px;background:#F0FDF4;color:#15803D';
+      const raw = parseInt(String(newPrice).replace(/[^0-9]/g, '')) || 0;
+      const price = 'MK' + raw.toLocaleString();
+      this.setState({
+        inventory: [...inventory, { name: newName.trim(), category: newCategory, stock: String(n), stockColor, price, status, statusStyle }],
+        showAddItem: false, newName: '', newCategory: 'Hair', newStock: '', newPrice: '',
+      });
+    };
+
+    const pageTitles = { overview: 'Overview', appts: 'Appointments', staff: 'Staff', revenue: 'Revenue', inventory: 'Inventory' };
+
+    return {
+      pageTitle: ({ overview:'Overview', appts:'Appointments', staff:'Staff', revenue:'Revenue', inventory:'Inventory', loyalty:'Loyalty Programme' })[view] || 'Overview',
+      activeBranchName: activeBranch.name,
+      alertCount: '3',
+      branchOptions,
+      kpiCards: kpiData,
+      revenueChart, weekRevenue,
+      heatmap,
+      todayAppts, allAppts,
+      noShows,
+      staffCards, leaderboard,
+      branchRevenue,
+      inventory, showAddItem, newName, newCategory, newStock, newPrice,
+      toggleAddItem, onNewName, onNewCategory, onNewStock, onNewPrice, addItem,
+      loyaltyMembers: [
+        { rank:'1', initial:'C', name:'Chisomo Banda', phone:'+265 991 234 567', branch:'Salima – Kamuzu Rd', visits:'47', points:'470', statusLabel:'GOLD', statusStyle:'font-size:9px;font-weight:700;padding:3px 8px;border-radius:3px;background:#FFF7ED;color:#C9A84C' },
+        { rank:'2', initial:'T', name:'Takondwa Mwale', phone:'+265 888 123 456', branch:'Mulanje', visits:'38', points:'380', statusLabel:'GOLD', statusStyle:'font-size:9px;font-weight:700;padding:3px 8px;border-radius:3px;background:#FFF7ED;color:#C9A84C' },
+        { rank:'3', initial:'K', name:'Kondwani Phiri', phone:'+265 999 876 543', branch:'Salima – Market', visits:'29', points:'290', statusLabel:'SILVER', statusStyle:'font-size:9px;font-weight:700;padding:3px 8px;border-radius:3px;background:#F9F7F4;color:#6B6660' },
+        { rank:'4', initial:'B', name:'Bright Tembo', phone:'+265 887 654 321', branch:'Salima – Kamuzu Rd', visits:'24', points:'240', statusLabel:'SILVER', statusStyle:'font-size:9px;font-weight:700;padding:3px 8px;border-radius:3px;background:#F9F7F4;color:#6B6660' },
+        { rank:'5', initial:'M', name:'Mercy Kumwenda', phone:'+265 992 111 222', branch:'Mulanje', visits:'19', points:'190', statusLabel:'MEMBER', statusStyle:'font-size:9px;font-weight:700;padding:3px 8px;border-radius:3px;background:#EFF6FF;color:#1D4ED8' },
+        { rank:'6', initial:'P', name:'Pilirani Nkosi', phone:'+265 883 444 555', branch:'Salima – Market', visits:'15', points:'150', statusLabel:'MEMBER', statusStyle:'font-size:9px;font-weight:700;padding:3px 8px;border-radius:3px;background:#EFF6FF;color:#1D4ED8' },
+        { rank:'7', initial:'V', name:'Violet Nyirenda', phone:'+265 991 777 888', branch:'Mulanje', visits:'12', points:'120', statusLabel:'MEMBER', statusStyle:'font-size:9px;font-weight:700;padding:3px 8px;border-radius:3px;background:#EFF6FF;color:#1D4ED8' },
+        { rank:'8', initial:'J', name:'James Chirwa', phone:'+265 888 999 000', branch:'Salima – Kamuzu Rd', visits:'9', points:'90', statusLabel:'NEAR GOLD', statusStyle:'font-size:9px;font-weight:700;padding:3px 8px;border-radius:3px;background:#FFF5F5;color:#C9A84C' },
+      ],
+      isOverview: view === 'overview', isAppts: view === 'appts',
+      isStaff: view === 'staff', isRevenue: view === 'revenue', isInventory: view === 'inventory', isLoyalty: view === 'loyalty',
+      navOverviewStyle: this.navStyle(view === 'overview'),
+      navApptsStyle: this.navStyle(view === 'appts'),
+      navStaffStyle: this.navStyle(view === 'staff'),
+      navRevenueStyle: this.navStyle(view === 'revenue'),
+      navInventoryStyle: this.navStyle(view === 'inventory'),
+      navLoyaltyStyle: this.navStyle(view === 'loyalty'),
+      goOverview: () => this.nav('overview'),
+      goAppts: () => this.nav('appts'),
+      goStaff: () => this.nav('staff'),
+      goRevenue: () => this.nav('revenue'),
+      goInventory: () => this.nav('inventory'),
+      goLoyalty: () => this.nav('loyalty'),
+    };
+  }
+}
+</script>
+</body>
+</html>

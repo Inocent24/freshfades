@@ -1,0 +1,1653 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Cinzel:wght@700&display=swap" rel="stylesheet">
+  <style>
+    @keyframes glowPulse{0%,100%{filter:drop-shadow(0 0 10px rgba(201,168,76,.65)) drop-shadow(0 0 28px rgba(201,168,76,.28));}50%{filter:drop-shadow(0 0 22px rgba(201,168,76,.95)) drop-shadow(0 0 60px rgba(201,168,76,.48));}}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(26px);}to{opacity:1;transform:translateY(0);}}
+    @keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+    @keyframes ticker{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+    @keyframes pulse{0%,100%{opacity:.2}50%{opacity:1}}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    @keyframes spinnerOut{0%,75%{opacity:1}100%{opacity:0}}
+    @keyframes ctaGlow{0%,100%{box-shadow:0 0 0 rgba(201,168,76,0)}50%{box-shadow:0 0 26px rgba(201,168,76,.30)}}
+    button{cursor:pointer;transition:filter .18s ease,opacity .18s ease;}
+    button:hover{filter:brightness(1.15);}
+    button:active{filter:brightness(0.88);}
+    button:focus-visible{outline:2px solid rgba(201,168,76,.6);outline-offset:3px;}
+    input::placeholder{color:#6B6660;}
+    *{margin:0;padding:0;box-sizing:border-box;}
+    html,body{background:#1A1A1A;color:#F5F3EE;font-family:'Inter',sans-serif;overflow-x:hidden;}
+    ::-webkit-scrollbar{width:4px;background:#0D0D0D;}
+    ::-webkit-scrollbar-thumb{background:#2A2A2A;border-radius:4px;}
+    [data-nav-links]{display:flex;}
+    [data-hamburger]{display:none;}
+    @media(max-width:768px){[data-nav-links]{display:none;}[data-hamburger]{display:flex;}}
+  </style>
+</helmet>
+
+<!-- ═══ LOGO SVG DEFINITION (reused inline) ═══ -->
+<!-- Nav -->
+<nav style="position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(17,17,17,.96);backdrop-filter:blur(16px);border-bottom:1px solid rgba(201,168,76,.12);height:68px;display:flex;align-items:center;padding:0 32px;gap:20px">
+
+  <div style="display:flex;align-items:center;gap:11px;cursor:pointer;flex-shrink:0" onClick="{{ goHome }}">
+    <svg viewBox="0 0 56 68" style="width:33px;height:40px">
+      <defs><filter id="sh"><feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#00000055"/></filter></defs>
+      <path d="M28 3L53 12L53 40Q53 62 28 66Q3 62 3 40L3 12Z" fill="white" filter="url(#sh)"/>
+      <circle cx="15" cy="16" r="5.5" fill="none" stroke="#910006" stroke-width="2.2"/>
+      <circle cx="21" cy="25" r="4.5" fill="none" stroke="#910006" stroke-width="2.2"/>
+      <line x1="15" y1="21" x2="21" y2="22" stroke="#910006" stroke-width="1.8" stroke-linecap="round"/>
+      <line x1="24" y1="28" x2="40" y2="47" stroke="#910006" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="41" cy="16" r="5.5" fill="none" stroke="#29ABE2" stroke-width="2.2"/>
+      <circle cx="35" cy="25" r="4.5" fill="none" stroke="#29ABE2" stroke-width="2.2"/>
+      <line x1="41" y1="21" x2="35" y2="22" stroke="#29ABE2" stroke-width="1.8" stroke-linecap="round"/>
+      <line x1="32" y1="28" x2="16" y2="47" stroke="#29ABE2" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="28" cy="37" r="2.5" fill="#777" stroke="white" stroke-width=".5"/>
+      <text x="28" y="61" text-anchor="middle" font-family="Georgia,serif" font-size="7" font-style="italic" fill="#04002F">Fresh Fades</text>
+    </svg>
+    <span style="font-family:Cinzel,Georgia,serif;font-size:16px;font-weight:700;letter-spacing:1.5px;color:#F5F3EE">FRESHFADES</span>
+  </div>
+
+  <div data-nav-links style="align-items:center;gap:24px;flex:1;justify-content:center">
+    <button style="{{ navHomeStyle }}" onClick="{{ goHome }}">Experience</button>
+    <button style="{{ navServicesStyle }}" onClick="{{ goServices }}">Services</button>
+    <button style="{{ navGalleryStyle }}" onClick="{{ goGallery }}">Gallery</button>
+    <button style="{{ navLocationsStyle }}" onClick="{{ goLocations }}">Locations</button>
+    <button style="{{ navTryonStyle }}" onClick="{{ goTryon }}">Try-On</button>
+    <button style="{{ navShopStyle }}" onClick="{{ goShop }}">Shop</button>
+  </div>
+
+  <button data-hamburger style="margin-left:auto;background:none;border:none;cursor:pointer;flex-direction:column;gap:5px;padding:6px;align-items:center;justify-content:center" onClick="{{ toggleMenu }}">
+    <span style="display:block;width:22px;height:2px;background:#F5F3EE;border-radius:1px"></span>
+    <span style="display:block;width:22px;height:2px;background:#F5F3EE;border-radius:1px"></span>
+    <span style="display:block;width:22px;height:2px;background:#F5F3EE;border-radius:1px"></span>
+  </button>
+
+  <button style="background:#C9A84C;border:none;color:#111;font-family:Inter,sans-serif;font-size:12px;font-weight:700;letter-spacing:1.5px;padding:10px 22px;cursor:pointer;flex-shrink:0;border-radius:4px" onClick="{{ goBook }}">BOOK NOW</button>
+</nav>
+
+<!-- Mobile menu -->
+<sc-if value="{{ mobileMenu }}" hint-placeholder-val="{{ false }}">
+  <div style="position:fixed;top:68px;left:0;right:0;bottom:0;z-index:999;background:rgba(17,17,17,.98);display:flex;flex-direction:column;padding:32px;gap:20px;animation:fadeIn .2s ease">
+    <button style="background:none;border:none;color:#F5F3EE;font-size:18px;font-family:Georgia,serif;text-align:left;cursor:pointer;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.07)" onClick="{{ goHome }}">Experience</button>
+    <button style="background:none;border:none;color:#F5F3EE;font-size:18px;font-family:Georgia,serif;text-align:left;cursor:pointer;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.07)" onClick="{{ goServices }}">Services</button>
+    <button style="background:none;border:none;color:#F5F3EE;font-size:18px;font-family:Georgia,serif;text-align:left;cursor:pointer;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.07)" onClick="{{ goGallery }}">Gallery</button>
+    <button style="background:none;border:none;color:#F5F3EE;font-size:18px;font-family:Georgia,serif;text-align:left;cursor:pointer;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.07)" onClick="{{ goLocations }}">Locations</button>
+    <button style="background:none;border:none;color:#F5F3EE;font-size:18px;font-family:Georgia,serif;text-align:left;cursor:pointer;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.07)" onClick="{{ goTryon }}">Try-On</button>
+    <button style="background:none;border:none;color:#F5F3EE;font-size:18px;font-family:Georgia,serif;text-align:left;cursor:pointer;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.07)" onClick="{{ goShop }}">Shop</button>
+    <button style="margin-top:12px;background:#C9A84C;border:none;color:#111;font-weight:700;letter-spacing:1.5px;font-size:14px;padding:16px;cursor:pointer;border-radius:4px" onClick="{{ goBook }}">BOOK NOW</button>
+  </div>
+</sc-if>
+
+<div style="min-height:100vh;padding-top:68px">
+
+  <!-- ══════════════ HOME ══════════════ -->
+  <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+    <div style="animation:fadeIn .4s ease">
+
+      <!-- Hero -->
+      <section style="min-height:calc(100vh - 68px);background:#111111;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:60px 24px 110px;position:relative;overflow:hidden">
+
+        <!-- Slide 0: Warm amber lounge -->
+        <div style="{{ heroBg0 }}"></div>
+        <!-- Slide 1: Cool midnight blue -->
+        <div style="{{ heroBg1 }}"></div>
+        <!-- Slide 2: Deep leather brown -->
+        <div style="{{ heroBg2 }}"></div>
+        <!-- Slide 3: Gold smoke -->
+        <div style="{{ heroBg3 }}"></div>
+
+        <!-- Dark overlay — heavier on slide 0 (bright photo), lighter on gradient slides -->
+        <div style="{{ heroOverlay }}"></div>
+
+        <!-- Content layer above overlay -->
+        <div style="position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;width:100%">
+
+        <div style="margin-bottom:28px;animation:glowPulse 4s ease-in-out infinite">
+          <svg viewBox="0 0 240 240" style="width:186px;height:186px">
+            <circle cx="120" cy="120" r="113" fill="none" stroke="#C9A84C" stroke-width="1.5" opacity=".65"/>
+            <circle cx="120" cy="120" r="104" fill="none" stroke="#C9A84C" stroke-width=".7" opacity=".32"/>
+            <text x="120" y="140" text-anchor="middle" font-family="Georgia,serif" font-size="58" font-style="italic" fill="#C9A84C" opacity=".83">Fade</text>
+          </svg>
+        </div>
+
+        <p style="font-family:Inter,sans-serif;font-size:11px;letter-spacing:5px;color:#C9A84C;font-weight:600;margin-bottom:20px">FRESHFADES</p>
+        <h1 style="font-family:Georgia,serif;font-size:clamp(38px,6vw,74px);font-weight:700;color:#F5F3EE;line-height:1.07;max-width:820px;margin-bottom:22px;animation:fadeUp .8s ease .15s both">Premium Grooming,<br/>Perfectly Managed</h1>
+        <div style="width:100%;max-width:660px;height:1px;background:linear-gradient(90deg,transparent,rgba(201,168,76,.4),transparent);margin-bottom:22px"></div>
+        <p style="font-size:16px;color:#9A9590;max-width:450px;line-height:1.72;margin-bottom:42px">Book your appointment at any of our 3 locations. Experience the intersection of tradition and technology.</p>
+        <button style="background:#C9A84C;border:none;color:#111;font-family:Inter,sans-serif;font-size:12px;font-weight:700;letter-spacing:2.5px;padding:16px 54px;cursor:pointer;border-radius:4px;animation:ctaGlow 3.5s ease-in-out infinite" style-hover="transform:translateY(-2px)" onClick="{{ goBook }}">BOOK NOW</button>
+
+        </div><!-- /content layer -->
+
+        <!-- Slide dots -->
+        <div style="position:absolute;bottom:80px;display:flex;gap:8px;align-items:center">
+          <div style="{{ heroDot0 }}" onClick="{{ heroGoTo0 }}"></div>
+          <div style="{{ heroDot1 }}" onClick="{{ heroGoTo1 }}"></div>
+          <div style="{{ heroDot2 }}" onClick="{{ heroGoTo2 }}"></div>
+          <div style="{{ heroDot3 }}" onClick="{{ heroGoTo3 }}"></div>
+        </div>
+
+        <div style="position:absolute;bottom:24px;display:flex;gap:40px;align-items:center">
+          <div style="text-align:center"><div style="font-family:Georgia,serif;font-size:30px;color:#C9A84C;font-weight:700">3</div><div style="font-size:9px;letter-spacing:2.5px;color:#484848;margin-top:3px">BRANCHES</div></div>
+          <div style="width:1px;height:36px;background:rgba(255,255,255,.08)"></div>
+          <div style="text-align:center"><div style="font-family:Georgia,serif;font-size:30px;color:#C9A84C;font-weight:700">14+</div><div style="font-size:9px;letter-spacing:2.5px;color:#484848;margin-top:3px">SERVICES</div></div>
+          <div style="width:1px;height:36px;background:rgba(255,255,255,.08)"></div>
+          <div style="text-align:center"><div style="font-family:Georgia,serif;font-size:30px;color:#C9A84C;font-weight:700">AI</div><div style="font-size:9px;letter-spacing:2.5px;color:#484848;margin-top:3px">POWERED</div></div>
+        </div>
+      </section>
+
+      <!-- ── Social proof live ticker ── -->
+      <div style="background:#0D0D0D;border-bottom:1px solid rgba(255,255,255,.06);padding:11px 0;overflow:hidden">
+        <div style="display:flex;gap:0;animation:ticker 36s linear infinite;width:max-content">
+          <sc-for list="{{ tickerItems }}" as="t" hint-placeholder-count="8">
+            <div style="display:flex;align-items:center;gap:8px;padding:0 36px;border-right:1px solid rgba(255,255,255,.06);flex-shrink:0">
+              <div style="width:7px;height:7px;border-radius:50%;background:#C9A84C;flex-shrink:0"></div>
+              <span style="font-size:12px;color:#9A9590;white-space:nowrap"><span style="color:#F5F3EE;font-weight:500">{{ t.name }}</span> just got a <span style="color:#C9A84C">{{ t.style }}</span> at {{ t.branch }} · {{ t.ago }}</span>
+            </div>
+          </sc-for>
+          <sc-for list="{{ tickerItems }}" as="t" hint-placeholder-count="8">
+            <div style="display:flex;align-items:center;gap:8px;padding:0 36px;border-right:1px solid rgba(255,255,255,.06);flex-shrink:0">
+              <div style="width:7px;height:7px;border-radius:50%;background:#C9A84C;flex-shrink:0"></div>
+              <span style="font-size:12px;color:#9A9590;white-space:nowrap"><span style="color:#F5F3EE;font-weight:500">{{ t.name }}</span> just got a <span style="color:#C9A84C">{{ t.style }}</span> at {{ t.branch }} · {{ t.ago }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+
+      <!-- Featured services -->
+      <section style="background:#1A1A1A;padding:80px 48px">
+        <div style="max-width:1100px;margin:0 auto">
+          <p style="font-size:10px;letter-spacing:3.5px;color:#C9A84C;margin-bottom:12px;font-weight:600">IN-SHOP SERVICES</p>
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:48px;flex-wrap:wrap;gap:16px">
+            <h2 style="font-family:Georgia,serif;font-size:clamp(28px,4vw,44px);color:#F5F3EE;line-height:1.15">Precision Cuts.<br/>Premium Experience.</h2>
+            <button style="background:none;border:1px solid rgba(201,168,76,.5);color:#C9A84C;font-size:11px;letter-spacing:2px;padding:10px 22px;cursor:pointer;border-radius:4px" onClick="{{ goServices }}">VIEW FULL PRICE LIST</button>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1px;background:rgba(255,255,255,.055);border-radius:12px;overflow:hidden">
+            <div style="background:#1A1A1A;padding:32px 28px"><div style="width:32px;height:2px;background:#C9A84C;margin-bottom:20px;border-radius:1px"></div><h3 style="font-family:Georgia,serif;font-size:20px;color:#F5F3EE;margin-bottom:8px">Haircut &amp; Shave</h3><p style="font-size:13px;color:#6B6660;line-height:1.65;margin-bottom:20px">Our signature service. Sharp fade with a clean, close shave.</p><p style="font-size:22px;font-weight:600;color:#C9A84C;font-variant-numeric:tabular-nums">MK10,000</p></div>
+            <div style="background:#1A1A1A;padding:32px 28px"><div style="width:32px;height:2px;background:#C9A84C;margin-bottom:20px;border-radius:1px"></div><h3 style="font-family:Georgia,serif;font-size:20px;color:#F5F3EE;margin-bottom:8px">Magic Powder Shave</h3><p style="font-size:13px;color:#6B6660;line-height:1.65;margin-bottom:20px">Ultra-smooth finish with a premium powder formula.</p><p style="font-size:22px;font-weight:600;color:#C9A84C;font-variant-numeric:tabular-nums">MK12,000</p></div>
+            <div style="background:#1A1A1A;padding:32px 28px"><div style="width:32px;height:2px;background:#C9A84C;margin-bottom:20px;border-radius:1px"></div><h3 style="font-family:Georgia,serif;font-size:20px;color:#F5F3EE;margin-bottom:8px">Facial Steaming</h3><p style="font-size:13px;color:#6B6660;line-height:1.65;margin-bottom:20px">Open pores with a therapeutic steam treatment.</p><p style="font-size:22px;font-weight:600;color:#C9A84C;font-variant-numeric:tabular-nums">MK15,000</p></div>
+            <div style="background:#1A1A1A;padding:32px 28px"><div style="width:32px;height:2px;background:#C9A84C;margin-bottom:20px;border-radius:1px"></div><h3 style="font-family:Georgia,serif;font-size:20px;color:#F5F3EE;margin-bottom:8px">Hair Designs</h3><p style="font-size:13px;color:#6B6660;line-height:1.65;margin-bottom:20px">Custom artistic patterns by our master barbers.</p><p style="font-size:22px;font-weight:600;color:#C9A84C;font-variant-numeric:tabular-nums">From MK10,000</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Locations preview -->
+      <section style="background:#111111;padding:80px 48px">
+        <div style="max-width:1100px;margin:0 auto">
+          <p style="font-size:10px;letter-spacing:3.5px;color:#C9A84C;margin-bottom:12px;font-weight:600">OUR BRANCHES</p>
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:48px;flex-wrap:wrap;gap:16px">
+            <h2 style="font-family:Georgia,serif;font-size:clamp(28px,4vw,44px);color:#F5F3EE">Find Us</h2>
+            <button style="background:none;border:1px solid rgba(201,168,76,.5);color:#C9A84C;font-size:11px;letter-spacing:2px;padding:10px 22px;cursor:pointer;border-radius:4px" onClick="{{ goLocations }}">ALL LOCATIONS</button>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px">
+            <div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:12px;overflow:hidden"><div style="height:178px;background:url('./uploads/FB_IMG_1780762589981.jpg') center/cover no-repeat;position:relative"><div style="position:absolute;inset:0;background:rgba(0,0,0,.44)"></div><span style="position:absolute;top:12px;right:12px;background:#22C55E;color:#fff;font-size:9px;font-weight:700;letter-spacing:1px;padding:4px 9px;border-radius:3px">OPEN NOW</span><span style="position:absolute;bottom:14px;left:16px;font-family:Georgia,serif;font-size:17px;font-weight:700;color:#F5F3EE">Mulanje</span></div><div style="padding:22px 24px 24px"><p style="font-size:13px;color:#9A9590;line-height:1.6;margin-bottom:16px">1st Floor, GG Plaza<br/>Chitakale Trading Centre</p><button style="width:100%;background:none;border:1px solid rgba(201,168,76,.4);color:#C9A84C;font-size:11px;font-weight:600;letter-spacing:1.5px;padding:10px;cursor:pointer;border-radius:4px" onClick="{{ goBook }}">BOOK AT THIS LOCATION</button></div></div>
+            <div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:12px;overflow:hidden"><div style="height:178px;background:url('./uploads/FB_IMG_1780762572060.jpg') center/cover no-repeat;position:relative"><div style="position:absolute;inset:0;background:rgba(0,0,0,.44)"></div><span style="position:absolute;top:12px;right:12px;background:#22C55E;color:#fff;font-size:9px;font-weight:700;letter-spacing:1px;padding:4px 9px;border-radius:3px">OPEN NOW</span><span style="position:absolute;bottom:14px;left:16px;font-family:Georgia,serif;font-size:17px;font-weight:700;color:#F5F3EE">Salima – Kamuzu Road</span></div><div style="padding:22px 24px 24px"><p style="font-size:13px;color:#9A9590;line-height:1.6;margin-bottom:16px">Vazeneh Mall, Kamuzu Road<br/>Opp. Rivermark Lodge</p><button style="width:100%;background:none;border:1px solid rgba(201,168,76,.4);color:#C9A84C;font-size:11px;font-weight:600;letter-spacing:1.5px;padding:10px;cursor:pointer;border-radius:4px" onClick="{{ goBook }}">BOOK AT THIS LOCATION</button></div></div>
+            <div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:12px;overflow:hidden"><div style="height:178px;background:url('./uploads/facebook_1780762386848_7469058802208782969.jpg') center/cover no-repeat;position:relative"><div style="position:absolute;inset:0;background:rgba(0,0,0,.44)"></div><span style="position:absolute;top:12px;right:12px;background:#22C55E;color:#fff;font-size:9px;font-weight:700;letter-spacing:1px;padding:4px 9px;border-radius:3px">OPEN NOW</span><span style="position:absolute;bottom:14px;left:16px;font-family:Georgia,serif;font-size:17px;font-weight:700;color:#F5F3EE">Salima – Market</span></div><div style="padding:22px 24px 24px"><p style="font-size:13px;color:#9A9590;line-height:1.6;margin-bottom:16px">Shop No. 2, Kariakoo Shopping Centre<br/>Behind Salima Bus Depot</p><button style="width:100%;background:none;border:1px solid rgba(201,168,76,.4);color:#C9A84C;font-size:11px;font-weight:600;letter-spacing:1.5px;padding:10px;cursor:pointer;border-radius:4px" onClick="{{ goBook }}">BOOK AT THIS LOCATION</button></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── Live walk-in queue strip ── -->
+      <div style="background:#0A0A0A;border-top:1px solid rgba(255,255,255,.06);padding:18px 48px">
+        <div style="max-width:1100px;margin:0 auto;display:flex;align-items:center;flex-wrap:wrap;gap:16px">
+          <p style="font-size:9px;letter-spacing:3px;color:#484848;font-weight:700;flex-shrink:0;margin-right:8px">LIVE QUEUE</p>
+          <div style="display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:20px;padding:8px 16px">
+            <div style="width:7px;height:7px;border-radius:50%;background:#22C55E;flex-shrink:0"></div>
+            <span style="font-size:12px;color:#F5F3EE;font-weight:500">Mulanje</span>
+            <span style="font-size:12px;color:#9A9590">·</span>
+            <span style="font-size:12px;color:#C9A84C;font-weight:600">2 ahead</span>
+            <span style="font-size:11px;color:#6B6660">~20 min wait</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:20px;padding:8px 16px">
+            <div style="width:7px;height:7px;border-radius:50%;background:#F59E0B;flex-shrink:0"></div>
+            <span style="font-size:12px;color:#F5F3EE;font-weight:500">Salima – Kamuzu Road</span>
+            <span style="font-size:12px;color:#9A9590">·</span>
+            <span style="font-size:12px;color:#C9A84C;font-weight:600">5 ahead</span>
+            <span style="font-size:11px;color:#6B6660">~45 min wait</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:20px;padding:8px 16px">
+            <div style="width:7px;height:7px;border-radius:50%;background:#22C55E;flex-shrink:0"></div>
+            <span style="font-size:12px;color:#F5F3EE;font-weight:500">Salima – Market</span>
+            <span style="font-size:12px;color:#9A9590">·</span>
+            <span style="font-size:12px;color:#C9A84C;font-weight:600">1 ahead</span>
+            <span style="font-size:11px;color:#6B6660">~10 min wait</span>
+          </div>
+          <span style="font-size:10px;color:#333;margin-left:auto">Updates every 5 min</span>
+        </div>
+      </div>
+
+      <!-- ── Barber-on-the-Go section ── -->
+      <section style="background:#111111;overflow:hidden">
+        <div style="display:grid;grid-template-columns:1fr 420px;min-height:680px;max-width:1600px;margin:0 auto">
+
+          <!-- Left: content -->
+          <div style="padding:72px 64px;display:flex;flex-direction:column;justify-content:center;position:relative">
+            <!-- Gold top rule -->
+            <div style="width:48px;height:3px;background:#C9A84C;border-radius:4px;margin-bottom:28px"></div>
+
+            <p style="font-size:10px;letter-spacing:4px;color:#C9A84C;font-weight:700;margin-bottom:16px">INTRODUCING</p>
+            <h2 style="font-family:Georgia,serif;font-size:clamp(36px,5vw,64px);color:#F5F3EE;line-height:1.0;font-weight:700;margin-bottom:6px">Fresh Fades</h2>
+            <h2 style="font-family:Georgia,serif;font-size:clamp(36px,5vw,64px);color:#C9A84C;line-height:1.0;font-weight:700;margin-bottom:36px">Barber-on-the-Go</h2>
+
+            <!-- Coverage pill -->
+            <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:36px">
+              <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:30px;padding:12px 24px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center">
+                <span style="font-size:10px;font-weight:600;color:#9A9590;letter-spacing:1px">AVAILABLE AT</span>
+                <span style="font-size:15px;font-weight:700;color:#F5F3EE;margin-top:2px">All 3 Branches</span>
+              </div>
+            </div>
+
+            <!-- Feature points -->
+            <div style="display:flex;flex-direction:column;gap:14px;margin-bottom:36px">
+              <div style="display:flex;align-items:center;gap:14px">
+                <div style="width:38px;height:38px;border-radius:8px;background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.2);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9A84C" stroke-width="1.8" stroke-linecap="round"><rect x="1" y="11" width="22" height="10" rx="2"/><path d="M6 11V7a6 6 0 0 1 12 0v4"/><circle cx="12" cy="16" r="1.5" fill="#C9A84C"/></svg>
+                </div>
+                <p style="font-size:15px;color:#9A9590;line-height:1.5">We come to your <span style="color:#F5F3EE;font-weight:600">event, place of business or residence</span></p>
+              </div>
+              <div style="display:flex;align-items:center;gap:14px">
+                <div style="width:38px;height:38px;border-radius:8px;background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.2);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9A84C" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="10" r="4"/><path d="M12 2C8.686 2 6 4.686 6 8c0 5.25 6 13 6 13s6-7.75 6-13c0-3.314-2.686-6-6-6z"/></svg>
+                </div>
+                <p style="font-size:15px;color:#9A9590;line-height:1.5">Vazeneh Mall, <span style="color:#F5F3EE;font-weight:600">Kamuzu Road, Salima</span></p>
+              </div>
+              <div style="display:flex;align-items:center;gap:14px">
+                <div style="width:38px;height:38px;border-radius:8px;background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.2);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9A84C" stroke-width="1.8" stroke-linecap="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.15 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.06 1.24h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.09 9.17a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21 16z"/></svg>
+                </div>
+                <div>
+                  <p style="font-size:11px;font-style:italic;color:#6B6660;margin-bottom:6px">For Appointments</p>
+                  <div style="display:flex;flex-direction:column;gap:6px">
+                    <div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:10px;letter-spacing:1px;color:#C9A84C;font-weight:600">MULANJE</span><span style="font-size:16px;font-weight:700;color:#F5F3EE;font-variant-numeric:tabular-nums">+265 880 193 695</span></div>
+                    <div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:10px;letter-spacing:1px;color:#C9A84C;font-weight:600">SALIMA – KAMUZU</span><span style="font-size:16px;font-weight:700;color:#F5F3EE;font-variant-numeric:tabular-nums">+265 996 335 411</span></div>
+                    <div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:10px;letter-spacing:1px;color:#C9A84C;font-weight:600">SALIMA – MARKET</span><span style="font-size:16px;font-weight:700;color:#F5F3EE;font-variant-numeric:tabular-nums">+265 996 335 411</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Social + CTA row -->
+            <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+              <button style="background:#C9A84C;border:none;color:#111;font-size:12px;font-weight:700;letter-spacing:2px;padding:14px 36px;cursor:pointer;border-radius:4px" onClick="{{ goBook }}">BOOK MOBILE SERVICE</button>
+              <div style="display:flex;gap:12px;align-items:center">
+                <div style="display:flex;align-items:center;gap:6px">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="#C9A84C"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+                  <span style="font-size:12px;color:#9A9590">Fresh Fades Mw</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C9A84C" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="#C9A84C"/></svg>
+                  <span style="font-size:12px;color:#9A9590">@freshfadesmw</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- T&C note -->
+            <p style="font-size:10px;color:#333;margin-top:22px;letter-spacing:.5px">Terms and Conditions Apply</p>
+          </div>
+
+          <!-- Right: barber photo -->
+          <div style="position:relative;overflow:hidden">
+            <div style="position:absolute;inset:0;background:url('./uploads/PHOTO-2026-07-01-14-43-56.jpg') center top/cover no-repeat"></div>
+            <!-- Cover price circle baked into photo -->
+            <div style="position:absolute;top:44%;right:0;width:62%;height:32%;background:radial-gradient(ellipse at 70% 40%,#332A18 30%,#2C2416 60%,transparent 100%)"></div>
+            <!-- Left fade to match dark bg -->
+            <div style="position:absolute;inset:0;background:linear-gradient(to right,#111111 0%,rgba(17,17,17,.4) 35%,transparent 60%)"></div>
+            <!-- Bottom fade -->
+            <div style="position:absolute;bottom:0;left:0;right:0;height:100px;background:linear-gradient(to top,#111111 0%,transparent 100%)"></div>
+            <!-- "Fresh cutz just a call away" floating label -->
+            <div style="position:absolute;bottom:32px;right:24px;background:rgba(0,0,0,.7);backdrop-filter:blur(12px);border:1px solid rgba(201,168,76,.3);border-radius:8px;padding:12px 18px;max-width:200px">
+              <p style="font-family:Georgia,serif;font-size:14px;font-style:italic;color:#C9A84C;line-height:1.4">Fresh cutz just a call away</p>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ═══ AI VIRTUAL TRY-ON (embedded) ═══ -->
+      <section data-tryon-anchor data-screen-label="AI Try-On" style="background:#0D0D0D;padding:96px clamp(20px,5vw,48px) 104px;position:relative;overflow:hidden">
+        <div style="position:absolute;top:-140px;right:-100px;width:460px;height:460px;background:radial-gradient(circle,rgba(201,168,76,.08) 0%,transparent 68%);pointer-events:none"></div>
+        <div style="position:absolute;bottom:-160px;left:-120px;width:520px;height:520px;background:radial-gradient(circle,rgba(201,168,76,.05) 0%,transparent 68%);pointer-events:none"></div>
+
+        <div style="max-width:1100px;margin:0 auto;position:relative">
+          <!-- Section header -->
+          <div style="text-align:center;margin-bottom:56px">
+            <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(201,168,76,.08);border:1px solid rgba(201,168,76,.25);border-radius:20px;padding:7px 16px;margin-bottom:22px">
+              <span style="width:6px;height:6px;border-radius:50%;background:#C9A84C;animation:pulse 2s ease infinite"></span>
+              <span style="font-size:10px;letter-spacing:3px;color:#C9A84C;font-weight:700">GROOMIQ AI · VIRTUAL TRY-ON</span>
+            </div>
+            <h2 style="font-family:Georgia,serif;font-size:clamp(30px,4.5vw,52px);color:#F5F3EE;line-height:1.12;margin-bottom:16px">See It On You,<br/>Before The First Snip</h2>
+            <p style="font-size:15px;color:#9A9590;max-width:470px;margin:0 auto;line-height:1.75">Upload one clear front-facing photo. Our AI keeps your face exactly as it is — and previews all five signature styles.</p>
+          </div>
+
+          <!-- UPLOAD PHASE -->
+          <div style="{{ tryWrapUpload }}">
+            <div style="display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start;max-width:1060px;margin:0 auto">
+              <!-- Photo column -->
+              <div style="flex:1 1 280px;min-width:280px;max-width:400px">
+                <p style="font-size:9px;font-weight:700;letter-spacing:2.5px;color:#C9A84C;margin-bottom:12px">STEP 1 — UPLOAD YOUR PHOTO</p>
+                <!-- Has photo -->
+                <div style="{{ tryWrapHasPhoto }}">
+                  <div style="position:relative;aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:#111;border:1px solid rgba(255,255,255,.08)">
+                    <div style="{{ tryPhotoThumb }}"></div>
+                    <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.4) 0%,transparent 40%)"></div>
+                    <div style="position:absolute;top:14px;left:14px;width:20px;height:20px;border-top:2px solid #C9A84C;border-left:2px solid #C9A84C"></div>
+                    <div style="position:absolute;top:14px;right:14px;width:20px;height:20px;border-top:2px solid #C9A84C;border-right:2px solid #C9A84C"></div>
+                    <div style="position:absolute;bottom:14px;left:14px;width:20px;height:20px;border-bottom:2px solid #C9A84C;border-left:2px solid #C9A84C"></div>
+                    <div style="position:absolute;bottom:14px;right:14px;width:20px;height:20px;border-bottom:2px solid #C9A84C;border-right:2px solid #C9A84C"></div>
+                    <button onClick="{{ tryClearPhoto }}" style="position:absolute;top:10px;right:44px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.72);border:1px solid rgba(255,255,255,.18);color:#F5F3EE;font-size:15px;display:flex;align-items:center;justify-content:center">×</button>
+                  </div>
+                  <div style="margin-top:12px;display:flex;align-items:center;gap:8px">
+                    <span style="width:17px;height:17px;border-radius:50%;background:rgba(201,168,76,.15);border:1px solid rgba(201,168,76,.5);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                      <svg width="9" height="9" viewBox="0 0 12 12" fill="none"><path d="M2 6.5L4.8 9L10 3.5" stroke="#C9A84C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </span>
+                    <span style="font-size:11px;color:#C9A84C;letter-spacing:.5px">Photo ready — AI can read your features</span>
+                  </div>
+                  <button onClick="{{ tryGenerate }}" style="margin-top:12px;width:100%;background:#C9A84C;border:none;color:#111;font-size:11px;font-weight:700;letter-spacing:2px;padding:15px;border-radius:4px;animation:ctaGlow 3s ease-in-out infinite">GENERATE 5 PREVIEWS →</button>
+                  <div style="{{ tryWrapError }}">
+                    <p style="margin-top:9px;font-size:11px;color:#EF4444;text-align:center">{{ tryError }}</p>
+                  </div>
+                </div>
+                <!-- Drop zone -->
+                <div style="{{ tryWrapDrop }}">
+                  <label style="{{ tryDropStyle }}" onDrop="{{ tryOnDrop }}" onDragOver="{{ tryOnDragOver }}" onDragLeave="{{ tryOnDragLeave }}">
+                    <div style="width:54px;height:54px;border-radius:50%;background:rgba(201,168,76,.07);border:1px solid rgba(201,168,76,.18);display:flex;align-items:center;justify-content:center;pointer-events:none">
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </div>
+                    <div style="text-align:center;padding:0 20px;pointer-events:none">
+                      <p style="font-family:Georgia,serif;font-size:17px;color:#F5F3EE;margin-bottom:6px">{{ tryDropLabel }}</p>
+                      <p style="font-size:12px;color:#8F8A82">or click to browse</p>
+                    </div>
+                    <p style="font-size:9px;color:#5C5852;letter-spacing:1.5px;pointer-events:none">FRONT-FACING · JPG, PNG OR WEBP · MAX 10MB</p>
+                    <input type="file" accept="image/jpeg,image/png,image/webp" ref="{{ tryFileRef }}" onChange="{{ tryOnFileInput }}" style="position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%" />
+                  </label>
+                </div>
+              </div>
+              <!-- Samples column -->
+              <div style="flex:1.8 1 400px;min-width:300px">
+                <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px">
+                  <p style="font-size:9px;font-weight:700;letter-spacing:2.5px;color:#C9A84C">STEP 2 — AI HAIRSTYLE SAMPLES</p>
+                  <p style="font-size:10px;color:#6B6660">AI-generated samples — for visualization only</p>
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px">
+                  <sc-for list="{{ tryStyleRows }}" as="sty" hint-placeholder-count="0">
+                    <div style="position:relative;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.09);background:#141414;box-shadow:0 6px 24px rgba(0,0,0,.35);transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease" style-hover="transform:translateY(-5px);box-shadow:0 18px 44px rgba(0,0,0,.55), 0 0 24px rgba(201,168,76,.16);border-color:rgba(201,168,76,.45)">
+                      <div style="{{ sty.thumbStyle }}"></div>
+                      <div style="position:absolute;left:7px;right:7px;bottom:7px;background:rgba(10,10,10,.55);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:8px 10px;display:flex;align-items:center;gap:9px">
+                        <span style="width:21px;height:21px;border-radius:50%;background:rgba(0,0,0,.5);border:1px solid #D4AF37;color:#FFFFFF;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">{{ sty.num }}</span>
+                        <div style="min-width:0">
+                          <p style="font-size:12px;font-weight:600;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ sty.name }}</p>
+                          <p style="font-size:9.5px;color:rgba(255,255,255,.58);margin-top:1px;line-height:1.45">{{ sty.tagline }}</p>
+                        </div>
+                      </div>
+                      <div onClick="{{ tryPickStyle }}" style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.25),rgba(0,0,0,.55));display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .25s ease;cursor:pointer" style-hover="opacity:1">
+                        <span style="background:rgba(13,13,13,.78);backdrop-filter:blur(6px);border:1px solid rgba(201,168,76,.55);color:#C9A84C;font-size:10px;font-weight:700;letter-spacing:1.8px;padding:10px 16px;border-radius:20px;transform:translateY(-14px)">TRY THIS STYLE →</span>
+                      </div>
+                    </div>
+                  </sc-for>
+                </div>
+                <p style="font-size:10px;color:#484848;margin-top:14px;line-height:1.65">Fictional AI models shown for style reference. Your skin tone, face shape and facial hair stay exactly as they are — only the hairstyle changes.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- LOADING PHASE -->
+          <div style="{{ tryWrapLoading }}">
+            <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 24px;gap:28px;text-align:center;min-height:420px">
+              <div style="position:relative;display:inline-flex">
+                <div style="{{ tryAvatar }}"></div>
+                <div style="position:absolute;inset:-7px;border-radius:50%;border:2px solid rgba(201,168,76,.1);border-top-color:#C9A84C;animation:spin 1.1s linear infinite"></div>
+              </div>
+              <div>
+                <p style="font-size:15px;font-weight:500;color:#F5F3EE;margin-bottom:8px">{{ tryStep }}</p>
+                <p style="font-size:11px;color:#484848;line-height:1.7">Powered by GroomIQ AI · Usually takes 5–10 seconds</p>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center">
+                <div style="width:7px;height:7px;border-radius:50%;background:#C9A84C;animation:pulse 1.4s ease 0s infinite"></div>
+                <div style="width:7px;height:7px;border-radius:50%;background:#C9A84C;animation:pulse 1.4s ease .2s infinite"></div>
+                <div style="width:7px;height:7px;border-radius:50%;background:#C9A84C;animation:pulse 1.4s ease .4s infinite"></div>
+                <div style="width:7px;height:7px;border-radius:50%;background:#C9A84C;animation:pulse 1.4s ease .6s infinite"></div>
+                <div style="width:7px;height:7px;border-radius:50%;background:#C9A84C;animation:pulse 1.4s ease .8s infinite"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RESULTS PHASE -->
+          <div style="{{ tryWrapResults }}">
+            <div style="display:flex;align-items:center;gap:14px;margin-bottom:28px;flex-wrap:wrap;justify-content:center">
+              <div style="{{ tryAvatarSm }}"></div>
+              <p style="font-size:13px;color:#9A9590">Tap a style to select it, then continue to booking</p>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px">
+              <sc-for list="{{ tryPreviewList }}" as="tp" hint-placeholder-count="0">
+                <div style="{{ tp.cardStyle }}" style-hover="transform:translateY(-4px);box-shadow:0 16px 40px rgba(0,0,0,.5), 0 0 22px rgba(201,168,76,.18)" onClick="{{ tp.onSelect }}">
+                  <div style="position:relative;aspect-ratio:3/4;background:#0A0A0A;overflow:hidden">
+                    <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;animation:spinnerOut 16s ease forwards;pointer-events:none">
+                      <div style="width:20px;height:20px;border:2px solid rgba(201,168,76,.12);border-top-color:#C9A84C;border-radius:50%;animation:spin 1s linear infinite"></div>
+                      <span style="font-size:8px;color:#484848;letter-spacing:2px">GENERATING</span>
+                    </div>
+                    <div style="{{ tp.genStyle }}"></div>
+                    <div style="position:absolute;bottom:8px;left:8px;width:32px;height:32px;border-radius:4px;overflow:hidden;border:1.5px solid rgba(255,255,255,.3);box-shadow:0 2px 10px rgba(0,0,0,.7)">
+                      <div style="{{ tp.refStyle }}"></div>
+                    </div>
+                    <div style="position:absolute;top:8px;right:8px;height:20px;min-width:20px;border-radius:10px;background:rgba(0,0,0,.62);border:1px solid rgba(201,168,76,.25);display:flex;align-items:center;justify-content:center;padding:0 6px">
+                      <span style="font-size:9px;font-weight:700;color:#C9A84C">{{ tp.num }}</span>
+                    </div>
+                    <div style="{{ tp.checkStyle }}">
+                      <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M2 6.5L4.8 9L10 3.5" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </div>
+                  </div>
+                  <div style="padding:13px 14px 15px">
+                    <p style="font-size:13px;font-weight:600;color:#F5F3EE;margin-bottom:3px">{{ tp.name }}</p>
+                    <p style="font-size:11px;color:#6B6660">{{ tp.tagline }}</p>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+            <div style="margin-top:36px;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap">
+              <button style="{{ tryBookBtn }}" onClick="{{ tryContinue }}">{{ tryBookLabel }}</button>
+              <button onClick="{{ tryReset }}" style="background:none;border:1px solid rgba(255,255,255,.12);color:#9A9590;font-size:10px;letter-spacing:1.5px;padding:15px 22px;border-radius:4px">↺ NEW PHOTO</button>
+            </div>
+            <p style="text-align:center;font-size:10px;color:#5C5852;margin-top:22px;line-height:1.7">AI previews are approximate — actual results depend on your hair type and texture.</p>
+          </div>
+
+          <!-- Trust bar -->
+          <div style="margin-top:56px;background:rgba(255,255,255,.025);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:18px 28px;display:flex;align-items:center;justify-content:center;gap:14px 40px;flex-wrap:wrap;box-shadow:0 10px 34px rgba(0,0,0,.3)">
+            <div style="display:flex;align-items:center;gap:10px">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 3l2.1 5.4L20 9l-4.3 3.9L17 19l-5-3.2L7 19l1.3-6.1L4 9l5.9-.6L12 3z" stroke="#C9A84C" stroke-width="1.5" stroke-linejoin="round"/></svg>
+              <span style="font-size:11px;color:#9A9590;letter-spacing:.3px">AI-generated previews for visualization only</span>
+            </div>
+            <div style="width:1px;height:16px;background:rgba(255,255,255,.1);flex-shrink:0"></div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v5c0 4.4-3 8.4-7 9.5C8 19.4 5 15.4 5 11V6l7-3z" stroke="#C9A84C" stroke-width="1.5" stroke-linejoin="round"/></svg>
+              <span style="font-size:11px;color:#9A9590;letter-spacing:.3px">Trusted by modern barbers &amp; grooming studios</span>
+            </div>
+            <div style="width:1px;height:16px;background:rgba(255,255,255,.1);flex-shrink:0"></div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" stroke="#C9A84C" stroke-width="1.5" stroke-linejoin="round"/></svg>
+              <span style="font-size:11px;color:#9A9590;letter-spacing:.3px">Instant style simulation before your haircut</span>
+            </div>
+          </div>
+
+        </div>
+      </section>
+    </div>
+  </sc-if>
+
+  <!-- ══════════════ SERVICES ══════════════ -->
+  <sc-if value="{{ isServices }}" hint-placeholder-val="{{ false }}">
+    <div style="animation:fadeIn .4s ease">
+      <section style="background:#111111;padding:72px 48px 56px">
+        <div style="max-width:900px;margin:0 auto">
+          <p style="font-size:10px;letter-spacing:3.5px;color:#C9A84C;margin-bottom:14px;font-weight:600">FRESHFADES BARBERSHOP</p>
+          <h1 style="font-family:Georgia,serif;font-size:clamp(36px,5vw,58px);color:#F5F3EE;margin-bottom:16px">Price List</h1>
+          <p style="font-size:15px;color:#9A9590;max-width:440px;line-height:1.7">Transparent pricing. No surprises. Premium service at all 3 branches.</p>
+        </div>
+      </section>
+      <section style="background:#1A1A1A;padding:64px 48px">
+        <div style="max-width:900px;margin:0 auto">
+          <div style="background:#C9A84C;padding:14px 26px;border-radius:6px 6px 0 0">
+            <h2 style="font-family:Inter,sans-serif;font-size:13px;font-weight:700;letter-spacing:2.5px;color:#111">IN-SHOP SERVICES</h2>
+          </div>
+          <div style="background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.06);border-top:none;border-radius:0 0 10px 10px;padding:0 26px;margin-bottom:40px">
+            <sc-for list="{{ inShopServices }}" as="svc" hint-placeholder-count="14">
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:15px 0;border-bottom:1px solid rgba(255,255,255,.045);gap:20px">
+                <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:0">
+                  <span style="color:#F5F3EE;font-size:14px;font-weight:500;letter-spacing:.3px">{{ svc.name }}</span>
+                  <sc-if value="{{ svc.addon }}" hint-placeholder-val="{{ false }}">
+                    <span style="flex-shrink:0;font-size:9px;color:#9A9590;border:1px solid rgba(255,255,255,.15);padding:2px 7px;border-radius:3px;letter-spacing:.8px">ADD-ON</span>
+                  </sc-if>
+                </div>
+                <span style="color:#C9A84C;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap">{{ svc.price }}</span>
+              </div>
+            </sc-for>
+          </div>
+          <div style="background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.28);padding:14px 26px;border-radius:6px 6px 0 0">
+            <h2 style="font-family:Inter,sans-serif;font-size:13px;font-weight:700;letter-spacing:2.5px;color:#C9A84C">OUTDOOR / MOBILE SERVICES <span style="font-weight:400;font-size:11px;letter-spacing:0;color:#6B6660">— within 20km radius</span></h2>
+          </div>
+          <div style="background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.06);border-top:none;border-radius:0 0 10px 10px;padding:0 26px;margin-bottom:52px">
+            <sc-for list="{{ outdoorServices }}" as="svc" hint-placeholder-count="4">
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:15px 0;border-bottom:1px solid rgba(255,255,255,.045);gap:20px">
+                <span style="color:#F5F3EE;font-size:14px;font-weight:500">{{ svc.name }}</span>
+                <span style="color:#C9A84C;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap">{{ svc.price }}</span>
+              </div>
+            </sc-for>
+          </div>
+          <div style="text-align:center;padding:40px 0 20px">
+            <p style="font-family:Georgia,serif;font-size:22px;color:#F5F3EE;font-style:italic;margin-bottom:8px">Crafting Confidence, One Cut at a Time</p>
+            <p style="font-size:13px;color:#505050;margin-bottom:32px">All prices in Malawian Kwacha (MK) · Subject to change</p>
+            <button style="background:#C9A84C;border:none;color:#111;font-size:12px;font-weight:700;letter-spacing:2.5px;padding:15px 46px;cursor:pointer;border-radius:4px" onClick="{{ goBook }}">BOOK YOUR APPOINTMENT</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </sc-if>
+
+  <!-- ══════════════ LOCATIONS ══════════════ -->
+  <sc-if value="{{ isLocations }}" hint-placeholder-val="{{ false }}">
+    <div style="animation:fadeIn .4s ease">
+      <section style="background:#111111;padding:72px 48px 56px">
+        <div style="max-width:1100px;margin:0 auto;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:32px">
+          <div>
+            <p style="font-size:10px;letter-spacing:3.5px;color:#C9A84C;margin-bottom:14px;font-weight:600">OUR BRANCHES</p>
+            <h1 style="font-family:Georgia,serif;font-size:clamp(40px,6vw,70px);color:#F5F3EE">Find Us</h1>
+          </div>
+          <p style="font-size:15px;color:#9A9590;max-width:360px;line-height:1.72">Experience premium grooming at our curated locations. Each studio offers a unique atmosphere of luxury and precision.</p>
+        </div>
+      </section>
+      <section style="background:#1A1A1A;padding:64px 48px">
+        <div style="max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px">
+
+          <div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:12px;overflow:hidden">
+            <div style="height:220px;background:url('./uploads/FB_IMG_1780762589981.jpg') center/cover no-repeat;position:relative;">
+              <div style="position:absolute;inset:0;background:rgba(0,0,0,.48)"></div>
+              <span style="position:absolute;top:14px;right:14px;background:#22C55E;color:#fff;font-size:9px;font-weight:700;letter-spacing:1.2px;padding:5px 10px;border-radius:3px">OPEN NOW</span>
+            </div>
+            <div style="padding:26px">
+              <div style="display:flex;align-items:center;gap:9px;margin-bottom:18px">
+                <svg width="12" height="16" viewBox="0 0 12 16" fill="#C9A84C"><path d="M6 0C3.24 0 1 2.24 1 5c0 4.25 5 11 5 11s5-6.75 5-11c0-2.76-2.24-5-5-5zm0 7a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/></svg>
+                <h3 style="font-family:Georgia,serif;font-size:22px;color:#F5F3EE">Mulanje</h3>
+              </div>
+              <p style="font-size:10px;letter-spacing:2px;color:#505050;margin-bottom:6px">ADDRESS</p>
+              <p style="font-size:14px;color:#9A9590;line-height:1.65;margin-bottom:18px">1st Floor, GG Plaza<br/>Chitakale Trading Centre<br/>By the Roundabout</p>
+              <p style="font-size:10px;letter-spacing:2px;color:#505050;margin-bottom:6px">CONTACT</p>
+              <p style="font-size:15px;font-weight:700;color:#F5F3EE;margin-bottom:18px">+265 880 193 695</p>
+              <p style="font-size:10px;letter-spacing:2px;color:#505050;margin-bottom:6px">BUSINESS HOURS</p>
+              <p style="font-size:14px;color:#9A9590;line-height:1.65;margin-bottom:14px">Mon – Sat: 08:00 – 20:00<br/>Sun: 10:00 – 16:00</p>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:20px;background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.18);border-radius:8px;padding:9px 13px">
+                <div style="width:7px;height:7px;border-radius:50%;background:#22C55E;flex-shrink:0"></div>
+                <span style="font-size:12px;color:#9A9590">Walk-in queue:</span>
+                <span style="font-size:12px;font-weight:700;color:#F5F3EE">2 ahead</span>
+                <span style="font-size:11px;color:#6B6660">· ~20 min</span>
+              </div>
+              <button style="width:100%;background:none;border:1px solid #C9A84C;color:#C9A84C;font-size:11px;font-weight:700;letter-spacing:2px;padding:13px;cursor:pointer;border-radius:4px" onClick="{{ goBook }}">BOOK AT THIS LOCATION</button>
+            </div>
+          </div>
+
+          <div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:12px;overflow:hidden">
+            <div style="height:220px;background:url('./uploads/FB_IMG_1780762572060.jpg') center/cover no-repeat;position:relative;">
+              <div style="position:absolute;inset:0;background:rgba(0,0,0,.48)"></div>
+              <span style="position:absolute;top:14px;right:14px;background:#22C55E;color:#fff;font-size:9px;font-weight:700;letter-spacing:1.2px;padding:5px 10px;border-radius:3px">OPEN NOW</span>
+            </div>
+            <div style="padding:26px">
+              <div style="display:flex;align-items:center;gap:9px;margin-bottom:18px">
+                <svg width="12" height="16" viewBox="0 0 12 16" fill="#C9A84C"><path d="M6 0C3.24 0 1 2.24 1 5c0 4.25 5 11 5 11s5-6.75 5-11c0-2.76-2.24-5-5-5zm0 7a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/></svg>
+                <h3 style="font-family:Georgia,serif;font-size:22px;color:#F5F3EE">Salima – Kamuzu Road</h3>
+              </div>
+              <p style="font-size:10px;letter-spacing:2px;color:#505050;margin-bottom:6px">ADDRESS</p>
+              <p style="font-size:14px;color:#9A9590;line-height:1.65;margin-bottom:18px">Vazeneh Mall, Kamuzu Road<br/>Opposite Rivermark Lodge<br/>Along Salima-Blantyre Road</p>
+              <p style="font-size:10px;letter-spacing:2px;color:#505050;margin-bottom:6px">CONTACT</p>
+              <p style="font-size:15px;font-weight:700;color:#F5F3EE;margin-bottom:18px">+265 996 335 411</p>
+              <p style="font-size:10px;letter-spacing:2px;color:#505050;margin-bottom:6px">BUSINESS HOURS</p>
+              <p style="font-size:14px;color:#9A9590;line-height:1.65;margin-bottom:14px">Mon – Sat: 08:00 – 21:00<br/>Sun: 09:00 – 18:00</p>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:20px;background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.18);border-radius:8px;padding:9px 13px">
+                <div style="width:7px;height:7px;border-radius:50%;background:#F59E0B;flex-shrink:0"></div>
+                <span style="font-size:12px;color:#9A9590">Walk-in queue:</span>
+                <span style="font-size:12px;font-weight:700;color:#F5F3EE">5 ahead</span>
+                <span style="font-size:11px;color:#6B6660">· ~45 min</span>
+              </div>
+              <button style="width:100%;background:none;border:1px solid #C9A84C;color:#C9A84C;font-size:11px;font-weight:700;letter-spacing:2px;padding:13px;cursor:pointer;border-radius:4px" onClick="{{ goBook }}">BOOK AT THIS LOCATION</button>
+            </div>
+          </div>
+
+          <div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:12px;overflow:hidden">
+            <div style="height:220px;background:url('./uploads/facebook_1780762386848_7469058802208782969.jpg') center/cover no-repeat;position:relative;">
+              <div style="position:absolute;inset:0;background:rgba(0,0,0,.48)"></div>
+              <span style="position:absolute;top:14px;right:14px;background:#22C55E;color:#fff;font-size:9px;font-weight:700;letter-spacing:1.2px;padding:5px 10px;border-radius:3px">OPEN NOW</span>
+            </div>
+            <div style="padding:26px">
+              <div style="display:flex;align-items:center;gap:9px;margin-bottom:18px">
+                <svg width="12" height="16" viewBox="0 0 12 16" fill="#C9A84C"><path d="M6 0C3.24 0 1 2.24 1 5c0 4.25 5 11 5 11s5-6.75 5-11c0-2.76-2.24-5-5-5zm0 7a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/></svg>
+                <h3 style="font-family:Georgia,serif;font-size:22px;color:#F5F3EE">Salima – Market</h3>
+              </div>
+              <p style="font-size:10px;letter-spacing:2px;color:#505050;margin-bottom:6px">ADDRESS</p>
+              <p style="font-size:14px;color:#9A9590;line-height:1.65;margin-bottom:18px">Shop No. 2, Kariakoo Shopping Centre<br/>Behind Salima Bus Depot</p>
+              <p style="font-size:10px;letter-spacing:2px;color:#505050;margin-bottom:6px">CONTACT</p>
+              <p style="font-size:15px;font-weight:700;color:#F5F3EE;margin-bottom:18px">+265 996 335 411</p>
+              <p style="font-size:10px;letter-spacing:2px;color:#505050;margin-bottom:6px">BUSINESS HOURS</p>
+              <p style="font-size:14px;color:#9A9590;line-height:1.65;margin-bottom:14px">Mon – Sat: 07:30 – 19:00<br/>Sun: Closed</p>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:20px;background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.18);border-radius:8px;padding:9px 13px">
+                <div style="width:7px;height:7px;border-radius:50%;background:#22C55E;flex-shrink:0"></div>
+                <span style="font-size:12px;color:#9A9590">Walk-in queue:</span>
+                <span style="font-size:12px;font-weight:700;color:#F5F3EE">1 ahead</span>
+                <span style="font-size:11px;color:#6B6660">· ~10 min</span>
+              </div>
+              <button style="width:100%;background:none;border:1px solid #C9A84C;color:#C9A84C;font-size:11px;font-weight:700;letter-spacing:2px;padding:13px;cursor:pointer;border-radius:4px" onClick="{{ goBook }}">BOOK AT THIS LOCATION</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </sc-if>
+
+  <!-- ══════════════ GALLERY ══════════════ -->
+  <sc-if value="{{ isGallery }}" hint-placeholder-val="{{ false }}">
+    <div style="animation:fadeIn .4s ease">
+
+      <!-- Lightbox -->
+      <sc-if value="{{ lightbox }}" hint-placeholder-val="{{ false }}">
+        <div style="position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:24px" onClick="{{ closeLightbox }}">
+          <div style="position:relative;max-width:90vw;max-height:90vh">
+            <div style="{{ lightbox.bgStyle }};position:relative;width:min(800px,90vw);height:min(600px,80vh);border-radius:10px;background-size:contain;background-repeat:no-repeat;background-position:center"></div>
+            <div style="position:absolute;bottom:-40px;left:0;right:0;text-align:center">
+              <span style="font-size:11px;letter-spacing:2px;color:rgba(201,168,76,.8)">{{ lightbox.tag }}</span>
+              <p style="font-family:Georgia,serif;font-size:18px;color:#F5F3EE;margin-top:4px">{{ lightbox.label }}</p>
+            </div>
+            <button style="position:absolute;top:-16px;right:-16px;width:36px;height:36px;border-radius:50%;background:#C9A84C;border:none;color:#111;font-size:18px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center" onClick="{{ closeLightbox }}">×</button>
+          </div>
+        </div>
+      </sc-if>
+
+      <section style="background:#111111;padding:72px 48px 56px">
+        <div style="max-width:1100px;margin:0 auto">
+          <p style="font-size:10px;letter-spacing:3.5px;color:#C9A84C;margin-bottom:14px;font-weight:600">FRESHFADES · OUR WORK</p>
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;margin-bottom:36px">
+            <h1 style="font-family:Georgia,serif;font-size:clamp(36px,5vw,60px);color:#F5F3EE;line-height:1.1">The Portfolio</h1>
+            <p style="font-size:15px;color:#9A9590;max-width:340px;line-height:1.7">Real cuts. Real clients. Every style delivered with precision.</p>
+          </div>
+
+          <!-- Filter chips -->
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:40px">
+            <button style="{{ gfAll }}"     onClick="{{ setGalleryAll }}">All Work</button>
+            <button style="{{ gfFades }}"   onClick="{{ setGalleryFades }}">Fades</button>
+            <button style="{{ gfDesigns }}" onClick="{{ setGalleryDesigns }}">Designs &amp; Braids</button>
+            <button style="{{ gfBefore }}"  onClick="{{ setGalleryBefore }}">Before &amp; After</button>
+            <button style="{{ gfKids }}"    onClick="{{ setGalleryKids }}">Kids</button>
+          </div>
+
+          <!-- Photo grid -->
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:60px">
+            <sc-for list="{{ filteredGalleryPhotos }}" as="photo" hint-placeholder-count="6">
+              <div style="{{ photo.gridStyle }}" style-hover="transform:translateY(-4px);box-shadow:0 16px 40px rgba(0,0,0,.5)" onClick="{{ photo.onClick }}">
+                <div style="{{ photo.bgStyle }}"></div>
+                <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.72) 0%,transparent 45%);pointer-events:none"></div>
+                <div style="position:absolute;bottom:16px;left:16px;right:16px">
+                  <span style="font-size:8px;letter-spacing:2.5px;color:#C9A84C;font-weight:700">{{ photo.tag }}</span>
+                  <p style="font-family:Georgia,serif;font-size:15px;color:#F5F3EE;margin-top:3px">{{ photo.label }}</p>
+                </div>
+                <div style="position:absolute;top:12px;right:12px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center">
+                  <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M1 1h8M5 1v8" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+          <!-- Our Space strip -->
+          <div style="border-top:1px solid rgba(255,255,255,.08);padding-top:48px">
+            <p style="font-size:10px;letter-spacing:3px;color:#C9A84C;margin-bottom:24px;font-weight:600">OUR SPACES</p>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+              <div style="border-radius:10px;overflow:hidden;height:220px;position:relative">
+                <div style="position:absolute;inset:0;background:url('./uploads/FB_IMG_1780762589981.jpg') center/cover no-repeat"></div>
+                <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.7) 0%,transparent 55%)"></div>
+                <div style="position:absolute;bottom:16px;left:16px">
+                  <p style="font-size:9px;letter-spacing:2px;color:#C9A84C;margin-bottom:4px">BRANCH 01</p>
+                  <p style="font-family:Georgia,serif;font-size:16px;color:#F5F3EE;font-weight:700">Mulanje</p>
+                  <p style="font-size:11px;color:rgba(255,255,255,.55);margin-top:2px">GG Plaza, Chitakale</p>
+                </div>
+              </div>
+              <div style="border-radius:10px;overflow:hidden;height:220px;position:relative">
+                <div style="position:absolute;inset:0;background:url('./uploads/FB_IMG_1780762572060.jpg') center/cover no-repeat"></div>
+                <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.7) 0%,transparent 55%)"></div>
+                <div style="position:absolute;bottom:16px;left:16px">
+                  <p style="font-size:9px;letter-spacing:2px;color:#C9A84C;margin-bottom:4px">BRANCH 02</p>
+                  <p style="font-family:Georgia,serif;font-size:16px;color:#F5F3EE;font-weight:700">Salima – Kamuzu Road</p>
+                  <p style="font-size:11px;color:rgba(255,255,255,.55);margin-top:2px">Vazeneh Mall</p>
+                </div>
+              </div>
+              <div style="border-radius:10px;overflow:hidden;height:220px;position:relative">
+                <div style="position:absolute;inset:0;background:url('./uploads/facebook_1780762386848_7469058802208782969.jpg') center/cover no-repeat"></div>
+                <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.7) 0%,transparent 55%)"></div>
+                <div style="position:absolute;bottom:16px;left:16px">
+                  <p style="font-size:9px;letter-spacing:2px;color:#C9A84C;margin-bottom:4px">BRANCH 03</p>
+                  <p style="font-family:Georgia,serif;font-size:16px;color:#F5F3EE;font-weight:700">Salima – Market</p>
+                  <p style="font-size:11px;color:rgba(255,255,255,.55);margin-top:2px">Kariakoo Shopping Centre</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- Customer Reviews -->
+      <section data-screen-label="Customer Reviews" style="background:#1A1A1A;padding:80px 48px">
+        <div style="max-width:1100px;margin:0 auto">
+          <p style="font-size:10px;letter-spacing:3.5px;color:#C9A84C;margin-bottom:14px;font-weight:600">CUSTOMER REVIEWS</p>
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:40px">
+            <h2 style="font-family:Georgia,serif;font-size:clamp(28px,4vw,44px);color:#F5F3EE;line-height:1.15">What Our Clients Say</h2>
+            <button onClick="{{ openReviewModal }}" style="background:#C9A84C;border:none;color:#111;font-size:12px;font-weight:700;letter-spacing:1.5px;padding:14px 28px;border-radius:999px;font-family:Inter,sans-serif">WRITE A REVIEW</button>
+          </div>
+          <div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start">
+            <div style="flex:0 0 260px;min-width:240px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:32px;text-align:center">
+              <p style="font-family:Georgia,serif;font-size:56px;color:#F5F3EE;line-height:1">{{ avgRating }}<span style="font-size:20px;color:#6B6660">/5</span></p>
+              <div style="font-size:18px;letter-spacing:3px;margin:14px 0 10px"><span style="color:#C9A84C">{{ avgStarsOn }}</span><span style="color:rgba(255,255,255,.15)">{{ avgStarsOff }}</span></div>
+              <p style="font-size:12px;color:#9A9590;letter-spacing:.5px">Based on {{ reviewCount }} reviews</p>
+            </div>
+            <div style="flex:1;min-width:300px;max-height:600px;overflow-y:auto;scroll-behavior:smooth;display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px;align-content:start;padding-right:4px">
+              <sc-for list="{{ reviewsList }}" as="rev" hint-placeholder-count="4">
+                <div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:24px">
+                  <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+                    <div style="width:42px;height:42px;border-radius:50%;background:rgba(201,168,76,.12);border:1px solid rgba(201,168,76,.3);color:#C9A84C;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">{{ rev.initials }}</div>
+                    <div style="min-width:0">
+                      <p style="font-size:14px;color:#F5F3EE;font-weight:600">{{ rev.name }}</p>
+                      <p style="font-size:11px;color:#6B6660;margin-top:2px">{{ rev.date }}</p>
+                    </div>
+                  </div>
+                  <div style="font-size:14px;letter-spacing:2px;margin-bottom:12px"><span style="color:#C9A84C">{{ rev.starsOn }}</span><span style="color:rgba(255,255,255,.15)">{{ rev.starsOff }}</span></div>
+                  <p style="font-size:14px;color:#9A9590;line-height:1.7">{{ rev.text }}</p>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+
+        <!-- Write a Review modal -->
+        <sc-if value="{{ reviewModalOpen }}" hint-placeholder-val="{{ false }}">
+          <div onClick="{{ closeReviewModal }}" style="position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:1100;animation:fadeIn .2s ease"></div>
+          <div style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(480px,92vw);background:#161616;border:1px solid rgba(201,168,76,.25);border-radius:18px;z-index:1101;padding:32px;animation:fadeIn .25s ease;box-shadow:0 32px 80px rgba(0,0,0,.6)">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+              <h3 style="font-family:Georgia,serif;font-size:24px;color:#F5F3EE">Write a Review</h3>
+              <button title="Close" aria-label="Close" onClick="{{ closeReviewModal }}" style="width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#9A9590;font-size:15px;display:flex;align-items:center;justify-content:center;line-height:1">✕</button>
+            </div>
+            <p style="font-size:13px;color:#9A9590;margin-bottom:24px">Tell us about your experience at FreshFades.</p>
+            <p style="font-size:10px;letter-spacing:2px;color:#C9A84C;font-weight:600;margin-bottom:10px">YOUR RATING</p>
+            <div style="display:flex;gap:6px;margin-bottom:22px">
+              <sc-for list="{{ starPick }}" as="s" hint-placeholder-count="5">
+                <button style="{{ s.style }}" onClick="{{ s.onClick }}" title="{{ s.label }}" aria-label="{{ s.label }}">★</button>
+              </sc-for>
+            </div>
+            <p style="font-size:10px;letter-spacing:2px;color:#C9A84C;font-weight:600;margin-bottom:10px">YOUR NAME</p>
+            <input value="{{ revName }}" onChange="{{ setRevName }}" placeholder="e.g. Chikondi B." style="width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.13);border-radius:10px;color:#F5F3EE;font-size:14px;font-family:Inter,sans-serif;padding:13px 16px;outline:none;margin-bottom:22px"/>
+            <p style="font-size:10px;letter-spacing:2px;color:#C9A84C;font-weight:600;margin-bottom:10px">YOUR REVIEW</p>
+            <textarea value="{{ revText }}" onChange="{{ setRevText }}" placeholder="How was the cut, the service, the vibe?" rows="4" style="width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.13);border-radius:10px;color:#F5F3EE;font-size:14px;font-family:Inter,sans-serif;line-height:1.6;padding:13px 16px;outline:none;resize:vertical;margin-bottom:24px"></textarea>
+            <button onClick="{{ submitReview }}" style="{{ revSubmitStyle }}">SUBMIT REVIEW</button>
+          </div>
+        </sc-if>
+      </section>
+    </div>
+  </sc-if>
+
+  <!-- ══════════════ SHOP ══════════════ -->
+  <sc-if value="{{ isShop }}" hint-placeholder-val="{{ false }}">
+    <div style="animation:fadeIn .4s ease">
+      <section data-screen-label="Shop" style="background:#111111;padding:72px 48px 36px">
+        <div style="max-width:1100px;margin:0 auto">
+          <p style="font-size:10px;letter-spacing:3.5px;color:#C9A84C;margin-bottom:14px;font-weight:600">THE FRESHFADES SHOP</p>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap;margin-bottom:32px">
+            <div>
+              <h1 style="font-family:Georgia,serif;font-size:clamp(32px,5vw,54px);color:#F5F3EE;line-height:1.1;margin-bottom:12px">Grooming Essentials</h1>
+              <p style="font-size:15px;color:#9A9590;line-height:1.7;max-width:440px">The same premium products our barbers use in the chair — now yours to take home.</p>
+            </div>
+            <button title="Open cart" aria-label="Open cart" onClick="{{ toggleCart }}" style="position:relative;width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.05);border:1px solid rgba(201,168,76,.45);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+              <svg width="21" height="21" viewBox="0 0 20 20" fill="none"><path d="M3 4h2l2 9h8l2-6H6" stroke="#C9A84C" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="16.5" r="1.4" fill="#C9A84C"/><circle cx="14" cy="16.5" r="1.4" fill="#C9A84C"/></svg>
+              <sc-if value="{{ cartHasItems }}" hint-placeholder-val="{{ false }}">
+                <span style="position:absolute;top:-5px;right:-5px;min-width:21px;height:21px;border-radius:999px;background:#C9A84C;color:#111;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 5px">{{ cartCount }}</span>
+              </sc-if>
+            </button>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.13);border-radius:999px;padding:6px 6px 6px 24px;max-width:620px;margin-bottom:28px;box-shadow:0 8px 28px rgba(0,0,0,.25)">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" style="flex-shrink:0"><circle cx="8" cy="8" r="6" stroke="#C9A84C" stroke-width="1.6"/><line x1="12.5" y1="12.5" x2="16.5" y2="16.5" stroke="#C9A84C" stroke-width="1.6" stroke-linecap="round"/></svg>
+            <input value="{{ shopSearch }}" onChange="{{ setShopSearch }}" placeholder="Search pomade, beard oil, clippers…" style="flex:1;min-width:0;background:none;border:none;outline:none;color:#F5F3EE;font-size:15px;font-family:Inter,sans-serif;padding:10px 0"/>
+            <button style="background:#C9A84C;border:none;color:#111;font-size:12px;font-weight:700;letter-spacing:1.5px;padding:13px 28px;border-radius:999px;font-family:Inter,sans-serif;flex-shrink:0">SEARCH</button>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button style="{{ filterAllStyle }}" onClick="{{ filterAll }}">All</button>
+              <button style="{{ filterHairStyle }}" onClick="{{ filterHair }}">Hair Care</button>
+              <button style="{{ filterBeardStyle }}" onClick="{{ filterBeard }}">Beard Care</button>
+              <button style="{{ filterStylingStyle }}" onClick="{{ filterStyling }}">Styling</button>
+              <button style="{{ filterAccessoriesStyle }}" onClick="{{ filterAccessories }}">Accessories</button>
+            </div>
+            <p style="font-size:12px;color:#6B6660;letter-spacing:.5px">{{ shopCount }}</p>
+          </div>
+        </div>
+      </section>
+      <section style="background:#111111;padding:28px 48px 80px">
+        <sc-if value="{{ shopHasResults }}" hint-placeholder-val="{{ true }}">
+          <div style="max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:24px">
+            <sc-for list="{{ filteredProducts }}" as="prod" hint-placeholder-count="6">
+              <div style="background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease" style-hover="transform:translateY(-5px);box-shadow:0 20px 48px rgba(0,0,0,.5);border-color:rgba(201,168,76,.35)">
+                <div style="aspect-ratio:5/4;background:linear-gradient(160deg,#1C1B16 0%,#232118 55%,#1A1913 100%);position:relative;display:flex;align-items:center;justify-content:center">
+                  <sc-if value="{{ prod.badge }}" hint-placeholder-val="{{ false }}">
+                    <span style="position:absolute;top:14px;left:14px;background:#C9A84C;color:#111;font-size:9px;font-weight:700;letter-spacing:1px;padding:5px 11px;border-radius:999px">{{ prod.badge }}</span>
+                  </sc-if>
+                  <div style="width:76px;height:76px;background:rgba(201,168,76,.07);border:1px solid rgba(201,168,76,.14);border-radius:50%;display:flex;align-items:center;justify-content:center">
+                    <svg width="26" height="26" viewBox="0 0 26 26" fill="none"><circle cx="13" cy="13" r="9" stroke="#C9A84C" stroke-width="1" opacity=".4"/><circle cx="13" cy="13" r="4" stroke="#C9A84C" stroke-width="1" opacity=".3"/><circle cx="13" cy="13" r="12" stroke="#C9A84C" stroke-width=".5" stroke-dasharray="2 3" opacity=".2"/></svg>
+                  </div>
+                </div>
+                <div style="padding:20px 22px 22px;display:flex;flex-direction:column;flex:1">
+                  <h3 style="font-family:Georgia,serif;font-size:19px;color:#F5F3EE;line-height:1.35;margin-bottom:18px;flex:1">{{ prod.name }}</h3>
+                  <div style="display:flex;justify-content:space-between;align-items:center;padding-top:16px;border-top:1px solid rgba(255,255,255,.07)">
+                    <span style="font-size:19px;font-weight:600;color:#C9A84C;font-variant-numeric:tabular-nums">{{ prod.price }}</span>
+                    <button title="Add to cart" aria-label="Add to cart" onClick="{{ prod.onAdd }}" style="width:44px;height:44px;border-radius:50%;background:#C9A84C;border:none;color:#111;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform .2s ease" style-hover="transform:scale(1.08)">
+                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><line x1="8" y1="2" x2="8" y2="14" stroke="#111" stroke-width="2" stroke-linecap="round"/><line x1="2" y1="8" x2="14" y2="8" stroke="#111" stroke-width="2" stroke-linecap="round"/></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{ shopNoResults }}" hint-placeholder-val="{{ false }}">
+          <div style="max-width:1100px;margin:0 auto;text-align:center;padding:72px 24px;border:1px dashed rgba(255,255,255,.12);border-radius:16px">
+            <p style="font-family:Georgia,serif;font-size:24px;color:#F5F3EE;margin-bottom:10px">No products found</p>
+            <p style="font-size:14px;color:#9A9590;margin-bottom:24px">Try a different keyword or browse all categories.</p>
+            <button style="background:none;border:1px solid #C9A84C;color:#C9A84C;font-size:12px;font-weight:600;letter-spacing:1.5px;padding:12px 26px;border-radius:999px;font-family:Inter,sans-serif" onClick="{{ clearShopSearch }}">CLEAR SEARCH</button>
+          </div>
+        </sc-if>
+      </section>
+
+      <!-- Cart drawer -->
+      <sc-if value="{{ cartOpen }}" hint-placeholder-val="{{ false }}">
+        <div onClick="{{ closeCart }}" style="position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:1100;animation:fadeIn .2s ease"></div>
+        <div style="position:fixed;top:0;right:0;bottom:0;width:min(400px,92vw);background:#161616;border-left:1px solid rgba(201,168,76,.22);z-index:1101;display:flex;flex-direction:column;animation:fadeIn .25s ease;box-shadow:-24px 0 60px rgba(0,0,0,.5)">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:24px 26px;border-bottom:1px solid rgba(255,255,255,.08)">
+            <div style="display:flex;align-items:baseline;gap:10px">
+              <h2 style="font-family:Georgia,serif;font-size:22px;color:#F5F3EE">Your Cart</h2>
+              <span style="font-size:12px;color:#C9A84C;font-weight:600">{{ cartCount }}</span>
+            </div>
+            <button title="Close cart" aria-label="Close cart" onClick="{{ closeCart }}" style="width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#9A9590;font-size:16px;display:flex;align-items:center;justify-content:center;line-height:1">✕</button>
+          </div>
+          <div style="flex:1;overflow-y:auto;padding:8px 26px">
+            <sc-if value="{{ cartEmpty }}" hint-placeholder-val="{{ false }}">
+              <div style="text-align:center;padding:56px 12px">
+                <p style="font-family:Georgia,serif;font-size:18px;color:#F5F3EE;margin-bottom:8px">Your cart is empty</p>
+                <p style="font-size:13px;color:#9A9590">Tap the gold + on any product to add it.</p>
+              </div>
+            </sc-if>
+            <sc-for list="{{ cartItems }}" as="item" hint-placeholder-count="2">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;padding:16px 0;border-bottom:1px solid rgba(255,255,255,.06)">
+                <div style="min-width:0;flex:1">
+                  <p style="font-size:14px;color:#F5F3EE;font-weight:500;margin-bottom:4px">{{ item.name }}</p>
+                  <p style="font-size:12px;color:#8A857E;font-variant-numeric:tabular-nums">{{ item.qtyLabel }}</p>
+                </div>
+                <span style="font-size:14px;font-weight:600;color:#C9A84C;font-variant-numeric:tabular-nums;flex-shrink:0">{{ item.lineTotal }}</span>
+                <button title="Remove from cart" aria-label="Remove from cart" onClick="{{ item.onRemove }}" style="width:32px;height:32px;border-radius:50%;background:none;border:1px solid rgba(255,255,255,.14);color:#9A9590;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;line-height:1">✕</button>
+              </div>
+            </sc-for>
+          </div>
+          <sc-if value="{{ cartHasItems }}" hint-placeholder-val="{{ false }}">
+            <div style="padding:22px 26px 26px;border-top:1px solid rgba(255,255,255,.08)">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+                <span style="font-size:12px;letter-spacing:2px;color:#9A9590">TOTAL</span>
+                <span style="font-size:22px;font-weight:600;color:#C9A84C;font-variant-numeric:tabular-nums">{{ cartTotal }}</span>
+              </div>
+              <button style="width:100%;background:#C9A84C;border:none;color:#111;font-size:13px;font-weight:700;letter-spacing:2px;padding:16px;border-radius:999px;font-family:Inter,sans-serif">CHECKOUT</button>
+            </div>
+          </sc-if>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <!-- ══════════════ BOOK ══════════════ -->
+  <sc-if value="{{ isBook }}" hint-placeholder-val="{{ false }}">
+    <div style="animation:fadeIn .4s ease">
+      <section style="background:#111111;padding:72px 48px 48px">
+        <div style="max-width:680px;margin:0 auto;text-align:center">
+          <p style="font-size:10px;letter-spacing:3.5px;color:#C9A84C;margin-bottom:14px;font-weight:600">FRESHFADES BARBERSHOP</p>
+          <h1 style="font-family:Georgia,serif;font-size:clamp(30px,5vw,52px);color:#F5F3EE;margin-bottom:14px">Book Your Appointment</h1>
+          <p style="font-size:15px;color:#9A9590;line-height:1.7">Reserve your chair at any of our 3 branches</p>
+        </div>
+        <div style="max-width:560px;margin:40px auto 0;display:flex;align-items:center">
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:8px">
+            <div style="{{ stepIndStyle1 }}">1</div>
+            <p style="font-size:9px;letter-spacing:1.5px;color:#6B6660">BRANCH</p>
+          </div>
+          <div style="flex:1;height:1px;background:rgba(255,255,255,.1);margin-bottom:20px"></div>
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:8px">
+            <div style="{{ stepIndStyle2 }}">2</div>
+            <p style="font-size:9px;letter-spacing:1.5px;color:#6B6660">SERVICE</p>
+          </div>
+          <div style="flex:1;height:1px;background:rgba(255,255,255,.1);margin-bottom:20px"></div>
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:8px">
+            <div style="{{ stepIndStyle3 }}">3</div>
+            <p style="font-size:9px;letter-spacing:1.5px;color:#6B6660">BARBER</p>
+          </div>
+          <div style="flex:1;height:1px;background:rgba(255,255,255,.1);margin-bottom:20px"></div>
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:8px">
+            <div style="{{ stepIndStyle4 }}">4</div>
+            <p style="font-size:9px;letter-spacing:1.5px;color:#6B6660">YOUR NAME</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Step 1: Branch -->
+      <sc-if value="{{ isBookStep1 }}" hint-placeholder-val="{{ true }}">
+        <section style="background:#1A1A1A;padding:52px 48px 64px;min-height:400px">
+          <div style="max-width:680px;margin:0 auto">
+            <h2 style="font-family:Georgia,serif;font-size:26px;color:#F5F3EE;margin-bottom:32px">Choose a Branch</h2>
+            <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:40px">
+              <sc-for list="{{ branchList }}" as="br" hint-placeholder-count="3">
+                <div style="{{ br.containerStyle }}" onClick="{{ br.onClick }}">
+                  <div style="display:flex;justify-content:space-between;align-items:center">
+                    <div>
+                      <h3 style="font-family:Georgia,serif;font-size:18px;color:#F5F3EE;margin-bottom:4px">{{ br.name }}</h3>
+                      <p style="font-size:13px;color:#6B6660">{{ br.addr1 }}</p>
+                    </div>
+                    <div style="{{ br.radioStyle }}">
+                      <sc-if value="{{ br.active }}" hint-placeholder-val="{{ false }}">
+                        <div style="width:10px;height:10px;border-radius:50%;background:#C9A84C"></div>
+                      </sc-if>
+                    </div>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+            <button style="{{ step1BtnStyle }}" onClick="{{ goBookStep2 }}">CONTINUE →</button>
+          </div>
+        </section>
+      </sc-if>
+
+      <!-- Step 2: Service -->
+      <sc-if value="{{ isBookStep2 }}" hint-placeholder-val="{{ false }}">
+        <section style="background:#1A1A1A;padding:52px 48px 64px;min-height:400px">
+          <div style="max-width:680px;margin:0 auto">
+            <h2 style="font-family:Georgia,serif;font-size:26px;color:#F5F3EE;margin-bottom:32px">Choose a Service</h2>
+            <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:40px">
+              <sc-for list="{{ serviceList }}" as="svc" hint-placeholder-count="10">
+                <div style="{{ svc.containerStyle }}" onClick="{{ svc.onClick }}">
+                  <p style="font-size:15px;color:#F5F3EE;font-weight:500">{{ svc.name }}</p>
+                  <p style="color:#C9A84C;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap">{{ svc.price }}</p>
+                </div>
+              </sc-for>
+            </div>
+            <div style="display:flex;gap:12px">
+              <button style="background:none;border:1px solid rgba(255,255,255,.18);color:#9A9590;font-size:12px;font-weight:600;letter-spacing:1px;padding:14px 28px;cursor:pointer;border-radius:4px" onClick="{{ goBookStep1 }}">← BACK</button>
+              <button style="{{ step2BtnStyle }}" onClick="{{ goBookStep3 }}">CONTINUE →</button>
+            </div>
+          </div>
+        </section>
+      </sc-if>
+
+      <!-- Step 3: Barber -->
+      <sc-if value="{{ isBookStep3 }}" hint-placeholder-val="{{ false }}">
+        <section style="background:#1A1A1A;padding:52px 48px 64px;min-height:400px">
+          <div style="max-width:760px;margin:0 auto">
+            <h2 style="font-family:Georgia,serif;font-size:26px;color:#F5F3EE;margin-bottom:8px">Choose Your Barber</h2>
+            <p style="font-size:14px;color:#6B6660;margin-bottom:36px">{{ selectedBranchName }} · {{ selectedServiceName }}</p>
+            <div style="display:flex;flex-direction:column;gap:14px;margin-bottom:40px">
+              <sc-for list="{{ barberList }}" as="barber" hint-placeholder-count="4">
+                <div style="{{ barber.containerStyle }}" onClick="{{ barber.onClick }}">
+                  <div style="display:flex;align-items:center;gap:18px">
+                    <!-- Avatar -->
+                    <div style="width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#252520 0%,#2E2E28 100%);display:flex;align-items:center;justify-content:center;border:2px solid {{ barber.avatarBorder }};flex-shrink:0">
+                      <span style="font-family:Georgia,serif;font-size:20px;color:#C9A84C">{{ barber.initial }}</span>
+                    </div>
+                    <!-- Info -->
+                    <div style="flex:1;min-width:0">
+                      <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px">
+                        <h3 style="font-family:Georgia,serif;font-size:17px;color:#F5F3EE">{{ barber.name }}</h3>
+                        <sc-if value="{{ barber.isSenior }}" hint-placeholder-val="{{ false }}">
+                          <span style="font-size:9px;font-weight:700;letter-spacing:.5px;background:rgba(201,168,76,.15);color:#C9A84C;padding:3px 7px;border-radius:3px">SENIOR</span>
+                        </sc-if>
+                      </div>
+                      <p style="font-size:12px;color:#6B6660;margin-bottom:8px">{{ barber.specialty }}</p>
+                      <!-- Portfolio thumbnails -->
+                      <div style="display:flex;gap:5px">
+                        <sc-for list="{{ barber.portfolio }}" as="port" hint-placeholder-count="3">
+                          <div style="{{ port.thumbStyle }}">
+                            <span style="font-size:7px;color:rgba(201,168,76,.6);letter-spacing:.5px">{{ port.label }}</span>
+                          </div>
+                        </sc-for>
+                      </div>
+                    </div>
+                    <!-- Stars + clients -->
+                    <div style="text-align:right;flex-shrink:0">
+                      <div style="display:flex;gap:2px;justify-content:flex-end;margin-bottom:4px">
+                        <sc-for list="{{ barber.stars }}" as="star" hint-placeholder-count="5">
+                          <span style="color:#C9A84C;font-size:11px">★</span>
+                        </sc-for>
+                      </div>
+                      <p style="font-size:11px;color:#6B6660">{{ barber.clientCount }} clients</p>
+                    </div>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+            <div style="display:flex;gap:12px">
+              <button style="background:none;border:1px solid rgba(255,255,255,.18);color:#9A9590;font-size:12px;font-weight:600;letter-spacing:1px;padding:14px 28px;cursor:pointer;border-radius:4px" onClick="{{ goBookStep2 }}">← BACK</button>
+              <button style="{{ step3BtnStyle }}" onClick="{{ goBookStep4 }}">CONTINUE →</button>
+            </div>
+          </div>
+        </section>
+      </sc-if>
+
+      <!-- Step 4: Your Name -->
+      <sc-if value="{{ isBookStep4 }}" hint-placeholder-val="{{ false }}">
+        <section style="background:#1A1A1A;padding:52px 48px 64px;min-height:400px">
+          <div style="max-width:680px;margin:0 auto">
+            <h2 style="font-family:Georgia,serif;font-size:26px;color:#F5F3EE;margin-bottom:8px">Your Details</h2>
+            <p style="font-size:14px;color:#6B6660;margin-bottom:36px">{{ selectedBranchName }} · {{ selectedServiceName }} · {{ selectedBarberName }}</p>
+
+            <!-- Name input -->
+            <div style="margin-bottom:20px">
+              <label style="display:block;font-size:10px;letter-spacing:2px;color:#9A9590;margin-bottom:10px">FULL NAME</label>
+              <input type="text" placeholder="e.g. Chisomo Banda" value="{{ bookName }}" onInput="{{ onNameInput }}"
+                style="width:100%;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);border-radius:6px;padding:14px 16px;font-size:15px;color:#F5F3EE;font-family:Inter,sans-serif;outline:none"/>
+            </div>
+
+            <!-- Phone input -->
+            <div style="margin-bottom:36px">
+              <label style="display:block;font-size:10px;letter-spacing:2px;color:#9A9590;margin-bottom:10px">PHONE NUMBER</label>
+              <input type="tel" placeholder="e.g. +265 999 123 456" value="{{ bookPhone }}" onInput="{{ onPhoneInput }}"
+                style="width:100%;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);border-radius:6px;padding:14px 16px;font-size:15px;color:#F5F3EE;font-family:Inter,sans-serif;outline:none"/>
+            </div>
+
+            <!-- Summary card -->
+            <div style="background:rgba(201,168,76,.06);border:1px solid rgba(201,168,76,.2);border-radius:10px;padding:20px 22px;margin-bottom:36px">
+              <p style="font-size:10px;letter-spacing:2px;color:#C9A84C;margin-bottom:14px;font-weight:600">BOOKING SUMMARY</p>
+              <div style="display:flex;flex-direction:column;gap:10px">
+                <div style="display:flex;justify-content:space-between"><span style="font-size:13px;color:#9A9590">Branch</span><span style="font-size:13px;color:#F5F3EE;font-weight:500">{{ selectedBranchName }}</span></div>
+                <div style="display:flex;justify-content:space-between"><span style="font-size:13px;color:#9A9590">Service</span><span style="font-size:13px;color:#F5F3EE;font-weight:500">{{ selectedServiceName }}</span></div>
+                <div style="display:flex;justify-content:space-between"><span style="font-size:13px;color:#9A9590">Barber</span><span style="font-size:13px;color:#F5F3EE;font-weight:500">{{ selectedBarberName }}</span></div>
+                <div style="display:flex;justify-content:space-between"><span style="font-size:13px;color:#9A9590">Price</span><span style="font-size:13px;color:#C9A84C;font-weight:600">{{ selectedServicePrice }}</span></div>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:12px">
+              <button style="background:none;border:1px solid rgba(255,255,255,.18);color:#9A9590;font-size:12px;font-weight:600;letter-spacing:1px;padding:14px 28px;cursor:pointer;border-radius:4px" onClick="{{ goBookStep3 }}">← BACK</button>
+              <button style="{{ step4BtnStyle }}" onClick="{{ confirmBooking }}">CONFIRM BOOKING</button>
+            </div>
+          </div>
+        </section>
+      </sc-if>
+
+      <!-- Confirmation -->
+      <sc-if value="{{ isBookConfirm }}" hint-placeholder-val="{{ false }}">
+        <section style="background:#1A1A1A;padding:80px 48px;text-align:center;min-height:400px">
+          <div style="max-width:480px;margin:0 auto">
+            <div style="width:64px;height:64px;border-radius:50%;background:rgba(34,197,94,.12);border:2px solid #22C55E;margin:0 auto 28px;display:flex;align-items:center;justify-content:center">
+              <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M6 14L11 19L22 9" stroke="#22C55E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <h2 style="font-family:Georgia,serif;font-size:34px;color:#F5F3EE;margin-bottom:6px">You're Booked!</h2>
+            <p style="font-family:Georgia,serif;font-size:17px;font-style:italic;color:#C9A84C;margin-bottom:28px">{{ confirmGreeting }}</p>
+            <!-- Loyalty points earned -->
+            <div style="background:linear-gradient(135deg,rgba(201,168,76,.12) 0%,rgba(201,168,76,.05) 100%);border:1px solid rgba(201,168,76,.3);border-radius:10px;padding:16px 20px;margin-bottom:20px;display:flex;align-items:center;gap:14px">
+              <div style="width:38px;height:38px;border-radius:50%;background:#C9A84C;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                <span style="font-size:16px;color:#111;font-weight:700">✦</span>
+              </div>
+              <div style="flex:1;text-align:left">
+                <p style="font-size:12px;color:#C9A84C;font-weight:700;letter-spacing:.5px;margin-bottom:2px">LOYALTY POINTS EARNED</p>
+                <p style="font-size:22px;font-weight:700;color:#F5F3EE;font-variant-numeric:tabular-nums">+{{ loyaltyEarned }} pts</p>
+                <p style="font-size:11px;color:#6B6660;margin-top:2px">{{ loyaltyTotal }} pts total · 10 visits = free cut</p>
+              </div>
+            </div>
+            <div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:22px;margin-bottom:28px;text-align:left">
+              <div style="display:flex;flex-direction:column;gap:12px">
+                <div style="display:flex;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.06)"><span style="font-size:13px;color:#6B6660">Service</span><span style="font-size:13px;color:#F5F3EE;font-weight:500">{{ selectedServiceName }}</span></div>
+                <div style="display:flex;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.06)"><span style="font-size:13px;color:#6B6660">Branch</span><span style="font-size:13px;color:#F5F3EE;font-weight:500">{{ selectedBranchName }}</span></div>
+                <div style="display:flex;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.06)"><span style="font-size:13px;color:#6B6660">Barber</span><span style="font-size:13px;color:#F5F3EE;font-weight:500">{{ selectedBarberName }}</span></div>
+                <div style="display:flex;justify-content:space-between"><span style="font-size:13px;color:#6B6660">Price</span><span style="font-size:13px;color:#C9A84C;font-weight:600">{{ selectedServicePrice }}</span></div>
+              </div>
+            </div>
+            <!-- Tip selection -->
+            <div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:20px 22px;margin-bottom:28px">
+              <p style="font-size:10px;letter-spacing:2px;color:#9A9590;margin-bottom:14px;font-weight:600">ADD A TIP FOR YOUR BARBER</p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button style="{{ tip0Style }}" onClick="{{ setTip0 }}">No tip</button>
+                <button style="{{ tip1Style }}" onClick="{{ setTip1 }}">MK1,000</button>
+                <button style="{{ tip2Style }}" onClick="{{ setTip2 }}">MK2,000</button>
+                <button style="{{ tip3Style }}" onClick="{{ setTip3 }}">MK3,000</button>
+              </div>
+            </div>
+            <p style="font-size:14px;color:#6B6660;max-width:360px;margin:0 auto 36px;line-height:1.7">See you at the lounge — come fresh, leave fresher.</p>
+            <button style="background:#C9A84C;border:none;color:#111;font-size:12px;font-weight:700;letter-spacing:2px;padding:14px 44px;cursor:pointer;border-radius:4px" onClick="{{ goHome }}">BACK TO HOME</button>
+          </div>
+        </section>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <!-- ══════════════ FOOTER ══════════════ -->
+  <footer style="background:#0D0D0D;padding:56px 48px 32px;border-top:1px solid rgba(255,255,255,.055)">
+    <div style="max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:40px;margin-bottom:48px">
+      <div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px;cursor:pointer" onClick="{{ goHome }}">
+          <svg viewBox="0 0 56 68" style="width:28px;height:34px"><path d="M28 3L53 12L53 40Q53 62 28 66Q3 62 3 40L3 12Z" fill="white"/><circle cx="15" cy="16" r="5.5" fill="none" stroke="#910006" stroke-width="2.2"/><circle cx="21" cy="25" r="4.5" fill="none" stroke="#910006" stroke-width="2.2"/><line x1="24" y1="28" x2="40" y2="47" stroke="#910006" stroke-width="2.5" stroke-linecap="round"/><circle cx="41" cy="16" r="5.5" fill="none" stroke="#29ABE2" stroke-width="2.2"/><circle cx="35" cy="25" r="4.5" fill="none" stroke="#29ABE2" stroke-width="2.2"/><line x1="32" y1="28" x2="16" y2="47" stroke="#29ABE2" stroke-width="2.5" stroke-linecap="round"/><circle cx="28" cy="37" r="2.5" fill="#777"/></svg>
+          <span style="font-family:Cinzel,Georgia,serif;font-size:14px;font-weight:700;letter-spacing:1px;color:#F5F3EE">FRESHFADES</span>
+        </div>
+        <p style="font-family:Georgia,serif;font-size:13px;font-style:italic;color:#C9A84C;line-height:1.6;margin-bottom:10px">Crafting Confidence,<br/>One Cut at a Time</p>
+        <p style="font-size:12px;color:#484848;line-height:1.6">Premium grooming across Malawi.</p>
+      </div>
+      <div>
+        <h4 style="font-size:10px;letter-spacing:2px;color:#9A9590;margin-bottom:18px;font-weight:600">NAVIGATE</h4>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <button style="background:none;border:none;color:#9A9590;font-size:14px;text-align:left;cursor:pointer;padding:0" onClick="{{ goHome }}">Experience</button>
+          <button style="background:none;border:none;color:#9A9590;font-size:14px;text-align:left;cursor:pointer;padding:0" onClick="{{ goServices }}">Services &amp; Prices</button>
+          <button style="background:none;border:none;color:#9A9590;font-size:14px;text-align:left;cursor:pointer;padding:0" onClick="{{ goLocations }}">Locations</button>
+          <button style="background:none;border:none;color:#9A9590;font-size:14px;text-align:left;cursor:pointer;padding:0" onClick="{{ goGallery }}">Gallery</button>
+          <button style="background:none;border:none;color:#9A9590;font-size:14px;text-align:left;cursor:pointer;padding:0" onClick="{{ goTryon }}">AI Try-On</button>
+          <button style="background:none;border:none;color:#9A9590;font-size:14px;text-align:left;cursor:pointer;padding:0" onClick="{{ goShop }}">Shop</button>
+        </div>
+      </div>
+      <div>
+        <h4 style="font-size:10px;letter-spacing:2px;color:#9A9590;margin-bottom:18px;font-weight:600">OUR BRANCHES</h4>
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div><p style="font-size:13px;color:#F5F3EE;font-weight:500;margin-bottom:3px">Mulanje</p><p style="font-size:12px;color:#484848;line-height:1.55">1st Floor, GG Plaza<br/>Chitakale Trading Centre</p></div>
+          <div><p style="font-size:13px;color:#F5F3EE;font-weight:500;margin-bottom:3px">Salima – Kamuzu Road</p><p style="font-size:12px;color:#484848;line-height:1.55">Vazeneh Mall, Kamuzu Road</p></div>
+          <div><p style="font-size:13px;color:#F5F3EE;font-weight:500;margin-bottom:3px">Salima – Market</p><p style="font-size:12px;color:#484848;line-height:1.55">Kariakoo Shopping Centre</p></div>
+        </div>
+      </div>
+      <div>
+        <h4 style="font-size:10px;letter-spacing:2px;color:#9A9590;margin-bottom:18px;font-weight:600">LEGAL</h4>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <span style="font-size:14px;color:#9A9590;cursor:pointer">Privacy Policy</span>
+          <span style="font-size:14px;color:#9A9590;cursor:pointer">Terms of Service</span>
+          <span style="font-size:14px;color:#9A9590;cursor:pointer">Careers</span>
+          <span style="font-size:14px;color:#9A9590;cursor:pointer">Contact</span>
+        </div>
+      </div>
+    </div>
+    <div style="max-width:1100px;margin:0 auto;padding-top:24px;border-top:1px solid rgba(255,255,255,.055);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+      <p style="font-size:12px;color:#484848">© 2025 FreshFades Barbershop. Excellence in grooming.</p>
+      <p style="font-size:10px;color:#484848;letter-spacing:1.5px">POWERED BY GROOMIQ</p>
+    </div>
+  </footer>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { page: 'home', arStyle: 0, mobileMenu: false, heroSlide: 0, bookStep: 1, bookBranch: null, bookService: null, bookBarber: null, bookName: '', bookPhone: '', shopFilter: 'all', tryonImageSrc: null, tryonDragOver: false, tip: 0, galleryFilter: 'all', lightbox: null, tryPhase: 'upload', tryPhotoSrc: null, tryPhotoB64: null, tryPhotoMime: 'image/jpeg', tryStepLabel: '', tryErrorMsg: null, tryPreviews: [], trySelected: null, tryDragOver: false };
+
+  tryFileRef = React.createRef();
+
+  TRY_STYLES = [
+    { name: 'Mini Twists Fade', tagline: 'Defined twists + low fade',    prompt: 'mini twists natural black hairstyle with low skin fade sides',
+      ref: './uploads/style-1-mini-twists-fade.png' },
+    { name: 'Cornrows Fade',    tagline: 'Braided cornrows + razor fade', prompt: 'neat straight-back cornrow braids hairstyle with high razor skin fade sides',
+      ref: './uploads/style-2-cornrows-fade.png' },
+    { name: 'Brush Fade',       tagline: 'Brushed up + clean fade',       prompt: 'short natural coily hair brushed upward with clean mid fade sides',
+      ref: './uploads/style-3-brush-fade.png' },
+    { name: 'Low Tape Fade',    tagline: 'Clean low taper • sharp edge-up • short boxed beard', prompt: 'low taper fade haircut, short evenly brushed close-cropped top, razor-sharp edge-up, perfectly defined temple line, well-groomed short boxed beard',
+      ref: './uploads/style-4-low-tape-fade.png' },
+    { name: 'High Top Taper',   tagline: 'High top + tapered sides',      prompt: 'high top fade haircut with tapered sides and sharp line-up',
+      ref: './uploads/style-5-high-top-taper.png' },
+  ];
+
+  tryLoadFile(file) {
+    if (!file || !file.type.startsWith('image/')) return;
+    if (file.size > 10 * 1024 * 1024) { this.setState({ tryErrorMsg: 'Image too large (max 10 MB).' }); return; }
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const dataUrl = e.target.result;
+      this.setState({ tryPhotoSrc: dataUrl, tryPhotoB64: dataUrl.split(',')[1], tryPhotoMime: file.type || 'image/jpeg', tryErrorMsg: null });
+    };
+    reader.readAsDataURL(file);
+  }
+
+  async tryGenerate() {
+    const { tryPhotoB64, tryPhotoMime } = this.state;
+    if (!tryPhotoB64) return;
+    this.setState({ tryPhase: 'loading', tryStepLabel: 'AI processing — analysing your facial features…' });
+    try {
+      const faceDesc = await window.claude.complete({
+        model: 'claude-haiku-4-5',
+        max_tokens: 80,
+        messages: [{
+          role: 'user',
+          content: [
+            { type: 'image', source: { type: 'base64', media_type: tryPhotoMime, data: tryPhotoB64 } },
+            { type: 'text', text: 'Describe this person in ONE concise phrase for an AI image-generation prompt. Include skin tone, rough age, face shape, and any facial hair. Reply with ONLY the descriptor, e.g. "young dark-skinned African man in his 20s with oval face and thin beard".' }
+          ]
+        }]
+      });
+      const desc = faceDesc.trim().replace(/^["']|["']$/g, '');
+      this.setState({ tryStepLabel: 'Generating 5 style previews…' });
+      const tryPreviews = this.TRY_STYLES.map((sty, i) => {
+        const prompt = `photorealistic professional barbershop portrait of a ${desc}, ${sty.prompt}, facing camera, neutral expression, soft studio background, 85mm portrait lens, sharp focus, high quality photography`;
+        return { ...sty, num: i + 1, imageUrl: `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=512&height=680&nologo=true&seed=${71 + i * 19}&model=flux` };
+      });
+      this.setState({ tryPreviews, tryPhase: 'results', tryStepLabel: '', trySelected: null });
+    } catch (err) {
+      console.error('TryOn:', err);
+      this.setState({ tryPhase: 'upload', tryErrorMsg: 'Analysis failed — please try a clearer front-facing photo.' });
+    }
+  }
+
+  getScroller() {
+    const se = document.scrollingElement;
+    if (se && se.scrollHeight > window.innerHeight) return se;
+    return document.body;
+  }
+
+  scrollToTryon() {
+    const el = document.querySelector('[data-tryon-anchor]');
+    if (el) {
+      const sc = this.getScroller();
+      const y = el.getBoundingClientRect().top + sc.scrollTop - 70;
+      sc.scrollTo({ top: y, behavior: 'smooth' });
+    }
+  }
+
+  galleryPhotos = [
+    { id:1, url:"./uploads/WhatsApp%20Image%202026-07-01%20at%2014.33.52.jpeg",         label:'Dreads Drop Fade',       tag:'DESIGNS',        category:'designs',     pos:'center top',    span:1, featured:true  },
+    { id:2, url:"./uploads/WhatsApp%20Image%202026-07-01%20at%2014.33.53.jpeg",         label:"Kid's Clean Fade",       tag:'KIDS',           category:'kids',        pos:'center top',    span:1, featured:true  },
+    { id:3, url:"./uploads/WhatsApp%20Image%202026-07-01%20at%2014.33.53%20%281%29.jpeg", label:'Before & After Taper', tag:'BEFORE & AFTER', category:'beforeafter', pos:'center center', span:2, featured:false },
+    { id:4, url:"./uploads/WhatsApp%20Image%202026-07-01%20at%2014.33.51.jpeg",         label:'Waves Fade + Design',    tag:'FADES',          category:'fades',       pos:'center top',    span:1, featured:false },
+    { id:5, url:"./uploads/WhatsApp%20Image%202026-07-01%20at%2014.33.52%20%281%29.jpeg", label:'Braided Crown Fade',   tag:'DESIGNS',        category:'designs',     pos:'center center', span:1, featured:false },
+    { id:6, url:"./uploads/WhatsApp%20Image%202026-07-01%20at%2014.33.52%20%282%29.jpeg", label:'Burst Fade Twists',    tag:'FADES',          category:'fades',       pos:'center center', span:1, featured:false },
+  ];
+
+  heroBgs = [
+    "url('./uploads/FB_IMG_1780762589981.jpg') center/cover no-repeat",
+    "url('./uploads/FB_IMG_1780762559702.jpg') center/cover no-repeat",
+    "url('./uploads/FB_IMG_1780762572060.jpg') center/cover no-repeat",
+    "url('./uploads/facebook_1780762386848_7469058802208782969.jpg') center/cover no-repeat",
+  ];
+
+  componentDidMount() {
+    this._heroTimer = setInterval(() => {
+      this.setState(s => ({ heroSlide: (s.heroSlide + 1) % 4 }));
+    }, 4500);
+  }
+
+  componentWillUnmount() {
+    clearInterval(this._heroTimer);
+  }
+
+  branches = [
+    { name: 'Mulanje', addr1: '1st Floor, GG Plaza', addr2: 'Chitakale Trading Centre, By the Roundabout' },
+    { name: 'Salima – Kamuzu Road', addr1: 'Vazeneh Mall, Kamuzu Road', addr2: 'Opp. Rivermark Lodge' },
+    { name: 'Salima – Market', addr1: 'Shop No. 2, Kariakoo Shopping Centre', addr2: 'Behind Salima Bus Depot' },
+  ];
+
+  barbers = [
+    { name: 'Chisomo Phiri', initial: 'C', specialty: 'Fades & Tapers', rating: 5, isSenior: true, clientCount: '420+', portfolio: [{label:'HIGH FADE'},{label:'TAPER'},{label:'BALD FADE'}] },
+    { name: 'Kondwani Mwale', initial: 'K', specialty: 'Master · Hair Designs', rating: 5, isSenior: false, clientCount: '380+', portfolio: [{label:'DESIGNS'},{label:'DREADS'},{label:'MOHAWK'}] },
+    { name: 'Takondwa Banda', initial: 'T', specialty: 'Beard & Skin Care', rating: 4, isSenior: false, clientCount: '290+', portfolio: [{label:'BEARD'},{label:'SKIN'},{label:'SHAVE'}] },
+    { name: 'Any Available', initial: '✦', specialty: 'Next free barber · No wait', rating: 5, isSenior: false, clientCount: '—', portfolio: [{label:'ALL STYLES'}] },
+  ];
+
+  tickerItems = [
+    { name: 'Chisomo B.', style: 'Classic High Fade', branch: 'Salima – Kamuzu Road', ago: '8 min ago' },
+    { name: 'Takondwa M.', style: 'Magic Powder Shave', branch: 'Mulanje', ago: '22 min ago' },
+    { name: 'Kondwani P.', style: 'Hair Designs', branch: 'Salima – Market', ago: '35 min ago' },
+    { name: 'Bright T.', style: 'Haircut & Shave', branch: 'Salima – Kamuzu Road', ago: '41 min ago' },
+    { name: 'Mercy K.', style: 'Facial Steaming', branch: 'Mulanje', ago: '1 hr ago' },
+    { name: 'James C.', style: 'Low Taper Fade', branch: 'Salima – Market', ago: '1.2 hrs ago' },
+    { name: 'Pilirani N.', style: 'Beard Trim', branch: 'Mulanje', ago: '2 hrs ago' },
+    { name: 'Violet N.', style: 'Black Mask', branch: 'Salima – Kamuzu Road', ago: '2.5 hrs ago' },
+  ];
+
+  inShopServices = [
+    { name: 'Haircut & Shave', price: 'MK10,000' },
+    { name: "Kid's Haircut (14 years and under)", price: 'MK6,000' },
+    { name: 'Beard Trim', price: 'MK5,000' },
+    { name: 'Grey Hair Coverage / Colour Touch-Up', price: 'MK10,000 – MK20,000' },
+    { name: 'Facial Scrub', price: 'MK10,000' },
+    { name: 'Magic Powder Shave', price: 'MK12,000' },
+    { name: 'Black Mask', price: 'MK10,000' },
+    { name: 'Beard Oil Application', price: 'MK5,000', addon: true },
+    { name: 'Beard Growth Oil Application', price: 'MK5,000', addon: true },
+    { name: 'Hair Chemical', price: 'MK10,000' },
+    { name: 'Facial Steaming', price: 'MK15,000' },
+    { name: 'Hair Wash & Blow-Dry', price: 'MK5,000' },
+    { name: 'Eyebrow Tweezing', price: 'MK5,000', addon: true },
+    { name: 'Hair Designs', price: 'From MK10,000' },
+  ];
+
+  outdoorServices = [
+    { name: 'Haircut & Shave', price: 'MK25,000' },
+    { name: "Kid's Haircut", price: 'MK12,000' },
+    { name: 'Beard Trim', price: 'MK10,000' },
+    { name: 'Travel Fees', price: 'Quoted by distance' },
+  ];
+
+  arStyles = [
+    { name: 'Classic High Fade', duration: '45 min', price: 'MK10,000' },
+    { name: 'Textured Pomp', duration: '60 min', price: 'MK12,000' },
+    { name: 'Low Taper Fade', duration: '45 min', price: 'MK10,000' },
+    { name: 'Braided Crown', duration: '90 min', price: 'MK15,000' },
+    { name: 'Modern Burst Fade', duration: '45 min', price: 'MK10,000' },
+  ];
+
+  products = [
+    { name: 'Signature Matte Pomade', desc: 'High-hold, low-shine formula enriched with volcanic minerals.', price: 'MK15,000', badge: 'BEST SELLER', category: 'hair' },
+    { name: 'Sandalwood Beard Elixir', desc: 'Argan and Jojoba oils infused with aged Sandalwood for ultimate softness.', price: 'MK18,000', badge: null, category: 'beard' },
+    { name: 'Pro-Series Cordless Clipper', desc: 'Titanium-coated blades with a 4-hour runtime. The gold standard for fading.', price: 'MK85,000', badge: null, category: 'accessories' },
+    { name: 'Precision Beard Trimmer', desc: 'Fine-tune edges and necklines with surgical precision.', price: 'MK45,000', badge: null, category: 'beard' },
+    { name: 'Black Mask Treatment', desc: 'Deep-cleanse pore mask for a fresh, polished complexion.', price: 'MK12,000', badge: null, category: 'hair' },
+    { name: 'Styling Clay Wax', desc: 'Medium hold with a natural matte finish. All-day wear.', price: 'MK9,500', badge: null, category: 'styling' },
+  ];
+
+  nav(page) { this.setState({ page, mobileMenu: false, bookStep: 1 }); window.scrollTo(0, 0); this.getScroller().scrollTop = 0; }
+
+  fileInputRef = React.createRef();
+
+  loadFile(file) {
+    if (!file || !file.type.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = (e) => this.setState({ tryonImageSrc: e.target.result });
+    reader.readAsDataURL(file);
+  }
+
+  navBtn(active) {
+    return { background: 'none', border: 'none', borderBottom: active ? '1.5px solid #C9A84C' : '1.5px solid transparent', color: active ? '#C9A84C' : '#9A9590', fontFamily: 'Inter, sans-serif', fontSize: '14px', cursor: 'pointer', letterSpacing: '0.4px', padding: '4px 0', whiteSpace: 'nowrap' };
+  }
+
+  filterBtn2(filter, current) {
+    const active = filter === current;
+    return { background: active ? '#C9A84C' : 'rgba(255,255,255,.06)', border: active ? 'none' : '1px solid rgba(255,255,255,.12)', color: active ? '#111' : '#9A9590', fontSize: '11px', fontWeight: active ? '700' : '400', padding: '8px 20px', cursor: 'pointer', borderRadius: '20px', fontFamily: 'Inter,sans-serif', letterSpacing: active ? '.5px' : '0' };
+  }
+
+  filterBtn(filter, current) {
+    const active = filter === current;
+    return { background: active ? '#C9A84C' : 'rgba(255,255,255,.045)', border: active ? '1px solid #C9A84C' : '1px solid rgba(255,255,255,.12)', color: active ? '#111' : '#9A9590', fontSize: '13px', fontWeight: active ? '600' : '500', padding: '10px 22px', cursor: 'pointer', borderRadius: '999px', fontFamily: 'Inter, sans-serif', transition: 'all .2s ease' };
+  }
+
+  CAT_LABELS = { hair: 'HAIR CARE', beard: 'BEARD CARE', styling: 'STYLING', accessories: 'ACCESSORIES' };
+
+  addToCart(prod) {
+    this.setState(s => {
+      const cart = [...(s.cart || [])];
+      const i = cart.findIndex(c => c.name === prod.name);
+      if (i >= 0) cart[i] = { ...cart[i], qty: cart[i].qty + 1 };
+      else cart.push({ name: prod.name, price: prod.price, qty: 1 });
+      return { cart };
+    });
+  }
+
+  removeFromCart(name) {
+    this.setState(s => ({ cart: (s.cart || []).filter(c => c.name !== name) }));
+  }
+
+  seedReviews = [
+    { name: 'Chisomo M.', rating: 5, date: 'June 26, 2026', text: 'Best fade in Salima, no debate. The lounge feels premium and the barbers really know their craft.' },
+    { name: 'Takondwa B.', rating: 5, date: 'June 19, 2026', text: "I book online, arrive, and I'm out looking sharp in 45 minutes. Consistent every time." },
+    { name: 'Kondwani P.', rating: 4, date: 'June 11, 2026', text: 'The magic powder shave is something else. Left feeling completely transformed. Worth every kwacha.' },
+    { name: 'Mphatso K.', rating: 5, date: 'May 30, 2026', text: "Took my son for his first proper cut — the barber was patient and the result was clean. We'll be back." },
+    { name: 'Yamikani T.', rating: 5, date: 'May 22, 2026', text: 'Sharp lineup, great music, zero waiting past my booking time. The Mulanje branch is my spot now.' },
+    { name: 'Blessings N.', rating: 4, date: 'May 14, 2026', text: 'Quality cut and friendly staff. Gets busy on weekends, so book ahead — but always worth it.' },
+  ];
+
+  submitReview() {
+    const { revRating, revName, revText } = this.state;
+    if (!revRating || !(revText || '').trim()) return;
+    const date = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+    this.setState(s => ({
+      userReviews: [{ name: (s.revName || '').trim() || 'Anonymous', rating: s.revRating, date, text: s.revText.trim() }, ...(s.userReviews || [])],
+      reviewModal: false, revRating: 0, revName: '', revText: '',
+    }));
+  }
+
+  stepInd(step, current) {
+    const done = current >= step;
+    return { width: '32px', height: '32px', borderRadius: '50%', background: done ? '#C9A84C' : 'rgba(255,255,255,.08)', color: done ? '#111' : '#505050', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '13px', fontWeight: '700', fontFamily: 'Inter, sans-serif' };
+  }
+
+  renderVals() {
+    const { page, arStyle, mobileMenu, heroSlide, bookStep, bookBranch, bookService, bookBarber, bookName, bookPhone, shopFilter, tryonImageSrc, tryonDragOver, tip } = this.state;
+
+    const tipBtn = (val) => ({ background: tip === val ? '#C9A84C' : 'rgba(255,255,255,.04)', border: tip === val ? 'none' : '1px solid rgba(255,255,255,.12)', color: tip === val ? '#111' : '#9A9590', fontSize: '13px', fontWeight: '600', padding: '9px 18px', cursor: 'pointer', borderRadius: '6px', fontFamily: 'Inter,sans-serif' });
+
+    const bgBase = { position: 'absolute', inset: 0, pointerEvents: 'none', backgroundSize: 'cover', backgroundPosition: 'center' };
+    const makeBg = (src, active) => ({ ...bgBase, background: src, opacity: active ? 1 : 0, transform: active ? 'scale(1.0)' : 'scale(1.12)', transition: active ? 'opacity 1.6s ease, transform 4.5s ease-out' : 'opacity 1.6s ease, transform 0.1s' });
+    const heroBg0 = makeBg(this.heroBgs[0], heroSlide === 0);
+    const heroBg1 = makeBg(this.heroBgs[1], heroSlide === 1);
+    const heroBg2 = makeBg(this.heroBgs[2], heroSlide === 2);
+    const heroBg3 = makeBg(this.heroBgs[3], heroSlide === 3);
+
+    const overlayOpacity = 0.68;
+    const heroOverlay = { position: 'absolute', inset: 0, background: `rgba(8,8,8,${overlayOpacity})`, pointerEvents: 'none', transition: 'background 1.6s ease' };
+
+    const dotBase = { width: '8px', height: '8px', borderRadius: '50%', cursor: 'pointer', transition: 'all .3s ease', flexShrink: 0 };
+    const heroDot0 = { ...dotBase, background: heroSlide === 0 ? '#C9A84C' : 'rgba(255,255,255,.3)', transform: heroSlide === 0 ? 'scale(1.3)' : 'scale(1)' };
+    const heroDot1 = { ...dotBase, background: heroSlide === 1 ? '#C9A84C' : 'rgba(255,255,255,.3)', transform: heroSlide === 1 ? 'scale(1.3)' : 'scale(1)' };
+    const heroDot2 = { ...dotBase, background: heroSlide === 2 ? '#C9A84C' : 'rgba(255,255,255,.3)', transform: heroSlide === 2 ? 'scale(1.3)' : 'scale(1)' };
+    const heroDot3 = { ...dotBase, background: heroSlide === 3 ? '#C9A84C' : 'rgba(255,255,255,.3)', transform: heroSlide === 3 ? 'scale(1.3)' : 'scale(1)' };
+
+    const arStyleList = this.arStyles.map((s, i) => ({
+      ...s, active: i === arStyle, onClick: () => this.setState({ arStyle: i }),
+      containerStyle: { border: i === arStyle ? '2px solid #C9A84C' : '2px solid rgba(255,255,255,.08)', background: i === arStyle ? 'rgba(201,168,76,.09)' : 'rgba(255,255,255,.02)', borderRadius: '8px', padding: '10px', cursor: 'pointer', textAlign: 'center', flex: '0 0 auto', width: '112px' }
+    }));
+
+    const nonAddonServices = this.inShopServices.filter(s => !s.addon);
+    const serviceList = nonAddonServices.map((s, i) => ({
+      ...s, idx: i, active: bookService === i, onClick: () => this.setState({ bookService: i }),
+      containerStyle: { border: bookService === i ? '2px solid #C9A84C' : '1px solid rgba(255,255,255,.08)', background: bookService === i ? 'rgba(201,168,76,.08)' : 'rgba(255,255,255,.025)', borderRadius: '10px', padding: '16px 20px', cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '16px' }
+    }));
+
+    const branchList = this.branches.map((b, i) => ({
+      ...b, idx: i, active: bookBranch === i, onClick: () => this.setState({ bookBranch: i }),
+      containerStyle: { border: bookBranch === i ? '2px solid #C9A84C' : '1px solid rgba(255,255,255,.08)', background: bookBranch === i ? 'rgba(201,168,76,.08)' : 'rgba(255,255,255,.025)', borderRadius: '12px', padding: '20px 22px', cursor: 'pointer' },
+      radioStyle: { width: '20px', height: '20px', borderRadius: '50%', border: bookBranch === i ? '2px solid #C9A84C' : '2px solid #333', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }
+    }));
+
+    const thumbColors = ['#1E1C14','#14181E','#1A141A'];
+    const barberList = this.barbers.map((b, i) => ({
+      ...b,
+      stars: Array.from({ length: b.rating }),
+      onClick: () => this.setState({ bookBarber: i }),
+      avatarBorder: bookBarber === i ? '#C9A84C' : 'rgba(255,255,255,.08)',
+      containerStyle: { border: bookBarber === i ? '2px solid #C9A84C' : '1px solid rgba(255,255,255,.08)', background: bookBarber === i ? 'rgba(201,168,76,.08)' : 'rgba(255,255,255,.025)', borderRadius: '12px', padding: '18px 20px', cursor: 'pointer' },
+      portfolio: b.portfolio.map((p, j) => ({ label: p.label, thumbStyle: `width:68px;height:52px;border-radius:5px;background:${thumbColors[j%3]};border:1px solid rgba(255,255,255,.08);display:flex;align-items:flex-end;justify-content:flex-start;padding:4px 5px;flex-shrink:0` })),
+    }));
+
+    // ── Embedded AI try-on ──
+    const { tryPhase, tryPhotoSrc, tryPreviews, trySelected, tryStepLabel, tryErrorMsg } = this.state;
+    const trySrc = tryPhotoSrc || '';
+    const tryStyleRows = this.TRY_STYLES.map((sty, i) => ({
+      ...sty,
+      num: i + 1,
+      thumbStyle: { width: '100%', aspectRatio: '3/4', backgroundColor: '#141414', backgroundImage: `url("${sty.ref}")`, backgroundSize: 'cover', backgroundPosition: 'center top' },
+    }));
+    const tryPreviewList = (tryPhase === 'results' ? tryPreviews : []).map((p, i) => ({
+      ...p,
+      genStyle: { position: 'absolute', inset: 0, backgroundImage: `url("${p.imageUrl}")`, backgroundSize: 'cover', backgroundPosition: 'top center' },
+      refStyle: { width: '100%', height: '100%', backgroundImage: `url("${p.ref}")`, backgroundSize: 'cover', backgroundPosition: 'top center' },
+      cardStyle: { background: 'rgba(255,255,255,.03)', border: trySelected === i ? '2px solid #C9A84C' : '1px solid rgba(255,255,255,.08)', borderRadius: '10px', overflow: 'hidden', display: 'flex', flexDirection: 'column', cursor: 'pointer', transform: trySelected === i ? 'translateY(-3px)' : 'none', boxShadow: trySelected === i ? '0 12px 32px rgba(201,168,76,.14)' : 'none', transition: 'all .25s ease' },
+      checkStyle: { position: 'absolute', top: '8px', left: '8px', width: '20px', height: '20px', borderRadius: '50%', background: '#C9A84C', display: trySelected === i ? 'flex' : 'none', alignItems: 'center', justifyContent: 'center' },
+      onSelect: () => this.setState({ trySelected: i }),
+    }));
+    const tryHasSel = trySelected !== null;
+    const selectedBranch = bookBranch !== null ? this.branches[bookBranch] : null;
+    const selectedSvc = bookService !== null ? nonAddonServices[bookService] : null;
+    const selectedBarber = bookBarber !== null ? this.barbers[bookBarber] : null;
+    const canStep4 = bookName.trim().length > 1;
+
+    return {
+      heroOverlay, heroBg0, heroBg1, heroBg2, heroBg3,
+      heroDot0, heroDot1, heroDot2, heroDot3,
+      heroGoTo0: () => { clearInterval(this._heroTimer); this.setState({ heroSlide: 0 }); this._heroTimer = setInterval(() => this.setState(s => ({ heroSlide: (s.heroSlide + 1) % 4 })), 4500); },
+      heroGoTo1: () => { clearInterval(this._heroTimer); this.setState({ heroSlide: 1 }); this._heroTimer = setInterval(() => this.setState(s => ({ heroSlide: (s.heroSlide + 1) % 4 })), 4500); },
+      heroGoTo2: () => { clearInterval(this._heroTimer); this.setState({ heroSlide: 2 }); this._heroTimer = setInterval(() => this.setState(s => ({ heroSlide: (s.heroSlide + 1) % 4 })), 4500); },
+      heroGoTo3: () => { clearInterval(this._heroTimer); this.setState({ heroSlide: 3 }); this._heroTimer = setInterval(() => this.setState(s => ({ heroSlide: (s.heroSlide + 1) % 4 })), 4500); },
+      isHome: page === 'home', isServices: page === 'services', isLocations: page === 'locations',
+      isTryon: page === 'tryon', isShop: page === 'shop', isBook: page === 'book', isGallery: page === 'gallery',
+      goHome: () => this.nav('home'), goServices: () => this.nav('services'),
+      goLocations: () => this.nav('locations'),
+      goTryon: () => {
+        if (this.state.page !== 'home') {
+          this.nav('home');
+          setTimeout(() => this.scrollToTryon(), 120);
+        } else {
+          this.setState({ mobileMenu: false });
+          this.scrollToTryon();
+        }
+      },
+      goShop: () => this.nav('shop'), goBook: () => this.nav('book'), goGallery: () => this.nav('gallery'),
+      tip0Style: tipBtn(0), tip1Style: tipBtn(1000), tip2Style: tipBtn(2000), tip3Style: tipBtn(3000),
+      setTip0: () => this.setState({ tip: 0 }), setTip1: () => this.setState({ tip: 1000 }),
+      setTip2: () => this.setState({ tip: 2000 }), setTip3: () => this.setState({ tip: 3000 }),
+      mobileMenu, toggleMenu: () => this.setState(s => ({ mobileMenu: !s.mobileMenu })),
+      navHomeStyle: this.navBtn(page === 'home'), navServicesStyle: this.navBtn(page === 'services'),
+      navGalleryStyle: this.navBtn(page === 'gallery'),
+      navLocationsStyle: this.navBtn(page === 'locations'), navTryonStyle: this.navBtn(page === 'tryon'),
+      navShopStyle: this.navBtn(page === 'shop'),
+      inShopServices: this.inShopServices, outdoorServices: this.outdoorServices,
+      arStyleList, currentArStyle: this.arStyles[arStyle],
+      branchList, serviceList, barberList,
+      isBookStep1: bookStep === 1, isBookStep2: bookStep === 2,
+      isBookStep3: bookStep === 3, isBookStep4: bookStep === 4, isBookConfirm: bookStep === 5,
+      stepIndStyle1: this.stepInd(1, bookStep), stepIndStyle2: this.stepInd(2, bookStep),
+      stepIndStyle3: this.stepInd(3, bookStep), stepIndStyle4: this.stepInd(4, bookStep),
+      goBookStep1: () => this.setState({ bookStep: 1 }),
+      goBookStep2: () => bookBranch !== null && this.setState({ bookStep: 2 }),
+      goBookStep3: () => bookService !== null && this.setState({ bookStep: 3 }),
+      goBookStep4: () => bookBarber !== null && this.setState({ bookStep: 4 }),
+      confirmBooking: () => canStep4 && this.setState({ bookStep: 5 }),
+      onNameInput: (e) => this.setState({ bookName: e.target.value }),
+      onPhoneInput: (e) => this.setState({ bookPhone: e.target.value }),
+      bookName, bookPhone,
+      step1BtnStyle: { background: '#C9A84C', border: 'none', color: '#111', fontSize: '12px', fontWeight: '700', letterSpacing: '2px', padding: '14px 44px', cursor: bookBranch !== null ? 'pointer' : 'not-allowed', borderRadius: '4px', opacity: bookBranch !== null ? 1 : 0.4 },
+      step2BtnStyle: { background: '#C9A84C', border: 'none', color: '#111', fontSize: '12px', fontWeight: '700', letterSpacing: '2px', padding: '14px 44px', cursor: bookService !== null ? 'pointer' : 'not-allowed', borderRadius: '4px', opacity: bookService !== null ? 1 : 0.4 },
+      step3BtnStyle: { background: '#C9A84C', border: 'none', color: '#111', fontSize: '12px', fontWeight: '700', letterSpacing: '2px', padding: '14px 44px', cursor: bookBarber !== null ? 'pointer' : 'not-allowed', borderRadius: '4px', opacity: bookBarber !== null ? 1 : 0.4 },
+      step4BtnStyle: { background: '#C9A84C', border: 'none', color: '#111', fontSize: '12px', fontWeight: '700', letterSpacing: '2px', padding: '14px 44px', cursor: canStep4 ? 'pointer' : 'not-allowed', borderRadius: '4px', opacity: canStep4 ? 1 : 0.4 },
+      selectedBranchName: selectedBranch ? selectedBranch.name : '',
+      selectedServiceName: selectedSvc ? selectedSvc.name : '',
+      selectedServicePrice: selectedSvc ? selectedSvc.price : '',
+      selectedBarberName: selectedBarber ? selectedBarber.name : '',
+      tickerItems: this.tickerItems,
+      galleryFilter: this.state.galleryFilter,
+      setGalleryAll: () => this.setState({ galleryFilter: 'all' }),
+      setGalleryFades: () => this.setState({ galleryFilter: 'fades' }),
+      setGalleryDesigns: () => this.setState({ galleryFilter: 'designs' }),
+      setGalleryBefore: () => this.setState({ galleryFilter: 'beforeafter' }),
+      setGalleryKids: () => this.setState({ galleryFilter: 'kids' }),
+      gfAll:     this.filterBtn2('all',         this.state.galleryFilter),
+      gfFades:   this.filterBtn2('fades',       this.state.galleryFilter),
+      gfDesigns: this.filterBtn2('designs',     this.state.galleryFilter),
+      gfBefore:  this.filterBtn2('beforeafter', this.state.galleryFilter),
+      gfKids:    this.filterBtn2('kids',        this.state.galleryFilter),
+      lightbox: this.state.lightbox,
+      closeLightbox: () => this.setState({ lightbox: null }),
+      filteredGalleryPhotos: (this.state.galleryFilter === 'all' ? this.galleryPhotos : this.galleryPhotos.filter(p => p.category === this.state.galleryFilter)).map(p => ({
+        ...p,
+        gridStyle: { position:'relative', borderRadius:'10px', overflow:'hidden', gridColumn: p.span === 2 ? 'span 2' : 'span 1', height: '320px', cursor:'pointer', transition: 'transform .25s ease, box-shadow .25s ease' },
+        bgStyle: { position:'absolute', inset:0, backgroundImage:`url('${p.url}')`, backgroundSize:'cover', backgroundPosition: p.pos, transition:'transform .4s ease' },
+        onClick: () => this.setState({ lightbox: p }),
+      })),
+      loyaltyEarned: 10,
+      loyaltyTotal: 40,
+      confirmGreeting: bookName.trim() ? `See you soon, ${bookName.trim().split(' ')[0]}!` : 'See you at the lounge!',
+      tryWrapUpload:   { display: tryPhase === 'upload'  ? 'block' : 'none' },
+      tryWrapLoading:  { display: tryPhase === 'loading' ? 'block' : 'none' },
+      tryWrapResults:  { display: tryPhase === 'results' ? 'block' : 'none' },
+      tryWrapHasPhoto: { display: tryPhotoSrc ? 'block' : 'none' },
+      tryWrapDrop:     { display: tryPhotoSrc ? 'none'  : 'block' },
+      tryWrapError:    { display: tryErrorMsg ? 'block' : 'none' },
+      tryError: tryErrorMsg || '',
+      tryStep: tryStepLabel,
+      tryPhotoThumb: { position: 'absolute', inset: 0, backgroundImage: trySrc ? `url("${trySrc}")` : 'none', backgroundSize: 'cover', backgroundPosition: 'top center' },
+      tryAvatar:   { width: '108px', height: '108px', borderRadius: '50%', flexShrink: 0, backgroundColor: '#1a1a1a', backgroundImage: trySrc ? `url("${trySrc}")` : 'none', backgroundSize: 'cover', backgroundPosition: 'top center', border: '2px solid rgba(201,168,76,.18)' },
+      tryAvatarSm: { width: '44px', height: '44px', borderRadius: '50%', flexShrink: 0, backgroundColor: '#1a1a1a', backgroundImage: trySrc ? `url("${trySrc}")` : 'none', backgroundSize: 'cover', backgroundPosition: 'top center', border: '2px solid rgba(201,168,76,.32)' },
+      tryStyleRows, tryPreviewList,
+      tryBookLabel: tryHasSel ? 'CONTINUE TO BOOKING →' : 'SELECT A STYLE TO CONTINUE',
+      tryBookBtn: { background: '#C9A84C', border: 'none', color: '#111', fontSize: '11px', fontWeight: '700', letterSpacing: '2px', padding: '16px 36px', borderRadius: '4px', cursor: tryHasSel ? 'pointer' : 'not-allowed', opacity: tryHasSel ? 1 : 0.4, transition: 'opacity .2s ease', animation: tryHasSel ? 'ctaGlow 3s ease-in-out infinite' : 'none' },
+      tryContinue: () => { if (this.state.trySelected !== null) this.nav('book'); },
+      tryReset: () => this.setState({ tryPhase: 'upload', tryPhotoSrc: null, tryPhotoB64: null, tryErrorMsg: null, tryPreviews: [], trySelected: null }),
+      tryClearPhoto: () => this.setState({ tryPhotoSrc: null, tryPhotoB64: null, tryErrorMsg: null }),
+      tryGenerate: () => this.tryGenerate(),
+      tryOnDrop: (e) => { e.preventDefault(); this.setState({ tryDragOver: false }); this.tryLoadFile(e.dataTransfer.files[0]); },
+      tryOnDragOver: (e) => { e.preventDefault(); if (!this.state.tryDragOver) this.setState({ tryDragOver: true }); },
+      tryOnDragLeave: (e) => { e.preventDefault(); this.setState({ tryDragOver: false }); },
+      tryOnFileInput: (e) => this.tryLoadFile(e.target.files[0]),
+      tryFileRef: this.tryFileRef,
+      tryPickStyle: () => { if (!this.state.tryPhotoSrc && this.tryFileRef.current) this.tryFileRef.current.click(); },
+      tryDropStyle: {
+        aspectRatio: '3/4', borderRadius: '14px', display: 'flex', flexDirection: 'column',
+        alignItems: 'center', justifyContent: 'center', gap: '14px', cursor: 'pointer',
+        position: 'relative', overflow: 'hidden', backdropFilter: 'blur(8px)',
+        border: this.state.tryDragOver ? '2px solid #C9A84C' : '2px dashed rgba(201,168,76,.28)',
+        background: this.state.tryDragOver ? 'rgba(201,168,76,.08)' : 'rgba(255,255,255,.02)',
+        boxShadow: this.state.tryDragOver ? '0 0 34px rgba(201,168,76,.25), inset 0 0 30px rgba(201,168,76,.06)' : '0 8px 30px rgba(0,0,0,.3)',
+        transform: this.state.tryDragOver ? 'scale(1.015)' : 'scale(1)',
+        transition: 'all .25s ease',
+      },
+      tryDropLabel: this.state.tryDragOver ? 'Release to upload' : 'Drop your photo here',
+      tryonImageSrc,
+      noTryonImage: !tryonImageSrc,
+      hasTryonImage: !!tryonImageSrc,
+      tryonImgDivStyle: { position: 'absolute', inset: 0, backgroundImage: tryonImageSrc ? `url(${tryonImageSrc})` : 'none', backgroundSize: 'cover', backgroundPosition: 'top center' },
+      fileInputRef: this.fileInputRef,
+      triggerUpload: () => this.fileInputRef.current && this.fileInputRef.current.click(),
+      onFileChange: (e) => this.loadFile(e.target.files[0]),
+      onDragOver: (e) => { e.preventDefault(); this.setState({ tryonDragOver: true }); },
+      onDrop: (e) => { e.preventDefault(); this.setState({ tryonDragOver: false }); this.loadFile(e.dataTransfer.files[0]); },
+      clearImage: () => this.setState({ tryonImageSrc: null }),
+      tryonDropStyle: {
+        border: tryonDragOver ? '2px solid #C9A84C' : '2px dashed rgba(201,168,76,.3)',
+        borderRadius: '12px', aspectRatio: '3/4', maxHeight: '460px',
+        background: tryonDragOver ? 'rgba(201,168,76,.06)' : 'rgba(255,255,255,.02)',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        cursor: 'pointer', transition: 'all .2s ease',
+      },
+      shopSearch: this.state.shopSearch || '',
+      setShopSearch: (e) => this.setState({ shopSearch: e.target.value }),
+      clearShopSearch: () => this.setState({ shopSearch: '', shopFilter: 'all' }),
+      ...(() => {
+        const q = (this.state.shopSearch || '').trim().toLowerCase();
+        let list = shopFilter === 'all' ? this.products : this.products.filter(p => p.category === shopFilter);
+        if (q) list = list.filter(p => (p.name + ' ' + p.desc).toLowerCase().includes(q));
+        return {
+          filteredProducts: list.map(p => ({ ...p, catLabel: this.CAT_LABELS[p.category] || '', onAdd: () => this.addToCart(p) })),
+          shopHasResults: list.length > 0,
+          shopNoResults: list.length === 0,
+          shopCount: list.length + (list.length === 1 ? ' PRODUCT' : ' PRODUCTS'),
+        };
+      })(),
+      ...(() => {
+        const cart = this.state.cart || [];
+        const num = (p) => parseInt(String(p).replace(/\D/g, ''), 10) || 0;
+        const total = cart.reduce((t, c) => t + num(c.price) * c.qty, 0);
+        return {
+          cartOpen: this.state.cartOpen || false,
+          toggleCart: () => this.setState(s => ({ cartOpen: !s.cartOpen })),
+          closeCart: () => this.setState({ cartOpen: false }),
+          cartHasItems: cart.length > 0,
+          cartEmpty: cart.length === 0,
+          cartCount: cart.reduce((t, c) => t + c.qty, 0),
+          cartItems: cart.map(c => ({ ...c, qtyLabel: c.qty + ' × ' + c.price, lineTotal: 'MK' + (num(c.price) * c.qty).toLocaleString(), onRemove: () => this.removeFromCart(c.name) })),
+          cartTotal: 'MK' + total.toLocaleString(),
+        };
+      })(),
+      ...(() => {
+        const all = [...(this.state.userReviews || []), ...this.seedReviews];
+        const avg = all.reduce((t, r) => t + r.rating, 0) / all.length;
+        const rounded = Math.round(avg);
+        const rating = this.state.revRating || 0;
+        const canSubmit = rating > 0 && (this.state.revText || '').trim().length > 0;
+        return {
+          reviewsList: all.map(r => ({
+            ...r,
+            initials: r.name.split(' ').map(w => w[0]).join('').replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase() || 'A',
+            starsOn: '★'.repeat(r.rating), starsOff: '★'.repeat(5 - r.rating),
+          })),
+          reviewCount: all.length,
+          avgRating: (Math.round(avg * 10) / 10).toFixed(1),
+          avgStarsOn: '★'.repeat(rounded), avgStarsOff: '★'.repeat(5 - rounded),
+          reviewModalOpen: this.state.reviewModal || false,
+          openReviewModal: () => this.setState({ reviewModal: true }),
+          closeReviewModal: () => this.setState({ reviewModal: false }),
+          revName: this.state.revName || '', setRevName: (e) => this.setState({ revName: e.target.value }),
+          revText: this.state.revText || '', setRevText: (e) => this.setState({ revText: e.target.value }),
+          submitReview: () => this.submitReview(),
+          starPick: [1, 2, 3, 4, 5].map(n => ({
+            label: n + ' star' + (n > 1 ? 's' : ''),
+            onClick: () => this.setState({ revRating: n }),
+            style: { width: '46px', height: '46px', borderRadius: '10px', background: n <= rating ? 'rgba(201,168,76,.15)' : 'rgba(255,255,255,.04)', border: n <= rating ? '1px solid rgba(201,168,76,.5)' : '1px solid rgba(255,255,255,.12)', color: n <= rating ? '#C9A84C' : 'rgba(255,255,255,.25)', fontSize: '22px', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all .15s ease' },
+          })),
+          revSubmitStyle: { width: '100%', background: canSubmit ? '#C9A84C' : 'rgba(255,255,255,.07)', border: 'none', color: canSubmit ? '#111' : '#6B6660', fontSize: '13px', fontWeight: '700', letterSpacing: '2px', padding: '16px', borderRadius: '999px', fontFamily: 'Inter,sans-serif', cursor: canSubmit ? 'pointer' : 'not-allowed', transition: 'all .2s ease' },
+        };
+      })(),
+      filterAll: () => this.setState({ shopFilter: 'all' }),
+      filterHair: () => this.setState({ shopFilter: 'hair' }),
+      filterBeard: () => this.setState({ shopFilter: 'beard' }),
+      filterStyling: () => this.setState({ shopFilter: 'styling' }),
+      filterAccessories: () => this.setState({ shopFilter: 'accessories' }),
+      filterAllStyle: this.filterBtn('all', shopFilter),
+      filterHairStyle: this.filterBtn('hair', shopFilter),
+      filterBeardStyle: this.filterBtn('beard', shopFilter),
+      filterStylingStyle: this.filterBtn('styling', shopFilter),
+      filterAccessoriesStyle: this.filterBtn('accessories', shopFilter),
+    };
+  }
+}
+</script>
+</body>
+</html>

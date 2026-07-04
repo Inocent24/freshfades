@@ -8,7 +8,6 @@
     "types": [],
     "skipLibCheck": true,
 
-    "baseUrl": ".",
     "paths": { "@/*": ["./src/*"] },
 
     "moduleResolution": "bundler",

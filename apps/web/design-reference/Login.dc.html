@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Cinzel:wght@700&display=swap" rel="stylesheet">
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    html,body{background:#0D0D0D;font-family:'Inter',sans-serif;height:100%;overflow:hidden;}
+    input{font-family:'Inter',sans-serif;}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes carousel{0%,100%{opacity:0;transform:scale(1.1)}3%{opacity:1;transform:scale(1.1)}30%{opacity:1;transform:scale(1.0)}33%{opacity:0;transform:scale(1.0)}}
+    input:focus{border-color:#C9A84C !important;box-shadow:0 0 0 3px rgba(201,168,76,.12) !important;outline:none !important;}
+    button{cursor:pointer;transition:filter .18s ease;}
+    button:hover{filter:brightness(1.15);}
+    button:active{filter:brightness(0.88);}
+  </style>
+</helmet>
+
+<div style="min-height:100vh;display:flex">
+
+  <!-- Left brand panel -->
+  <div style="width:45%;position:relative;overflow:hidden;border-right:1px solid rgba(255,255,255,.06);display:flex;flex-direction:column;justify-content:space-between;padding:48px">
+    <!-- Carousel BG -->
+    <div style="position:absolute;inset:0;z-index:0">
+      <div style="position:absolute;inset:0;background:#111 url('https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=900&q=80') center/cover;animation:carousel 18s ease-in-out infinite 0s"></div>
+      <div style="position:absolute;inset:0;background:#111 url('https://images.unsplash.com/photo-1582095133179-bfd08e2fb6b8?w=900&q=80') center/cover;animation:carousel 18s ease-in-out infinite -6s"></div>
+      <div style="position:absolute;inset:0;background:#111 url('https://images.unsplash.com/photo-1605497787938-df4be84f44f7?w=900&q=80') center/cover;animation:carousel 18s ease-in-out infinite -12s"></div>
+      <div style="position:absolute;inset:0;background:linear-gradient(160deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.52) 55%,rgba(0,0,0,.72) 100%)"></div>
+    </div>
+    <!-- Logo -->
+    <div style="display:flex;align-items:center;gap:12px;position:relative;z-index:1">
+      <svg viewBox="0 0 56 68" style="width:36px;height:44px;flex-shrink:0">
+        <path d="M28 3L53 12L53 40Q53 62 28 66Q3 62 3 40L3 12Z" fill="white"/>
+        <circle cx="15" cy="16" r="5.5" fill="none" stroke="#910006" stroke-width="2.2"/>
+        <circle cx="21" cy="25" r="4.5" fill="none" stroke="#910006" stroke-width="2.2"/>
+        <line x1="15" y1="21" x2="21" y2="22" stroke="#910006" stroke-width="1.8" stroke-linecap="round"/>
+        <line x1="24" y1="28" x2="40" y2="47" stroke="#910006" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="41" cy="16" r="5.5" fill="none" stroke="#29ABE2" stroke-width="2.2"/>
+        <circle cx="35" cy="25" r="4.5" fill="none" stroke="#29ABE2" stroke-width="2.2"/>
+        <line x1="41" y1="21" x2="35" y2="22" stroke="#29ABE2" stroke-width="1.8" stroke-linecap="round"/>
+        <line x1="32" y1="28" x2="16" y2="47" stroke="#29ABE2" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="28" cy="37" r="2.5" fill="#777" stroke="white" stroke-width=".5"/>
+      </svg>
+      <div>
+        <p style="font-family:Cinzel,Georgia,serif;font-size:16px;font-weight:700;color:#F5F3EE;letter-spacing:1.5px">FRESHFADES</p>
+        <p style="font-size:9px;color:rgba(255,255,255,.38);letter-spacing:2px;margin-top:2px">GROOMIQ PLATFORM</p>
+      </div>
+    </div>
+
+    <!-- Centre text -->
+    <div style="position:relative;z-index:1">
+      <div style="width:32px;height:2px;background:#C9A84C;margin-bottom:28px"></div>
+      <h1 style="font-family:Cinzel,Georgia,serif;font-size:36px;font-weight:700;color:#F5F3EE;line-height:1.2;margin-bottom:16px">Staff<br/>Portal</h1>
+      <p style="font-size:14px;color:rgba(255,255,255,.58);line-height:1.7;max-width:300px">Manage appointments, staff, inventory and revenue across all Fresh Fades locations.</p>
+      <!-- Branches -->
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:40px">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="width:6px;height:6px;border-radius:50%;background:#C9A84C;flex-shrink:0"></div>
+          <span style="font-size:12px;color:rgba(255,255,255,.48)">Mulanje — Chitakale Trading Centre</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="width:6px;height:6px;border-radius:50%;background:#C9A84C;flex-shrink:0"></div>
+          <span style="font-size:12px;color:rgba(255,255,255,.48)">Salima — Vazeneh Mall, Kamuzu Road</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="width:6px;height:6px;border-radius:50%;background:#C9A84C;flex-shrink:0"></div>
+          <span style="font-size:12px;color:rgba(255,255,255,.48)">Salima — Market Branch</span>
+        </div>
+      </div>
+    </div>
+
+    <p style="font-size:10px;color:rgba(255,255,255,.2);position:relative;z-index:1">© 2025 Fresh Fades · GroomIQ</p>
+  </div>
+
+  <!-- Right login panel -->
+  <div style="flex:1;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#F5F3EE 0%,#E9E4DA 100%);padding:48px">
+    <div style="width:100%;max-width:380px">
+
+      <div style="width:28px;height:2px;background:#C9A84C;margin-bottom:20px"></div>
+      <h2 style="font-size:22px;font-weight:700;color:#111;margin-bottom:6px">Sign in</h2>
+      <p style="font-size:13px;color:#9A9590;margin-bottom:32px">Enter your credentials to access the dashboard</p>
+
+      <!-- Error -->
+      <sc-if value="{{ hasError }}" hint-placeholder-val="{{ false }}">
+        <div style="background:#FFF5F5;border:1px solid #FECACA;border-radius:8px;padding:12px 14px;margin-bottom:20px;display:flex;align-items:center;gap:8px">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="#EF4444" stroke-width="1.5"/><path d="M8 5v4M8 10.5v.5" stroke="#EF4444" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <p style="font-size:13px;color:#EF4444;font-weight:500">{{ errorMsg }}</p>
+        </div>
+      </sc-if>
+
+      <!-- Form -->
+      <div style="display:flex;flex-direction:column;gap:16px;margin-bottom:24px">
+        <div>
+          <p style="font-size:11px;font-weight:600;color:#6B6660;letter-spacing:.5px;margin-bottom:7px">USERNAME</p>
+          <input value="{{ username }}" onInput="{{ onUsername }}" placeholder="Enter username" style="width:100%;border:1px solid #E8E5DF;border-radius:8px;padding:11px 14px;font-size:14px;color:#111;outline:none;background:white;transition:border .15s" onFocus="{{ onFocusUser }}" onBlur="{{ onBlurUser }}"></input>
+        </div>
+        <div>
+          <p style="font-size:11px;font-weight:600;color:#6B6660;letter-spacing:.5px;margin-bottom:7px">PASSWORD</p>
+          <input value="{{ password }}" onInput="{{ onPassword }}" type="password" placeholder="Enter password" style="width:100%;border:1px solid #E8E5DF;border-radius:8px;padding:11px 14px;font-size:14px;color:#111;outline:none;background:white" onKeyDown="{{ onKeyDown }}"></input>
+        </div>
+      </div>
+
+      <button onClick="{{ doLogin }}" style="{{ loginBtnStyle }}">SIGN IN →</button>
+
+      <!-- Demo credentials -->
+      <div style="margin-top:32px;border-top:1px solid #E8E5DF;padding-top:24px">
+        <p style="font-size:10px;font-weight:700;color:#9A9590;letter-spacing:1.5px;margin-bottom:14px">DEMO CREDENTIALS</p>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <sc-for list="{{ demoAccounts }}" as="acc" hint-placeholder-count="4">
+            <button onClick="{{ acc.onFill }}" style="display:flex;align-items:center;justify-content:space-between;background:#F9F7F4;border:1px solid #E8E5DF;border-radius:8px;padding:10px 14px;cursor:pointer;width:100%;text-align:left">
+              <div>
+                <p style="font-size:12px;font-weight:600;color:#111">{{ acc.label }}</p>
+                <p style="font-size:11px;color:#9A9590;margin-top:1px">{{ acc.user }} / {{ acc.pass }}</p>
+              </div>
+              <span style="{{ acc.roleBadge }}">{{ acc.role }}</span>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { username: '', password: '', hasError: false, errorMsg: '' };
+
+  accounts = [
+    { user: 'owner',        pass: 'owner123', role: 'OWNER',   label: 'Owner Account',          branch: null,                    dest: './FreshFades Dashboard.dc.html' },
+    { user: 'mgr-kamuzu',  pass: 'mgr123',   role: 'MANAGER', label: 'Manager — Kamuzu Road',  branch: 'Salima – Kamuzu Road',  dest: './FreshFades Manager Dashboard.dc.html' },
+    { user: 'mgr-market',  pass: 'mgr123',   role: 'MANAGER', label: 'Manager — Market Branch',branch: 'Salima – Market',        dest: './FreshFades Manager Dashboard.dc.html' },
+    { user: 'mgr-mulanje', pass: 'mgr123',   role: 'MANAGER', label: 'Manager — Mulanje',       branch: 'Mulanje',               dest: './FreshFades Manager Dashboard.dc.html' },
+  ];
+
+  login(username, password) {
+    const acc = this.accounts.find(a => a.user === username.trim().toLowerCase() && a.pass === password);
+    if (!acc) {
+      this.setState({ hasError: true, errorMsg: 'Incorrect username or password.' });
+      return;
+    }
+    localStorage.setItem('ff_role', acc.role);
+    localStorage.setItem('ff_branch', acc.branch || '');
+    localStorage.setItem('ff_user', acc.user);
+    window.location.href = acc.dest;
+  }
+
+  renderVals() {
+    const { username, password, hasError, errorMsg } = this.state;
+
+    const demoAccounts = this.accounts.map(acc => ({
+      ...acc,
+      onFill: () => this.setState({ username: acc.user, password: acc.pass, hasError: false }),
+      roleBadge: acc.role === 'OWNER'
+        ? 'font-size:9px;font-weight:700;padding:3px 8px;border-radius:3px;background:#FFF7ED;color:#C9A84C'
+        : 'font-size:9px;font-weight:700;padding:3px 8px;border-radius:3px;background:#EFF6FF;color:#1D4ED8',
+    }));
+
+    const ready = username.trim() && password;
+    const loginBtnStyle = `width:100%;background:${ready?'#111':'#E8E5DF'};border:none;color:${ready?'#C9A84C':'#9A9590'};font-size:13px;font-weight:700;letter-spacing:2px;padding:14px;border-radius:8px;cursor:${ready?'pointer':'default'};transition:all .2s`;
+
+    return {
+      username, password, hasError, errorMsg,
+      onUsername: e => this.setState({ username: e.target.value, hasError: false }),
+      onPassword: e => this.setState({ password: e.target.value, hasError: false }),
+      onFocusUser: () => {},
+      onBlurUser: () => {},
+      onKeyDown: e => { if (e.key === 'Enter') this.login(this.state.username, this.state.password); },
+      doLogin: () => this.login(username, password),
+      loginBtnStyle,
+      demoAccounts,
+    };
+  }
+}
+</script>
+</body>
+</html>
