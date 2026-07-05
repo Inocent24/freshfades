@@ -1,12 +1,11 @@
 import { BRANCHES } from "@/constants/branches"
 import { goToTarget, type NavTarget } from "@/components/landing/nav-targets"
 
-// Gallery and Shop aren't built yet — null targets are no-ops.
 const FOOTER_LINKS: { label: string; target: NavTarget }[] = [
     { label: "Experience", target: { section: "top" } },
     { label: "Services & Prices", target: { route: "services" } },
     { label: "Locations", target: { route: "locations" } },
-    { label: "Gallery", target: null },
+    { label: "Gallery", target: { route: "gallery" } },
     { label: "AI Try-On", target: { section: "tryon" } },
     { label: "Shop", target: null },
 ]

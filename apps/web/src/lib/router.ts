@@ -1,11 +1,12 @@
 import { useSyncExternalStore } from "react"
 
-/** Pages with a real route. Gallery and Shop join this union when they're built. */
-export type Route = "home" | "services" | "locations" | "login" | "book"
+export type Route = "home" | "services" | "gallery" | "locations" | "shop" | "login" | "book"
 
 const HASH_TO_ROUTE: Record<string, Route> = {
     "#/services": "services",
+    "#/gallery": "gallery",
     "#/locations": "locations",
+    "#/shop": "shop",
     "#/login": "login",
     "#/book": "book",
 }

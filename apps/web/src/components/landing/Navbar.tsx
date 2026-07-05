@@ -11,12 +11,10 @@ interface NavLink {
     activeOn?: Route
 }
 
-// Gallery and Shop lead to pages that aren't built yet — their targets
-// stay null (no-op) until those routes exist.
 const NAV_LINKS: NavLink[] = [
     { label: "Experience", target: { section: "top" }, activeOn: "home" },
     { label: "Services", target: { route: "services" }, activeOn: "services" },
-    { label: "Gallery", target: null },
+    { label: "Gallery", target: { route: "gallery" }, activeOn: "gallery" },
     { label: "Locations", target: { route: "locations" }, activeOn: "locations" },
     { label: "Try-On", target: { section: "tryon" } },
     { label: "Shop", target: null },
