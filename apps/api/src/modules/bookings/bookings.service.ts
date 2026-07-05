@@ -1,0 +1,109 @@
+import { pool } from "../../config/db"
+
+export type BookingStatus = "confirmed" | "in_progress" | "completed" | "no_show" | "cancelled"
+
+export interface Booking {
+    id: number
+    branchId: string
+    service: string
+    barber: string
+    customerName: string
+    customerPhone: string
+    bookingDate: string
+    timeSlot: string
+    price: string
+    status: BookingStatus
+    createdAt: string
+}
+
+interface BookingRow {
+    id: number
+    branch_id: string
+    service: string
+    barber: string
+    customer_name: string
+    customer_phone: string
+    booking_date: string
+    time_slot: string
+    price: string
+    status: BookingStatus
+    created_at: string
+}
+
+function toBooking(row: BookingRow): Booking {
+    return {
+        id: row.id,
+        branchId: row.branch_id,
+        service: row.service,
+        barber: row.barber,
+        customerName: row.customer_name,
+        customerPhone: row.customer_phone,
+        bookingDate: row.booking_date,
+        timeSlot: row.time_slot,
+        price: row.price,
+        status: row.status,
+        createdAt: row.created_at,
+    }
+}
+
+export interface CreateBookingInput {
+    branchId: string
+    service: string
+    barber: string
+    customerName: string
+    customerPhone?: string
+    bookingDate?: string
+    timeSlot: string
+    price?: string
+}
+
+export async function createBooking(input: CreateBookingInput): Promise<Booking> {
+    const result = await pool.query<BookingRow>(
+        `INSERT INTO bookings (branch_id, service, barber, customer_name, customer_phone, booking_date, time_slot, price)
+         VALUES ($1, $2, $3, $4, $5, COALESCE($6::date, CURRENT_DATE), $7, $8)
+         RETURNING *`,
+        [
+            input.branchId,
+            input.service,
+            input.barber,
+            input.customerName,
+            input.customerPhone ?? "",
+            input.bookingDate ?? null,
+            input.timeSlot,
+            input.price ?? "",
+        ],
+    )
+    return toBooking(result.rows[0])
+}
+
+export async function listBookings(filter: { branchId?: string; date?: string }): Promise<Booking[]> {
+    const clauses: string[] = []
+    const params: string[] = []
+    if (filter.branchId) {
+        params.push(filter.branchId)
+        clauses.push(`branch_id = $${params.length}`)
+    }
+    if (filter.date) {
+        params.push(filter.date)
+        clauses.push(`booking_date = $${params.length}::date`)
+    }
+    const where = clauses.length > 0 ? `WHERE ${clauses.join(" AND ")}` : ""
+    const result = await pool.query<BookingRow>(
+        `SELECT * FROM bookings ${where} ORDER BY booking_date DESC, time_slot ASC`,
+        params,
+    )
+    return result.rows.map(toBooking)
+}
+
+export async function findBookingById(id: number): Promise<Booking | null> {
+    const result = await pool.query<BookingRow>("SELECT * FROM bookings WHERE id = $1", [id])
+    return result.rows[0] ? toBooking(result.rows[0]) : null
+}
+
+export async function updateBookingStatus(id: number, status: BookingStatus): Promise<Booking | null> {
+    const result = await pool.query<BookingRow>(
+        "UPDATE bookings SET status = $2 WHERE id = $1 RETURNING *",
+        [id, status],
+    )
+    return result.rows[0] ? toBooking(result.rows[0]) : null
+}

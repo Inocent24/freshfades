@@ -1,0 +1,34 @@
+import { pool } from "../../config/db"
+
+// Creates the bookings table. Run via src/migrate.ts: npm run migrate
+
+export async function migrateBookings() {
+    await pool.query(`
+        DO $$ BEGIN
+            CREATE TYPE booking_status AS ENUM ('confirmed', 'in_progress', 'completed', 'no_show', 'cancelled');
+        EXCEPTION WHEN duplicate_object THEN NULL;
+        END $$;
+    `)
+
+    await pool.query(`
+        CREATE TABLE IF NOT EXISTS bookings (
+            id SERIAL PRIMARY KEY,
+            branch_id TEXT NOT NULL,
+            service TEXT NOT NULL,
+            barber TEXT NOT NULL,
+            customer_name TEXT NOT NULL,
+            customer_phone TEXT NOT NULL DEFAULT '',
+            booking_date DATE NOT NULL DEFAULT CURRENT_DATE,
+            time_slot TEXT NOT NULL,
+            price TEXT NOT NULL DEFAULT '',
+            status booking_status NOT NULL DEFAULT 'confirmed',
+            created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+        );
+    `)
+
+    await pool.query(
+        "CREATE INDEX IF NOT EXISTS bookings_branch_date_idx ON bookings (branch_id, booking_date)",
+    )
+
+    console.log("✓ bookings table ready")
+}

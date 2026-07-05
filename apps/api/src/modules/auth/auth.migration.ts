@@ -2,7 +2,7 @@ import bcrypt from "bcryptjs"
 import { pool } from "../../config/db"
 
 // Creates the users table and seeds the demo accounts.
-// Run with: npm run migrate
+// Run via src/migrate.ts: npm run migrate
 
 const DEMO_ACCOUNTS = [
     { username: "owner", password: "owner123", role: "owner", branchId: null },
@@ -11,7 +11,7 @@ const DEMO_ACCOUNTS = [
     { username: "mgr-town", password: "mgr123", role: "manager", branchId: "salima-town" },
 ] as const
 
-async function migrate() {
+export async function migrateAuth() {
     await pool.query(`
         DO $$ BEGIN
             CREATE TYPE user_role AS ENUM ('owner', 'manager');
@@ -42,10 +42,4 @@ async function migrate() {
 
     const { rows } = await pool.query<{ count: string }>("SELECT count(*) FROM users")
     console.log(`✓ users table ready — ${rows[0].count} accounts`)
-    await pool.end()
 }
-
-migrate().catch((error) => {
-    console.error("Migration failed:", error)
-    process.exit(1)
-})
