@@ -15,13 +15,21 @@ export const METHOD_REF_LABEL: Record<PaymentMethod, string | null> = {
     Cash: null,
 }
 
+export type PaymentType = "service" | "product"
+
 export interface Payment {
     id: string
     branchId: string
+    type: PaymentType
     customer: string
+    /** Service rendered, or product name for product sales. */
     service: string
+    /** Empty for product sales. */
     barber: string
     amount: number
+    /** Product sales only. */
+    quantity?: number
+    unitPrice?: number
     method: PaymentMethod
     reference: string
     notes: string
@@ -34,7 +42,11 @@ const storageKey = (branchId: string) => `ff_payments_${branchId}`
 export function loadPayments(branchId: string): Payment[] {
     try {
         const saved = localStorage.getItem(storageKey(branchId))
-        if (saved) return JSON.parse(saved) as Payment[]
+        if (saved) {
+            // Entries recorded before product sales existed have no type field.
+            const parsed = JSON.parse(saved) as (Omit<Payment, "type"> & { type?: PaymentType })[]
+            return parsed.map((payment) => ({ ...payment, type: payment.type ?? "service" }))
+        }
     } catch {
         // corrupt data — start fresh
     }

@@ -45,8 +45,9 @@ export default function ManagerDashboardPage() {
         savePayments(branch.id, payments)
     }, [branch.id, payments])
 
-    const revenueToday = sumAmount(payments.filter((payment) => isToday(payment.timestamp)))
-    const servicesToday = payments.filter((payment) => isToday(payment.timestamp)).length
+    const todaysPayments = payments.filter((payment) => isToday(payment.timestamp))
+    const revenueToday = sumAmount(todaysPayments)
+    const servicesToday = todaysPayments.filter((payment) => payment.type === "service").length
 
     const today = new Date().toLocaleDateString("en-GB", {
         weekday: "long",
@@ -109,11 +110,19 @@ export default function ManagerDashboardPage() {
                             onNav={setView}
                             revenueToday={revenueToday}
                             servicesToday={servicesToday}
+                            paymentsToday={todaysPayments.length}
                         />
                     )}
                     {view === "appts" && <ManagerAppointments />}
                     {view === "payments" && (
-                        <ManagerRecordPayment branchId={branch.id} staff={STAFF} payments={payments} onChange={setPayments} />
+                        <ManagerRecordPayment
+                            branchId={branch.id}
+                            staff={STAFF}
+                            payments={payments}
+                            onChange={setPayments}
+                            inventory={inventory}
+                            onInventoryChange={setInventory}
+                        />
                     )}
                     {view === "staff" && (
                         <ManagerStaff staff={STAFF} clockedIn={clockedIn} onToggleClock={toggleClock} revenueToday={formatMk(revenueToday)} />

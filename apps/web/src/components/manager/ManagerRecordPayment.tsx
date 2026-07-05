@@ -1,8 +1,9 @@
 import { useState } from "react"
 import { cn } from "@/lib/utils"
-import { Card } from "@/components/dashboard/primitives"
+import { Badge, Card } from "@/components/dashboard/primitives"
 import { BOOKABLE_OUTDOOR_SERVICES, BOOKABLE_SERVICES } from "@/constants/services"
-import { formatMk } from "@/components/dashboard/dashboard-data"
+import { PRODUCTS, priceToNumber } from "@/constants/products"
+import { formatMk, type StockItem } from "@/components/dashboard/dashboard-data"
 import {
     METHOD_REF_LABEL,
     PAYMENT_METHODS,
@@ -11,6 +12,7 @@ import {
     sumAmount,
     type Payment,
     type PaymentMethod,
+    type PaymentType,
 } from "@/lib/payments"
 import type { StaffMember } from "@/components/manager/manager-data"
 
@@ -21,45 +23,74 @@ function FieldLabel({ children }: { children: React.ReactNode }) {
     return <p className="mb-[5px] text-[10px] font-semibold tracking-[1px] text-muted-foreground">{children}</p>
 }
 
-const TABLE_GRID = "grid grid-cols-[64px_1.2fr_1.2fr_1fr_0.9fr_0.9fr_1fr_60px] items-center gap-2"
+const TABLE_GRID = "grid grid-cols-[56px_74px_1.1fr_1.3fr_0.9fr_0.9fr_0.9fr_1fr_56px] items-center gap-2"
+
+function nowDisplay() {
+    return new Date().toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })
+}
 
 export function ManagerRecordPayment({
     branchId,
     staff,
     payments,
     onChange,
+    inventory,
+    onInventoryChange,
 }: {
     branchId: string
     staff: StaffMember[]
     payments: Payment[]
     onChange: (payments: Payment[]) => void
+    /** Branch stock — product sales deduct from it. */
+    inventory: StockItem[]
+    onInventoryChange: (inventory: StockItem[]) => void
 }) {
+    const [mode, setMode] = useState<PaymentType>("service")
+    // Shared fields
     const [customer, setCustomer] = useState("")
     const [walkIn, setWalkIn] = useState(false)
-    const [service, setService] = useState("")
-    const [barber, setBarber] = useState("")
-    const [amount, setAmount] = useState("")
     const [method, setMethod] = useState<PaymentMethod>("Mpamba")
     const [reference, setReference] = useState("")
     const [notes, setNotes] = useState("")
-    const [nowLabel, setNowLabel] = useState(() => new Date().toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }))
+    const [nowLabel, setNowLabel] = useState(nowDisplay)
+    // Service sale
+    const [service, setService] = useState("")
+    const [barber, setBarber] = useState("")
+    const [amount, setAmount] = useState("")
+    // Product sale
+    const [product, setProduct] = useState("")
+    const [quantity, setQuantity] = useState("1")
+
     const [lastSaved, setLastSaved] = useState<Payment | null>(null)
     const [confirmingDelete, setConfirmingDelete] = useState<string | null>(null)
 
     const refLabel = METHOD_REF_LABEL[method]
+    const customerOk = walkIn || customer.trim().length > 0
+    const referenceOk = refLabel === null || reference.trim().length > 0
+
+    // Service-mode derived values
     const amountValue = parseInt(amount, 10) || 0
-    const ready =
-        (walkIn || customer.trim().length > 0) &&
-        service !== "" &&
-        barber !== "" &&
-        amountValue > 0 &&
-        (refLabel === null || reference.trim().length > 0)
+    const serviceReady = customerOk && service !== "" && barber !== "" && amountValue > 0 && referenceOk
+
+    // Product-mode derived values
+    const unitPrice = product ? priceToNumber(PRODUCTS.find((p) => p.name === product)?.price ?? "") : 0
+    const stock = inventory.find((item) => item.name === product)?.stock ?? 0
+    const quantityValue = parseInt(quantity, 10) || 0
+    const total = quantityValue * unitPrice
+    const productReady = customerOk && product !== "" && quantityValue >= 1 && quantityValue <= stock && referenceOk
+
+    const ready = mode === "service" ? serviceReady : productReady
 
     const selectService = (name: string) => {
         setService(name)
         const price = [...BOOKABLE_SERVICES, ...BOOKABLE_OUTDOOR_SERVICES].find((s) => s.name === name)?.price
         const parsed = price ? priceToAmount(price) : null
         if (parsed !== null) setAmount(String(parsed))
+    }
+
+    const selectProduct = (name: string) => {
+        setProduct(name)
+        setQuantity("1")
     }
 
     const toggleWalkIn = (checked: boolean) => {
@@ -69,19 +100,35 @@ export function ManagerRecordPayment({
 
     const record = () => {
         if (!ready) return
-        const payment: Payment = {
+        const base = {
             id: crypto.randomUUID(),
             branchId,
             customer: walkIn ? "Walk-in" : customer.trim(),
-            service,
-            barber,
-            amount: amountValue,
             method,
             reference: refLabel === null ? "" : reference.trim(),
             notes: notes.trim(),
             timestamp: new Date().toISOString(),
         }
+        const payment: Payment =
+            mode === "service"
+                ? { ...base, type: "service", service, barber, amount: amountValue }
+                : {
+                      ...base,
+                      type: "product",
+                      service: product,
+                      barber: "",
+                      amount: total,
+                      quantity: quantityValue,
+                      unitPrice,
+                  }
         onChange([...payments, payment])
+        if (mode === "product") {
+            onInventoryChange(
+                inventory.map((item) =>
+                    item.name === product ? { ...item, stock: Math.max(0, item.stock - quantityValue) } : item,
+                ),
+            )
+        }
         setLastSaved(payment)
         // Reset for the next entry
         setCustomer("")
@@ -89,10 +136,12 @@ export function ManagerRecordPayment({
         setService("")
         setBarber("")
         setAmount("")
+        setProduct("")
+        setQuantity("1")
         setMethod("Mpamba")
         setReference("")
         setNotes("")
-        setNowLabel(new Date().toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }))
+        setNowLabel(nowDisplay())
     }
 
     const todays = payments
@@ -109,8 +158,10 @@ export function ManagerRecordPayment({
                         </svg>
                     </div>
                     <p className="text-[13px] font-medium text-green-900">
-                        Payment recorded — <strong>{formatMk(lastSaved.amount)}</strong> · {lastSaved.service} · {lastSaved.customer} ·{" "}
-                        {lastSaved.method}
+                        {lastSaved.type === "product" ? "Product sale" : "Payment"} recorded —{" "}
+                        <strong>{formatMk(lastSaved.amount)}</strong> ·{" "}
+                        {lastSaved.type === "product" && lastSaved.quantity ? `${lastSaved.quantity}× ` : ""}
+                        {lastSaved.service} · {lastSaved.customer} · {lastSaved.method}
                         {lastSaved.reference && ` (${lastSaved.reference})`}
                     </p>
                     <button
@@ -124,10 +175,31 @@ export function ManagerRecordPayment({
 
             {/* Payment form */}
             <Card className="mb-[18px] p-6">
-                <h3 className="mb-1 font-sans text-sm font-bold text-foreground">Record Payment</h3>
-                <p className="mb-5 text-[11px] text-muted-foreground">
-                    Customers pay after grooming via Mpamba, Airtel Money, bank transfer, or cash — record each payment here.
-                </p>
+                <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                        <h3 className="mb-1 font-sans text-sm font-bold text-foreground">Record Payment</h3>
+                        <p className="text-[11px] text-muted-foreground">
+                            Customers pay after grooming via Mpamba, Airtel Money, bank transfer, or cash — record each payment here.
+                        </p>
+                    </div>
+                    {/* Payment type toggle */}
+                    <div className="flex rounded-lg border border-border bg-muted p-1">
+                        {(["service", "product"] as const).map((option) => (
+                            <button
+                                key={option}
+                                onClick={() => setMode(option)}
+                                className={cn(
+                                    "cursor-pointer rounded-md border-none px-4 py-2 text-xs font-semibold",
+                                    mode === option
+                                        ? "bg-card text-foreground shadow-sm"
+                                        : "bg-transparent text-muted-foreground hover:text-foreground",
+                                )}
+                            >
+                                {option === "service" ? "Service" : "Product Sale"}
+                            </button>
+                        ))}
+                    </div>
+                </div>
 
                 <div className="grid grid-cols-2 gap-4 max-md:grid-cols-1">
                     <div>
@@ -151,43 +223,94 @@ export function ManagerRecordPayment({
                             className={inputClass}
                         />
                     </div>
-                    <div>
-                        <FieldLabel>SERVICE RENDERED</FieldLabel>
-                        <select value={service} onChange={(event) => selectService(event.target.value)} className={`${inputClass} cursor-pointer`}>
-                            <option value="" disabled>Select a service…</option>
-                            <optgroup label="In-Shop">
-                                {BOOKABLE_SERVICES.map((option) => (
-                                    <option key={option.name} value={option.name}>{option.name} — {option.price}</option>
-                                ))}
-                            </optgroup>
-                            <optgroup label="Outdoor / Mobile">
-                                {BOOKABLE_OUTDOOR_SERVICES.map((option) => (
-                                    <option key={`outdoor-${option.name}`} value={option.name}>{option.name} — {option.price}</option>
-                                ))}
-                            </optgroup>
-                        </select>
-                    </div>
-                    <div>
-                        <FieldLabel>BARBER</FieldLabel>
-                        <select value={barber} onChange={(event) => setBarber(event.target.value)} className={`${inputClass} cursor-pointer`}>
-                            <option value="" disabled>Select a barber…</option>
-                            {staff.map((member) => (
-                                <option key={member.id} value={member.name}>{member.name}</option>
-                            ))}
-                        </select>
-                    </div>
-                    <div>
-                        <FieldLabel>AMOUNT PAID (MK)</FieldLabel>
-                        <input
-                            type="number"
-                            min="0"
-                            value={amount}
-                            onChange={(event) => setAmount(event.target.value)}
-                            placeholder="Auto-fills from service price"
-                            className={inputClass}
-                        />
-                        <p className="mt-1 text-[10px] text-muted-foreground/60">Editable for tips or discounts</p>
-                    </div>
+
+                    {mode === "service" ? (
+                        <>
+                            <div>
+                                <FieldLabel>SERVICE RENDERED</FieldLabel>
+                                <select value={service} onChange={(event) => selectService(event.target.value)} className={`${inputClass} cursor-pointer`}>
+                                    <option value="" disabled>Select a service…</option>
+                                    <optgroup label="In-Shop">
+                                        {BOOKABLE_SERVICES.map((option) => (
+                                            <option key={option.name} value={option.name}>{option.name} — {option.price}</option>
+                                        ))}
+                                    </optgroup>
+                                    <optgroup label="Outdoor / Mobile">
+                                        {BOOKABLE_OUTDOOR_SERVICES.map((option) => (
+                                            <option key={`outdoor-${option.name}`} value={option.name}>{option.name} — {option.price}</option>
+                                        ))}
+                                    </optgroup>
+                                </select>
+                            </div>
+                            <div>
+                                <FieldLabel>BARBER</FieldLabel>
+                                <select value={barber} onChange={(event) => setBarber(event.target.value)} className={`${inputClass} cursor-pointer`}>
+                                    <option value="" disabled>Select a barber…</option>
+                                    {staff.map((member) => (
+                                        <option key={member.id} value={member.name}>{member.name}</option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div>
+                                <FieldLabel>AMOUNT PAID (MK)</FieldLabel>
+                                <input
+                                    type="number"
+                                    min="0"
+                                    value={amount}
+                                    onChange={(event) => setAmount(event.target.value)}
+                                    placeholder="Auto-fills from service price"
+                                    className={inputClass}
+                                />
+                                <p className="mt-1 text-[10px] text-muted-foreground/60">Editable for tips or discounts</p>
+                            </div>
+                        </>
+                    ) : (
+                        <>
+                            <div>
+                                <FieldLabel>PRODUCT</FieldLabel>
+                                <select value={product} onChange={(event) => selectProduct(event.target.value)} className={`${inputClass} cursor-pointer`}>
+                                    <option value="" disabled>Select a product…</option>
+                                    {PRODUCTS.map((option) => (
+                                        <option key={option.name} value={option.name}>{option.name} — {option.price}</option>
+                                    ))}
+                                </select>
+                                {product && (
+                                    <p className={cn("mt-1 text-[10px]", stock > 0 ? "text-muted-foreground/60" : "font-semibold text-red-500")}>
+                                        {stock > 0 ? `${stock} in stock at this branch` : "Out of stock at this branch"}
+                                    </p>
+                                )}
+                            </div>
+                            <div>
+                                <FieldLabel>QUANTITY</FieldLabel>
+                                <input
+                                    type="number"
+                                    min="1"
+                                    max={Math.max(1, stock)}
+                                    value={quantity}
+                                    onChange={(event) => setQuantity(event.target.value)}
+                                    disabled={product === "" || stock === 0}
+                                    className={inputClass}
+                                />
+                                {quantityValue > stock && stock > 0 && (
+                                    <p className="mt-1 text-[10px] font-semibold text-red-500">Only {stock} in stock</p>
+                                )}
+                            </div>
+                            <div>
+                                <FieldLabel>UNIT PRICE (MK)</FieldLabel>
+                                <input value={product ? unitPrice.toLocaleString() : ""} readOnly className={`${inputClass} bg-muted text-muted-foreground`} />
+                            </div>
+                            <div>
+                                <FieldLabel>TOTAL AMOUNT (MK)</FieldLabel>
+                                <input
+                                    value={product ? total.toLocaleString() : ""}
+                                    readOnly
+                                    className={`${inputClass} bg-muted font-bold text-foreground`}
+                                />
+                                <p className="mt-1 text-[10px] text-muted-foreground/60">Quantity × unit price</p>
+                            </div>
+                        </>
+                    )}
+
                     <div>
                         <FieldLabel>PAYMENT METHOD</FieldLabel>
                         <div className="flex flex-wrap gap-2">
@@ -244,7 +367,7 @@ export function ManagerRecordPayment({
                             : "cursor-not-allowed bg-border text-muted-foreground",
                     )}
                 >
-                    RECORD PAYMENT
+                    {mode === "service" ? "RECORD PAYMENT" : "RECORD PRODUCT SALE"}
                 </button>
             </Card>
 
@@ -258,7 +381,7 @@ export function ManagerRecordPayment({
                     </div>
                 </div>
                 <div className={`${TABLE_GRID} border-b border-border bg-muted px-5 py-3`}>
-                    {["TIME", "CUSTOMER", "SERVICE", "BARBER", "AMOUNT", "METHOD", "REFERENCE", ""].map((header, index) => (
+                    {["TIME", "TYPE", "CUSTOMER", "ITEM", "BARBER", "AMOUNT", "METHOD", "REFERENCE", ""].map((header, index) => (
                         <span key={index} className="text-[10px] font-bold tracking-[0.8px] text-muted-foreground">
                             {header}
                         </span>
@@ -269,11 +392,19 @@ export function ManagerRecordPayment({
                         <span className="text-xs font-semibold tabular-nums text-foreground">
                             {new Date(payment.timestamp).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}
                         </span>
+                        <span>
+                            <Badge tone={payment.type === "product" ? "gold" : "blue"}>
+                                {payment.type === "product" ? "PRODUCT" : "SERVICE"}
+                            </Badge>
+                        </span>
                         <span className="truncate text-[13px] font-semibold text-foreground" title={payment.notes || undefined}>
                             {payment.customer}
                         </span>
-                        <span className="truncate text-xs text-muted-foreground">{payment.service}</span>
-                        <span className="truncate text-xs text-muted-foreground">{payment.barber}</span>
+                        <span className="truncate text-xs text-muted-foreground">
+                            {payment.type === "product" && payment.quantity ? `${payment.quantity}× ` : ""}
+                            {payment.service}
+                        </span>
+                        <span className="truncate text-xs text-muted-foreground">{payment.barber || "—"}</span>
                         <span className="text-[13px] font-bold tabular-nums text-foreground">{formatMk(payment.amount)}</span>
                         <span className="truncate text-xs text-muted-foreground">{payment.method}</span>
                         <span className="truncate text-xs tabular-nums text-muted-foreground">{payment.reference || "—"}</span>

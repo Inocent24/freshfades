@@ -23,12 +23,17 @@ export function OwnerRevenue({ monthLabel }: { monthLabel: string }) {
     // Real recorded payments across all branches (written by branch managers).
     const payments = useMemo(() => loadAllPayments(), [])
     const monthPayments = payments.filter((payment) => isThisMonth(payment.timestamp))
+    const productPayments = payments.filter((payment) => payment.type === "product")
 
     const summary = [
-        { label: "REVENUE TODAY", value: formatMk(sumAmount(payments.filter((p) => isToday(p.timestamp)))) },
-        { label: "THIS WEEK", value: formatMk(sumAmount(payments.filter((p) => isThisWeek(p.timestamp)))) },
-        { label: "THIS MONTH", value: formatMk(sumAmount(monthPayments)) },
-        { label: "PAYMENTS THIS MONTH", value: String(monthPayments.length) },
+        { label: "REVENUE TODAY", value: formatMk(sumAmount(payments.filter((p) => isToday(p.timestamp)))), note: "services + product sales" },
+        { label: "THIS WEEK", value: formatMk(sumAmount(payments.filter((p) => isThisWeek(p.timestamp)))), note: "from recorded payments" },
+        { label: "THIS MONTH", value: formatMk(sumAmount(monthPayments)), note: `${monthPayments.length} ${monthPayments.length === 1 ? "payment" : "payments"} recorded` },
+        {
+            label: "PRODUCT SALES",
+            value: formatMk(sumAmount(productPayments.filter((p) => isToday(p.timestamp)))),
+            note: `${formatMk(sumAmount(productPayments.filter((p) => isThisWeek(p.timestamp))))} this week · ${formatMk(sumAmount(productPayments.filter((p) => isThisMonth(p.timestamp))))} this month`,
+        },
     ]
 
     const branchTotals = BRANCHES.map((branch) => {
@@ -59,7 +64,7 @@ export function OwnerRevenue({ monthLabel }: { monthLabel: string }) {
                     <Card key={item.label} className="p-5">
                         <p className="mb-2.5 text-[11px] font-semibold tracking-[0.5px] text-muted-foreground">{item.label}</p>
                         <p className="font-serif text-[26px] font-bold tabular-nums text-foreground">{item.value}</p>
-                        <p className="mt-1.5 text-[11px] text-muted-foreground">from recorded payments</p>
+                        <p className="mt-1.5 text-[11px] text-muted-foreground">{item.note}</p>
                     </Card>
                 ))}
             </div>

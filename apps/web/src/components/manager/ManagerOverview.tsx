@@ -10,18 +10,20 @@ export function ManagerOverview({
     onNav,
     revenueToday,
     servicesToday,
+    paymentsToday,
 }: {
     staff: StaffMember[]
     clockedIn: boolean[]
     onNav: (view: ManagerView) => void
-    /** Today's totals from recorded payments. */
+    /** Today's totals from recorded payments (services + product sales). */
     revenueToday: number
     servicesToday: number
+    paymentsToday: number
 }) {
     const targetPct = Math.min(100, Math.round((revenueToday / TARGET.goal) * 100))
 
     const kpis = [
-        { label: "REVENUE TODAY", value: formatMk(revenueToday), note: `${servicesToday} ${servicesToday === 1 ? "payment" : "payments"} recorded`, noteUp: revenueToday > 0, icon: "₲", iconClass: "bg-green-50 text-green-600" },
+        { label: "REVENUE TODAY", value: formatMk(revenueToday), note: `${paymentsToday} ${paymentsToday === 1 ? "payment" : "payments"} recorded`, noteUp: revenueToday > 0, icon: "₲", iconClass: "bg-green-50 text-green-600" },
         { label: "SERVICES TODAY", value: String(servicesToday), note: "from recorded payments", noteUp: servicesToday > 0, icon: "✂", iconClass: "bg-blue-50" },
         { label: "WALK-INS", value: "5", note: "↑ 1 vs yesterday", noteUp: true, icon: "🚶", iconClass: "bg-orange-50" },
         { label: "NO-SHOWS", value: "1", note: "— same as yesterday", noteUp: false, icon: "⚠", iconClass: "bg-red-50" },
