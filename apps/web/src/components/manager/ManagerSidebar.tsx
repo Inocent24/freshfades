@@ -92,6 +92,7 @@ function ShieldLogo() {
 }
 
 function logout() {
+    localStorage.removeItem("ff_token")
     localStorage.removeItem("ff_role")
     localStorage.removeItem("ff_branch")
     localStorage.removeItem("ff_user")

@@ -10,6 +10,7 @@ import { TimeStep } from "@/components/booking/TimeStep"
 import { DetailsStep } from "@/components/booking/DetailsStep"
 import { Confirmation } from "@/components/booking/Confirmation"
 import { useHashQuery } from "@/lib/router"
+import { api, ApiRequestError, type BookingPayload } from "@/lib/api"
 import type { Branch } from "@/constants/branches"
 import type { Service } from "@/constants/services"
 import type { Barber } from "@/constants/barbers"
@@ -38,6 +39,8 @@ export default function BookingPage() {
     const [time, setTime] = useState<string | null>(null)
     const [name, setName] = useState("")
     const [phone, setPhone] = useState("")
+    const [submitting, setSubmitting] = useState(false)
+    const [submitError, setSubmitError] = useState<string | null>(null)
 
     const goTo = (index: number) => {
         setStepIndex(index)
@@ -45,6 +48,34 @@ export default function BookingPage() {
     }
     const back = () => goTo(stepIndex - 1)
     const next = () => goTo(stepIndex + 1)
+
+    // POST the booking to the API; only advance to the confirmation screen on success.
+    const confirmBooking = async () => {
+        if (submitting) return
+        setSubmitting(true)
+        setSubmitError(null)
+        const payload: BookingPayload = {
+            branchId: branch?.id ?? "",
+            service: service?.name ?? "",
+            barber: barber?.name ?? "",
+            timeSlot: time ?? "",
+            customerName: name.trim(),
+            customerPhone: phone.trim() || undefined,
+            price: service?.price,
+        }
+        try {
+            await api("/bookings", { method: "POST", body: payload })
+            next()
+        } catch (error) {
+            setSubmitError(
+                error instanceof ApiRequestError
+                    ? error.message
+                    : "Something went wrong while confirming your booking — please try again.",
+            )
+        } finally {
+            setSubmitting(false)
+        }
+    }
 
     const summary = {
         branch: branch?.name ?? "",
@@ -102,7 +133,9 @@ export default function BookingPage() {
                             onNameChange={setName}
                             onPhoneChange={setPhone}
                             onBack={back}
-                            onConfirm={next}
+                            onConfirm={() => void confirmBooking()}
+                            submitting={submitting}
+                            error={submitError}
                         />
                     )}
                     {current === null && (

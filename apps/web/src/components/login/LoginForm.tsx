@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { cn } from "@/lib/utils"
 import { navigate } from "@/lib/router"
+import { api, ApiRequestError, type LoginResponse } from "@/lib/api"
 import { DEMO_ACCOUNTS, type DemoAccount } from "@/constants/demo-accounts"
 
 function Field({
@@ -33,33 +34,41 @@ function Field({
     )
 }
 
-/** Light sign-in panel with demo credentials until real auth exists. */
+/** Sign-in panel backed by POST /api/auth/login. */
 export function LoginForm() {
     const [username, setUsername] = useState("")
     const [password, setPassword] = useState("")
     const [error, setError] = useState<string | null>(null)
+    const [loading, setLoading] = useState(false)
 
-    const ready = username.trim().length > 0 && password.length > 0
+    const ready = username.trim().length > 0 && password.length > 0 && !loading
 
-    const signIn = () => {
-        if (!ready) return
-        const account = DEMO_ACCOUNTS.find(
-            (acc) => acc.user === username.trim().toLowerCase() && acc.pass === password,
-        )
-        if (!account) {
-            setError("Incorrect username or password.")
-            return
+    const signIn = async (user = username, pass = password) => {
+        if (user.trim().length === 0 || pass.length === 0 || loading) return
+        setLoading(true)
+        setError(null)
+        try {
+            const { token, user: account } = await api<LoginResponse>("/auth/login", {
+                method: "POST",
+                body: { username: user.trim(), password: pass },
+            })
+            localStorage.setItem("ff_token", token)
+            localStorage.setItem("ff_user", account.username)
+            localStorage.setItem("ff_role", account.role.toUpperCase())
+            localStorage.setItem("ff_branch", account.branchId ?? "")
+            navigate(account.role === "owner" ? "owner" : "manager")
+        } catch (err) {
+            setError(err instanceof ApiRequestError ? err.message : "Something went wrong — try again.")
+        } finally {
+            setLoading(false)
         }
-        localStorage.setItem("ff_role", account.role)
-        localStorage.setItem("ff_branch", account.branchId ?? "")
-        localStorage.setItem("ff_user", account.user)
-        navigate(account.role === "OWNER" ? "owner" : "manager")
     }
 
-    const fill = (account: DemoAccount) => {
+    const signInAs = (account: DemoAccount) => {
         setUsername(account.user)
         setPassword(account.pass)
         setError(null)
+        void signIn(account.user, account.pass)
     }
 
     return (
@@ -94,12 +103,13 @@ export function LoginForm() {
                         value={password}
                         placeholder="Enter password"
                         onChange={(value) => { setPassword(value); setError(null) }}
-                        onEnter={signIn}
+                        onEnter={() => void signIn()}
                     />
                 </div>
 
                 <button
-                    onClick={signIn}
+                    onClick={() => void signIn()}
+                    disabled={!ready}
                     className={cn(
                         "w-full rounded-lg border-none p-3.5 text-[13px] font-bold tracking-[2px] transition-all duration-200",
                         ready
@@ -107,7 +117,7 @@ export function LoginForm() {
                             : "cursor-default bg-border text-muted-foreground",
                     )}
                 >
-                    SIGN IN →
+                    {loading ? "SIGNING IN…" : "SIGN IN →"}
                 </button>
 
                 <div className="mt-8 border-t border-border pt-6">
@@ -118,7 +128,8 @@ export function LoginForm() {
                         {DEMO_ACCOUNTS.map((account) => (
                             <button
                                 key={account.user}
-                                onClick={() => fill(account)}
+                                disabled={loading}
+                                onClick={() => signInAs(account)}
                                 className="flex w-full cursor-pointer items-center justify-between rounded-lg border border-border bg-muted px-3.5 py-2.5 text-left hover:brightness-[0.98]"
                             >
                                 <div>

@@ -47,6 +47,8 @@ export function DetailsStep({
     onPhoneChange,
     onBack,
     onConfirm,
+    submitting = false,
+    error = null,
 }: {
     /** "Branch · Service · Barber" summary shown under the heading. */
     contextLine: string
@@ -57,6 +59,10 @@ export function DetailsStep({
     onPhoneChange: (value: string) => void
     onBack: () => void
     onConfirm: () => void
+    /** True while the booking is being posted to the API. */
+    submitting?: boolean
+    /** API failure message; selections stay intact so the customer can retry. */
+    error?: string | null
 }) {
     return (
         <section className="min-h-[400px] bg-card px-12 pb-16 pt-[52px] max-md:px-6">
@@ -82,10 +88,20 @@ export function DetailsStep({
                     </div>
                 </div>
 
+                {error && (
+                    <div className="mb-6 flex items-center gap-2.5 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3">
+                        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" className="shrink-0">
+                            <circle cx="8" cy="8" r="7" className="stroke-red-400" strokeWidth="1.5" />
+                            <path d="M8 5v4M8 10.5v.5" className="stroke-red-400" strokeWidth="1.5" strokeLinecap="round" />
+                        </svg>
+                        <p className="text-[13px] font-medium text-red-400">{error}</p>
+                    </div>
+                )}
+
                 <div className="flex gap-3">
                     <BackButton onClick={onBack} />
-                    <ContinueButton enabled={name.trim().length > 1} onClick={onConfirm}>
-                        CONFIRM BOOKING
+                    <ContinueButton enabled={name.trim().length > 1 && !submitting} onClick={onConfirm}>
+                        {submitting ? "BOOKING…" : "CONFIRM BOOKING"}
                     </ContinueButton>
                     <CancelButton />
                 </div>
