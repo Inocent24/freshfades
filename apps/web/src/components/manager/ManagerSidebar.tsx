@@ -24,6 +24,17 @@ const NAV_ITEMS: { view: ManagerView; label: string; icon: React.ReactNode }[] =
         ),
     },
     {
+        view: "payments",
+        label: "Record Payment",
+        icon: (
+            <svg width="15" height="15" viewBox="0 0 16 16" className="shrink-0">
+                <rect x="1" y="4" width="14" height="9" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                <circle cx="8" cy="8.5" r="2" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                <path d="M3.5 6.5v0M12.5 10.5v0" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            </svg>
+        ),
+    },
+    {
         view: "staff",
         label: "Staff & Clock-In",
         icon: (

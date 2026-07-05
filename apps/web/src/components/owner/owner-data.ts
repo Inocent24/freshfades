@@ -89,19 +89,6 @@ function branchName(id: string): string {
     return BRANCHES.find((branch) => branch.id === id)?.name ?? id
 }
 
-export const BRANCH_REVENUE = [
-    { name: branchName("salima-kamuzu"), revenue: "MK 982,000", clients: "98", avg: "MK10,020", pct: 100, barClass: "bg-primary" },
-    { name: branchName("mulanje"), revenue: "MK 876,000", clients: "88", avg: "MK9,954", pct: 89, barClass: "bg-primary/60" },
-    { name: branchName("salima-town"), revenue: "MK 542,000", clients: "55", avg: "MK9,854", pct: 55, barClass: "bg-border" },
-]
-
-export const REVENUE_SUMMARY = [
-    { label: "TOTAL REVENUE", value: "MK 2.4M", note: "↑ 18% vs last month", noteClass: "text-green-600" },
-    { label: "TOTAL CLIENTS", value: "241", note: "↑ 24 new this month", noteClass: "text-green-600" },
-    { label: "AVG PER VISIT", value: "MK 9,960", note: "↑ MK 640 vs last month", noteClass: "text-green-600" },
-    { label: "NO-SHOW RATE", value: "6.2%", note: "↑ 1.1% vs last month", noteClass: "text-red-500" },
-]
-
 export const LOYALTY_SUMMARY = [
     { label: "ACTIVE MEMBERS", value: "184", note: "↑ 22 this month", noteClass: "text-green-600 font-semibold", gold: false },
     { label: "POINTS ISSUED", value: "18,400", note: "↑ 2,100 this week", noteClass: "text-green-600 font-semibold", gold: false },

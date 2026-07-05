@@ -51,19 +51,13 @@ export const STAFF: StaffMember[] = BARBERS.filter((barber) => barber.id !== "an
     ...STAFF_EXTRAS[index % STAFF_EXTRAS.length],
 }))
 
-export const KPI_CARDS = [
-    { label: "REVENUE TODAY", value: "MK95,000", delta: "↑ 8%", deltaUp: true, icon: "₲", iconClass: "bg-green-50 text-green-600" },
-    { label: "BOOKINGS TODAY", value: "11", delta: "↑ 2", deltaUp: true, icon: "📅", iconClass: "bg-blue-50" },
-    { label: "WALK-INS", value: "5", delta: "↑ 1", deltaUp: true, icon: "🚶", iconClass: "bg-orange-50" },
-    { label: "NO-SHOWS", value: "1", delta: "— same", deltaUp: false, icon: "⚠", iconClass: "bg-red-50" },
-]
-
 export const NO_SHOWS = [
     { name: "Pilirani Nkosi", service: "Haircut & Shave · 12:00", strikes: "3 strikes", tag: "BLOCKED", tagTone: "redSolid" as BadgeTone },
     { name: "James Chirwa", service: "Beard Trim · 2× missed", strikes: "2 strikes", tag: "WARN", tagTone: "amber" as BadgeTone },
 ]
 
-export const TARGET = { goal: 120000, earned: 95000 }
+/** Daily branch revenue target; earnings come from recorded payments. */
+export const TARGET = { goal: 120000 }
 
 export const REPORT_KPIS = [
     { label: "TOTAL REVENUE", value: "MK95,000", note: "↑ 8% vs yesterday", noteUp: true },

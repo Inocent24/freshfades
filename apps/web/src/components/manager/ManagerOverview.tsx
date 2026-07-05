@@ -1,19 +1,31 @@
 import { cn } from "@/lib/utils"
 import { Badge, Card, InitialAvatar } from "@/components/dashboard/primitives"
-import { APPT_STATUS_TONE, HEATMAP, HEATMAP_MAX } from "@/components/dashboard/dashboard-data"
-import { APPOINTMENTS, KPI_CARDS, NO_SHOWS, TARGET, type StaffMember } from "@/components/manager/manager-data"
+import { APPT_STATUS_TONE, HEATMAP, HEATMAP_MAX, formatMk } from "@/components/dashboard/dashboard-data"
+import { APPOINTMENTS, NO_SHOWS, TARGET, type StaffMember } from "@/components/manager/manager-data"
 import type { ManagerView } from "@/pages/ManagerDashboardPage"
 
 export function ManagerOverview({
     staff,
     clockedIn,
     onNav,
+    revenueToday,
+    servicesToday,
 }: {
     staff: StaffMember[]
     clockedIn: boolean[]
     onNav: (view: ManagerView) => void
+    /** Today's totals from recorded payments. */
+    revenueToday: number
+    servicesToday: number
 }) {
-    const targetPct = Math.round((TARGET.earned / TARGET.goal) * 100)
+    const targetPct = Math.min(100, Math.round((revenueToday / TARGET.goal) * 100))
+
+    const kpis = [
+        { label: "REVENUE TODAY", value: formatMk(revenueToday), note: `${servicesToday} ${servicesToday === 1 ? "payment" : "payments"} recorded`, noteUp: revenueToday > 0, icon: "₲", iconClass: "bg-green-50 text-green-600" },
+        { label: "SERVICES TODAY", value: String(servicesToday), note: "from recorded payments", noteUp: servicesToday > 0, icon: "✂", iconClass: "bg-blue-50" },
+        { label: "WALK-INS", value: "5", note: "↑ 1 vs yesterday", noteUp: true, icon: "🚶", iconClass: "bg-orange-50" },
+        { label: "NO-SHOWS", value: "1", note: "— same as yesterday", noteUp: false, icon: "⚠", iconClass: "bg-red-50" },
+    ]
 
     return (
         <div>
@@ -38,7 +50,7 @@ export function ManagerOverview({
                         />
                     </div>
                     <p className="mt-[5px] text-[10px] text-muted-foreground/60">
-                        MK {TARGET.earned.toLocaleString()} earned · MK {(TARGET.goal - TARGET.earned).toLocaleString()} remaining
+                        MK {revenueToday.toLocaleString()} earned · MK {Math.max(0, TARGET.goal - revenueToday).toLocaleString()} remaining
                     </p>
                 </div>
                 <div className="relative text-right">
@@ -49,7 +61,7 @@ export function ManagerOverview({
 
             {/* KPI row */}
             <div className="mb-5 grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3.5">
-                {KPI_CARDS.map((kpi) => (
+                {kpis.map((kpi) => (
                     <Card key={kpi.label} className="px-5 py-[18px]">
                         <div className="mb-3 flex items-start justify-between">
                             <p className="text-[10px] font-semibold tracking-[0.5px] text-muted-foreground">{kpi.label}</p>
@@ -59,10 +71,9 @@ export function ManagerOverview({
                         </div>
                         <p className="font-serif text-[26px] font-bold tabular-nums tracking-[-0.5px] text-foreground">{kpi.value}</p>
                         <div className="mt-[5px] flex items-center gap-[5px]">
-                            <span className={cn("text-[11px] font-semibold", kpi.deltaUp ? "text-green-600" : "text-muted-foreground")}>
-                                {kpi.delta}
+                            <span className={cn("text-[11px]", kpi.noteUp ? "font-semibold text-green-600" : "text-muted-foreground")}>
+                                {kpi.note}
                             </span>
-                            <span className="text-[11px] text-muted-foreground">vs yesterday</span>
                         </div>
                     </Card>
                 ))}

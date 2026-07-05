@@ -7,14 +7,17 @@ import { ManagerAppointments } from "@/components/manager/ManagerAppointments"
 import { ManagerStaff } from "@/components/manager/ManagerStaff"
 import { InventoryPanel } from "@/components/dashboard/InventoryPanel"
 import { ManagerReport } from "@/components/manager/ManagerReport"
-import { loadInventory, type StockItem } from "@/components/dashboard/dashboard-data"
+import { ManagerRecordPayment } from "@/components/manager/ManagerRecordPayment"
+import { formatMk, loadInventory, type StockItem } from "@/components/dashboard/dashboard-data"
 import { STAFF } from "@/components/manager/manager-data"
+import { isToday, loadPayments, savePayments, sumAmount, type Payment } from "@/lib/payments"
 
-export type ManagerView = "overview" | "appts" | "staff" | "inventory" | "report"
+export type ManagerView = "overview" | "appts" | "payments" | "staff" | "inventory" | "report"
 
 const VIEW_TITLES: Record<ManagerView, string> = {
     overview: "Today's Overview",
     appts: "Appointments",
+    payments: "Record Payment",
     staff: "Staff & Clock-In",
     inventory: "Inventory",
     report: "Shift Report",
@@ -28,6 +31,7 @@ export default function ManagerDashboardPage() {
     const [shiftOpen, setShiftOpen] = useState(true)
     const [clockedIn, setClockedIn] = useState<boolean[]>(STAFF.map((_, index) => index < 2))
     const [inventory, setInventory] = useState<StockItem[]>(() => loadInventory(`ff_inventory_${branch.id}`))
+    const [payments, setPayments] = useState<Payment[]>(() => loadPayments(branch.id))
 
     useEffect(() => {
         if (!localStorage.getItem("ff_role")) navigate("login")
@@ -36,6 +40,13 @@ export default function ManagerDashboardPage() {
     useEffect(() => {
         localStorage.setItem(`ff_inventory_${branch.id}`, JSON.stringify(inventory))
     }, [branch.id, inventory])
+
+    useEffect(() => {
+        savePayments(branch.id, payments)
+    }, [branch.id, payments])
+
+    const revenueToday = sumAmount(payments.filter((payment) => isToday(payment.timestamp)))
+    const servicesToday = payments.filter((payment) => isToday(payment.timestamp)).length
 
     const today = new Date().toLocaleDateString("en-GB", {
         weekday: "long",
@@ -91,10 +102,21 @@ export default function ManagerDashboardPage() {
                 </div>
 
                 <div className="px-7 py-6 max-md:px-4">
-                    {view === "overview" && <ManagerOverview staff={STAFF} clockedIn={clockedIn} onNav={setView} />}
+                    {view === "overview" && (
+                        <ManagerOverview
+                            staff={STAFF}
+                            clockedIn={clockedIn}
+                            onNav={setView}
+                            revenueToday={revenueToday}
+                            servicesToday={servicesToday}
+                        />
+                    )}
                     {view === "appts" && <ManagerAppointments />}
+                    {view === "payments" && (
+                        <ManagerRecordPayment branchId={branch.id} staff={STAFF} payments={payments} onChange={setPayments} />
+                    )}
                     {view === "staff" && (
-                        <ManagerStaff staff={STAFF} clockedIn={clockedIn} onToggleClock={toggleClock} revenueToday="MK95,000" />
+                        <ManagerStaff staff={STAFF} clockedIn={clockedIn} onToggleClock={toggleClock} revenueToday={formatMk(revenueToday)} />
                     )}
                     {view === "inventory" && <InventoryPanel inventory={inventory} onChange={setInventory} canRequestRestock />}
                     {view === "report" && (
