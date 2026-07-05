@@ -31,3 +31,8 @@ export const OUTDOOR_SERVICES: Service[] = [
 
 /** In-shop services bookable in the booking flow (add-ons are extras, not standalone bookings). */
 export const BOOKABLE_SERVICES: Service[] = IN_SHOP_SERVICES.filter((service) => !service.addon)
+
+/** Outdoor services bookable in the mobile flow (travel fees are quoted by distance, not booked as a service). */
+export const BOOKABLE_OUTDOOR_SERVICES: Service[] = OUTDOOR_SERVICES.filter(
+    (service) => service.name !== "Travel Fees",
+)

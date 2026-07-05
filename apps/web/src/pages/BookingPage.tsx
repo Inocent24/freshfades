@@ -6,60 +6,94 @@ import { BookingHeader } from "@/components/booking/BookingHeader"
 import { BranchStep } from "@/components/booking/BranchStep"
 import { ServiceStep } from "@/components/booking/ServiceStep"
 import { BarberStep } from "@/components/booking/BarberStep"
+import { TimeStep } from "@/components/booking/TimeStep"
 import { DetailsStep } from "@/components/booking/DetailsStep"
 import { Confirmation } from "@/components/booking/Confirmation"
+import { useHashQuery } from "@/lib/router"
 import type { Branch } from "@/constants/branches"
 import type { Service } from "@/constants/services"
 import type { Barber } from "@/constants/barbers"
 
-/** Steps 1–4 collect the booking; 5 is the confirmation screen. */
+type StepId = "branch" | "service" | "barber" | "time" | "details"
+
+const FLOW: StepId[] = ["branch", "service", "barber", "time", "details"]
+
+const STEP_LABELS: Record<StepId, string> = {
+    branch: "BRANCH",
+    service: "SERVICE",
+    barber: "BARBER",
+    time: "TIME",
+    details: "YOUR NAME",
+}
+
 export default function BookingPage() {
-    const [step, setStep] = useState(1)
+    // "#/book?view=mobile" (Barber-on-the-Go CTAs) books outdoor services only.
+    const mobile = useHashQuery().get("view") === "mobile"
+    const flow = FLOW
+
+    const [stepIndex, setStepIndex] = useState(0)
     const [branch, setBranch] = useState<Branch | null>(null)
     const [service, setService] = useState<Service | null>(null)
     const [barber, setBarber] = useState<Barber | null>(null)
+    const [time, setTime] = useState<string | null>(null)
     const [name, setName] = useState("")
     const [phone, setPhone] = useState("")
 
-    const goTo = (next: number) => {
-        setStep(next)
+    const goTo = (index: number) => {
+        setStepIndex(index)
         window.scrollTo(0, 0)
     }
+    const back = () => goTo(stepIndex - 1)
+    const next = () => goTo(stepIndex + 1)
 
     const summary = {
         branch: branch?.name ?? "",
         service: service?.name ?? "",
         barber: barber?.name ?? "",
+        time: time ?? "",
         price: service?.price ?? "",
     }
+
+    // Past the last collect step = confirmation screen.
+    const current: StepId | null = flow[stepIndex] ?? null
 
     return (
         <div className="dark min-h-screen overflow-x-hidden bg-background font-sans text-foreground">
             <Navbar />
             <main className="pt-[68px]">
                 <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }}>
-                    {step <= 4 && <BookingHeader step={step} />}
-                    {step === 1 && (
-                        <BranchStep selected={branch} onSelect={setBranch} onContinue={() => goTo(2)} />
+                    {current && <BookingHeader step={stepIndex + 1} labels={flow.map((id) => STEP_LABELS[id])} />}
+                    {current === "branch" && (
+                        <BranchStep selected={branch} onSelect={setBranch} onContinue={next} />
                     )}
-                    {step === 2 && (
+                    {current === "service" && (
                         <ServiceStep
+                            mobile={mobile}
                             selected={service}
                             onSelect={setService}
-                            onBack={() => goTo(1)}
-                            onContinue={() => goTo(3)}
+                            onBack={stepIndex > 0 ? back : undefined}
+                            onContinue={next}
                         />
                     )}
-                    {step === 3 && (
+                    {current === "barber" && (
                         <BarberStep
                             contextLine={`${summary.branch} · ${summary.service}`}
                             selected={barber}
                             onSelect={setBarber}
-                            onBack={() => goTo(2)}
-                            onContinue={() => goTo(4)}
+                            onBack={back}
+                            onContinue={next}
                         />
                     )}
-                    {step === 4 && (
+                    {current === "time" && (
+                        <TimeStep
+                            contextLine={`${summary.branch} · ${summary.service} · ${summary.barber}`}
+                            selected={time}
+                            onSelect={setTime}
+                            onBack={back}
+                            onContinue={next}
+                        />
+                    )}
+                    {current === "details" && (
                         <DetailsStep
                             contextLine={`${summary.branch} · ${summary.service} · ${summary.barber}`}
                             summary={summary}
@@ -67,11 +101,13 @@ export default function BookingPage() {
                             phone={phone}
                             onNameChange={setName}
                             onPhoneChange={setPhone}
-                            onBack={() => goTo(3)}
-                            onConfirm={() => goTo(5)}
+                            onBack={back}
+                            onConfirm={next}
                         />
                     )}
-                    {step === 5 && <Confirmation firstName={name.trim().split(" ")[0] ?? ""} summary={summary} />}
+                    {current === null && (
+                        <Confirmation firstName={name.trim().split(" ")[0] ?? ""} summary={summary} />
+                    )}
                 </motion.div>
             </main>
             <Footer />

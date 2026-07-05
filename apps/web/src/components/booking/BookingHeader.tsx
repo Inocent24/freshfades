@@ -1,9 +1,7 @@
 import { cn } from "@/lib/utils"
 
-const STEPS = ["BRANCH", "SERVICE", "BARBER", "YOUR NAME"]
-
-/** Page title plus the 1–4 progress indicator (filled up to the current step). */
-export function BookingHeader({ step }: { step: number }) {
+/** Page title plus the progress indicator (filled up to the current 1-based step). */
+export function BookingHeader({ step, labels }: { step: number; labels: string[] }) {
     return (
         <section className="bg-background px-12 pb-12 pt-[72px] max-md:px-6">
             <div className="mx-auto max-w-[680px] text-center">
@@ -18,7 +16,7 @@ export function BookingHeader({ step }: { step: number }) {
                 </p>
             </div>
             <div className="mx-auto mt-10 flex max-w-[560px] items-center">
-                {STEPS.map((label, index) => (
+                {labels.map((label, index) => (
                     <div key={label} className="contents">
                         {index > 0 && <div className="mb-5 h-px flex-1 bg-white/10" />}
                         <div className="flex flex-1 flex-col items-center gap-2">

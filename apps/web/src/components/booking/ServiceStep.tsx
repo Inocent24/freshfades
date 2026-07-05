@@ -1,24 +1,37 @@
 import { cn } from "@/lib/utils"
-import { BOOKABLE_SERVICES, type Service } from "@/constants/services"
+import { BOOKABLE_OUTDOOR_SERVICES, BOOKABLE_SERVICES, type Service } from "@/constants/services"
 import { BackButton, CancelButton, ContinueButton } from "@/components/booking/StepControls"
 
 export function ServiceStep({
+    mobile = false,
     selected,
     onSelect,
     onBack,
     onContinue,
 }: {
+    /** Barber-on-the-Go flow: outdoor services only. */
+    mobile?: boolean
     selected: Service | null
     onSelect: (service: Service) => void
-    onBack: () => void
+    /** Omitted when this is the first step of the flow. */
+    onBack?: () => void
     onContinue: () => void
 }) {
+    const services = mobile ? BOOKABLE_OUTDOOR_SERVICES : BOOKABLE_SERVICES
+
     return (
         <section className="min-h-[400px] bg-card px-12 pb-16 pt-[52px] max-md:px-6">
             <div className="mx-auto max-w-[680px]">
-                <h2 className="mb-8 font-serif text-[26px] text-foreground">Choose a Service</h2>
+                <h2 className={cn("font-serif text-[26px] text-foreground", mobile ? "mb-2" : "mb-8")}>
+                    {mobile ? "Choose an Outdoor Service" : "Choose a Service"}
+                </h2>
+                {mobile && (
+                    <p className="mb-9 text-sm text-muted-foreground/60">
+                        Barber-on-the-Go · Travel fees quoted by distance (within 20km radius)
+                    </p>
+                )}
                 <div className="mb-10 flex flex-col gap-2.5">
-                    {BOOKABLE_SERVICES.map((service) => {
+                    {services.map((service) => {
                         const active = selected?.name === service.name
                         return (
                             <div
@@ -40,7 +53,7 @@ export function ServiceStep({
                     })}
                 </div>
                 <div className="flex gap-3">
-                    <BackButton onClick={onBack} />
+                    {onBack && <BackButton onClick={onBack} />}
                     <ContinueButton enabled={selected !== null} onClick={onContinue}>
                         CONTINUE →
                     </ContinueButton>

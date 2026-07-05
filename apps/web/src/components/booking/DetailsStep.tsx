@@ -50,7 +50,7 @@ export function DetailsStep({
 }: {
     /** "Branch · Service · Barber" summary shown under the heading. */
     contextLine: string
-    summary: { branch: string; service: string; barber: string; price: string }
+    summary: { branch: string; service: string; barber: string; time: string; price: string }
     name: string
     phone: string
     onNameChange: (value: string) => void
@@ -77,6 +77,7 @@ export function DetailsStep({
                         <SummaryRow label="Branch" value={summary.branch} />
                         <SummaryRow label="Service" value={summary.service} />
                         <SummaryRow label="Barber" value={summary.barber} />
+                        <SummaryRow label="Time" value={summary.time} />
                         <SummaryRow label="Price" value={summary.price} gold />
                     </div>
                 </div>

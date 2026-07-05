@@ -29,7 +29,7 @@ export function Confirmation({
     summary,
 }: {
     firstName: string
-    summary: { branch: string; service: string; barber: string; price: string }
+    summary: { branch: string; service: string; barber: string; time: string; price: string }
 }) {
     const [tip, setTip] = useState(0)
 
@@ -64,6 +64,7 @@ export function Confirmation({
                         <DetailRow label="Service" value={summary.service} />
                         <DetailRow label="Branch" value={summary.branch} />
                         <DetailRow label="Barber" value={summary.barber} />
+                        <DetailRow label="Time" value={summary.time} />
                         <DetailRow label="Price" value={summary.price} gold last />
                     </div>
                 </div>

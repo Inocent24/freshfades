@@ -12,11 +12,12 @@ const HASH_TO_ROUTE: Record<string, Route> = {
 }
 
 export function currentRoute(): Route {
-    return HASH_TO_ROUTE[window.location.hash] ?? "home"
+    return HASH_TO_ROUTE[window.location.hash.split("?")[0]] ?? "home"
 }
 
-export function navigate(route: Route) {
-    window.location.hash = route === "home" ? "#/" : `#/${route}`
+export function navigate(route: Route, query?: string) {
+    const base = route === "home" ? "#/" : `#/${route}`
+    window.location.hash = query ? `${base}?${query}` : base
     window.scrollTo(0, 0)
 }
 
@@ -27,4 +28,13 @@ function subscribe(onChange: () => void) {
 
 export function useRoute(): Route {
     return useSyncExternalStore(subscribe, currentRoute)
+}
+
+function currentHashQuery(): string {
+    return window.location.hash.split("?")[1] ?? ""
+}
+
+/** Query params carried after the hash route, e.g. "#/services?view=mobile". */
+export function useHashQuery(): URLSearchParams {
+    return new URLSearchParams(useSyncExternalStore(subscribe, currentHashQuery))
 }

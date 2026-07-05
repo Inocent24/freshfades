@@ -48,9 +48,9 @@ export const BRANCHES: Branch[] = [
         queue: { ahead: 5, waitMinutes: 45, status: "busy" },
     },
     {
-        id: "salima-market",
-        name: "Salima – Market",
-        phoneLabel: "SALIMA – MARKET",
+        id: "salima-town",
+        name: "Salima – Town",
+        phoneLabel: "SALIMA – TOWN",
         address: ["Shop No. 2, Kariakoo Shopping Centre", "Behind Salima Bus Depot"],
         teaserAddress: ["Shop No. 2, Kariakoo Shopping Centre", "Behind Salima Bus Depot"],
         phone: "+265 996 335 411",

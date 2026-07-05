@@ -6,7 +6,7 @@ export function CancelButton() {
     return (
         <button
             onClick={() => navigate("home")}
-            className="ml-auto cursor-pointer border-none bg-transparent px-4 py-3.5 text-xs font-semibold tracking-[1px] text-muted-foreground/60 hover:text-foreground"
+            className="ml-auto cursor-pointer border-none bg-transparent px-4 py-3.5 text-xs font-semibold tracking-[1px] text-red-400/70 hover:text-red-400"
         >
             CANCEL
         </button>

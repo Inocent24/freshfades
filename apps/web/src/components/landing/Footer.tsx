@@ -1,4 +1,6 @@
 import { BRANCHES } from "@/constants/branches"
+import { ContactModal } from "@/components/landing/ContactModal"
+import { SocialLinks } from "@/components/landing/SocialLinks"
 import { goToTarget, type NavTarget } from "@/components/landing/nav-targets"
 
 const FOOTER_LINKS: { label: string; target: NavTarget }[] = [
@@ -10,7 +12,7 @@ const FOOTER_LINKS: { label: string; target: NavTarget }[] = [
     { label: "Shop", target: { route: "shop" } },
 ]
 
-const LEGAL_LINKS = ["Privacy Policy", "Terms of Service", "Careers", "Contact"]
+const LEGAL_LINKS = ["Privacy Policy", "Terms of Service"]
 
 export function Footer() {
     return (
@@ -36,6 +38,10 @@ export function Footer() {
                     <p className="mb-2.5 font-serif text-[13px] italic leading-relaxed text-primary">
                         Crafting Confidence,<br />One Cut at a Time
                     </p>
+                    <div className="mb-2.5 flex flex-col gap-2">
+                        <SocialLinks />
+                        <p className="text-[10px] tracking-[0.5px] text-muted-foreground/30">Terms and Conditions Apply</p>
+                    </div>
                     <p className="text-xs leading-relaxed text-muted-foreground/40">Premium grooming across Malawi.</p>
                 </div>
 
@@ -77,13 +83,14 @@ export function Footer() {
                                 {label}
                             </span>
                         ))}
+                        <ContactModal />
                     </div>
                 </div>
             </div>
 
             <div className="mx-auto flex max-w-[1100px] flex-wrap items-center justify-between gap-3 border-t border-white/5 pt-6">
-                <p className="text-xs text-muted-foreground/40">© 2025 FreshFades Barbershop. Excellence in grooming.</p>
-                <p className="text-[10px] tracking-[1.5px] text-muted-foreground/40">POWERED BY GROOMIQ</p>
+                <p className="text-xs text-muted-foreground/40">© 2026 Fresh Fades v1.00</p>
+                <p className="text-xs text-muted-foreground/40">Developed by Centalis Systems</p>
             </div>
         </footer>
     )
