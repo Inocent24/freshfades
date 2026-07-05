@@ -1,0 +1,90 @@
+import { useEffect, useState } from "react"
+import { navigate } from "@/lib/router"
+import { BRANCHES } from "@/constants/branches"
+import { OwnerSidebar } from "@/components/owner/OwnerSidebar"
+import { OwnerOverview } from "@/components/owner/OwnerOverview"
+import { OwnerAppointments } from "@/components/owner/OwnerAppointments"
+import { OwnerStaff } from "@/components/owner/OwnerStaff"
+import { OwnerRevenue } from "@/components/owner/OwnerRevenue"
+import { OwnerLoyalty } from "@/components/owner/OwnerLoyalty"
+import { InventoryPanel } from "@/components/dashboard/InventoryPanel"
+import { loadInventory, type StockItem } from "@/components/dashboard/dashboard-data"
+
+export type OwnerView = "overview" | "appts" | "staff" | "revenue" | "inventory" | "loyalty"
+
+const VIEW_TITLES: Record<OwnerView, string> = {
+    overview: "Overview",
+    appts: "Appointments",
+    staff: "Staff",
+    revenue: "Revenue",
+    inventory: "Inventory",
+    loyalty: "Loyalty Programme",
+}
+
+export default function OwnerDashboardPage() {
+    const [view, setView] = useState<OwnerView>("overview")
+    const [branchId, setBranchId] = useState(BRANCHES[0].id)
+    const [inventory, setInventory] = useState<StockItem[]>(() => loadInventory("ff_inventory_owner"))
+
+    const branch = BRANCHES.find((b) => b.id === branchId) ?? BRANCHES[0]
+
+    useEffect(() => {
+        if (!localStorage.getItem("ff_role")) navigate("login")
+    }, [])
+
+    useEffect(() => {
+        localStorage.setItem("ff_inventory_owner", JSON.stringify(inventory))
+    }, [inventory])
+
+    const now = new Date()
+    const today = now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
+    const monthLabel = now.toLocaleDateString("en-GB", { month: "long", year: "numeric" })
+
+    return (
+        <div className="flex min-h-screen bg-background font-sans text-foreground">
+            <OwnerSidebar activeBranch={branchId} onSelectBranch={setBranchId} view={view} onNav={setView} />
+
+            <main className="min-h-screen flex-1 overflow-y-auto">
+                {/* Top bar */}
+                <div className="sticky top-0 z-40 flex h-[60px] items-center justify-between border-b border-border bg-card px-7">
+                    <div>
+                        <h1 className="font-serif text-base font-bold text-foreground">{VIEW_TITLES[view]}</h1>
+                        <p className="mt-px text-[11px] text-muted-foreground">{branch.name} · {today}</p>
+                    </div>
+                    <div className="flex items-center gap-2.5">
+                        <div className="relative cursor-pointer">
+                            <div className="flex h-[34px] w-[34px] items-center justify-center rounded-lg border border-border bg-background">
+                                <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+                                    <path
+                                        d="M8 2a5 5 0 0 1 5 5v2l1 2H2l1-2V7a5 5 0 0 1 5-5zM6.5 13a1.5 1.5 0 0 0 3 0"
+                                        className="stroke-muted-foreground"
+                                        strokeWidth="1.4"
+                                        strokeLinecap="round"
+                                    />
+                                </svg>
+                            </div>
+                            <div className="absolute -right-[3px] -top-[3px] flex h-3.5 w-3.5 items-center justify-center rounded-full bg-primary">
+                                <span className="text-[8px] font-bold text-primary-foreground">3</span>
+                            </div>
+                        </div>
+                        <button
+                            onClick={() => navigate("home")}
+                            className="cursor-pointer whitespace-nowrap rounded-[4px] border-none bg-foreground px-4 py-2 text-[11px] font-semibold tracking-[1px] text-primary"
+                        >
+                            VIEW SITE ↗
+                        </button>
+                    </div>
+                </div>
+
+                <div className="px-7 py-6 max-md:px-4">
+                    {view === "overview" && <OwnerOverview branchId={branch.id} branchName={branch.name} onNav={setView} />}
+                    {view === "appts" && <OwnerAppointments />}
+                    {view === "staff" && <OwnerStaff />}
+                    {view === "revenue" && <OwnerRevenue monthLabel={monthLabel} />}
+                    {view === "inventory" && <InventoryPanel inventory={inventory} onChange={setInventory} />}
+                    {view === "loyalty" && <OwnerLoyalty />}
+                </div>
+            </main>
+        </div>
+    )
+}

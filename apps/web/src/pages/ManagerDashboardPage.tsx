@@ -5,9 +5,10 @@ import { ManagerSidebar } from "@/components/manager/ManagerSidebar"
 import { ManagerOverview } from "@/components/manager/ManagerOverview"
 import { ManagerAppointments } from "@/components/manager/ManagerAppointments"
 import { ManagerStaff } from "@/components/manager/ManagerStaff"
-import { ManagerInventory } from "@/components/manager/ManagerInventory"
+import { InventoryPanel } from "@/components/dashboard/InventoryPanel"
 import { ManagerReport } from "@/components/manager/ManagerReport"
-import { DEFAULT_INVENTORY, STAFF, type StockItem } from "@/components/manager/manager-data"
+import { loadInventory, type StockItem } from "@/components/dashboard/dashboard-data"
+import { STAFF } from "@/components/manager/manager-data"
 
 export type ManagerView = "overview" | "appts" | "staff" | "inventory" | "report"
 
@@ -19,16 +20,6 @@ const VIEW_TITLES: Record<ManagerView, string> = {
     report: "Shift Report",
 }
 
-function loadInventory(branchId: string): StockItem[] {
-    try {
-        const saved = localStorage.getItem(`ff_inventory_${branchId}`)
-        if (saved) return JSON.parse(saved) as StockItem[]
-    } catch {
-        // fall through to defaults on corrupt data
-    }
-    return DEFAULT_INVENTORY
-}
-
 export default function ManagerDashboardPage() {
     // Branch is locked to the signed-in manager's branch (set at login).
     const branch = BRANCHES.find((b) => b.id === localStorage.getItem("ff_branch")) ?? BRANCHES[1]
@@ -36,7 +27,7 @@ export default function ManagerDashboardPage() {
     const [view, setView] = useState<ManagerView>("overview")
     const [shiftOpen, setShiftOpen] = useState(true)
     const [clockedIn, setClockedIn] = useState<boolean[]>(STAFF.map((_, index) => index < 2))
-    const [inventory, setInventory] = useState<StockItem[]>(() => loadInventory(branch.id))
+    const [inventory, setInventory] = useState<StockItem[]>(() => loadInventory(`ff_inventory_${branch.id}`))
 
     useEffect(() => {
         if (!localStorage.getItem("ff_role")) navigate("login")
@@ -105,7 +96,7 @@ export default function ManagerDashboardPage() {
                     {view === "staff" && (
                         <ManagerStaff staff={STAFF} clockedIn={clockedIn} onToggleClock={toggleClock} revenueToday="MK95,000" />
                     )}
-                    {view === "inventory" && <ManagerInventory inventory={inventory} onChange={setInventory} />}
+                    {view === "inventory" && <InventoryPanel inventory={inventory} onChange={setInventory} canRequestRestock />}
                     {view === "report" && (
                         <ManagerReport branchName={branch.name} today={today} shiftOpen={shiftOpen} staff={STAFF} clockedIn={clockedIn} />
                     )}

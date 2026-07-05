@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { Badge, Card } from "@/components/dashboard/primitives"
-import { APPOINTMENTS, APPT_STATUS_TONE, type ManagerAppt } from "@/components/manager/manager-data"
+import { APPT_STATUS_TONE } from "@/components/dashboard/dashboard-data"
+import { APPOINTMENTS, type ManagerAppt } from "@/components/manager/manager-data"
 import { BARBERS } from "@/constants/barbers"
 
 const GRID = "grid grid-cols-[80px_1fr_1.2fr_1fr_0.8fr_0.8fr_100px] items-center gap-2"

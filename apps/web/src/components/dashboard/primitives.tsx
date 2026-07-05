@@ -8,6 +8,7 @@ const BADGE_TONES = {
     red: "bg-red-50 text-red-500",
     redSolid: "bg-red-500 text-white",
     neutral: "bg-muted text-muted-foreground",
+    gold: "bg-orange-50 text-primary",
 } as const
 
 export type BadgeTone = keyof typeof BADGE_TONES

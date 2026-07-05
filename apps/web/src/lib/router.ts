@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react"
 
-export type Route = "home" | "services" | "gallery" | "locations" | "shop" | "login" | "book" | "manager"
+export type Route = "home" | "services" | "gallery" | "locations" | "shop" | "login" | "book" | "manager" | "owner"
 
 const HASH_TO_ROUTE: Record<string, Route> = {
     "#/services": "services",
@@ -10,6 +10,7 @@ const HASH_TO_ROUTE: Record<string, Route> = {
     "#/login": "login",
     "#/book": "book",
     "#/manager": "manager",
+    "#/owner": "owner",
 }
 
 export function currentRoute(): Route {

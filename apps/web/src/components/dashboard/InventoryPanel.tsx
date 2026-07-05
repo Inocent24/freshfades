@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { Badge, Card } from "@/components/dashboard/primitives"
-import { STOCK_CATEGORIES, formatMk, stockStatus, type StockItem } from "@/components/manager/manager-data"
+import { STOCK_CATEGORIES, formatMk, stockStatus, type StockItem } from "@/components/dashboard/dashboard-data"
 
 const GRID = "grid grid-cols-[2fr_1fr_120px_1fr_1fr_60px] items-center gap-2"
 
@@ -18,12 +18,15 @@ function StepperButton({ label, onClick }: { label: string; onClick: () => void 
     )
 }
 
-export function ManagerInventory({
+export function InventoryPanel({
     inventory,
     onChange,
+    canRequestRestock = false,
 }: {
     inventory: StockItem[]
     onChange: (inventory: StockItem[]) => void
+    /** Managers get a "request restock from owner" action on the low-stock banner. */
+    canRequestRestock?: boolean
 }) {
     const [showAdd, setShowAdd] = useState(false)
     const [newName, setNewName] = useState("")
@@ -74,11 +77,16 @@ export function ManagerInventory({
                         </svg>
                     </div>
                     <p className="text-[13px] font-medium text-amber-900">
-                        <strong>{lowCount} {lowCount === 1 ? "item" : "items"}</strong> running low — request restocking from owner.
+                        <strong>{lowCount} {lowCount === 1 ? "item" : "items"}</strong>{" "}
+                        {canRequestRestock
+                            ? "running low — request restocking from owner."
+                            : "are running low and need restocking soon."}
                     </p>
-                    <button className="ml-auto cursor-pointer rounded-md border-none bg-amber-500 px-4 py-2 text-[11px] font-bold tracking-[0.5px] text-foreground">
-                        REQUEST RESTOCK
-                    </button>
+                    {canRequestRestock && (
+                        <button className="ml-auto cursor-pointer rounded-md border-none bg-amber-500 px-4 py-2 text-[11px] font-bold tracking-[0.5px] text-foreground">
+                            REQUEST RESTOCK
+                        </button>
+                    )}
                 </div>
             )}
 

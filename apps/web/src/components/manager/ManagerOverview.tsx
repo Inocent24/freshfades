@@ -1,15 +1,7 @@
 import { cn } from "@/lib/utils"
 import { Badge, Card, InitialAvatar } from "@/components/dashboard/primitives"
-import {
-    APPOINTMENTS,
-    APPT_STATUS_TONE,
-    HEATMAP,
-    HEATMAP_MAX,
-    KPI_CARDS,
-    NO_SHOWS,
-    TARGET,
-    type StaffMember,
-} from "@/components/manager/manager-data"
+import { APPT_STATUS_TONE, HEATMAP, HEATMAP_MAX } from "@/components/dashboard/dashboard-data"
+import { APPOINTMENTS, KPI_CARDS, NO_SHOWS, TARGET, type StaffMember } from "@/components/manager/manager-data"
 import type { ManagerView } from "@/pages/ManagerDashboardPage"
 
 export function ManagerOverview({
