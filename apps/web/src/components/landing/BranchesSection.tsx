@@ -37,8 +37,10 @@ export function BranchesSection() {
                                 <p className="mb-4 text-[13px] leading-relaxed text-muted-foreground">
                                     {branch.teaserAddress[0]}<br />{branch.teaserAddress[1]}
                                 </p>
-                                {/* No-op until the booking flow page exists */}
-                                <button className="w-full cursor-pointer rounded-[4px] border border-primary/40 bg-transparent p-2.5 text-[11px] font-semibold tracking-[1.5px] text-primary hover:brightness-110">
+                                <button
+                                    onClick={() => navigate("book")}
+                                    className="w-full cursor-pointer rounded-[4px] border border-primary/40 bg-transparent p-2.5 text-[11px] font-semibold tracking-[1.5px] text-primary hover:brightness-110"
+                                >
                                     BOOK AT THIS LOCATION
                                 </button>
                             </div>

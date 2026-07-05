@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { motion } from "motion/react"
 import { cn } from "@/lib/utils"
+import { navigate } from "@/lib/router"
 import { BRANCHES } from "@/constants/branches"
 import { HERO_SLIDES } from "@/constants/images"
 
@@ -83,8 +84,8 @@ export function Hero() {
                 <p className="mb-[42px] max-w-[450px] text-base leading-[1.72] text-muted-foreground">
                     Book your appointment at any of our {BRANCHES.length} locations. Experience the intersection of tradition and technology.
                 </p>
-                {/* No-op until the booking flow page exists */}
                 <motion.button
+                    onClick={() => navigate("book")}
                     animate={{
                         boxShadow: [
                             "0 0 0 rgba(201,168,76,0)",

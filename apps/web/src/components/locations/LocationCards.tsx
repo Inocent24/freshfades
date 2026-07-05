@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils"
+import { navigate } from "@/lib/router"
 import { BRANCHES, type Branch } from "@/constants/branches"
 
 function DetailLabel({ children }: { children: React.ReactNode }) {
@@ -58,8 +59,10 @@ function LocationCard({ branch }: { branch: Branch }) {
                     <span className="text-[11px] text-muted-foreground/60">· ~{branch.queue.waitMinutes} min</span>
                 </div>
 
-                {/* No-op until the booking flow page exists */}
-                <button className="w-full cursor-pointer rounded-[4px] border border-primary bg-transparent py-[13px] text-[11px] font-bold tracking-[2px] text-primary hover:brightness-110">
+                <button
+                    onClick={() => navigate("book")}
+                    className="w-full cursor-pointer rounded-[4px] border border-primary bg-transparent py-[13px] text-[11px] font-bold tracking-[2px] text-primary hover:brightness-110"
+                >
                     BOOK AT THIS LOCATION
                 </button>
             </div>

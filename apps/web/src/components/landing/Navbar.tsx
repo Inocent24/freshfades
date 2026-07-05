@@ -82,9 +82,8 @@ export function Navbar() {
                     <span className="block h-0.5 w-[22px] rounded-[1px] bg-foreground" />
                 </button>
 
-                {/* No-op until the booking flow page exists */}
                 <button
-                    onClick={() => navigate(null)}
+                    onClick={() => navigate({ route: "book" })}
                     className="shrink-0 cursor-pointer rounded-[4px] bg-primary px-[22px] py-2.5 text-xs font-bold tracking-[1.5px] text-primary-foreground hover:brightness-110 active:brightness-90"
                 >
                     BOOK NOW
@@ -110,7 +109,7 @@ export function Navbar() {
                             </button>
                         ))}
                         <button
-                            onClick={() => navigate(null)}
+                            onClick={() => navigate({ route: "book" })}
                             className="mt-3 cursor-pointer rounded-[4px] bg-primary p-4 text-sm font-bold tracking-[1.5px] text-primary-foreground"
                         >
                             BOOK NOW

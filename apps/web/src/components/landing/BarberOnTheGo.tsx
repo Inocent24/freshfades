@@ -1,3 +1,4 @@
+import { navigate } from "@/lib/router"
 import { BRANCHES } from "@/constants/branches"
 import { BARBER_ON_THE_GO_IMAGE } from "@/constants/images"
 
@@ -64,8 +65,10 @@ export function BarberOnTheGo() {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-4">
-                        {/* No-op until the booking flow page exists */}
-                        <button className="cursor-pointer rounded-[4px] bg-primary px-9 py-3.5 text-xs font-bold tracking-[2px] text-primary-foreground hover:brightness-110 active:brightness-90">
+                        <button
+                            onClick={() => navigate("book")}
+                            className="cursor-pointer rounded-[4px] bg-primary px-9 py-3.5 text-xs font-bold tracking-[2px] text-primary-foreground hover:brightness-110 active:brightness-90"
+                        >
                             BOOK MOBILE SERVICE
                         </button>
                         <div className="flex items-center gap-3">

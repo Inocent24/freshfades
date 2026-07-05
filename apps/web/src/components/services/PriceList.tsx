@@ -1,3 +1,4 @@
+import { navigate } from "@/lib/router"
 import { IN_SHOP_SERVICES, OUTDOOR_SERVICES, type Service } from "@/constants/services"
 
 function PriceRows({ services }: { services: Service[] }) {
@@ -53,8 +54,10 @@ export function PriceList() {
                     <p className="mb-8 text-[13px] text-muted-foreground/50">
                         All prices in Malawian Kwacha (MK) · Subject to change
                     </p>
-                    {/* No-op until the booking flow page exists */}
-                    <button className="cursor-pointer rounded-[4px] bg-primary px-[46px] py-[15px] text-xs font-bold tracking-[2.5px] text-primary-foreground hover:brightness-110 active:brightness-90">
+                    <button
+                        onClick={() => navigate("book")}
+                        className="cursor-pointer rounded-[4px] bg-primary px-[46px] py-[15px] text-xs font-bold tracking-[2.5px] text-primary-foreground hover:brightness-110 active:brightness-90"
+                    >
                         BOOK YOUR APPOINTMENT
                     </button>
                 </div>
