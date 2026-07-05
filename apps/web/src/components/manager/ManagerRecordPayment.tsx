@@ -144,6 +144,21 @@ export function ManagerRecordPayment({
         setNowLabel(nowDisplay())
     }
 
+    const deletePayment = (payment: Payment) => {
+        onChange(payments.filter((p) => p.id !== payment.id))
+        // A deleted product sale puts the sold quantity back into branch stock
+        // (only if the item still exists in the inventory list).
+        if (payment.type === "product" && payment.quantity) {
+            const restored = payment.quantity
+            onInventoryChange(
+                inventory.map((item) =>
+                    item.name === payment.service ? { ...item, stock: item.stock + restored } : item,
+                ),
+            )
+        }
+        setConfirmingDelete(null)
+    }
+
     const todays = payments
         .filter((payment) => isToday(payment.timestamp))
         .sort((a, b) => b.timestamp.localeCompare(a.timestamp))
@@ -411,10 +426,7 @@ export function ManagerRecordPayment({
                         {confirmingDelete === payment.id ? (
                             <span className="flex gap-1">
                                 <button
-                                    onClick={() => {
-                                        onChange(payments.filter((p) => p.id !== payment.id))
-                                        setConfirmingDelete(null)
-                                    }}
+                                    onClick={() => deletePayment(payment)}
                                     className="cursor-pointer rounded-[4px] border-none bg-red-500 px-2 py-1 text-[10px] font-bold text-white"
                                 >
                                     YES
