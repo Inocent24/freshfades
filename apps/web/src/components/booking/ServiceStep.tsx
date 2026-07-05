@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils"
 import { BOOKABLE_SERVICES, type Service } from "@/constants/services"
-import { BackButton, ContinueButton } from "@/components/booking/StepControls"
+import { BackButton, CancelButton, ContinueButton } from "@/components/booking/StepControls"
 
 export function ServiceStep({
     selected,
@@ -44,6 +44,7 @@ export function ServiceStep({
                     <ContinueButton enabled={selected !== null} onClick={onContinue}>
                         CONTINUE →
                     </ContinueButton>
+                    <CancelButton />
                 </div>
             </div>
         </section>

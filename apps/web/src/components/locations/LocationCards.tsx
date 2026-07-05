@@ -1,3 +1,5 @@
+import { useState } from "react"
+import { AnimatePresence, motion } from "motion/react"
 import { cn } from "@/lib/utils"
 import { navigate } from "@/lib/router"
 import { BRANCHES, type Branch } from "@/constants/branches"
@@ -7,14 +9,15 @@ function DetailLabel({ children }: { children: React.ReactNode }) {
 }
 
 function LocationCard({ branch }: { branch: Branch }) {
+    const [contactOpen, setContactOpen] = useState(false)
     const busy = branch.queue.status === "busy"
 
     return (
         <div className="overflow-hidden rounded-xl border border-white/[0.07] bg-white/[0.03]">
-            <div className="relative h-[220px]">
+            <div className="relative h-[220px] overflow-hidden">
                 <div className={cn("absolute inset-0 bg-gradient-to-br", branch.imagePlaceholderClass)} />
                 <div
-                    className="absolute inset-0 bg-cover bg-center"
+                    className="absolute inset-0 animate-kenburns bg-cover bg-center"
                     style={{ backgroundImage: `url('${branch.image}')` }}
                 />
                 <div className="absolute inset-0 bg-black/[0.48]" />
@@ -29,16 +32,6 @@ function LocationCard({ branch }: { branch: Branch }) {
                     </svg>
                     <h3 className="font-serif text-[22px] text-foreground">{branch.name}</h3>
                 </div>
-
-                <DetailLabel>ADDRESS</DetailLabel>
-                <p className="mb-[18px] text-sm leading-[1.65] text-muted-foreground">
-                    {branch.address.map((line) => (
-                        <span key={line} className="block">{line}</span>
-                    ))}
-                </p>
-
-                <DetailLabel>CONTACT</DetailLabel>
-                <p className="mb-[18px] text-[15px] font-bold text-foreground">{branch.phone}</p>
 
                 <DetailLabel>BUSINESS HOURS</DetailLabel>
                 <p className="mb-3.5 text-sm leading-[1.65] text-muted-foreground">
@@ -60,6 +53,35 @@ function LocationCard({ branch }: { branch: Branch }) {
                 </div>
 
                 <button
+                    onClick={() => setContactOpen((open) => !open)}
+                    className="mb-3 w-full cursor-pointer rounded-[4px] border border-white/[0.14] bg-transparent py-[13px] text-[11px] font-semibold tracking-[2px] text-muted-foreground hover:text-foreground"
+                >
+                    {contactOpen ? "HIDE CONTACT DETAILS" : "CONTACT DETAILS"}
+                </button>
+                <AnimatePresence initial={false}>
+                    {contactOpen && (
+                        <motion.div
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: "auto", opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.25, ease: "easeOut" }}
+                            className="overflow-hidden"
+                        >
+                            <div className="pb-1 pt-2">
+                                <DetailLabel>ADDRESS</DetailLabel>
+                                <p className="mb-[18px] text-sm leading-[1.65] text-muted-foreground">
+                                    {branch.address.map((line) => (
+                                        <span key={line} className="block">{line}</span>
+                                    ))}
+                                </p>
+                                <DetailLabel>PHONE</DetailLabel>
+                                <p className="mb-[18px] text-[15px] font-bold text-foreground">{branch.phone}</p>
+                            </div>
+                        </motion.div>
+                    )}
+                </AnimatePresence>
+
+                <button
                     onClick={() => navigate("book")}
                     className="w-full cursor-pointer rounded-[4px] border border-primary bg-transparent py-[13px] text-[11px] font-bold tracking-[2px] text-primary hover:brightness-110"
                 >
@@ -73,7 +95,7 @@ function LocationCard({ branch }: { branch: Branch }) {
 export function LocationCards() {
     return (
         <section className="bg-card px-12 py-16 max-md:px-6">
-            <div className="mx-auto grid max-w-[1100px] grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-5">
+            <div className="mx-auto grid max-w-[1100px] grid-cols-[repeat(auto-fit,minmax(300px,1fr))] items-start gap-5">
                 {BRANCHES.map((branch) => (
                     <LocationCard key={branch.id} branch={branch} />
                 ))}

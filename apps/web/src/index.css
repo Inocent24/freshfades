@@ -33,6 +33,7 @@
     --animate-ticker: ticker 36s linear infinite;
     --animate-pulse-dot: pulse-dot 2s ease-in-out infinite;
     --animate-carousel: carousel 18s ease-in-out infinite;
+    --animate-kenburns: kenburns 24s ease-in-out infinite alternate;
 
     @keyframes ticker {
         0% { transform: translateX(0); }
@@ -48,6 +49,11 @@
         3% { opacity: 1; transform: scale(1.1); }
         30% { opacity: 1; transform: scale(1); }
         33% { opacity: 0; transform: scale(1); }
+    }
+    /* Slow Ken Burns zoom for static photos; runs alternate so it breathes back out. */
+    @keyframes kenburns {
+        from { transform: scale(1); }
+        to { transform: scale(1.12); }
     }
 }
 

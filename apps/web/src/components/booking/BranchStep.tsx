@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils"
 import { BRANCHES, type Branch } from "@/constants/branches"
-import { ContinueButton } from "@/components/booking/StepControls"
+import { CancelButton, ContinueButton } from "@/components/booking/StepControls"
 
 export function BranchStep({
     selected,
@@ -47,9 +47,12 @@ export function BranchStep({
                         )
                     })}
                 </div>
-                <ContinueButton enabled={selected !== null} onClick={onContinue}>
-                    CONTINUE →
-                </ContinueButton>
+                <div className="flex gap-3">
+                    <ContinueButton enabled={selected !== null} onClick={onContinue}>
+                        CONTINUE →
+                    </ContinueButton>
+                    <CancelButton />
+                </div>
             </div>
         </section>
     )

@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils"
 import { BARBERS, type Barber } from "@/constants/barbers"
-import { BackButton, ContinueButton } from "@/components/booking/StepControls"
+import { BackButton, CancelButton, ContinueButton } from "@/components/booking/StepControls"
 
 const THUMB_CLASSES = ["bg-stone-900", "bg-slate-900", "bg-neutral-900"]
 
@@ -88,6 +88,7 @@ export function BarberStep({
                     <ContinueButton enabled={selected !== null} onClick={onContinue}>
                         CONTINUE →
                     </ContinueButton>
+                    <CancelButton />
                 </div>
             </div>
         </section>

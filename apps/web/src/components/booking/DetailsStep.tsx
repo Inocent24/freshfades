@@ -1,4 +1,4 @@
-import { BackButton, ContinueButton } from "@/components/booking/StepControls"
+import { BackButton, CancelButton, ContinueButton } from "@/components/booking/StepControls"
 
 function SummaryRow({ label, value, gold = false }: { label: string; value: string; gold?: boolean }) {
     return (
@@ -86,6 +86,7 @@ export function DetailsStep({
                     <ContinueButton enabled={name.trim().length > 1} onClick={onConfirm}>
                         CONFIRM BOOKING
                     </ContinueButton>
+                    <CancelButton />
                 </div>
             </div>
         </section>
