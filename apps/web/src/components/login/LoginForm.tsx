@@ -53,8 +53,8 @@ export function LoginForm() {
         localStorage.setItem("ff_role", account.role)
         localStorage.setItem("ff_branch", account.branchId ?? "")
         localStorage.setItem("ff_user", account.user)
-        // Dashboards aren't built yet — land on home after sign-in for now.
-        navigate("home")
+        // Owner dashboard isn't built yet — owners land on home for now.
+        navigate(account.role === "MANAGER" ? "manager" : "home")
     }
 
     const fill = (account: DemoAccount) => {

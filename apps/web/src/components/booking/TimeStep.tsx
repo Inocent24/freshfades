@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils"
 import { BackButton, CancelButton, ContinueButton } from "@/components/booking/StepControls"
 
 /** 1-hour slots from 9:00 AM to 6:00 PM (placeholder availability until live schedules are wired). */
-export const TIME_SLOTS = [
+const TIME_SLOTS = [
     "9:00 AM",
     "10:00 AM",
     "11:00 AM",

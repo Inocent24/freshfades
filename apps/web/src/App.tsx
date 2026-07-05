@@ -6,6 +6,7 @@ import LoginPage from "@/pages/LoginPage"
 import BookingPage from "@/pages/BookingPage"
 import GalleryPage from "@/pages/GalleryPage"
 import ShopPage from "@/pages/ShopPage"
+import ManagerDashboardPage from "@/pages/ManagerDashboardPage"
 
 function App() {
     const route = useRoute()
@@ -23,6 +24,8 @@ function App() {
             return <LoginPage />
         case "book":
             return <BookingPage />
+        case "manager":
+            return <ManagerDashboardPage />
         default:
             return <LandingPage />
     }
