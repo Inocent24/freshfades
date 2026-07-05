@@ -7,13 +7,16 @@ import { formatMk, type StockItem } from "@/components/dashboard/dashboard-data"
 import {
     METHOD_REF_LABEL,
     PAYMENT_METHODS,
+    deletePaymentApi,
     isToday,
     priceToAmount,
+    recordPaymentApi,
     sumAmount,
     type Payment,
     type PaymentMethod,
     type PaymentType,
 } from "@/lib/payments"
+import { ApiRequestError } from "@/lib/api"
 import { logAudit } from "@/lib/audit"
 import type { StaffMember } from "@/components/manager/manager-data"
 
@@ -76,6 +79,8 @@ export function ManagerRecordPayment({
 
     const [lastSaved, setLastSaved] = useState<Payment | null>(null)
     const [confirmingDelete, setConfirmingDelete] = useState<string | null>(null)
+    const [saving, setSaving] = useState(false)
+    const [apiError, setApiError] = useState<string | null>(null)
 
     const refLabel = METHOD_REF_LABEL[method]
     const customerOk = walkIn || customer.trim().length > 0
@@ -110,18 +115,18 @@ export function ManagerRecordPayment({
         if (checked) setCustomer("")
     }
 
-    const record = () => {
-        if (!ready) return
+    const record = async () => {
+        if (!ready || saving) return
+        setSaving(true)
+        setApiError(null)
         const base = {
-            id: crypto.randomUUID(),
             branchId,
             customer: walkIn ? "Walk-in" : customer.trim(),
             method,
             reference: refLabel === null ? "" : reference.trim(),
             notes: notes.trim(),
-            timestamp: new Date().toISOString(),
         }
-        const payment: Payment =
+        const input: Omit<Payment, "id" | "timestamp"> =
             mode === "service"
                 ? { ...base, type: "service", service, barber, amount: amountValue }
                 : {
@@ -133,35 +138,50 @@ export function ManagerRecordPayment({
                       quantity: quantityValue,
                       unitPrice,
                   }
-        onChange([...payments, payment])
-        if (mode === "product") {
-            onInventoryChange(
-                inventory.map((item) =>
-                    item.name === product ? { ...item, stock: Math.max(0, item.stock - quantityValue) } : item,
-                ),
+        try {
+            const payment = await recordPaymentApi(input)
+            onChange([...payments, payment])
+            if (mode === "product") {
+                onInventoryChange(
+                    inventory.map((item) =>
+                        item.name === product ? { ...item, stock: Math.max(0, item.stock - quantityValue) } : item,
+                    ),
+                )
+            }
+            logAudit(
+                branchId,
+                payment.type === "product" ? "product_sale_recorded" : "payment_recorded",
+                `${formatMk(payment.amount)} · ${payment.quantity ? `${payment.quantity}× ` : ""}${payment.service}${payment.barber ? ` · ${payment.barber}` : ""} · ${payment.method} — ${payment.customer}`,
             )
+            setLastSaved(payment)
+            // Reset for the next entry
+            setCustomer("")
+            setWalkIn(false)
+            setService("")
+            setBarber("")
+            setAmount("")
+            setProduct("")
+            setQuantity("1")
+            setMethod("Mpamba")
+            setReference("")
+            setNotes("")
+            setNowLabel(nowDisplay())
+        } catch (error) {
+            setApiError(error instanceof ApiRequestError ? error.message : "Could not record the payment — try again.")
+        } finally {
+            setSaving(false)
         }
-        logAudit(
-            branchId,
-            payment.type === "product" ? "product_sale_recorded" : "payment_recorded",
-            `${formatMk(payment.amount)} · ${payment.quantity ? `${payment.quantity}× ` : ""}${payment.service}${payment.barber ? ` · ${payment.barber}` : ""} · ${payment.method} — ${payment.customer}`,
-        )
-        setLastSaved(payment)
-        // Reset for the next entry
-        setCustomer("")
-        setWalkIn(false)
-        setService("")
-        setBarber("")
-        setAmount("")
-        setProduct("")
-        setQuantity("1")
-        setMethod("Mpamba")
-        setReference("")
-        setNotes("")
-        setNowLabel(nowDisplay())
     }
 
-    const deletePayment = (payment: Payment) => {
+    const deletePayment = async (payment: Payment) => {
+        setApiError(null)
+        try {
+            await deletePaymentApi(payment.id)
+        } catch (error) {
+            setApiError(error instanceof ApiRequestError ? error.message : "Could not delete the payment — try again.")
+            setConfirmingDelete(null)
+            return
+        }
         onChange(payments.filter((p) => p.id !== payment.id))
         // A deleted product sale puts the sold quantity back into branch stock
         // (only if the item still exists in the inventory list).
@@ -187,6 +207,17 @@ export function ManagerRecordPayment({
 
     return (
         <div>
+            {apiError && (
+                <div className="mb-[18px] flex items-center gap-3 rounded-xl border border-red-500/30 bg-red-50 px-5 py-4">
+                    <p className="text-[13px] font-medium text-red-700">{apiError}</p>
+                    <button
+                        onClick={() => setApiError(null)}
+                        className="ml-auto cursor-pointer bg-transparent p-1 text-red-400 hover:text-red-700"
+                    >
+                        ✕
+                    </button>
+                </div>
+            )}
             {lastSaved && (
                 <div className="mb-[18px] flex items-center gap-3 rounded-xl border border-green-500/30 bg-green-50 px-5 py-4">
                     <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-green-500/15">
@@ -395,16 +426,16 @@ export function ManagerRecordPayment({
                 </div>
 
                 <button
-                    onClick={record}
-                    disabled={!ready}
+                    onClick={() => void record()}
+                    disabled={!ready || saving}
                     className={cn(
                         "mt-5 rounded-md border-none px-8 py-3 text-xs font-bold tracking-[1.5px]",
-                        ready
+                        ready && !saving
                             ? "cursor-pointer bg-primary text-primary-foreground hover:brightness-110 active:brightness-90"
                             : "cursor-not-allowed bg-border text-muted-foreground",
                     )}
                 >
-                    {mode === "service" ? "RECORD PAYMENT" : "RECORD PRODUCT SALE"}
+                    {saving ? "RECORDING…" : mode === "service" ? "RECORD PAYMENT" : "RECORD PRODUCT SALE"}
                 </button>
             </Card>
 
@@ -448,7 +479,7 @@ export function ManagerRecordPayment({
                         {confirmingDelete === payment.id ? (
                             <span className="flex gap-1">
                                 <button
-                                    onClick={() => deletePayment(payment)}
+                                    onClick={() => void deletePayment(payment)}
                                     className="cursor-pointer rounded-[4px] border-none bg-red-500 px-2 py-1 text-[10px] font-bold text-white"
                                 >
                                     YES

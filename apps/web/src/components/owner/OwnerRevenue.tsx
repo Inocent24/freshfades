@@ -1,66 +1,89 @@
-import { useMemo } from "react"
+import { useEffect, useState } from "react"
 import { cn } from "@/lib/utils"
 import { Card } from "@/components/dashboard/primitives"
 import { formatMk } from "@/components/dashboard/dashboard-data"
 import { BRANCHES } from "@/constants/branches"
+import { ApiRequestError } from "@/lib/api"
 import {
-    PAYMENT_METHODS,
-    isThisMonth,
-    isThisWeek,
-    isToday,
-    loadAllPayments,
-    sumAmount,
+    METHOD_FROM_API,
+    fetchPaymentSummary,
+    type ApiPaymentMethod,
+    type PaymentSummaryResponse,
 } from "@/lib/payments"
 
-const METHOD_BAR_CLASS: Record<string, string> = {
-    Mpamba: "bg-green-500",
-    "Airtel Money": "bg-red-500",
-    "Bank Transfer": "bg-blue-500",
-    Cash: "bg-primary",
+const METHOD_BAR_CLASS: Record<ApiPaymentMethod, string> = {
+    mpamba: "bg-green-500",
+    airtel: "bg-red-500",
+    bank: "bg-blue-500",
+    cash: "bg-primary",
 }
 
-export function OwnerRevenue({ monthLabel }: { monthLabel: string }) {
-    // Real recorded payments across all branches (written by branch managers).
-    const payments = useMemo(() => loadAllPayments(), [])
-    const monthPayments = payments.filter((payment) => isThisMonth(payment.timestamp))
-    const productPayments = payments.filter((payment) => payment.type === "product")
+const METHOD_ORDER: ApiPaymentMethod[] = ["mpamba", "airtel", "bank", "cash"]
 
-    const summary = [
-        { label: "REVENUE TODAY", value: formatMk(sumAmount(payments.filter((p) => isToday(p.timestamp)))), note: "services + product sales" },
-        { label: "THIS WEEK", value: formatMk(sumAmount(payments.filter((p) => isThisWeek(p.timestamp)))), note: "from recorded payments" },
-        { label: "THIS MONTH", value: formatMk(sumAmount(monthPayments)), note: `${monthPayments.length} ${monthPayments.length === 1 ? "payment" : "payments"} recorded` },
+export function OwnerRevenue({ monthLabel }: { monthLabel: string }) {
+    // Real recorded payments across all branches, from GET /api/payments/summary.
+    const [summary, setSummary] = useState<PaymentSummaryResponse | null>(null)
+    const [error, setError] = useState<string | null>(null)
+
+    useEffect(() => {
+        fetchPaymentSummary()
+            .then(setSummary)
+            .catch((err) =>
+                setError(err instanceof ApiRequestError ? err.message : "Could not load the revenue summary."),
+            )
+    }, [])
+
+    if (error) {
+        return (
+            <Card className="px-5 py-4">
+                <p className="text-[13px] font-medium text-red-600">{error}</p>
+            </Card>
+        )
+    }
+    if (!summary) {
+        return (
+            <Card className="px-5 py-8 text-center">
+                <p className="text-[13px] text-muted-foreground">Loading revenue summary…</p>
+            </Card>
+        )
+    }
+
+    const { totals, branches } = summary
+
+    const cards = [
+        { label: "REVENUE TODAY", value: formatMk(totals.today), note: "services + product sales" },
+        { label: "THIS WEEK", value: formatMk(totals.week), note: "from recorded payments" },
+        {
+            label: "THIS MONTH",
+            value: formatMk(totals.month),
+            note: `${totals.countMonth} ${totals.countMonth === 1 ? "payment" : "payments"} recorded`,
+        },
         {
             label: "PRODUCT SALES",
-            value: formatMk(sumAmount(productPayments.filter((p) => isToday(p.timestamp)))),
-            note: `${formatMk(sumAmount(productPayments.filter((p) => isThisWeek(p.timestamp))))} this week · ${formatMk(sumAmount(productPayments.filter((p) => isThisMonth(p.timestamp))))} this month`,
+            value: formatMk(totals.product.today),
+            note: `${formatMk(totals.product.week)} this week · ${formatMk(totals.product.month)} this month`,
         },
     ]
 
-    const branchTotals = BRANCHES.map((branch) => {
-        const branchPayments = monthPayments.filter((payment) => payment.branchId === branch.id)
-        const total = sumAmount(branchPayments)
+    // Every branch appears even with zero payments recorded.
+    const branchRows = BRANCHES.map((branch) => {
+        const row = branches.find((entry) => entry.branchId === branch.id)
         return {
             name: branch.name,
-            total,
-            count: branchPayments.length,
-            avg: branchPayments.length > 0 ? Math.round(total / branchPayments.length) : 0,
+            total: row?.month ?? 0,
+            count: row?.countMonth ?? 0,
+            avg: row && row.countMonth > 0 ? Math.round(row.month / row.countMonth) : 0,
         }
     }).sort((a, b) => b.total - a.total)
-    const maxBranchTotal = Math.max(1, ...branchTotals.map((branch) => branch.total))
+    const maxBranchTotal = Math.max(1, ...branchRows.map((row) => row.total))
     const branchBarClasses = ["bg-primary", "bg-primary/60", "bg-border"]
-
-    const methodTotals = PAYMENT_METHODS.map((method) => ({
-        method,
-        total: sumAmount(monthPayments.filter((payment) => payment.method === method)),
-        count: monthPayments.filter((payment) => payment.method === method).length,
-    }))
-    const monthTotal = Math.max(1, sumAmount(monthPayments))
+    const monthTotal = Math.max(1, totals.month)
 
     return (
         <div>
             {/* Daily / weekly / monthly totals from recorded payments */}
             <div className="mb-[18px] grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3.5">
-                {summary.map((item) => (
+                {cards.map((item) => (
                     <Card key={item.label} className="p-5">
                         <p className="mb-2.5 text-[11px] font-semibold tracking-[0.5px] text-muted-foreground">{item.label}</p>
                         <p className="font-serif text-[26px] font-bold tabular-nums text-foreground">{item.value}</p>
@@ -69,10 +92,10 @@ export function OwnerRevenue({ monthLabel }: { monthLabel: string }) {
                 ))}
             </div>
 
-            {payments.length === 0 && (
+            {totals.countMonth === 0 && (
                 <Card className="mb-[18px] px-5 py-4">
                     <p className="text-[13px] text-muted-foreground">
-                        No payments recorded yet — branch managers record each payment under{" "}
+                        No payments recorded this month — branch managers record each payment under{" "}
                         <span className="font-semibold text-foreground">Record Payment</span> in their dashboard.
                     </p>
                 </Card>
@@ -84,7 +107,7 @@ export function OwnerRevenue({ monthLabel }: { monthLabel: string }) {
                     <h3 className="mb-1 font-sans text-sm font-bold text-foreground">All-Branch Revenue — {monthLabel}</h3>
                     <p className="mb-6 text-[11px] text-muted-foreground">Recorded payments across all {BRANCHES.length} locations</p>
                     <div className="flex flex-col gap-[18px]">
-                        {branchTotals.map((branch, index) => (
+                        {branchRows.map((branch, index) => (
                             <div key={branch.name}>
                                 <div className="mb-[7px] flex justify-between">
                                     <span className="text-[13px] font-semibold text-foreground">{branch.name}</span>
@@ -110,20 +133,21 @@ export function OwnerRevenue({ monthLabel }: { monthLabel: string }) {
                     <h3 className="mb-1 font-sans text-sm font-bold text-foreground">Payment Methods — {monthLabel}</h3>
                     <p className="mb-6 text-[11px] text-muted-foreground">Mpamba vs Airtel vs Bank vs Cash</p>
                     <div className="flex flex-col gap-[18px]">
-                        {methodTotals.map((entry) => {
-                            const pct = Math.round((entry.total / monthTotal) * 100)
+                        {METHOD_ORDER.map((method) => {
+                            const entry = totals.methods[method]
+                            const pct = Math.round((entry.amount / monthTotal) * 100)
                             return (
-                                <div key={entry.method}>
+                                <div key={method}>
                                     <div className="mb-[7px] flex justify-between">
                                         <span className="flex items-center gap-2 text-[13px] font-semibold text-foreground">
-                                            <span className={cn("h-2.5 w-2.5 rounded-[3px]", METHOD_BAR_CLASS[entry.method])} />
-                                            {entry.method}
+                                            <span className={cn("h-2.5 w-2.5 rounded-[3px]", METHOD_BAR_CLASS[method])} />
+                                            {METHOD_FROM_API[method]}
                                         </span>
-                                        <span className="text-[13px] font-bold tabular-nums text-foreground">{formatMk(entry.total)}</span>
+                                        <span className="text-[13px] font-bold tabular-nums text-foreground">{formatMk(entry.amount)}</span>
                                     </div>
                                     <div className="h-2.5 overflow-hidden rounded-[5px] bg-muted">
                                         <div
-                                            className={cn("h-full rounded-[5px]", METHOD_BAR_CLASS[entry.method])}
+                                            className={cn("h-full rounded-[5px]", METHOD_BAR_CLASS[method])}
                                             style={{ width: `${pct}%` }}
                                         />
                                     </div>

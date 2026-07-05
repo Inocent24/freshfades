@@ -12,7 +12,8 @@ import { ManagerWalkInQueue } from "@/components/manager/ManagerWalkInQueue"
 import { AuditLogPanel } from "@/components/dashboard/AuditLogPanel"
 import { formatMk, loadInventory, type StockItem } from "@/components/dashboard/dashboard-data"
 import { STAFF } from "@/components/manager/manager-data"
-import { isToday, loadPayments, savePayments, sumAmount, type Payment } from "@/lib/payments"
+import { fetchBranchPayments, isToday, loadPayments, savePayments, sumAmount, type Payment } from "@/lib/payments"
+import { ApiRequestError } from "@/lib/api"
 import { loadQueue, saveQueue, type QueueEntry } from "@/lib/queue"
 import { loadAudit, logAudit } from "@/lib/audit"
 import { saveWeeklyCommissions, weeklyCommissions } from "@/lib/commissions"
@@ -52,10 +53,22 @@ export default function ManagerDashboardPage() {
         if (!localStorage.getItem("ff_role")) navigate("login")
     }, [])
 
+    // Payments come from the API; localStorage is kept as a mirror below.
+    useEffect(() => {
+        fetchBranchPayments()
+            .then(setPayments)
+            .catch((error) => {
+                if (error instanceof ApiRequestError && error.status === 401) navigate("login")
+                else console.error("Failed to load payments:", error)
+            })
+    }, [])
+
     useEffect(() => {
         localStorage.setItem(`ff_inventory_${branch.id}`, JSON.stringify(inventory))
     }, [branch.id, inventory])
 
+    // Mirror API payments into localStorage so owner views not yet on the API
+    // (staff commissions, CSV exports) keep working in this browser.
     useEffect(() => {
         savePayments(branch.id, payments)
     }, [branch.id, payments])

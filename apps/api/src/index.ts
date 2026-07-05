@@ -7,6 +7,7 @@ import { assertDbConnection } from "./config/db"
 import { errorHandler } from "./middleware/errorHandler"
 import { authRoutes } from "./modules/auth/auth.routes"
 import { bookingRoutes } from "./modules/bookings/bookings.routes"
+import { paymentRoutes } from "./modules/payments/payments.routes"
 
 const app = express()
 
@@ -37,6 +38,7 @@ app.get("/api/health", (_req, res) => {
 
 app.use("/api/auth", authLimiter, authRoutes)
 app.use("/api/bookings", bookingRoutes)
+app.use("/api/payments", paymentRoutes)
 
 app.use(errorHandler)
 
