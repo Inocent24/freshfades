@@ -14,7 +14,14 @@ import {
     type PaymentMethod,
     type PaymentType,
 } from "@/lib/payments"
+import { logAudit } from "@/lib/audit"
 import type { StaffMember } from "@/components/manager/manager-data"
+
+/** Display price of a service, parsed to a number ("MK10,000" → 10000). */
+function priceFor(serviceName: string): number | null {
+    const price = [...BOOKABLE_SERVICES, ...BOOKABLE_OUTDOOR_SERVICES].find((s) => s.name === serviceName)?.price
+    return price ? priceToAmount(price) : null
+}
 
 const inputClass =
     "w-full rounded-md border border-border bg-card px-3 py-2.5 text-[13px] text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary disabled:bg-muted disabled:text-muted-foreground"
@@ -36,6 +43,7 @@ export function ManagerRecordPayment({
     onChange,
     inventory,
     onInventoryChange,
+    initial,
 }: {
     branchId: string
     staff: StaffMember[]
@@ -44,19 +52,24 @@ export function ManagerRecordPayment({
     /** Branch stock — product sales deduct from it. */
     inventory: StockItem[]
     onInventoryChange: (inventory: StockItem[]) => void
+    /** Pre-fill from a seated walk-in (remount with a new key to apply). */
+    initial?: { customer: string; service: string; barber: string }
 }) {
     const [mode, setMode] = useState<PaymentType>("service")
     // Shared fields
-    const [customer, setCustomer] = useState("")
-    const [walkIn, setWalkIn] = useState(false)
+    const [customer, setCustomer] = useState(initial && initial.customer !== "Walk-in" ? initial.customer : "")
+    const [walkIn, setWalkIn] = useState(initial?.customer === "Walk-in")
     const [method, setMethod] = useState<PaymentMethod>("Mpamba")
     const [reference, setReference] = useState("")
     const [notes, setNotes] = useState("")
     const [nowLabel, setNowLabel] = useState(nowDisplay)
     // Service sale
-    const [service, setService] = useState("")
-    const [barber, setBarber] = useState("")
-    const [amount, setAmount] = useState("")
+    const [service, setService] = useState(initial?.service ?? "")
+    const [barber, setBarber] = useState(initial?.barber ?? "")
+    const [amount, setAmount] = useState(() => {
+        const parsed = initial?.service ? priceFor(initial.service) : null
+        return parsed !== null ? String(parsed) : ""
+    })
     // Product sale
     const [product, setProduct] = useState("")
     const [quantity, setQuantity] = useState("1")
@@ -83,8 +96,7 @@ export function ManagerRecordPayment({
 
     const selectService = (name: string) => {
         setService(name)
-        const price = [...BOOKABLE_SERVICES, ...BOOKABLE_OUTDOOR_SERVICES].find((s) => s.name === name)?.price
-        const parsed = price ? priceToAmount(price) : null
+        const parsed = priceFor(name)
         if (parsed !== null) setAmount(String(parsed))
     }
 
@@ -129,6 +141,11 @@ export function ManagerRecordPayment({
                 ),
             )
         }
+        logAudit(
+            branchId,
+            payment.type === "product" ? "product_sale_recorded" : "payment_recorded",
+            `${formatMk(payment.amount)} · ${payment.quantity ? `${payment.quantity}× ` : ""}${payment.service}${payment.barber ? ` · ${payment.barber}` : ""} · ${payment.method} — ${payment.customer}`,
+        )
         setLastSaved(payment)
         // Reset for the next entry
         setCustomer("")
@@ -156,6 +173,11 @@ export function ManagerRecordPayment({
                 ),
             )
         }
+        logAudit(
+            branchId,
+            "payment_deleted",
+            `Deleted ${payment.type} payment ${formatMk(payment.amount)} · ${payment.service} — ${payment.customer}${payment.type === "product" && payment.quantity ? ` (stock restored +${payment.quantity})` : ""}`,
+        )
         setConfirmingDelete(null)
     }
 

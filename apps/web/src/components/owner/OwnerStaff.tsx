@@ -1,5 +1,9 @@
+import { useMemo } from "react"
 import { cn } from "@/lib/utils"
 import { Badge, Card, InitialAvatar } from "@/components/dashboard/primitives"
+import { formatMk } from "@/components/dashboard/dashboard-data"
+import { weeklyCommissions } from "@/lib/commissions"
+import { loadAllPayments } from "@/lib/payments"
 import { LEADERBOARD, OWNER_STAFF } from "@/components/owner/owner-data"
 
 const LEADERBOARD_GRID = "grid grid-cols-[32px_1.5fr_1fr_1fr_1fr_1fr] items-center gap-2"
@@ -14,6 +18,9 @@ function StatRow({ label, value }: { label: string; value: React.ReactNode }) {
 }
 
 export function OwnerStaff() {
+    // 30% commission per barber this week, across all branches' recorded payments.
+    const commissions = useMemo(() => weeklyCommissions(loadAllPayments()), [])
+
     return (
         <div>
             <div className="mb-6 grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-4">
@@ -42,6 +49,12 @@ export function OwnerStaff() {
                             <div className="flex justify-between">
                                 <span className="text-xs text-muted-foreground">No-shows flagged</span>
                                 <span className={cn("text-xs font-bold", member.noShowsClass)}>{member.noShows}</span>
+                            </div>
+                            <div className="flex justify-between">
+                                <span className="text-xs text-muted-foreground">Commission this week (all branches)</span>
+                                <span className="text-xs font-bold tabular-nums text-primary">
+                                    {formatMk(commissions.find((c) => c.barber === member.name)?.commission ?? 0)}
+                                </span>
                             </div>
                         </div>
                         <div className="mt-4">

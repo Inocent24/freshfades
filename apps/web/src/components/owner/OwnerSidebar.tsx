@@ -62,6 +62,36 @@ const NAV_ITEMS: { view: OwnerView; label: string; icon: React.ReactNode }[] = [
             </svg>
         ),
     },
+    {
+        view: "stock",
+        label: "Branch Stock",
+        icon: (
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" className="shrink-0">
+                <path d="M2 5.5L8 2l6 3.5v5L8 14l-6-3.5v-5z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+                <path d="M2 5.5L8 9l6-3.5M8 9v5" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+            </svg>
+        ),
+    },
+    {
+        view: "audit",
+        label: "Audit Log",
+        icon: (
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" className="shrink-0">
+                <circle cx="8" cy="8" r="6.5" stroke="currentColor" strokeWidth="1.4" />
+                <path d="M8 4.5V8l2.5 1.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+        ),
+    },
+    {
+        view: "exports",
+        label: "Export Reports",
+        icon: (
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" className="shrink-0">
+                <path d="M8 2v8M5 7l3 3 3-3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M2 11v2a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+            </svg>
+        ),
+    },
 ]
 
 function ShieldLogo() {

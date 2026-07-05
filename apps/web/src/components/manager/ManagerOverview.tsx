@@ -11,6 +11,7 @@ export function ManagerOverview({
     revenueToday,
     servicesToday,
     paymentsToday,
+    walkInQueue,
 }: {
     staff: StaffMember[]
     clockedIn: boolean[]
@@ -19,6 +20,8 @@ export function ManagerOverview({
     revenueToday: number
     servicesToday: number
     paymentsToday: number
+    /** Walk-in queue panel, composed by the page. */
+    walkInQueue?: React.ReactNode
 }) {
     const targetPct = Math.min(100, Math.round((revenueToday / TARGET.goal) * 100))
 
@@ -80,6 +83,8 @@ export function ManagerOverview({
                     </Card>
                 ))}
             </div>
+
+            {walkInQueue}
 
             <div className="mb-5 grid grid-cols-[2fr_1fr] gap-4 max-md:grid-cols-1">
                 {/* Today's queue */}

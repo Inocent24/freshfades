@@ -22,11 +22,14 @@ export function InventoryPanel({
     inventory,
     onChange,
     canRequestRestock = false,
+    onAudit,
 }: {
     inventory: StockItem[]
     onChange: (inventory: StockItem[]) => void
     /** Managers get a "request restock from owner" action on the low-stock banner. */
     canRequestRestock?: boolean
+    /** Called with a description on every stock change, for the audit log. */
+    onAudit?: (description: string) => void
 }) {
     const [showAdd, setShowAdd] = useState(false)
     const [newName, setNewName] = useState("")
@@ -37,11 +40,10 @@ export function InventoryPanel({
     const lowCount = inventory.filter((item) => item.stock <= 3).length
 
     const adjustStock = (index: number, delta: number) => {
-        onChange(
-            inventory.map((item, i) =>
-                i === index ? { ...item, stock: Math.max(0, item.stock + delta) } : item,
-            ),
-        )
+        const item = inventory[index]
+        const next = Math.max(0, item.stock + delta)
+        if (next !== item.stock) onAudit?.(`${item.name}: stock ${item.stock} → ${next}`)
+        onChange(inventory.map((entry, i) => (i === index ? { ...entry, stock: next } : entry)))
     }
 
     const toggleAdd = () => {
@@ -54,15 +56,14 @@ export function InventoryPanel({
 
     const addItem = () => {
         if (!newName.trim() || !newStock || !newPrice) return
-        onChange([
-            ...inventory,
-            {
-                name: newName.trim(),
-                category: newCategory,
-                stock: Math.max(0, parseInt(newStock) || 0),
-                price: parseInt(newPrice.replace(/[^0-9]/g, "")) || 0,
-            },
-        ])
+        const item = {
+            name: newName.trim(),
+            category: newCategory,
+            stock: Math.max(0, parseInt(newStock) || 0),
+            price: parseInt(newPrice.replace(/[^0-9]/g, "")) || 0,
+        }
+        onAudit?.(`Item added: ${item.name} (${item.stock} in stock @ MK${item.price.toLocaleString()})`)
+        onChange([...inventory, item])
         toggleAdd()
     }
 
@@ -123,7 +124,10 @@ export function InventoryPanel({
                                 <Badge tone={status.tone}>{status.label}</Badge>
                             </span>
                             <button
-                                onClick={() => onChange(inventory.filter((_, i) => i !== index))}
+                                onClick={() => {
+                                    onAudit?.(`Item removed: ${item.name}`)
+                                    onChange(inventory.filter((_, i) => i !== index))
+                                }}
                                 title="Remove"
                                 className="flex cursor-pointer items-center justify-center rounded-[4px] bg-transparent p-1 text-base text-muted-foreground/40 hover:text-red-500"
                             >

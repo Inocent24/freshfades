@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { navigate } from "@/lib/router"
 import { BRANCHES } from "@/constants/branches"
 import { ManagerSidebar } from "@/components/manager/ManagerSidebar"
@@ -8,11 +8,16 @@ import { ManagerStaff } from "@/components/manager/ManagerStaff"
 import { InventoryPanel } from "@/components/dashboard/InventoryPanel"
 import { ManagerReport } from "@/components/manager/ManagerReport"
 import { ManagerRecordPayment } from "@/components/manager/ManagerRecordPayment"
+import { ManagerWalkInQueue } from "@/components/manager/ManagerWalkInQueue"
+import { AuditLogPanel } from "@/components/dashboard/AuditLogPanel"
 import { formatMk, loadInventory, type StockItem } from "@/components/dashboard/dashboard-data"
 import { STAFF } from "@/components/manager/manager-data"
 import { isToday, loadPayments, savePayments, sumAmount, type Payment } from "@/lib/payments"
+import { loadQueue, saveQueue, type QueueEntry } from "@/lib/queue"
+import { loadAudit, logAudit } from "@/lib/audit"
+import { saveWeeklyCommissions, weeklyCommissions } from "@/lib/commissions"
 
-export type ManagerView = "overview" | "appts" | "payments" | "staff" | "inventory" | "report"
+export type ManagerView = "overview" | "appts" | "payments" | "staff" | "inventory" | "report" | "audit"
 
 const VIEW_TITLES: Record<ManagerView, string> = {
     overview: "Today's Overview",
@@ -21,6 +26,14 @@ const VIEW_TITLES: Record<ManagerView, string> = {
     staff: "Staff & Clock-In",
     inventory: "Inventory",
     report: "Shift Report",
+    audit: "Audit Log",
+}
+
+interface PaymentPrefill {
+    id: string
+    customer: string
+    service: string
+    barber: string
 }
 
 export default function ManagerDashboardPage() {
@@ -32,6 +45,8 @@ export default function ManagerDashboardPage() {
     const [clockedIn, setClockedIn] = useState<boolean[]>(STAFF.map((_, index) => index < 2))
     const [inventory, setInventory] = useState<StockItem[]>(() => loadInventory(`ff_inventory_${branch.id}`))
     const [payments, setPayments] = useState<Payment[]>(() => loadPayments(branch.id))
+    const [queue, setQueue] = useState<QueueEntry[]>(() => loadQueue(branch.id))
+    const [paymentPrefill, setPaymentPrefill] = useState<PaymentPrefill | null>(null)
 
     useEffect(() => {
         if (!localStorage.getItem("ff_role")) navigate("login")
@@ -45,6 +60,15 @@ export default function ManagerDashboardPage() {
         savePayments(branch.id, payments)
     }, [branch.id, payments])
 
+    useEffect(() => {
+        saveQueue(branch.id, queue)
+    }, [branch.id, queue])
+
+    const commissions = useMemo(() => weeklyCommissions(payments), [payments])
+    useEffect(() => {
+        saveWeeklyCommissions(branch.id, commissions)
+    }, [branch.id, commissions])
+
     const todaysPayments = payments.filter((payment) => isToday(payment.timestamp))
     const revenueToday = sumAmount(todaysPayments)
     const servicesToday = todaysPayments.filter((payment) => payment.type === "service").length
@@ -56,8 +80,35 @@ export default function ManagerDashboardPage() {
         year: "numeric",
     })
 
+    // Clear a stale walk-in prefill when leaving the payment form.
+    const nav = (next: ManagerView) => {
+        setView(next)
+        if (next !== "payments") setPaymentPrefill(null)
+    }
+
     const toggleClock = (index: number) => {
+        const goingOnDuty = !clockedIn[index]
+        logAudit(branch.id, goingOnDuty ? "clock_in" : "clock_out", `${STAFF[index].name} clocked ${goingOnDuty ? "in" : "out"}`)
         setClockedIn((current) => current.map((value, i) => (i === index ? !value : value)))
+    }
+
+    const addWalkIn = (customer: string, service: string, barber: string) => {
+        const entry: QueueEntry = { id: crypto.randomUUID(), customer, service, barber, addedAt: new Date().toISOString() }
+        setQueue((current) => [...current, entry])
+        logAudit(branch.id, "walkin_added", `${customer} · ${service} · ${barber}`)
+    }
+
+    const seatWalkIn = (entry: QueueEntry) => {
+        setQueue((current) => current.filter((item) => item.id !== entry.id))
+        logAudit(branch.id, "walkin_seated", `${entry.customer} · ${entry.service} · ${entry.barber}`)
+        setPaymentPrefill({ id: entry.id, customer: entry.customer, service: entry.service, barber: entry.barber })
+        setView("payments")
+        window.scrollTo(0, 0)
+    }
+
+    const removeWalkIn = (entry: QueueEntry) => {
+        setQueue((current) => current.filter((item) => item.id !== entry.id))
+        logAudit(branch.id, "walkin_removed", `${entry.customer} · ${entry.service} · ${entry.barber}`)
     }
 
     return (
@@ -65,7 +116,7 @@ export default function ManagerDashboardPage() {
             <ManagerSidebar
                 branchName={branch.name}
                 view={view}
-                onNav={setView}
+                onNav={nav}
                 shiftOpen={shiftOpen}
                 onToggleShift={() => setShiftOpen((open) => !open)}
             />
@@ -94,7 +145,7 @@ export default function ManagerDashboardPage() {
                             </div>
                         </div>
                         <button
-                            onClick={() => setView("report")}
+                            onClick={() => nav("report")}
                             className="cursor-pointer whitespace-nowrap rounded-[4px] border-none bg-foreground px-4 py-2 text-[11px] font-semibold tracking-[1px] text-primary"
                         >
                             + END-OF-DAY REPORT
@@ -107,30 +158,62 @@ export default function ManagerDashboardPage() {
                         <ManagerOverview
                             staff={STAFF}
                             clockedIn={clockedIn}
-                            onNav={setView}
+                            onNav={nav}
                             revenueToday={revenueToday}
                             servicesToday={servicesToday}
                             paymentsToday={todaysPayments.length}
+                            walkInQueue={
+                                <ManagerWalkInQueue
+                                    queue={queue}
+                                    staff={STAFF}
+                                    onAdd={addWalkIn}
+                                    onSeat={seatWalkIn}
+                                    onRemove={removeWalkIn}
+                                />
+                            }
                         />
                     )}
                     {view === "appts" && <ManagerAppointments />}
                     {view === "payments" && (
                         <ManagerRecordPayment
+                            key={paymentPrefill?.id ?? "blank"}
                             branchId={branch.id}
                             staff={STAFF}
                             payments={payments}
                             onChange={setPayments}
                             inventory={inventory}
                             onInventoryChange={setInventory}
+                            initial={paymentPrefill ?? undefined}
                         />
                     )}
                     {view === "staff" && (
-                        <ManagerStaff staff={STAFF} clockedIn={clockedIn} onToggleClock={toggleClock} revenueToday={formatMk(revenueToday)} />
+                        <ManagerStaff
+                            staff={STAFF}
+                            clockedIn={clockedIn}
+                            onToggleClock={toggleClock}
+                            revenueToday={formatMk(revenueToday)}
+                            commissions={commissions}
+                        />
                     )}
-                    {view === "inventory" && <InventoryPanel inventory={inventory} onChange={setInventory} canRequestRestock />}
+                    {view === "inventory" && (
+                        <InventoryPanel
+                            inventory={inventory}
+                            onChange={setInventory}
+                            canRequestRestock
+                            onAudit={(description) => logAudit(branch.id, "inventory_updated", description)}
+                        />
+                    )}
                     {view === "report" && (
-                        <ManagerReport branchName={branch.name} today={today} shiftOpen={shiftOpen} staff={STAFF} clockedIn={clockedIn} />
+                        <ManagerReport
+                            branchName={branch.name}
+                            today={today}
+                            shiftOpen={shiftOpen}
+                            staff={STAFF}
+                            clockedIn={clockedIn}
+                            commissions={commissions}
+                        />
                     )}
+                    {view === "audit" && <AuditLogPanel entries={[...loadAudit(branch.id)].reverse()} />}
                 </div>
             </main>
         </div>

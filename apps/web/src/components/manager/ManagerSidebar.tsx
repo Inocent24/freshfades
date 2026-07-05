@@ -64,6 +64,16 @@ const NAV_ITEMS: { view: ManagerView; label: string; icon: React.ReactNode }[] =
             </svg>
         ),
     },
+    {
+        view: "audit",
+        label: "Audit Log",
+        icon: (
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" className="shrink-0">
+                <circle cx="8" cy="8" r="6.5" stroke="currentColor" strokeWidth="1.4" />
+                <path d="M8 4.5V8l2.5 1.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+        ),
+    },
 ]
 
 function ShieldLogo() {

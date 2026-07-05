@@ -1,5 +1,7 @@
 import { cn } from "@/lib/utils"
 import { Badge, Card, InitialAvatar } from "@/components/dashboard/primitives"
+import { formatMk } from "@/components/dashboard/dashboard-data"
+import type { BarberCommission } from "@/lib/commissions"
 import type { StaffMember } from "@/components/manager/manager-data"
 
 function StatBlock({ label, value }: { label: string; value: string }) {
@@ -25,11 +27,14 @@ export function ManagerStaff({
     clockedIn,
     onToggleClock,
     revenueToday,
+    commissions,
 }: {
     staff: StaffMember[]
     clockedIn: boolean[]
     onToggleClock: (index: number) => void
     revenueToday: string
+    /** This week's 30% commission per barber, from recorded payments. */
+    commissions: BarberCommission[]
 }) {
     const totalClients = staff.reduce((sum, member) => sum + member.clientsToday, 0)
 
@@ -62,6 +67,12 @@ export function ManagerStaff({
                                 <StatRow label="Clocked in" value={onDuty ? member.clockInTime : "Not in"} />
                                 <StatRow label="Clients today" value={String(member.clientsToday)} />
                                 <StatRow label="Revenue today" value={member.revenueToday} />
+                                <div className="flex justify-between">
+                                    <span className="text-xs text-muted-foreground">Commission this week</span>
+                                    <span className="text-xs font-bold tabular-nums text-primary">
+                                        {formatMk(commissions.find((c) => c.barber === member.name)?.commission ?? 0)}
+                                    </span>
+                                </div>
                                 <StatRow
                                     label="Avg rating"
                                     value={

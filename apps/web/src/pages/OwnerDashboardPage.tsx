@@ -7,10 +7,14 @@ import { OwnerAppointments } from "@/components/owner/OwnerAppointments"
 import { OwnerStaff } from "@/components/owner/OwnerStaff"
 import { OwnerRevenue } from "@/components/owner/OwnerRevenue"
 import { OwnerLoyalty } from "@/components/owner/OwnerLoyalty"
+import { OwnerBranchStock } from "@/components/owner/OwnerBranchStock"
+import { OwnerExports } from "@/components/owner/OwnerExports"
 import { InventoryPanel } from "@/components/dashboard/InventoryPanel"
+import { AuditLogPanel } from "@/components/dashboard/AuditLogPanel"
 import { loadInventory, type StockItem } from "@/components/dashboard/dashboard-data"
+import { loadAllAudit } from "@/lib/audit"
 
-export type OwnerView = "overview" | "appts" | "staff" | "revenue" | "inventory" | "loyalty"
+export type OwnerView = "overview" | "appts" | "staff" | "revenue" | "inventory" | "loyalty" | "stock" | "audit" | "exports"
 
 const VIEW_TITLES: Record<OwnerView, string> = {
     overview: "Overview",
@@ -19,6 +23,9 @@ const VIEW_TITLES: Record<OwnerView, string> = {
     revenue: "Revenue",
     inventory: "Inventory",
     loyalty: "Loyalty Programme",
+    stock: "Branch Stock",
+    audit: "Audit Log",
+    exports: "Export Reports",
 }
 
 export default function OwnerDashboardPage() {
@@ -83,6 +90,9 @@ export default function OwnerDashboardPage() {
                     {view === "revenue" && <OwnerRevenue monthLabel={monthLabel} />}
                     {view === "inventory" && <InventoryPanel inventory={inventory} onChange={setInventory} />}
                     {view === "loyalty" && <OwnerLoyalty />}
+                    {view === "stock" && <OwnerBranchStock />}
+                    {view === "audit" && <AuditLogPanel entries={loadAllAudit()} allowBranchFilter />}
+                    {view === "exports" && <OwnerExports />}
                 </div>
             </main>
         </div>

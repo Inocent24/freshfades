@@ -1,6 +1,8 @@
 import { useState } from "react"
 import { cn } from "@/lib/utils"
 import { Badge, Card } from "@/components/dashboard/primitives"
+import { formatMk } from "@/components/dashboard/dashboard-data"
+import { COMMISSION_RATE, type BarberCommission } from "@/lib/commissions"
 import { REPORT_KPIS, type StaffMember } from "@/components/manager/manager-data"
 
 const textareaClass =
@@ -23,12 +25,15 @@ export function ManagerReport({
     shiftOpen,
     staff,
     clockedIn,
+    commissions,
 }: {
     branchName: string
     today: string
     shiftOpen: boolean
     staff: StaffMember[]
     clockedIn: boolean[]
+    /** This week's 30% commission per barber, from recorded payments. */
+    commissions: BarberCommission[]
 }) {
     const [sent, setSent] = useState(false)
 
@@ -107,6 +112,53 @@ export function ManagerReport({
                     </div>
                 </div>
             </div>
+
+            {/* Weekly wages (30% commission on service payments) */}
+            <Card className="mb-5 overflow-hidden">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-[22px] py-[18px]">
+                    <h3 className="font-sans text-sm font-bold text-foreground">Weekly Wages — This Week</h3>
+                    <span className="text-[11px] text-muted-foreground">
+                        {Math.round(COMMISSION_RATE * 100)}% commission on recorded service payments
+                    </span>
+                </div>
+                <div className={`${REPORT_GRID} border-b border-border bg-muted px-[22px] py-2.5`}>
+                    {["BARBER", "SERVICES", "REVENUE GENERATED", "COMMISSION OWED", ""].map((header, index) => (
+                        <span key={index} className="text-[10px] font-bold tracking-[0.5px] text-muted-foreground">
+                            {header}
+                        </span>
+                    ))}
+                </div>
+                {staff.map((member) => {
+                    const entry = commissions.find((c) => c.barber === member.name)
+                    return (
+                        <div key={member.id} className={`${REPORT_GRID} border-b border-muted px-[22px] py-3.5`}>
+                            <div className="flex items-center gap-[9px]">
+                                <div className="flex h-7 w-7 items-center justify-center rounded-full bg-muted">
+                                    <span className="text-[11px] font-bold text-primary">{member.initial}</span>
+                                </div>
+                                <span className="text-[13px] font-semibold text-foreground">{member.name}</span>
+                            </div>
+                            <span className="text-[13px] font-bold text-foreground">{entry?.services ?? 0}</span>
+                            <span className="text-[13px] font-bold tabular-nums text-foreground">{formatMk(entry?.revenue ?? 0)}</span>
+                            <span className="text-[13px] font-bold tabular-nums text-primary">{formatMk(entry?.commission ?? 0)}</span>
+                            <span />
+                        </div>
+                    )
+                })}
+                <div className={`${REPORT_GRID} bg-muted/50 px-[22px] py-3`}>
+                    <span className="text-xs font-bold text-foreground">TOTAL</span>
+                    <span className="text-[13px] font-bold text-foreground">
+                        {commissions.reduce((sum, entry) => sum + entry.services, 0)}
+                    </span>
+                    <span className="text-[13px] font-bold tabular-nums text-foreground">
+                        {formatMk(commissions.reduce((sum, entry) => sum + entry.revenue, 0))}
+                    </span>
+                    <span className="text-[13px] font-bold tabular-nums text-primary">
+                        {formatMk(commissions.reduce((sum, entry) => sum + entry.commission, 0))}
+                    </span>
+                    <span />
+                </div>
+            </Card>
 
             {/* Barber performance table */}
             <Card className="overflow-hidden">
