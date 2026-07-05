@@ -1,13 +1,13 @@
 import { BRANCHES } from "@/constants/branches"
-import { scrollToTarget, type NavTarget } from "@/components/landing/nav-targets"
+import { goToTarget, type NavTarget } from "@/components/landing/nav-targets"
 
-// Gallery, Try-On page and Shop aren't built yet — null targets are no-ops.
+// Gallery and Shop aren't built yet — null targets are no-ops.
 const FOOTER_LINKS: { label: string; target: NavTarget }[] = [
-    { label: "Experience", target: "top" },
-    { label: "Services & Prices", target: "services" },
-    { label: "Locations", target: "branches" },
+    { label: "Experience", target: { section: "top" } },
+    { label: "Services & Prices", target: { route: "services" } },
+    { label: "Locations", target: { route: "locations" } },
     { label: "Gallery", target: null },
-    { label: "AI Try-On", target: "tryon" },
+    { label: "AI Try-On", target: { section: "tryon" } },
     { label: "Shop", target: null },
 ]
 
@@ -20,7 +20,7 @@ export function Footer() {
                 <div>
                     <div
                         className="mb-[18px] flex cursor-pointer items-center gap-2.5"
-                        onClick={() => scrollToTarget("top")}
+                        onClick={() => goToTarget({ section: "top" })}
                     >
                         <svg viewBox="0 0 56 68" className="h-[34px] w-7">
                             <path d="M28 3L53 12L53 40Q53 62 28 66Q3 62 3 40L3 12Z" fill="white" />
@@ -46,7 +46,7 @@ export function Footer() {
                         {FOOTER_LINKS.map((link) => (
                             <button
                                 key={link.label}
-                                onClick={() => scrollToTarget(link.target)}
+                                onClick={() => goToTarget(link.target)}
                                 className="cursor-pointer bg-transparent p-0 text-left text-sm text-muted-foreground hover:text-foreground"
                             >
                                 {link.label}

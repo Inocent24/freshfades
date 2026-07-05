@@ -1,3 +1,5 @@
+import { navigate } from "@/lib/router"
+
 interface FeaturedService {
     name: string
     blurb: string
@@ -36,8 +38,10 @@ export function FeaturedServices() {
                     <h2 className="font-serif text-[clamp(28px,4vw,44px)] leading-[1.15] text-foreground">
                         Precision Cuts.<br />Premium Experience.
                     </h2>
-                    {/* No-op until the full price list page exists */}
-                    <button className="cursor-pointer rounded-[4px] border border-primary/50 bg-transparent px-[22px] py-2.5 text-[11px] tracking-[2px] text-primary hover:brightness-110">
+                    <button
+                        onClick={() => navigate("services")}
+                        className="cursor-pointer rounded-[4px] border border-primary/50 bg-transparent px-[22px] py-2.5 text-[11px] tracking-[2px] text-primary hover:brightness-110"
+                    >
                         VIEW FULL PRICE LIST
                     </button>
                 </div>

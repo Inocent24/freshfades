@@ -1,30 +1,34 @@
 import { useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
 import { cn } from "@/lib/utils"
-import { scrollToTarget, type NavTarget } from "@/components/landing/nav-targets"
+import { useRoute, type Route } from "@/lib/router"
+import { goToTarget, type NavTarget } from "@/components/landing/nav-targets"
 
 interface NavLink {
     label: string
     target: NavTarget
+    /** Route this link is highlighted for; "home" links highlight on the home page. */
+    activeOn?: Route
 }
 
-// Gallery, Shop and Book lead to pages that aren't built yet — their targets
+// Gallery and Shop lead to pages that aren't built yet — their targets
 // stay null (no-op) until those routes exist.
 const NAV_LINKS: NavLink[] = [
-    { label: "Experience", target: "top" },
-    { label: "Services", target: "services" },
+    { label: "Experience", target: { section: "top" }, activeOn: "home" },
+    { label: "Services", target: { route: "services" }, activeOn: "services" },
     { label: "Gallery", target: null },
-    { label: "Locations", target: "branches" },
-    { label: "Try-On", target: "tryon" },
+    { label: "Locations", target: { route: "locations" }, activeOn: "locations" },
+    { label: "Try-On", target: { section: "tryon" } },
     { label: "Shop", target: null },
 ]
 
 export function Navbar() {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+    const route = useRoute()
 
     const navigate = (target: NavTarget) => {
         setMobileMenuOpen(false)
-        scrollToTarget(target)
+        goToTarget(target)
     }
 
     return (
@@ -32,7 +36,7 @@ export function Navbar() {
             <nav className="fixed inset-x-0 top-0 z-[1000] flex h-[68px] items-center gap-5 border-b border-primary/10 bg-background/95 px-8 backdrop-blur-xl">
                 <div
                     className="flex shrink-0 cursor-pointer items-center gap-[11px]"
-                    onClick={() => navigate("top")}
+                    onClick={() => navigate({ section: "top" })}
                 >
                     <svg viewBox="0 0 56 68" className="h-10 w-[33px]">
                         <defs><filter id="sh"><feDropShadow dx="0" dy="1" stdDeviation="2" floodColor="#00000055" /></filter></defs>
@@ -58,7 +62,7 @@ export function Navbar() {
                             onClick={() => navigate(link.target)}
                             className={cn(
                                 "cursor-pointer whitespace-nowrap border-b-[1.5px] py-1 text-sm tracking-[0.4px] transition-colors",
-                                link.label === "Experience"
+                                link.activeOn === route
                                     ? "border-primary text-primary"
                                     : "border-transparent text-muted-foreground hover:text-foreground",
                             )}
