@@ -7,7 +7,7 @@ const FOOTER_LINKS: { label: string; target: NavTarget }[] = [
     { label: "Locations", target: { route: "locations" } },
     { label: "Gallery", target: { route: "gallery" } },
     { label: "AI Try-On", target: { section: "tryon" } },
-    { label: "Shop", target: null },
+    { label: "Shop", target: { route: "shop" } },
 ]
 
 const LEGAL_LINKS = ["Privacy Policy", "Terms of Service", "Careers", "Contact"]

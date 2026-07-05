@@ -17,7 +17,7 @@ const NAV_LINKS: NavLink[] = [
     { label: "Gallery", target: { route: "gallery" }, activeOn: "gallery" },
     { label: "Locations", target: { route: "locations" }, activeOn: "locations" },
     { label: "Try-On", target: { section: "tryon" } },
-    { label: "Shop", target: null },
+    { label: "Shop", target: { route: "shop" }, activeOn: "shop" },
 ]
 
 export function Navbar() {

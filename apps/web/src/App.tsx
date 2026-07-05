@@ -5,6 +5,7 @@ import LocationsPage from "@/pages/LocationsPage"
 import LoginPage from "@/pages/LoginPage"
 import BookingPage from "@/pages/BookingPage"
 import GalleryPage from "@/pages/GalleryPage"
+import ShopPage from "@/pages/ShopPage"
 
 function App() {
     const route = useRoute()
@@ -16,6 +17,8 @@ function App() {
             return <GalleryPage />
         case "locations":
             return <LocationsPage />
+        case "shop":
+            return <ShopPage />
         case "login":
             return <LoginPage />
         case "book":
