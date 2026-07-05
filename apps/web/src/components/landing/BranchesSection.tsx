@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils"
+import { navigate } from "@/lib/router"
 import { BRANCHES } from "@/constants/branches"
 
 export function BranchesSection() {
@@ -8,8 +9,10 @@ export function BranchesSection() {
                 <p className="mb-3 text-[10px] font-semibold tracking-[3.5px] text-primary">OUR BRANCHES</p>
                 <div className="mb-12 flex flex-wrap items-end justify-between gap-4">
                     <h2 className="font-serif text-[clamp(28px,4vw,44px)] text-foreground">Find Us</h2>
-                    {/* No-op until the full locations page exists */}
-                    <button className="cursor-pointer rounded-[4px] border border-primary/50 bg-transparent px-[22px] py-2.5 text-[11px] tracking-[2px] text-primary hover:brightness-110">
+                    <button
+                        onClick={() => navigate("locations")}
+                        className="cursor-pointer rounded-[4px] border border-primary/50 bg-transparent px-[22px] py-2.5 text-[11px] tracking-[2px] text-primary hover:brightness-110"
+                    >
                         ALL LOCATIONS
                     </button>
                 </div>
