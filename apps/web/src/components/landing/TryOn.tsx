@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react"
 import type { DragEvent } from "react"
 import { AnimatePresence, motion } from "motion/react"
 import { cn } from "@/lib/utils"
+import { navigate } from "@/lib/router"
 
 interface TryOnStyle {
     name: string
@@ -105,6 +106,12 @@ export function TryOn() {
                     <p className="mx-auto max-w-[470px] text-[15px] leading-[1.75] text-muted-foreground">
                         Upload one clear front-facing photo. Our AI keeps your face exactly as it is — and previews all five signature styles.
                     </p>
+                    <button
+                        onClick={() => navigate("try-on")}
+                        className="mt-7 cursor-pointer rounded-[4px] bg-primary px-8 py-[15px] text-[11px] font-bold tracking-[2px] text-primary-foreground hover:brightness-110 active:brightness-90"
+                    >
+                        TRY ON A STYLE →
+                    </button>
                 </div>
 
                 <AnimatePresence mode="wait">

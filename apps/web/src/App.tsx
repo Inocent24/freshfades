@@ -8,6 +8,7 @@ import GalleryPage from "@/pages/GalleryPage"
 import ShopPage from "@/pages/ShopPage"
 import ManagerDashboardPage from "@/pages/ManagerDashboardPage"
 import OwnerDashboardPage from "@/pages/OwnerDashboardPage"
+import TryOnPage from "@/views/TryOn"
 
 function App() {
     const route = useRoute()
@@ -29,6 +30,8 @@ function App() {
             return <ManagerDashboardPage />
         case "owner":
             return <OwnerDashboardPage />
+        case "try-on":
+            return <TryOnPage />
         default:
             return <LandingPage />
     }
