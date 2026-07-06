@@ -40,6 +40,4 @@ export async function migratePayments() {
     await pool.query(
         "CREATE INDEX IF NOT EXISTS payments_branch_created_idx ON payments (branch_id, created_at)",
     )
-
-    console.log("✓ payments table ready")
 }

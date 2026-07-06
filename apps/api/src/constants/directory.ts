@@ -7,6 +7,8 @@ export const BRANCH_NAMES: Record<string, string> = {
     "salima-town": "Salima – Town",
 }
 
+export const BRANCH_IDS = Object.keys(BRANCH_NAMES)
+
 export const BARBER_NAMES: Record<string, string> = {
     chisomo: "Chisomo Phiri",
     kondwani: "Kondwani Mwale",

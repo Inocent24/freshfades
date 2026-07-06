@@ -48,21 +48,6 @@ export function isToday(iso: string): boolean {
     return date.toDateString() === now.toDateString()
 }
 
-/** Calendar week starting Monday. */
-export function isThisWeek(iso: string): boolean {
-    const now = new Date()
-    const monday = new Date(now)
-    monday.setHours(0, 0, 0, 0)
-    monday.setDate(now.getDate() - ((now.getDay() + 6) % 7))
-    return new Date(iso) >= monday
-}
-
-export function isThisMonth(iso: string): boolean {
-    const date = new Date(iso)
-    const now = new Date()
-    return date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth()
-}
-
 /** First numeric value in a display price ("MK10,000 – MK20,000" → 10000); null if none. */
 export function priceToAmount(price: string): number | null {
     const match = price.match(/[\d][\d,]*/)

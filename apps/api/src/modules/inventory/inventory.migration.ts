@@ -1,4 +1,5 @@
 import { pool } from "../../config/db"
+import { BRANCH_IDS } from "../../constants/directory"
 
 // Creates the inventory_items table and seeds default stock per branch.
 // Run via src/migrate.ts: npm run migrate
@@ -11,8 +12,6 @@ const DEFAULT_ITEMS: { name: string; category: string; stock: number; price: num
     { name: "Pro-Series Cordless Clipper", category: "Tools", stock: 7, price: 85000 },
     { name: "Precision Beard Trimmer", category: "Tools", stock: 5, price: 45000 },
 ]
-
-const BRANCH_IDS = ["mulanje", "salima-kamuzu", "salima-town"]
 
 export async function migrateInventory() {
     await pool.query(`
@@ -39,6 +38,4 @@ export async function migrateInventory() {
             )
         }
     }
-
-    console.log("✓ inventory_items table ready")
 }

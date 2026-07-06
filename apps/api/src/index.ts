@@ -55,14 +55,11 @@ app.use(errorHandler)
 async function start() {
     try {
         await assertDbConnection()
-        console.log("✓ Connected to PostgreSQL")
     } catch (error) {
         console.error("✗ PostgreSQL connection failed:", error)
         process.exit(1)
     }
-    app.listen(env.PORT, () => {
-        console.log(`FreshFades API listening on http://localhost:${env.PORT}`)
-    })
+    app.listen(env.PORT)
 }
 
 void start()

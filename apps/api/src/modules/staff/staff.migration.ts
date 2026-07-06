@@ -23,6 +23,4 @@ export async function migrateStaff() {
     await pool.query(
         "CREATE INDEX IF NOT EXISTS staff_clock_branch_time_idx ON staff_clock_events (branch_id, barber_id, created_at)",
     )
-
-    console.log("✓ staff_clock_events table ready")
 }

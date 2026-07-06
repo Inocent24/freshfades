@@ -1,11 +1,11 @@
 import { pool } from "./config/db"
+import { BRANCH_IDS } from "./constants/directory"
 
 // Seeds ~60 days of demo service-payment history per branch, so NeuralProphet
 // has enough daily data points to fit (it needs >= 14). Idempotent — every
 // row is tagged notes = 'demo-seed', which is also how a future cleanup would
 // find them. Run via: npm run seed:demo
 
-const BRANCH_IDS = ["mulanje", "salima-kamuzu", "salima-town"]
 const SERVICE_NAMES = ["Haircut & Shave", "Beard Trim", "Hair Design", "Facial Steaming"]
 const AMOUNTS = [5000, 8000, 10000, 12000, 15000, 18000]
 const BARBER_IDS = ["chisomo", "kondwani", "takondwa"]
@@ -38,7 +38,6 @@ async function seedDemo() {
         "SELECT COUNT(*) FROM payments WHERE notes = 'demo-seed'",
     )
     if (Number(existing.rows[0].count) > 0) {
-        console.log("demo seed already present — skipping")
         await pool.end()
         return
     }
@@ -47,12 +46,9 @@ async function seedDemo() {
     const startDate = new Date(endDate)
     startDate.setDate(startDate.getDate() - (HISTORY_DAYS - 1))
 
-    const summary: Record<string, number> = {}
     let barberCursor = 0
 
     for (const branchId of BRANCH_IDS) {
-        summary[branchId] = 0
-
         for (let offset = 0; offset < HISTORY_DAYS; offset++) {
             const day = new Date(startDate)
             day.setDate(day.getDate() + offset)
@@ -81,13 +77,8 @@ async function seedDemo() {
                         randomTimeOnDay(day),
                     ],
                 )
-                summary[branchId]++
             }
         }
-    }
-
-    for (const [branchId, count] of Object.entries(summary)) {
-        console.log(`✓ ${branchId}: ${count} demo payments seeded`)
     }
 
     await pool.end()

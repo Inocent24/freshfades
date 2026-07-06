@@ -26,6 +26,4 @@ export async function migrateQueue() {
     await pool.query(
         "CREATE INDEX IF NOT EXISTS walkin_queue_branch_status_idx ON walkin_queue (branch_id, status)",
     )
-
-    console.log("✓ walkin_queue table ready")
 }

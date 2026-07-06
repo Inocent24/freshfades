@@ -39,7 +39,4 @@ export async function migrateAuth() {
             [account.username, passwordHash, account.role, account.branchId],
         )
     }
-
-    const { rows } = await pool.query<{ count: string }>("SELECT count(*) FROM users")
-    console.log(`✓ users table ready — ${rows[0].count} accounts`)
 }
