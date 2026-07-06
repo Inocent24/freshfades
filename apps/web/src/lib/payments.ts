@@ -180,11 +180,30 @@ export interface BranchPaymentSummary {
     methods: Record<ApiPaymentMethod, MethodSummary>
 }
 
+export interface TopItem {
+    name: string
+    /** Services: number of payments. Products: units sold. */
+    count: number
+    revenue: number
+    /** Percentage of this type's total revenue in the period, 0–100 rounded. */
+    pct: number
+}
+
+export interface TopItemsByPeriod {
+    today: TopItem[]
+    week: TopItem[]
+    month: TopItem[]
+}
+
 export interface PaymentSummaryResponse {
     branches: BranchPaymentSummary[]
     totals: Omit<BranchPaymentSummary, "branchId">
+    topServices: TopItemsByPeriod
+    topProducts: TopItemsByPeriod
 }
 
-export function fetchPaymentSummary(): Promise<PaymentSummaryResponse> {
-    return api<PaymentSummaryResponse>("/payments/summary")
+export function fetchPaymentSummary(branchId?: string): Promise<PaymentSummaryResponse> {
+    return api<PaymentSummaryResponse>(
+        branchId ? `/payments/summary?branchId=${encodeURIComponent(branchId)}` : "/payments/summary",
+    )
 }

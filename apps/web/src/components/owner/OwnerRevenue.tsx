@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { cn } from "@/lib/utils"
 import { Card } from "@/components/dashboard/primitives"
 import { formatMk } from "@/components/dashboard/dashboard-data"
+import { TopSellersPanels } from "@/components/dashboard/TopSellers"
 import { BRANCHES } from "@/constants/branches"
 import { ApiRequestError } from "@/lib/api"
 import {
@@ -159,6 +160,10 @@ export function OwnerRevenue({ monthLabel }: { monthLabel: string }) {
                         })}
                     </div>
                 </Card>
+            </div>
+
+            <div className="mt-4">
+                <TopSellersPanels allowBranchFilter defaultPeriod="month" />
             </div>
         </div>
     )

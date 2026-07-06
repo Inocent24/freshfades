@@ -1,0 +1,170 @@
+import { useEffect, useState } from "react"
+import { cn } from "@/lib/utils"
+import { Card } from "@/components/dashboard/primitives"
+import { formatMk } from "@/components/dashboard/dashboard-data"
+import { BRANCHES } from "@/constants/branches"
+import { ApiRequestError } from "@/lib/api"
+import { fetchPaymentSummary, type PaymentSummaryResponse, type TopItemsByPeriod } from "@/lib/payments"
+
+type Period = "today" | "week" | "month"
+const PERIODS: Period[] = ["today", "week", "month"]
+const PERIOD_LABELS: Record<Period, string> = { today: "Today", week: "This Week", month: "This Month" }
+const PERIOD_PHRASE: Record<Period, string> = { today: "today", week: "this week", month: "this month" }
+
+function TopItemsCard({
+    title,
+    subtitle,
+    items,
+    unitLabel,
+    revenueNoun,
+    emptyNoun,
+    defaultPeriod,
+}: {
+    title: string
+    subtitle: string
+    items: TopItemsByPeriod
+    unitLabel: (count: number) => string
+    /** e.g. "service" / "product" — used in the "{pct}% of {noun} revenue" caption. */
+    revenueNoun: string
+    /** e.g. "service payments" / "product sales" — used in the empty-state sentence. */
+    emptyNoun: string
+    defaultPeriod: Period
+}) {
+    const [period, setPeriod] = useState<Period>(defaultPeriod)
+    const rows = items[period]
+    const topRevenue = Math.max(1, rows[0]?.revenue ?? 1)
+
+    return (
+        <Card className="p-[22px]">
+            <div className="mb-[18px] flex items-center justify-between">
+                <div>
+                    <h3 className="font-sans text-sm font-bold text-foreground">{title}</h3>
+                    <p className="mt-0.5 text-[11px] text-muted-foreground">{subtitle}</p>
+                </div>
+                <div className="flex shrink-0 rounded-md bg-muted p-1">
+                    {PERIODS.map((option) => (
+                        <button
+                            key={option}
+                            onClick={() => setPeriod(option)}
+                            className={cn(
+                                "cursor-pointer rounded px-2.5 py-1 text-[11px] font-semibold",
+                                option === period ? "text-primary" : "text-muted-foreground",
+                            )}
+                        >
+                            {PERIOD_LABELS[option]}
+                        </button>
+                    ))}
+                </div>
+            </div>
+
+            {rows.length === 0 ? (
+                <p className="py-6 text-center text-[13px] text-muted-foreground">
+                    No {emptyNoun} recorded {PERIOD_PHRASE[period]} yet.
+                </p>
+            ) : (
+                <div className="flex flex-col gap-[14px]">
+                    {rows.map((row, index) => (
+                        <div key={row.name}>
+                            <div className="mb-[7px] flex items-center justify-between gap-2">
+                                <span className="flex min-w-0 items-center gap-2">
+                                    <span className="w-4 shrink-0 text-[11px] font-bold text-muted-foreground">{index + 1}</span>
+                                    <span className="truncate text-[13px] font-semibold text-foreground">{row.name}</span>
+                                    <span className="shrink-0 text-[11px] text-muted-foreground">{unitLabel(row.count)}</span>
+                                </span>
+                                <span className="shrink-0 text-[13px] font-bold tabular-nums text-foreground">
+                                    {formatMk(row.revenue)}
+                                </span>
+                            </div>
+                            <div className="h-2 overflow-hidden rounded-[4px] bg-muted">
+                                <div
+                                    className="h-full rounded-[4px] bg-primary"
+                                    style={{ width: `${Math.round((row.revenue / topRevenue) * 100)}%` }}
+                                />
+                            </div>
+                            <p className="mt-[5px] text-[11px] text-muted-foreground">
+                                {row.pct}% of {revenueNoun} revenue
+                            </p>
+                        </div>
+                    ))}
+                </div>
+            )}
+        </Card>
+    )
+}
+
+export function TopSellersPanels({
+    allowBranchFilter = false,
+    defaultPeriod = "month",
+}: {
+    allowBranchFilter?: boolean
+    defaultPeriod?: Period
+}) {
+    const [summary, setSummary] = useState<PaymentSummaryResponse | null>(null)
+    const [error, setError] = useState<string | null>(null)
+    const [branchId, setBranchId] = useState("all")
+
+    useEffect(() => {
+        fetchPaymentSummary(allowBranchFilter && branchId !== "all" ? branchId : undefined)
+            .then((data) => {
+                setSummary(data)
+                setError(null)
+            })
+            .catch((err) =>
+                setError(err instanceof ApiRequestError ? err.message : "Could not load the top sellers."),
+            )
+    }, [allowBranchFilter, branchId])
+
+    if (error) {
+        return (
+            <Card className="px-5 py-4">
+                <p className="text-[13px] font-medium text-red-600">{error}</p>
+            </Card>
+        )
+    }
+    if (!summary) {
+        return (
+            <Card className="px-5 py-8 text-center">
+                <p className="text-[13px] text-muted-foreground">Loading…</p>
+            </Card>
+        )
+    }
+
+    return (
+        <div>
+            {allowBranchFilter && (
+                <div className="mb-3 flex justify-end">
+                    <select
+                        value={branchId}
+                        onChange={(event) => setBranchId(event.target.value)}
+                        className="cursor-pointer rounded-md border border-border bg-card px-3 py-[7px] text-[13px] text-foreground outline-none focus:border-primary"
+                    >
+                        <option value="all">All Branches</option>
+                        {BRANCHES.map((branch) => (
+                            <option key={branch.id} value={branch.id}>{branch.name}</option>
+                        ))}
+                    </select>
+                </div>
+            )}
+            <div className="grid grid-cols-2 gap-4 max-md:grid-cols-1">
+                <TopItemsCard
+                    title="Top Services"
+                    subtitle="Most performed, from recorded payments"
+                    items={summary.topServices}
+                    unitLabel={(count) => `${count}× performed`}
+                    revenueNoun="service"
+                    emptyNoun="service payments"
+                    defaultPeriod={defaultPeriod}
+                />
+                <TopItemsCard
+                    title="Top Products"
+                    subtitle="Best sellers, from recorded product sales"
+                    items={summary.topProducts}
+                    unitLabel={(count) => `${count} ${count === 1 ? "unit" : "units"} sold`}
+                    revenueNoun="product"
+                    emptyNoun="product sales"
+                    defaultPeriod={defaultPeriod}
+                />
+            </div>
+        </div>
+    )
+}

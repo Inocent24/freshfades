@@ -6,6 +6,7 @@ import {
     findPaymentById,
     listPayments,
     summarizePayments,
+    topItemsByPeriod,
     weeklyCommissions,
     type BranchSummary,
     type CreatePaymentInput,
@@ -114,7 +115,11 @@ export async function summary(req: Request, res: Response, next: NextFunction) {
                 : typeof req.query.branchId === "string"
                   ? req.query.branchId
                   : undefined
-        const branches = await summarizePayments(branchId)
+        const [branches, topServices, topProducts] = await Promise.all([
+            summarizePayments(branchId),
+            topItemsByPeriod("service", branchId),
+            topItemsByPeriod("product", branchId),
+        ])
 
         const totals: Omit<BranchSummary, "branchId"> = {
             today: 0,
@@ -138,7 +143,7 @@ export async function summary(req: Request, res: Response, next: NextFunction) {
             }
         }
 
-        res.json({ branches, totals })
+        res.json({ branches, totals, topServices, topProducts })
     } catch (error) {
         next(error)
     }

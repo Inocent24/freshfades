@@ -339,3 +339,83 @@ export async function summarizePayments(branchId?: string): Promise<BranchSummar
         },
     }))
 }
+
+export interface TopItem {
+    name: string
+    /** Services: number of payments. Products: units sold (SUM(quantity)). */
+    count: number
+    revenue: number
+    /** Percentage of this type's total revenue in the period, 0–100 rounded. */
+    pct: number
+}
+
+export interface TopItemsByPeriod {
+    today: TopItem[]
+    week: TopItem[]
+    month: TopItem[]
+}
+
+type TopItemPeriod = "today" | "week" | "month"
+
+const TOP_ITEM_PERIOD_CONDITION: Record<TopItemPeriod, string> = {
+    today: "created_at >= CURRENT_DATE",
+    week: "created_at >= date_trunc('week', now())",
+    month: "created_at >= date_trunc('month', now())",
+}
+
+interface TopItemRow {
+    name: string
+    count_today: number
+    revenue_today: number
+    count_week: number
+    revenue_week: number
+    count_month: number
+    revenue_month: number
+}
+
+/** Top 5 services/products per period (today/week/month), ranked by count then revenue. */
+export async function topItemsByPeriod(type: PaymentType, branchId?: string): Promise<TopItemsByPeriod> {
+    const nameColumn = type === "service" ? "service_name" : "product_name"
+    const countExpr = (period: TopItemPeriod) =>
+        type === "service"
+            ? `COUNT(*) FILTER (WHERE ${TOP_ITEM_PERIOD_CONDITION[period]})::int`
+            : `COALESCE(SUM(quantity) FILTER (WHERE ${TOP_ITEM_PERIOD_CONDITION[period]}), 0)::int`
+    const revenueExpr = (period: TopItemPeriod) =>
+        `COALESCE(SUM(total_amount) FILTER (WHERE ${TOP_ITEM_PERIOD_CONDITION[period]}), 0)::int`
+
+    const branchClause = branchId ? "AND branch_id = $1" : ""
+    const result = await pool.query<TopItemRow>(
+        `SELECT ${nameColumn} AS name,
+            ${countExpr("today")} AS count_today, ${revenueExpr("today")} AS revenue_today,
+            ${countExpr("week")} AS count_week, ${revenueExpr("week")} AS revenue_week,
+            ${countExpr("month")} AS count_month, ${revenueExpr("month")} AS revenue_month
+         FROM payments
+         WHERE type = '${type}' AND ${nameColumn} IS NOT NULL
+            AND created_at >= LEAST(date_trunc('week', now()), date_trunc('month', now()))
+            ${branchClause}
+         GROUP BY ${nameColumn}`,
+        branchId ? [branchId] : [],
+    )
+
+    function buildPeriod(period: TopItemPeriod): TopItem[] {
+        const countKey = `count_${period}` as const
+        const revenueKey = `revenue_${period}` as const
+        const rows = result.rows
+            .map((row) => ({ name: row.name, count: row[countKey], revenue: row[revenueKey] }))
+            .filter((row) => row.count > 0)
+        const totalRevenue = rows.reduce((sum, row) => sum + row.revenue, 0)
+        return rows
+            .sort((a, b) => b.count - a.count || b.revenue - a.revenue)
+            .slice(0, 5)
+            .map((row) => ({
+                ...row,
+                pct: totalRevenue > 0 ? Math.round((row.revenue / totalRevenue) * 100) : 0,
+            }))
+    }
+
+    return {
+        today: buildPeriod("today"),
+        week: buildPeriod("week"),
+        month: buildPeriod("month"),
+    }
+}

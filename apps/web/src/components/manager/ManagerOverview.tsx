@@ -1,6 +1,7 @@
 import { cn } from "@/lib/utils"
 import { Badge, Card, InitialAvatar } from "@/components/dashboard/primitives"
 import { APPT_STATUS_TONE, HEATMAP, HEATMAP_MAX, formatMk } from "@/components/dashboard/dashboard-data"
+import { TopSellersPanels } from "@/components/dashboard/TopSellers"
 import { APPOINTMENTS, NO_SHOWS, TARGET, type StaffMember } from "@/components/manager/manager-data"
 import type { ManagerView } from "@/pages/ManagerDashboardPage"
 
@@ -85,6 +86,10 @@ export function ManagerOverview({
             </div>
 
             {walkInQueue}
+
+            <div className="mb-5">
+                <TopSellersPanels defaultPeriod="today" />
+            </div>
 
             <div className="mb-5 grid grid-cols-[2fr_1fr] gap-4 max-md:grid-cols-1">
                 {/* Today's queue */}
