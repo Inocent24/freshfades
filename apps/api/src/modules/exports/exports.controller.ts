@@ -3,6 +3,7 @@ import { ApiError } from "../../middleware/errorHandler"
 import { barberName, branchName, METHOD_LABELS } from "../../constants/directory"
 import { listPayments } from "../payments/payments.service"
 import { listBookings } from "../bookings/bookings.service"
+import { listItems } from "../inventory/inventory.service"
 
 // Owner-facing CSV reports, generated from the payments and bookings tables.
 // Managers are scoped to their own branch; owners may pass ?branchId=.
@@ -46,8 +47,12 @@ function resolveFilter(req: Request): ExportFilter {
 export async function summary(req: Request, res: Response, next: NextFunction) {
     try {
         const filter = resolveFilter(req)
-        const [payments, bookings] = await Promise.all([listPayments(filter), listBookings(filter)])
-        res.json({ payments: payments.length, appointments: bookings.length })
+        const [payments, bookings, items] = await Promise.all([
+            listPayments(filter),
+            listBookings(filter),
+            listItems(filter.branchId),
+        ])
+        res.json({ payments: payments.length, appointments: bookings.length, inventory: items.length })
     } catch (error) {
         next(error)
     }
@@ -105,6 +110,21 @@ export async function appointmentsCsv(req: Request, res: Response, next: NextFun
             ]),
         )
         sendCsv(res, "freshfades-appointments.csv", csv)
+    } catch (error) {
+        next(error)
+    }
+}
+
+/** Current stock snapshot per branch as CSV (date range does not apply). */
+export async function inventoryCsv(req: Request, res: Response, next: NextFunction) {
+    try {
+        const { branchId } = resolveFilter(req)
+        const items = await listItems(branchId)
+        const csv = toCsv(
+            ["Branch", "Product", "Category", "In Stock", "Sell Price (MK)"],
+            items.map((item) => [branchName(item.branchId), item.name, item.category, item.stock, item.price]),
+        )
+        sendCsv(res, "freshfades-inventory.csv", csv)
     } catch (error) {
         next(error)
     }

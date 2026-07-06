@@ -3,7 +3,8 @@ import { cn } from "@/lib/utils"
 import { Badge, Card } from "@/components/dashboard/primitives"
 import { BOOKABLE_OUTDOOR_SERVICES, BOOKABLE_SERVICES } from "@/constants/services"
 import { PRODUCTS, priceToNumber } from "@/constants/products"
-import { formatMk, type StockItem } from "@/components/dashboard/dashboard-data"
+import { formatMk } from "@/components/dashboard/dashboard-data"
+import type { InventoryItem } from "@/lib/inventory"
 import {
     METHOD_REF_LABEL,
     PAYMENT_METHODS,
@@ -45,16 +46,17 @@ export function ManagerRecordPayment({
     payments,
     onChange,
     inventory,
-    onInventoryChange,
+    onInventoryRefresh,
     initial,
 }: {
     branchId: string
     staff: StaffMember[]
     payments: Payment[]
     onChange: (payments: Payment[]) => void
-    /** Branch stock — product sales deduct from it. */
-    inventory: StockItem[]
-    onInventoryChange: (inventory: StockItem[]) => void
+    /** Branch stock — product sales deduct from it. The API enforces stock server-side. */
+    inventory: InventoryItem[]
+    /** Called after a product sale or delete so the parent can refetch stock. */
+    onInventoryRefresh: () => void
     /** Pre-fill from a seated walk-in (remount with a new key to apply). */
     initial?: { customer: string; service: string; barber: string }
 }) {
@@ -141,13 +143,7 @@ export function ManagerRecordPayment({
         try {
             const payment = await recordPaymentApi(input)
             onChange([...payments, payment])
-            if (mode === "product") {
-                onInventoryChange(
-                    inventory.map((item) =>
-                        item.name === product ? { ...item, stock: Math.max(0, item.stock - quantityValue) } : item,
-                    ),
-                )
-            }
+            if (mode === "product") onInventoryRefresh()
             logAudit(
                 branchId,
                 payment.type === "product" ? "product_sale_recorded" : "payment_recorded",
@@ -183,16 +179,8 @@ export function ManagerRecordPayment({
             return
         }
         onChange(payments.filter((p) => p.id !== payment.id))
-        // A deleted product sale puts the sold quantity back into branch stock
-        // (only if the item still exists in the inventory list).
-        if (payment.type === "product" && payment.quantity) {
-            const restored = payment.quantity
-            onInventoryChange(
-                inventory.map((item) =>
-                    item.name === payment.service ? { ...item, stock: item.stock + restored } : item,
-                ),
-            )
-        }
+        // A deleted product sale puts the sold quantity back into branch stock (server-side).
+        if (payment.type === "product" && payment.quantity) onInventoryRefresh()
         logAudit(
             branchId,
             "payment_deleted",

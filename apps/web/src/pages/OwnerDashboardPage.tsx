@@ -11,8 +11,9 @@ import { OwnerBranchStock } from "@/components/owner/OwnerBranchStock"
 import { OwnerExports } from "@/components/owner/OwnerExports"
 import { InventoryPanel } from "@/components/dashboard/InventoryPanel"
 import { AuditLogPanel } from "@/components/dashboard/AuditLogPanel"
-import { loadInventory, type StockItem } from "@/components/dashboard/dashboard-data"
+import { loadInventory } from "@/components/dashboard/dashboard-data"
 import { loadAllAudit } from "@/lib/audit"
+import type { InventoryItem } from "@/lib/inventory"
 
 export type OwnerView = "overview" | "appts" | "staff" | "revenue" | "inventory" | "loyalty" | "stock" | "audit" | "exports"
 
@@ -31,7 +32,10 @@ const VIEW_TITLES: Record<OwnerView, string> = {
 export default function OwnerDashboardPage() {
     const [view, setView] = useState<OwnerView>("overview")
     const [branchId, setBranchId] = useState(BRANCHES[0].id)
-    const [inventory, setInventory] = useState<StockItem[]>(() => loadInventory("ff_inventory_owner"))
+    // Owner "warehouse" view — stays local (out of scope for the API-backed branch inventories).
+    const [inventory, setInventory] = useState<InventoryItem[]>(() =>
+        loadInventory("ff_inventory_owner").map((item, index) => ({ id: index, branchId: "owner", ...item })),
+    )
 
     const branch = BRANCHES.find((b) => b.id === branchId) ?? BRANCHES[0]
 
@@ -42,6 +46,23 @@ export default function OwnerDashboardPage() {
     useEffect(() => {
         localStorage.setItem("ff_inventory_owner", JSON.stringify(inventory))
     }, [inventory])
+
+    const adjustOwnerStock = (item: InventoryItem, delta: number) => {
+        setInventory((current) =>
+            current.map((entry) => (entry.id === item.id ? { ...entry, stock: Math.max(0, entry.stock + delta) } : entry)),
+        )
+    }
+
+    const addOwnerItem = (input: { name: string; category: string; stock: number; price: number }) => {
+        setInventory((current) => [
+            ...current,
+            { ...input, id: current.length ? Math.max(...current.map((entry) => entry.id)) + 1 : 0, branchId: "owner" },
+        ])
+    }
+
+    const removeOwnerItem = (item: InventoryItem) => {
+        setInventory((current) => current.filter((entry) => entry.id !== item.id))
+    }
 
     const now = new Date()
     const today = now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
@@ -88,7 +109,14 @@ export default function OwnerDashboardPage() {
                     {view === "appts" && <OwnerAppointments />}
                     {view === "staff" && <OwnerStaff />}
                     {view === "revenue" && <OwnerRevenue monthLabel={monthLabel} />}
-                    {view === "inventory" && <InventoryPanel inventory={inventory} onChange={setInventory} />}
+                    {view === "inventory" && (
+                        <InventoryPanel
+                            inventory={inventory}
+                            onAdjust={adjustOwnerStock}
+                            onAddItem={addOwnerItem}
+                            onRemove={removeOwnerItem}
+                        />
+                    )}
                     {view === "loyalty" && <OwnerLoyalty />}
                     {view === "stock" && <OwnerBranchStock />}
                     {view === "audit" && <AuditLogPanel entries={loadAllAudit()} allowBranchFilter />}

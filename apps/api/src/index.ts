@@ -9,6 +9,9 @@ import { authRoutes } from "./modules/auth/auth.routes"
 import { bookingRoutes } from "./modules/bookings/bookings.routes"
 import { paymentRoutes } from "./modules/payments/payments.routes"
 import { exportRoutes } from "./modules/exports/exports.routes"
+import { inventoryRoutes } from "./modules/inventory/inventory.routes"
+import { staffRoutes } from "./modules/staff/staff.routes"
+import { queueRoutes } from "./modules/queue/queue.routes"
 
 const app = express()
 
@@ -41,6 +44,9 @@ app.use("/api/auth", authLimiter, authRoutes)
 app.use("/api/bookings", bookingRoutes)
 app.use("/api/payments", paymentRoutes)
 app.use("/api/exports", exportRoutes)
+app.use("/api/inventory", inventoryRoutes)
+app.use("/api/staff", staffRoutes)
+app.use("/api/queue", queueRoutes)
 
 app.use(errorHandler)
 

@@ -25,12 +25,15 @@ function StatRow({ label, value }: { label: string; value: React.ReactNode }) {
 export function ManagerStaff({
     staff,
     clockedIn,
+    clockInTimes,
     onToggleClock,
     revenueToday,
     commissions,
 }: {
     staff: StaffMember[]
     clockedIn: boolean[]
+    /** Formatted clock-in time per staff member (e.g. "08:05"), or null when off duty. */
+    clockInTimes: (string | null)[]
     onToggleClock: (index: number) => void
     revenueToday: string
     /** This week's 30% commission per barber, from recorded payments. */
@@ -64,7 +67,7 @@ export function ManagerStaff({
                                 <Badge tone={onDuty ? "green" : "neutral"}>{onDuty ? "ON DUTY" : "OFF"}</Badge>
                             </div>
                             <div className="mb-4 flex flex-col gap-[9px]">
-                                <StatRow label="Clocked in" value={onDuty ? member.clockInTime : "Not in"} />
+                                <StatRow label="Clocked in" value={onDuty ? (clockInTimes[index] ?? "Not in") : "Not in"} />
                                 <StatRow label="Clients today" value={String(member.clientsToday)} />
                                 <StatRow label="Revenue today" value={member.revenueToday} />
                                 <div className="flex justify-between">

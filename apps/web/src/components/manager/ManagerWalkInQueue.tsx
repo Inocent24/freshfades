@@ -24,7 +24,7 @@ export function ManagerWalkInQueue({
     const [customer, setCustomer] = useState("")
     const [service, setService] = useState("")
     const [barber, setBarber] = useState("")
-    const [confirmingRemove, setConfirmingRemove] = useState<string | null>(null)
+    const [confirmingRemove, setConfirmingRemove] = useState<number | null>(null)
 
     const ready = service !== "" && barber !== ""
 

@@ -1,10 +1,8 @@
 import { useEffect, useState } from "react"
 import { cn } from "@/lib/utils"
 import { Card } from "@/components/dashboard/primitives"
-import { loadInventory } from "@/components/dashboard/dashboard-data"
-import { BRANCHES } from "@/constants/branches"
 import { api, apiCsv, ApiRequestError } from "@/lib/api"
-import { downloadCsv, saveCsv } from "@/lib/csv"
+import { saveCsv } from "@/lib/csv"
 
 type DateRange = "today" | "week" | "month" | "custom"
 
@@ -39,6 +37,7 @@ function rangeDates(range: DateRange, from: string, to: string): { from: string;
 interface ExportCounts {
     payments: number
     appointments: number
+    inventory: number
 }
 
 export function OwnerExports() {
@@ -75,6 +74,8 @@ export function OwnerExports() {
 
     const counts = (summary?.query === query ? summary.counts : undefined) ?? null
     const error = (summary?.query === query ? summary.error : undefined) ?? exportError
+    // Stock is a live snapshot, not date-filtered — any summary response carries a valid count.
+    const inventoryCount = summary?.counts?.inventory
 
     const stamp = new Date().toISOString().slice(0, 10)
 
@@ -91,10 +92,6 @@ export function OwnerExports() {
         if (count === undefined) return "counting…"
         return `${count} ${count === 1 ? noun : `${noun}s`} in range`
     }
-
-    const inventoryRows = BRANCHES.flatMap((branch) =>
-        loadInventory(`ff_inventory_${branch.id}`).map((item) => ({ branch: branch.name, ...item })),
-    )
 
     const exports = [
         {
@@ -114,14 +111,12 @@ export function OwnerExports() {
         {
             title: "Inventory Report",
             description: "Current stock snapshot per branch (date range does not apply).",
-            count: `${inventoryRows.length} stock lines`,
-            disabled: inventoryRows.length === 0,
-            run: () =>
-                downloadCsv(
-                    `freshfades-inventory-${stamp}.csv`,
-                    ["Branch", "Product", "Category", "In Stock", "Sell Price (MK)"],
-                    inventoryRows.map((row) => [row.branch, row.name, row.category, row.stock, row.price]),
-                ),
+            count:
+                inventoryCount === undefined
+                    ? "counting…"
+                    : `${inventoryCount} stock ${inventoryCount === 1 ? "line" : "lines"}`,
+            disabled: !inventoryCount,
+            run: () => exportCsvFromApi("/exports/inventory", `freshfades-inventory-${stamp}.csv`),
         },
     ]
 

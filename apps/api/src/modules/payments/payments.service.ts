@@ -1,4 +1,5 @@
 import { pool } from "../../config/db"
+import { ApiError } from "../../middleware/errorHandler"
 
 export type PaymentType = "service" | "product"
 export type PaymentMethod = "mpamba" | "airtel" | "bank" | "cash"
@@ -78,6 +79,55 @@ export interface CreatePaymentInput {
 }
 
 export async function createPayment(input: CreatePaymentInput): Promise<Payment> {
+    if (input.type === "product") {
+        const client = await pool.connect()
+        try {
+            await client.query("BEGIN")
+
+            const stockResult = await client.query(
+                `UPDATE inventory_items SET stock = stock - $3, updated_at = now()
+                 WHERE branch_id = $1 AND name = $2 AND stock >= $3
+                 RETURNING id`,
+                [input.branchId, input.productName, input.quantity ?? 0],
+            )
+            if (stockResult.rowCount === 0) {
+                await client.query("ROLLBACK")
+                throw new ApiError(400, "Insufficient stock at this branch")
+            }
+
+            const result = await client.query<PaymentRow>(
+                `INSERT INTO payments
+                    (branch_id, cashier, customer_name, type, service_name, product_name, barber_id,
+                     quantity, unit_price, total_amount, payment_method, reference_number, notes)
+                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+                 RETURNING *`,
+                [
+                    input.branchId,
+                    input.cashier,
+                    input.customerName,
+                    input.type,
+                    input.serviceName ?? null,
+                    input.productName ?? null,
+                    input.barberId ?? null,
+                    input.quantity ?? null,
+                    input.unitPrice ?? null,
+                    input.totalAmount,
+                    input.method,
+                    input.referenceNumber ?? null,
+                    input.notes ?? null,
+                ],
+            )
+
+            await client.query("COMMIT")
+            return toPayment(result.rows[0])
+        } catch (error) {
+            await client.query("ROLLBACK").catch(() => undefined)
+            throw error
+        } finally {
+            client.release()
+        }
+    }
+
     const result = await pool.query<PaymentRow>(
         `INSERT INTO payments
             (branch_id, cashier, customer_name, type, service_name, product_name, barber_id,
@@ -135,8 +185,29 @@ export async function findPaymentById(id: number): Promise<Payment | null> {
     return result.rows[0] ? toPayment(result.rows[0]) : null
 }
 
+/** Deletes the payment; a deleted product sale restores the sold quantity to branch stock. */
 export async function deletePayment(id: number): Promise<void> {
-    await pool.query("DELETE FROM payments WHERE id = $1", [id])
+    const client = await pool.connect()
+    try {
+        await client.query("BEGIN")
+
+        const result = await client.query<PaymentRow>("DELETE FROM payments WHERE id = $1 RETURNING *", [id])
+        const deleted = result.rows[0]
+        if (deleted && deleted.type === "product" && deleted.product_name && deleted.quantity) {
+            await client.query(
+                `UPDATE inventory_items SET stock = stock + $3, updated_at = now()
+                 WHERE branch_id = $1 AND name = $2`,
+                [deleted.branch_id, deleted.product_name, deleted.quantity],
+            )
+        }
+
+        await client.query("COMMIT")
+    } catch (error) {
+        await client.query("ROLLBACK").catch(() => undefined)
+        throw error
+    } finally {
+        client.release()
+    }
 }
 
 // Barber wages: 30% commission on every recorded service payment.

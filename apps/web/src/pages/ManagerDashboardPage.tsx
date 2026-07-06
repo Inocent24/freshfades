@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { navigate } from "@/lib/router"
 import { BRANCHES } from "@/constants/branches"
 import { ManagerSidebar } from "@/components/manager/ManagerSidebar"
@@ -10,13 +10,21 @@ import { ManagerReport } from "@/components/manager/ManagerReport"
 import { ManagerRecordPayment } from "@/components/manager/ManagerRecordPayment"
 import { ManagerWalkInQueue } from "@/components/manager/ManagerWalkInQueue"
 import { AuditLogPanel } from "@/components/dashboard/AuditLogPanel"
-import { formatMk, loadInventory, type StockItem } from "@/components/dashboard/dashboard-data"
+import { formatMk } from "@/components/dashboard/dashboard-data"
 import { STAFF } from "@/components/manager/manager-data"
-import { fetchBranchPayments, isToday, loadPayments, savePayments, sumAmount, type Payment } from "@/lib/payments"
+import { fetchBranchPayments, isToday, sumAmount, type Payment } from "@/lib/payments"
 import { ApiRequestError } from "@/lib/api"
-import { loadQueue, saveQueue, type QueueEntry } from "@/lib/queue"
+import {
+    adjustInventoryStock,
+    createInventoryItem,
+    deleteInventoryItem,
+    fetchInventory,
+    type InventoryItem,
+} from "@/lib/inventory"
+import { addToQueueApi, fetchQueue, removeQueueEntryApi, seatQueueEntryApi, type QueueEntry } from "@/lib/queue"
+import { clockApi, fetchClockStatuses, type ClockStatus } from "@/lib/staff"
 import { loadAudit, logAudit } from "@/lib/audit"
-import { saveWeeklyCommissions, weeklyCommissions } from "@/lib/commissions"
+import { fetchWeeklyCommissions, type BarberCommission } from "@/lib/commissions"
 
 export type ManagerView = "overview" | "appts" | "payments" | "staff" | "inventory" | "report" | "audit"
 
@@ -31,7 +39,7 @@ const VIEW_TITLES: Record<ManagerView, string> = {
 }
 
 interface PaymentPrefill {
-    id: string
+    id: number
     customer: string
     service: string
     barber: string
@@ -43,44 +51,75 @@ export default function ManagerDashboardPage() {
 
     const [view, setView] = useState<ManagerView>("overview")
     const [shiftOpen, setShiftOpen] = useState(true)
-    const [clockedIn, setClockedIn] = useState<boolean[]>(STAFF.map((_, index) => index < 2))
-    const [inventory, setInventory] = useState<StockItem[]>(() => loadInventory(`ff_inventory_${branch.id}`))
-    const [payments, setPayments] = useState<Payment[]>(() => loadPayments(branch.id))
-    const [queue, setQueue] = useState<QueueEntry[]>(() => loadQueue(branch.id))
+    const [clockStatusList, setClockStatusList] = useState<ClockStatus[]>([])
+    const [inventory, setInventory] = useState<InventoryItem[]>([])
+    const [payments, setPayments] = useState<Payment[]>([])
+    const [queue, setQueue] = useState<QueueEntry[]>([])
+    const [commissions, setCommissions] = useState<BarberCommission[]>([])
     const [paymentPrefill, setPaymentPrefill] = useState<PaymentPrefill | null>(null)
+    const [apiError, setApiError] = useState<string | null>(null)
 
     useEffect(() => {
         if (!localStorage.getItem("ff_role")) navigate("login")
     }, [])
 
-    // Payments come from the API; localStorage is kept as a mirror below.
+    /** 401 bounces to login (stale/expired token); everything else surfaces as the error banner. */
+    function handleLoadError(error: unknown, fallback: string) {
+        if (error instanceof ApiRequestError && error.status === 401) {
+            navigate("login")
+            return
+        }
+        setApiError(error instanceof ApiRequestError ? error.message : fallback)
+    }
+
+    const refreshInventory = useCallback(() => {
+        fetchInventory()
+            .then(setInventory)
+            .catch((error: unknown) => handleLoadError(error, "Could not load inventory."))
+    }, [])
+
+    const refreshClockStatuses = useCallback(() => {
+        fetchClockStatuses()
+            .then(setClockStatusList)
+            .catch((error: unknown) => handleLoadError(error, "Could not load clock-in statuses."))
+    }, [])
+
+    // Payments, inventory, queue, clock statuses, and commissions all come from the API.
     useEffect(() => {
         fetchBranchPayments()
             .then(setPayments)
-            .catch((error) => {
-                if (error instanceof ApiRequestError && error.status === 401) navigate("login")
-                else console.error("Failed to load payments:", error)
-            })
+            .catch((error: unknown) => handleLoadError(error, "Could not load payments."))
     }, [])
 
     useEffect(() => {
-        localStorage.setItem(`ff_inventory_${branch.id}`, JSON.stringify(inventory))
-    }, [branch.id, inventory])
-
-    // Mirror API payments into localStorage so owner views not yet on the API
-    // (staff commissions, CSV exports) keep working in this browser.
-    useEffect(() => {
-        savePayments(branch.id, payments)
-    }, [branch.id, payments])
+        refreshInventory()
+    }, [refreshInventory])
 
     useEffect(() => {
-        saveQueue(branch.id, queue)
-    }, [branch.id, queue])
+        fetchQueue()
+            .then(setQueue)
+            .catch((error: unknown) => handleLoadError(error, "Could not load the walk-in queue."))
+    }, [])
 
-    const commissions = useMemo(() => weeklyCommissions(payments), [payments])
     useEffect(() => {
-        saveWeeklyCommissions(branch.id, commissions)
-    }, [branch.id, commissions])
+        refreshClockStatuses()
+    }, [refreshClockStatuses])
+
+    useEffect(() => {
+        fetchWeeklyCommissions()
+            .then(setCommissions)
+            .catch((error: unknown) => handleLoadError(error, "Could not load commissions."))
+    }, [])
+
+    const clockedIn = STAFF.map(
+        (member) => clockStatusList.find((status) => status.barberId === member.id)?.clockedIn ?? false,
+    )
+    const clockInTimes = STAFF.map((member) => {
+        const status = clockStatusList.find((s) => s.barberId === member.id)
+        return status?.clockInTime
+            ? new Date(status.clockInTime).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })
+            : null
+    })
 
     const todaysPayments = payments.filter((payment) => isToday(payment.timestamp))
     const revenueToday = sumAmount(todaysPayments)
@@ -99,29 +138,89 @@ export default function ManagerDashboardPage() {
         if (next !== "payments") setPaymentPrefill(null)
     }
 
-    const toggleClock = (index: number) => {
+    const toggleClock = async (index: number) => {
+        const member = STAFF[index]
         const goingOnDuty = !clockedIn[index]
-        logAudit(branch.id, goingOnDuty ? "clock_in" : "clock_out", `${STAFF[index].name} clocked ${goingOnDuty ? "in" : "out"}`)
-        setClockedIn((current) => current.map((value, i) => (i === index ? !value : value)))
+        try {
+            const status = await clockApi(member.id, goingOnDuty ? "in" : "out")
+            setClockStatusList((current) => [...current.filter((s) => s.barberId !== status.barberId), status])
+            logAudit(
+                branch.id,
+                goingOnDuty ? "clock_in" : "clock_out",
+                `${member.name} clocked ${goingOnDuty ? "in" : "out"}`,
+            )
+        } catch (error) {
+            if (error instanceof ApiRequestError && error.status === 409) {
+                refreshClockStatuses()
+                return
+            }
+            handleLoadError(error, "Could not update clock-in status.")
+        }
     }
 
-    const addWalkIn = (customer: string, service: string, barber: string) => {
-        const entry: QueueEntry = { id: crypto.randomUUID(), customer, service, barber, addedAt: new Date().toISOString() }
-        setQueue((current) => [...current, entry])
-        logAudit(branch.id, "walkin_added", `${customer} · ${service} · ${barber}`)
+    const adjustInventory = async (item: InventoryItem, delta: number) => {
+        try {
+            const updated = await adjustInventoryStock(item.id, delta)
+            setInventory((current) => current.map((entry) => (entry.id === updated.id ? updated : entry)))
+            if (updated.stock !== item.stock) {
+                logAudit(branch.id, "inventory_updated", `${updated.name}: stock ${item.stock} → ${updated.stock}`)
+            }
+        } catch (error) {
+            handleLoadError(error, "Could not update stock.")
+        }
     }
 
-    const seatWalkIn = (entry: QueueEntry) => {
-        setQueue((current) => current.filter((item) => item.id !== entry.id))
-        logAudit(branch.id, "walkin_seated", `${entry.customer} · ${entry.service} · ${entry.barber}`)
-        setPaymentPrefill({ id: entry.id, customer: entry.customer, service: entry.service, barber: entry.barber })
-        setView("payments")
-        window.scrollTo(0, 0)
+    const addInventoryItem = async (input: { name: string; category: string; stock: number; price: number }) => {
+        try {
+            const item = await createInventoryItem(input)
+            setInventory((current) => [...current, item])
+            logAudit(branch.id, "inventory_updated", `Item added: ${item.name} (${item.stock} in stock @ ${formatMk(item.price)})`)
+        } catch (error) {
+            handleLoadError(error, "Could not add the item.")
+        }
     }
 
-    const removeWalkIn = (entry: QueueEntry) => {
-        setQueue((current) => current.filter((item) => item.id !== entry.id))
-        logAudit(branch.id, "walkin_removed", `${entry.customer} · ${entry.service} · ${entry.barber}`)
+    const removeInventoryItem = async (item: InventoryItem) => {
+        try {
+            await deleteInventoryItem(item.id)
+            setInventory((current) => current.filter((entry) => entry.id !== item.id))
+            logAudit(branch.id, "inventory_updated", `Item removed: ${item.name}`)
+        } catch (error) {
+            handleLoadError(error, "Could not remove the item.")
+        }
+    }
+
+    const addWalkIn = async (customer: string, service: string, barber: string) => {
+        try {
+            const entry = await addToQueueApi({ customer, service, barber })
+            setQueue((current) => [...current, entry])
+            logAudit(branch.id, "walkin_added", `${entry.customer} · ${entry.service} · ${entry.barber}`)
+        } catch (error) {
+            handleLoadError(error, "Could not add the walk-in.")
+        }
+    }
+
+    const seatWalkIn = async (entry: QueueEntry) => {
+        try {
+            const seated = await seatQueueEntryApi(entry.id)
+            setQueue((current) => current.filter((item) => item.id !== entry.id))
+            logAudit(branch.id, "walkin_seated", `${seated.customer} · ${seated.service} · ${seated.barber}`)
+            setPaymentPrefill({ id: seated.id, customer: seated.customer, service: seated.service, barber: seated.barber })
+            setView("payments")
+            window.scrollTo(0, 0)
+        } catch (error) {
+            handleLoadError(error, "Could not seat the walk-in.")
+        }
+    }
+
+    const removeWalkIn = async (entry: QueueEntry) => {
+        try {
+            await removeQueueEntryApi(entry.id)
+            setQueue((current) => current.filter((item) => item.id !== entry.id))
+            logAudit(branch.id, "walkin_removed", `${entry.customer} · ${entry.service} · ${entry.barber}`)
+        } catch (error) {
+            handleLoadError(error, "Could not remove the walk-in.")
+        }
     }
 
     return (
@@ -167,6 +266,17 @@ export default function ManagerDashboardPage() {
                 </div>
 
                 <div className="px-7 py-6 max-md:px-4">
+                    {apiError && (
+                        <div className="mb-[18px] flex items-center gap-3 rounded-xl border border-red-500/30 bg-red-50 px-5 py-4">
+                            <p className="text-[13px] font-medium text-red-700">{apiError}</p>
+                            <button
+                                onClick={() => setApiError(null)}
+                                className="ml-auto cursor-pointer bg-transparent p-1 text-red-400 hover:text-red-700"
+                            >
+                                ✕
+                            </button>
+                        </div>
+                    )}
                     {view === "overview" && (
                         <ManagerOverview
                             staff={STAFF}
@@ -179,9 +289,9 @@ export default function ManagerDashboardPage() {
                                 <ManagerWalkInQueue
                                     queue={queue}
                                     staff={STAFF}
-                                    onAdd={addWalkIn}
-                                    onSeat={seatWalkIn}
-                                    onRemove={removeWalkIn}
+                                    onAdd={(customer, service, barber) => void addWalkIn(customer, service, barber)}
+                                    onSeat={(entry) => void seatWalkIn(entry)}
+                                    onRemove={(entry) => void removeWalkIn(entry)}
                                 />
                             }
                         />
@@ -195,7 +305,7 @@ export default function ManagerDashboardPage() {
                             payments={payments}
                             onChange={setPayments}
                             inventory={inventory}
-                            onInventoryChange={setInventory}
+                            onInventoryRefresh={refreshInventory}
                             initial={paymentPrefill ?? undefined}
                         />
                     )}
@@ -203,7 +313,8 @@ export default function ManagerDashboardPage() {
                         <ManagerStaff
                             staff={STAFF}
                             clockedIn={clockedIn}
-                            onToggleClock={toggleClock}
+                            clockInTimes={clockInTimes}
+                            onToggleClock={(index) => void toggleClock(index)}
                             revenueToday={formatMk(revenueToday)}
                             commissions={commissions}
                         />
@@ -211,9 +322,10 @@ export default function ManagerDashboardPage() {
                     {view === "inventory" && (
                         <InventoryPanel
                             inventory={inventory}
-                            onChange={setInventory}
+                            onAdjust={(item, delta) => void adjustInventory(item, delta)}
+                            onAddItem={(input) => void addInventoryItem(input)}
+                            onRemove={(item) => void removeInventoryItem(item)}
                             canRequestRestock
-                            onAudit={(description) => logAudit(branch.id, "inventory_updated", description)}
                         />
                     )}
                     {view === "report" && (

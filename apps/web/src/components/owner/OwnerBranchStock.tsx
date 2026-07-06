@@ -1,8 +1,10 @@
-import { useMemo, useState } from "react"
+import { useEffect, useState } from "react"
 import { cn } from "@/lib/utils"
 import { Card } from "@/components/dashboard/primitives"
-import { loadInventory, stockStatus, type StockItem } from "@/components/dashboard/dashboard-data"
+import { stockStatus } from "@/components/dashboard/dashboard-data"
 import { BRANCHES } from "@/constants/branches"
+import { ApiRequestError } from "@/lib/api"
+import { fetchInventory, type InventoryItem } from "@/lib/inventory"
 
 const FLAGS_KEY = "ff_restock_flags"
 const LOW_THRESHOLD = 3
@@ -18,11 +20,18 @@ function loadFlags(): string[] {
 const flagKey = (branchId: string, item: string) => `${branchId}|${item}`
 
 export function OwnerBranchStock() {
-    const inventories = useMemo(
-        () => BRANCHES.map((branch) => ({ branch, items: loadInventory(`ff_inventory_${branch.id}`) })),
-        [],
-    )
+    // Every branch's stock, from GET /api/inventory (owner token → all branches).
+    const [items, setItems] = useState<InventoryItem[] | null>(null)
+    const [error, setError] = useState<string | null>(null)
     const [flags, setFlags] = useState<string[]>(loadFlags)
+
+    useEffect(() => {
+        fetchInventory()
+            .then(setItems)
+            .catch((err: unknown) =>
+                setError(err instanceof ApiRequestError ? err.message : "Could not load branch stock."),
+            )
+    }, [])
 
     const toggleFlag = (branchId: string, item: string) => {
         const key = flagKey(branchId, item)
@@ -31,12 +40,33 @@ export function OwnerBranchStock() {
         localStorage.setItem(FLAGS_KEY, JSON.stringify(next))
     }
 
-    // Union of item names across branches, preserving first-seen order.
-    const names = inventories.flatMap(({ items }) => items.map((item) => item.name))
-        .filter((name, index, all) => all.indexOf(name) === index)
-
     const grid = "grid grid-cols-[1.6fr_1fr_1fr_1fr_0.7fr] items-center gap-2"
     const flaggedCount = flags.length
+
+    if (error) {
+        return (
+            <Card className="px-5 py-4">
+                <p className="text-[13px] font-medium text-red-600">{error}</p>
+            </Card>
+        )
+    }
+    if (!items) {
+        return (
+            <Card className="px-5 py-8 text-center">
+                <p className="text-[13px] text-muted-foreground">Loading branch stock…</p>
+            </Card>
+        )
+    }
+
+    const inventories = BRANCHES.map((branch) => ({
+        branch,
+        items: items.filter((item) => item.branchId === branch.id),
+    }))
+
+    // Union of item names across branches, preserving first-seen order.
+    const names = inventories
+        .flatMap(({ items: branchItems }) => branchItems.map((item) => item.name))
+        .filter((name, index, all) => all.indexOf(name) === index)
 
     return (
         <div>
@@ -62,9 +92,9 @@ export function OwnerBranchStock() {
                     <span className="text-[10px] font-bold tracking-[0.8px] text-muted-foreground">TOTAL</span>
                 </div>
                 {names.map((name) => {
-                    const stocks = inventories.map(({ branch, items }) => ({
+                    const stocks = inventories.map(({ branch, items: branchItems }) => ({
                         branch,
-                        item: items.find((item: StockItem) => item.name === name) ?? null,
+                        item: branchItems.find((item) => item.name === name) ?? null,
                     }))
                     const total = stocks.reduce((sum, { item }) => sum + (item?.stock ?? 0), 0)
                     const isLow = stocks.some(({ item }) => item !== null && item.stock <= LOW_THRESHOLD)

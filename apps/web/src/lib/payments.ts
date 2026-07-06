@@ -1,11 +1,9 @@
-import { BRANCHES } from "@/constants/branches"
 import { BARBERS } from "@/constants/barbers"
 import { api } from "@/lib/api"
 
 // Payments are recorded by branch staff after service is rendered (customers pay
 // via Mpamba, Airtel Money, bank transfer, or cash to the owner's account).
-// Source of truth is the API's payments table; localStorage keeps a per-branch
-// mirror so views not yet wired to the API keep working.
+// Source of truth is the API's payments table.
 
 export const PAYMENT_METHODS = ["Mpamba", "Airtel Money", "Bank Transfer", "Cash"] as const
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number]
@@ -38,31 +36,6 @@ export interface Payment {
     notes: string
     /** ISO datetime, captured at submission. */
     timestamp: string
-}
-
-const storageKey = (branchId: string) => `ff_payments_${branchId}`
-
-export function loadPayments(branchId: string): Payment[] {
-    try {
-        const saved = localStorage.getItem(storageKey(branchId))
-        if (saved) {
-            // Entries recorded before product sales existed have no type field.
-            const parsed = JSON.parse(saved) as (Omit<Payment, "type"> & { type?: PaymentType })[]
-            return parsed.map((payment) => ({ ...payment, type: payment.type ?? "service" }))
-        }
-    } catch {
-        // corrupt data — start fresh
-    }
-    return []
-}
-
-export function savePayments(branchId: string, payments: Payment[]) {
-    localStorage.setItem(storageKey(branchId), JSON.stringify(payments))
-}
-
-/** All branches' payments, for the owner dashboard. */
-export function loadAllPayments(): Payment[] {
-    return BRANCHES.flatMap((branch) => loadPayments(branch.id))
 }
 
 export function sumAmount(payments: Payment[]): number {

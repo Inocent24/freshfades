@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { Badge, Card } from "@/components/dashboard/primitives"
-import { STOCK_CATEGORIES, formatMk, stockStatus, type StockItem } from "@/components/dashboard/dashboard-data"
+import { STOCK_CATEGORIES, formatMk, stockStatus } from "@/components/dashboard/dashboard-data"
+import type { InventoryItem } from "@/lib/inventory"
 
 const GRID = "grid grid-cols-[2fr_1fr_120px_1fr_1fr_60px] items-center gap-2"
 
@@ -20,16 +21,17 @@ function StepperButton({ label, onClick }: { label: string; onClick: () => void 
 
 export function InventoryPanel({
     inventory,
-    onChange,
+    onAdjust,
+    onAddItem,
+    onRemove,
     canRequestRestock = false,
-    onAudit,
 }: {
-    inventory: StockItem[]
-    onChange: (inventory: StockItem[]) => void
+    inventory: InventoryItem[]
+    onAdjust: (item: InventoryItem, delta: number) => void
+    onAddItem: (input: { name: string; category: string; stock: number; price: number }) => void
+    onRemove: (item: InventoryItem) => void
     /** Managers get a "request restock from owner" action on the low-stock banner. */
     canRequestRestock?: boolean
-    /** Called with a description on every stock change, for the audit log. */
-    onAudit?: (description: string) => void
 }) {
     const [showAdd, setShowAdd] = useState(false)
     const [newName, setNewName] = useState("")
@@ -38,13 +40,6 @@ export function InventoryPanel({
     const [newPrice, setNewPrice] = useState("")
 
     const lowCount = inventory.filter((item) => item.stock <= 3).length
-
-    const adjustStock = (index: number, delta: number) => {
-        const item = inventory[index]
-        const next = Math.max(0, item.stock + delta)
-        if (next !== item.stock) onAudit?.(`${item.name}: stock ${item.stock} → ${next}`)
-        onChange(inventory.map((entry, i) => (i === index ? { ...entry, stock: next } : entry)))
-    }
 
     const toggleAdd = () => {
         setShowAdd((open) => !open)
@@ -56,14 +51,12 @@ export function InventoryPanel({
 
     const addItem = () => {
         if (!newName.trim() || !newStock || !newPrice) return
-        const item = {
+        onAddItem({
             name: newName.trim(),
             category: newCategory,
             stock: Math.max(0, parseInt(newStock) || 0),
             price: parseInt(newPrice.replace(/[^0-9]/g, "")) || 0,
-        }
-        onAudit?.(`Item added: ${item.name} (${item.stock} in stock @ MK${item.price.toLocaleString()})`)
-        onChange([...inventory, item])
+        })
         toggleAdd()
     }
 
@@ -108,26 +101,23 @@ export function InventoryPanel({
                         </span>
                     ))}
                 </div>
-                {inventory.map((item, index) => {
+                {inventory.map((item) => {
                     const status = stockStatus(item.stock)
                     return (
-                        <div key={`${item.name}-${index}`} className={`${GRID} border-b border-muted px-5 py-3`}>
+                        <div key={item.id} className={`${GRID} border-b border-muted px-5 py-3`}>
                             <span className="truncate text-[13px] font-semibold text-foreground">{item.name}</span>
                             <span className="text-xs text-muted-foreground">{item.category}</span>
                             <div className="flex items-center gap-1.5">
-                                <StepperButton label="−" onClick={() => adjustStock(index, -1)} />
+                                <StepperButton label="−" onClick={() => onAdjust(item, -1)} />
                                 <span className={`min-w-5 text-center text-[13px] font-bold ${status.textClass}`}>{item.stock}</span>
-                                <StepperButton label="+" onClick={() => adjustStock(index, 1)} />
+                                <StepperButton label="+" onClick={() => onAdjust(item, 1)} />
                             </div>
                             <span className="text-[13px] tabular-nums text-foreground">{formatMk(item.price)}</span>
                             <span>
                                 <Badge tone={status.tone}>{status.label}</Badge>
                             </span>
                             <button
-                                onClick={() => {
-                                    onAudit?.(`Item removed: ${item.name}`)
-                                    onChange(inventory.filter((_, i) => i !== index))
-                                }}
+                                onClick={() => onRemove(item)}
                                 title="Remove"
                                 className="flex cursor-pointer items-center justify-center rounded-[4px] bg-transparent p-1 text-base text-muted-foreground/40 hover:text-red-500"
                             >

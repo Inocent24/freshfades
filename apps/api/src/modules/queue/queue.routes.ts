@@ -1,0 +1,20 @@
+import { Router } from "express"
+import { z } from "zod"
+import { validate } from "../../middleware/validate"
+import { requireAuth } from "../../middleware/auth"
+import { create, list, remove, seat } from "./queue.controller"
+
+const createSchema = z.object({
+    customer: z.string().optional(),
+    service: z.string().min(1, "service is required"),
+    barber: z.string().min(1, "barber is required"),
+    branchId: z.string().min(1).optional(),
+})
+
+export const queueRoutes = Router()
+
+queueRoutes.use(requireAuth)
+queueRoutes.get("/", list)
+queueRoutes.post("/", validate(createSchema), create)
+queueRoutes.post("/:id/seat", seat)
+queueRoutes.delete("/:id", remove)

@@ -1,7 +1,9 @@
-// Walk-in queue per branch (ff_queue_<branchId>) in localStorage.
+import { api } from "@/lib/api"
+
+// Walk-in queue — source of truth is the API's walkin_queue table.
 
 export interface QueueEntry {
-    id: string
+    id: number
     /** "Walk-in" when no name was given. */
     customer: string
     service: string
@@ -13,18 +15,36 @@ export interface QueueEntry {
 /** Rough per-client service time used for estimated waits. */
 export const WAIT_PER_CLIENT_MIN = 25
 
-const storageKey = (branchId: string) => `ff_queue_${branchId}`
-
-export function loadQueue(branchId: string): QueueEntry[] {
-    try {
-        const saved = localStorage.getItem(storageKey(branchId))
-        if (saved) return JSON.parse(saved) as QueueEntry[]
-    } catch {
-        // corrupt data — start fresh
-    }
-    return []
+interface ApiQueueEntry {
+    id: number
+    branchId: string
+    customer: string
+    service: string
+    barber: string
+    status: "waiting" | "seated" | "removed"
+    addedAt: string
 }
 
-export function saveQueue(branchId: string, queue: QueueEntry[]) {
-    localStorage.setItem(storageKey(branchId), JSON.stringify(queue))
+function fromApiQueueEntry(entry: ApiQueueEntry): QueueEntry {
+    return { id: entry.id, customer: entry.customer, service: entry.service, barber: entry.barber, addedAt: entry.addedAt }
+}
+
+/** The signed-in manager's branch waiting queue, FIFO order. */
+export async function fetchQueue(): Promise<QueueEntry[]> {
+    const { entries } = await api<{ entries: ApiQueueEntry[] }>("/queue")
+    return entries.map(fromApiQueueEntry)
+}
+
+export async function addToQueueApi(input: { customer: string; service: string; barber: string }): Promise<QueueEntry> {
+    const { entry } = await api<{ entry: ApiQueueEntry }>("/queue", { method: "POST", body: input })
+    return fromApiQueueEntry(entry)
+}
+
+export async function seatQueueEntryApi(id: number): Promise<QueueEntry> {
+    const { entry } = await api<{ entry: ApiQueueEntry }>(`/queue/${id}/seat`, { method: "POST" })
+    return fromApiQueueEntry(entry)
+}
+
+export async function removeQueueEntryApi(id: number): Promise<void> {
+    await api(`/queue/${id}`, { method: "DELETE" })
 }
