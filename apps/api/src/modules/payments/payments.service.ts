@@ -373,6 +373,66 @@ interface TopItemRow {
     revenue_month: number
 }
 
+export interface RevenueBreakdownItem {
+    name: string
+    /** Services: number of payments. Products: units sold (SUM(quantity)). */
+    count: number
+    revenue: number
+    /** Percentage of this type's total revenue since the cutoff, one decimal. */
+    percentage: number
+}
+
+export interface RevenueBreakdown {
+    since: string
+    services: RevenueBreakdownItem[]
+    products: RevenueBreakdownItem[]
+}
+
+interface RevenueBreakdownRow {
+    name: string
+    count: number
+    revenue: number
+    percentage: string
+}
+
+async function topByRevenue(
+    type: PaymentType,
+    since: string,
+    branchId?: string,
+): Promise<RevenueBreakdownItem[]> {
+    const nameColumn = type === "service" ? "service_name" : "product_name"
+    const countExpr = type === "service" ? "COUNT(*)::int" : "COALESCE(SUM(quantity), 0)::int"
+    const result = await pool.query<RevenueBreakdownRow>(
+        `SELECT ${nameColumn} AS name,
+            ${countExpr} AS count,
+            SUM(total_amount)::int AS revenue,
+            ROUND(SUM(total_amount) * 100.0 / SUM(SUM(total_amount)) OVER (), 1) AS percentage
+         FROM payments
+         WHERE type = '${type}' AND ${nameColumn} IS NOT NULL
+            AND ($1::text IS NULL OR branch_id = $1)
+            AND created_at >= $2::date
+         GROUP BY ${nameColumn}
+         ORDER BY revenue DESC
+         LIMIT 5`,
+        [branchId ?? null, since],
+    )
+    return result.rows.map((row) => ({ ...row, percentage: Number(row.percentage) }))
+}
+
+/** Top 5 services and products by revenue since a cutoff date (defaults to start of this month). */
+export async function revenueBreakdown(branchId?: string, since?: string): Promise<RevenueBreakdown> {
+    const cutoff =
+        since ??
+        (await pool.query<{ since: string }>(
+            "SELECT to_char(date_trunc('month', now()), 'YYYY-MM-DD') AS since",
+        )).rows[0].since
+    const [services, products] = await Promise.all([
+        topByRevenue("service", cutoff, branchId),
+        topByRevenue("product", cutoff, branchId),
+    ])
+    return { since: cutoff, services, products }
+}
+
 /** Top 5 services/products per period (today/week/month), ranked by count then revenue. */
 export async function topItemsByPeriod(type: PaymentType, branchId?: string): Promise<TopItemsByPeriod> {
     const nameColumn = type === "service" ? "service_name" : "product_name"

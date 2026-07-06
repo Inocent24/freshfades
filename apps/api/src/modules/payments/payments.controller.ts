@@ -5,6 +5,7 @@ import {
     deletePayment,
     findPaymentById,
     listPayments,
+    revenueBreakdown,
     summarizePayments,
     topItemsByPeriod,
     weeklyCommissions,
@@ -92,6 +93,26 @@ export async function commissions(req: Request, res: Response, next: NextFunctio
                   ? req.query.branchId
                   : undefined
         res.json(await weeklyCommissions(branchId))
+    } catch (error) {
+        next(error)
+    }
+}
+
+/** Top services/products by revenue since ?since= (YYYY-MM-DD, default month start) — managers scoped to their branch, owners all (optional ?branchId=). */
+export async function breakdown(req: Request, res: Response, next: NextFunction) {
+    try {
+        const user = req.user!
+        const branchId =
+            user.role === "manager"
+                ? (user.branchId ?? undefined)
+                : typeof req.query.branchId === "string"
+                  ? req.query.branchId
+                  : undefined
+        const since = typeof req.query.since === "string" ? req.query.since : undefined
+        if (since && !/^\d{4}-\d{2}-\d{2}$/.test(since)) {
+            throw new ApiError(400, "since must be YYYY-MM-DD")
+        }
+        res.json(await revenueBreakdown(branchId, since))
     } catch (error) {
         next(error)
     }
