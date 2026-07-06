@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils"
 import { Card } from "@/components/dashboard/primitives"
 import { formatMk } from "@/components/dashboard/dashboard-data"
 import { TopSellersPanels } from "@/components/dashboard/TopSellers"
-import { RevenueBreakdown } from "@/components/owner/RevenueBreakdown"
+import { RevenueBreakdown } from "@/components/dashboard/RevenueBreakdown"
 import { BRANCHES } from "@/constants/branches"
 import { ApiRequestError } from "@/lib/api"
 import {

@@ -40,31 +40,52 @@ function BreakdownColumn({
         <div>
             <h4 className="mb-3 text-[11px] font-semibold tracking-[0.5px] text-muted-foreground">{heading}</h4>
             <div className="flex flex-col gap-[14px]">
-                {items.map((item, index) => (
-                    <div key={item.name}>
-                        <div className="mb-[7px] flex items-center justify-between gap-2">
-                            <span className="flex min-w-0 items-center gap-2">
-                                <span className="w-4 shrink-0 text-[11px] font-bold text-muted-foreground">{index + 1}</span>
-                                <span className="truncate text-[13px] font-semibold text-foreground">{item.name}</span>
-                                <span className="shrink-0 text-[11px] text-muted-foreground">{unitLabel(item.count)}</span>
-                            </span>
-                            <span className="shrink-0 text-[13px] font-bold tabular-nums text-foreground">
-                                {formatMk(item.revenue)}
-                            </span>
+                {items.map((item, index) => {
+                    // Royal Gold accent on the top earner of each panel.
+                    const isTop = index === 0
+                    return (
+                        <div key={item.name} className={cn(isTop && "-mx-3 rounded-lg bg-primary/[0.07] px-3 py-2.5")}>
+                            <div className="mb-[7px] flex items-center justify-between gap-2">
+                                <span className="flex min-w-0 items-center gap-2">
+                                    <span
+                                        className={cn(
+                                            "w-4 shrink-0 text-[11px] font-bold",
+                                            isTop ? "text-primary" : "text-muted-foreground",
+                                        )}
+                                    >
+                                        {index + 1}
+                                    </span>
+                                    <span
+                                        className={cn(
+                                            "truncate text-[13px] font-semibold",
+                                            isTop ? "text-primary" : "text-foreground",
+                                        )}
+                                    >
+                                        {item.name}
+                                    </span>
+                                    <span className="shrink-0 text-[11px] text-muted-foreground">{unitLabel(item.count)}</span>
+                                </span>
+                                <span className="shrink-0 text-[13px] font-bold tabular-nums text-foreground">
+                                    {formatMk(item.revenue)}
+                                </span>
+                            </div>
+                            <div className="h-2 overflow-hidden rounded-[4px] bg-muted">
+                                <div className="h-full rounded-[4px] bg-primary" style={{ width: `${item.percentage}%` }} />
+                            </div>
+                            <p className="mt-[5px] text-[11px] text-muted-foreground">{item.percentage}% of revenue</p>
                         </div>
-                        <div className="h-2 overflow-hidden rounded-[4px] bg-muted">
-                            <div className="h-full rounded-[4px] bg-primary" style={{ width: `${item.percentage}%` }} />
-                        </div>
-                        <p className="mt-[5px] text-[11px] text-muted-foreground">{item.percentage}% of revenue</p>
-                    </div>
-                ))}
+                    )
+                })}
             </div>
         </div>
     )
 }
 
-/** Top 5 services and products ranked by revenue share, over a selectable range. */
-export function RevenueBreakdown() {
+/**
+ * Top 5 services and products ranked by revenue share, over a selectable range.
+ * The API scopes managers to their own branch via the JWT; owners see all branches.
+ */
+export function RevenueBreakdown({ scopeLabel = "all branches" }: { scopeLabel?: string }) {
     const [range, setRange] = useState<Range>("month")
     const [data, setData] = useState<RevenueBreakdownResponse | null>(null)
     const [error, setError] = useState<string | null>(null)
@@ -94,7 +115,7 @@ export function RevenueBreakdown() {
                 <div>
                     <h3 className="font-sans text-sm font-bold text-foreground">Revenue Breakdown</h3>
                     <p className="mt-0.5 text-[11px] text-muted-foreground">
-                        Top earners by revenue share, all branches{data ? ` · since ${data.since}` : ""}
+                        Top earners by revenue share, {scopeLabel}{data ? ` · since ${data.since}` : ""}
                     </p>
                 </div>
                 <div className="flex shrink-0 rounded-md bg-muted p-1">

@@ -2,6 +2,7 @@ import { cn } from "@/lib/utils"
 import { Badge, Card, InitialAvatar } from "@/components/dashboard/primitives"
 import { APPT_STATUS_TONE, HEATMAP, HEATMAP_MAX, formatMk } from "@/components/dashboard/dashboard-data"
 import { TopSellersPanels } from "@/components/dashboard/TopSellers"
+import { RevenueBreakdown } from "@/components/dashboard/RevenueBreakdown"
 import { APPOINTMENTS, NO_SHOWS, TARGET, type StaffMember } from "@/components/manager/manager-data"
 import type { ManagerView } from "@/pages/ManagerDashboardPage"
 
@@ -89,6 +90,11 @@ export function ManagerOverview({
 
             <div className="mb-5">
                 <TopSellersPanels defaultPeriod="today" />
+            </div>
+
+            {/* Branch is locked server-side to the manager's JWT — no branchId param. */}
+            <div className="mb-5">
+                <RevenueBreakdown scopeLabel="your branch" />
             </div>
 
             <div className="mb-5 grid grid-cols-[2fr_1fr] gap-4 max-md:grid-cols-1">
