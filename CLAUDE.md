@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Commands
 
-All commands run from `apps/web/`:
+Web app (`apps/web/`):
 
 ```bash
 cd apps/web
@@ -19,6 +19,21 @@ npm run preview    # preview production build
 ```
 
 To add shadcn components: `npx shadcn@latest add <component>` from `apps/web/`.
+
+API (`apps/api/`, Express 5 + TypeScript + PostgreSQL):
+
+```bash
+cd apps/api
+npm run dev        # dev server (ts-node-dev, auto-restart)
+npm run migrate    # run all module migrations (idempotent)
+```
+
+Forecast service (`apps/forecast/`, FastAPI + NeuralProphet scaffold):
+
+```bash
+cd apps/forecast
+uvicorn app.main:app --reload --port 8000
+```
 
 ## Architecture
 
