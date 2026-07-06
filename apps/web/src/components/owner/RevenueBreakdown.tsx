@@ -1,0 +1,136 @@
+import { useEffect, useState } from "react"
+import { Card } from "@/components/dashboard/primitives"
+import { formatMk } from "@/components/dashboard/dashboard-data"
+import { cn } from "@/lib/utils"
+import { ApiRequestError } from "@/lib/api"
+import { fetchRevenueBreakdown, type RevenueBreakdownItem, type RevenueBreakdownResponse } from "@/lib/payments"
+
+type Range = "month" | "30d" | "90d"
+const RANGES: Range[] = ["month", "30d", "90d"]
+const RANGE_LABELS: Record<Range, string> = { month: "This Month", "30d": "Last 30 Days", "90d": "Last 90 Days" }
+
+/** Cutoff date for a range; undefined lets the API default to month start. */
+function sinceFor(range: Range): string | undefined {
+    if (range === "month") return undefined
+    const date = new Date()
+    date.setDate(date.getDate() - (range === "30d" ? 30 : 90))
+    return date.toISOString().slice(0, 10)
+}
+
+function BreakdownColumn({
+    heading,
+    items,
+    unitLabel,
+    emptyNoun,
+}: {
+    heading: string
+    items: RevenueBreakdownItem[]
+    unitLabel: (count: number) => string
+    emptyNoun: string
+}) {
+    if (items.length === 0) {
+        return (
+            <div>
+                <h4 className="mb-3 text-[11px] font-semibold tracking-[0.5px] text-muted-foreground">{heading}</h4>
+                <p className="py-4 text-[13px] text-muted-foreground">No {emptyNoun} recorded in this period.</p>
+            </div>
+        )
+    }
+    return (
+        <div>
+            <h4 className="mb-3 text-[11px] font-semibold tracking-[0.5px] text-muted-foreground">{heading}</h4>
+            <div className="flex flex-col gap-[14px]">
+                {items.map((item, index) => (
+                    <div key={item.name}>
+                        <div className="mb-[7px] flex items-center justify-between gap-2">
+                            <span className="flex min-w-0 items-center gap-2">
+                                <span className="w-4 shrink-0 text-[11px] font-bold text-muted-foreground">{index + 1}</span>
+                                <span className="truncate text-[13px] font-semibold text-foreground">{item.name}</span>
+                                <span className="shrink-0 text-[11px] text-muted-foreground">{unitLabel(item.count)}</span>
+                            </span>
+                            <span className="shrink-0 text-[13px] font-bold tabular-nums text-foreground">
+                                {formatMk(item.revenue)}
+                            </span>
+                        </div>
+                        <div className="h-2 overflow-hidden rounded-[4px] bg-muted">
+                            <div className="h-full rounded-[4px] bg-primary" style={{ width: `${item.percentage}%` }} />
+                        </div>
+                        <p className="mt-[5px] text-[11px] text-muted-foreground">{item.percentage}% of revenue</p>
+                    </div>
+                ))}
+            </div>
+        </div>
+    )
+}
+
+/** Top 5 services and products ranked by revenue share, over a selectable range. */
+export function RevenueBreakdown() {
+    const [range, setRange] = useState<Range>("month")
+    const [data, setData] = useState<RevenueBreakdownResponse | null>(null)
+    const [error, setError] = useState<string | null>(null)
+
+    useEffect(() => {
+        fetchRevenueBreakdown({ since: sinceFor(range) })
+            .then((response) => {
+                setData(response)
+                setError(null)
+            })
+            .catch((err) =>
+                setError(err instanceof ApiRequestError ? err.message : "Could not load the revenue breakdown."),
+            )
+    }, [range])
+
+    if (error) {
+        return (
+            <Card className="px-5 py-4">
+                <p className="text-[13px] font-medium text-red-600">{error}</p>
+            </Card>
+        )
+    }
+
+    return (
+        <Card className="p-[22px]">
+            <div className="mb-[18px] flex items-center justify-between">
+                <div>
+                    <h3 className="font-sans text-sm font-bold text-foreground">Revenue Breakdown</h3>
+                    <p className="mt-0.5 text-[11px] text-muted-foreground">
+                        Top earners by revenue share, all branches{data ? ` · since ${data.since}` : ""}
+                    </p>
+                </div>
+                <div className="flex shrink-0 rounded-md bg-muted p-1">
+                    {RANGES.map((option) => (
+                        <button
+                            key={option}
+                            onClick={() => setRange(option)}
+                            className={cn(
+                                "cursor-pointer rounded px-2.5 py-1 text-[11px] font-semibold",
+                                option === range ? "text-primary" : "text-muted-foreground",
+                            )}
+                        >
+                            {RANGE_LABELS[option]}
+                        </button>
+                    ))}
+                </div>
+            </div>
+
+            {!data ? (
+                <p className="py-6 text-center text-[13px] text-muted-foreground">Loading revenue breakdown…</p>
+            ) : (
+                <div className="grid grid-cols-2 gap-6 max-md:grid-cols-1">
+                    <BreakdownColumn
+                        heading="SERVICES"
+                        items={data.services}
+                        unitLabel={(count) => `${count}× performed`}
+                        emptyNoun="service payments"
+                    />
+                    <BreakdownColumn
+                        heading="PRODUCTS"
+                        items={data.products}
+                        unitLabel={(count) => `${count} ${count === 1 ? "unit" : "units"} sold`}
+                        emptyNoun="product sales"
+                    />
+                </div>
+            )}
+        </Card>
+    )
+}

@@ -207,3 +207,31 @@ export function fetchPaymentSummary(branchId?: string): Promise<PaymentSummaryRe
         branchId ? `/payments/summary?branchId=${encodeURIComponent(branchId)}` : "/payments/summary",
     )
 }
+
+// ── Revenue breakdown (top items by revenue since a date) ───────────
+
+export interface RevenueBreakdownItem {
+    name: string
+    /** Services: number of payments. Products: units sold. */
+    count: number
+    revenue: number
+    /** Percentage of this type's total revenue since the cutoff, one decimal. */
+    percentage: number
+}
+
+export interface RevenueBreakdownResponse {
+    /** The cutoff actually used, YYYY-MM-DD (defaults to month start). */
+    since: string
+    services: RevenueBreakdownItem[]
+    products: RevenueBreakdownItem[]
+}
+
+export function fetchRevenueBreakdown(
+    options: { branchId?: string; since?: string } = {},
+): Promise<RevenueBreakdownResponse> {
+    const params = new URLSearchParams()
+    if (options.branchId) params.set("branchId", options.branchId)
+    if (options.since) params.set("since", options.since)
+    const query = params.toString()
+    return api<RevenueBreakdownResponse>(`/payments/revenue-breakdown${query ? `?${query}` : ""}`)
+}
