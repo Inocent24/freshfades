@@ -26,14 +26,27 @@ API (`apps/api/`, Express 5 + TypeScript + PostgreSQL):
 cd apps/api
 npm run dev        # dev server (ts-node-dev, auto-restart)
 npm run migrate    # run all module migrations (idempotent)
+npm run seed:demo  # seed 60 days of demo payment history (idempotent)
 ```
 
-Forecast service (`apps/forecast/`, FastAPI + NeuralProphet scaffold):
+Forecast service (`apps/forecast/`, Flask + NeuralProphet):
 
 ```bash
 cd apps/forecast
-uvicorn app.main:app --reload --port 8000
+python3 -m venv venv && venv/bin/pip install -r requirements.txt   # once
+venv/bin/python -m app.main   # Flask on http://127.0.0.1:5000
 ```
+
+## Workflow — Plan, Delegate, Review
+
+For every non-trivial task (anything beyond a single file edit):
+1. Write a detailed implementation plan first. Do not build anything yet.
+2. Hand the plan to the executor subagent to implement.
+3. Review the result against the plan and fix any gaps.
+4. Run the build and verify before committing.
+5. Commit with a descriptive message when everything passes.
+
+Set /effort high for planning and review. Use the executor subagent (Sonnet) for all implementation.
 
 ## Architecture
 

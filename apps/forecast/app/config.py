@@ -6,4 +6,4 @@ from dotenv import load_dotenv
 load_dotenv()
 
 DATABASE_URL: Optional[str] = os.getenv("DATABASE_URL")
-PORT: int = int(os.getenv("PORT", "8000"))
+PORT: int = int(os.getenv("PORT", "5000"))

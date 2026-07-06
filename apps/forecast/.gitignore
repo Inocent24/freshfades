@@ -1,3 +1,5 @@
 .venv/
+venv/
+lightning_logs/
 __pycache__/
 .env

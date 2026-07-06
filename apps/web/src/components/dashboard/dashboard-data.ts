@@ -2,13 +2,14 @@ import type { BadgeTone } from "@/components/dashboard/primitives"
 
 // Shared demo data and helpers for the owner and manager dashboards.
 
-export type ApptStatus = "CONFIRMED" | "COMPLETED" | "IN PROGRESS" | "NO-SHOW"
+export type ApptStatus = "CONFIRMED" | "COMPLETED" | "IN PROGRESS" | "NO-SHOW" | "CANCELLED"
 
 export const APPT_STATUS_TONE: Record<ApptStatus, BadgeTone> = {
     CONFIRMED: "blue",
     COMPLETED: "green",
     "IN PROGRESS": "amber",
     "NO-SHOW": "red",
+    CANCELLED: "neutral",
 }
 
 export const HEATMAP = [

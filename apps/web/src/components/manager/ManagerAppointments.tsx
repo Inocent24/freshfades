@@ -1,30 +1,71 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
+import { navigate } from "@/lib/router"
 import { Badge, Card } from "@/components/dashboard/primitives"
 import { APPT_STATUS_TONE } from "@/components/dashboard/dashboard-data"
-import { APPOINTMENTS, type ManagerAppt } from "@/components/manager/manager-data"
+import { BOOKING_STATUS_LABEL, fetchBookings, setBookingStatusApi, type Booking } from "@/lib/bookings"
+import { ApiRequestError } from "@/lib/api"
 import { BARBERS } from "@/constants/barbers"
 
 const GRID = "grid grid-cols-[80px_1fr_1.2fr_1fr_0.8fr_0.8fr_100px] items-center gap-2"
 
-const STATUS_OPTIONS = ["All Statuses", "Confirmed", "In Progress", "Completed", "No-show"]
+const STATUS_OPTIONS = ["All Statuses", "Confirmed", "In Progress", "Completed", "No-show", "Cancelled"]
 
 const selectClass =
     "cursor-pointer rounded-md border border-border bg-card px-3 py-[7px] text-[13px] text-foreground outline-none focus:border-primary"
 
+function todayIso(): string {
+    const now = new Date()
+    const pad = (value: number) => String(value).padStart(2, "0")
+    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
+}
+
 export function ManagerAppointments() {
-    const [appts, setAppts] = useState<ManagerAppt[]>(APPOINTMENTS)
+    const [bookings, setBookings] = useState<Booking[]>([])
+    const [loading, setLoading] = useState(true)
+    const [error, setError] = useState<string | null>(null)
     const [statusFilter, setStatusFilter] = useState("All Statuses")
     const [barberFilter, setBarberFilter] = useState("All Barbers")
 
-    const filtered = appts.filter(
-        (appt) =>
-            (statusFilter === "All Statuses" || appt.status === statusFilter.toUpperCase()) &&
-            (barberFilter === "All Barbers" || appt.barber === barberFilter),
+    useEffect(() => {
+        fetchBookings(todayIso())
+            .then(setBookings)
+            .catch((err: unknown) => {
+                if (err instanceof ApiRequestError && err.status === 401) {
+                    navigate("login")
+                    return
+                }
+                setError(err instanceof ApiRequestError ? err.message : "Could not load today's bookings.")
+            })
+            .finally(() => setLoading(false))
+    }, [])
+
+    const filtered = bookings.filter(
+        (booking) =>
+            (statusFilter === "All Statuses" || BOOKING_STATUS_LABEL[booking.status] === statusFilter.toUpperCase()) &&
+            (barberFilter === "All Barbers" || booking.barber === barberFilter),
     )
 
-    const markDone = (target: ManagerAppt) => {
-        setAppts((current) =>
-            current.map((appt) => (appt === target ? { ...appt, status: "COMPLETED" } : appt)),
+    const markDone = async (booking: Booking) => {
+        try {
+            const updated = await setBookingStatusApi(booking.id, "completed")
+            setBookings((current) => current.map((entry) => (entry.id === updated.id ? updated : entry)))
+        } catch (err) {
+            setError(err instanceof ApiRequestError ? err.message : "Could not update the booking.")
+        }
+    }
+
+    if (error) {
+        return (
+            <Card className="px-5 py-4">
+                <p className="text-[13px] font-medium text-red-600">{error}</p>
+            </Card>
+        )
+    }
+    if (loading) {
+        return (
+            <Card className="px-5 py-8 text-center">
+                <p className="text-[13px] text-muted-foreground">Loading today's bookings…</p>
+            </Card>
         )
     }
 
@@ -56,22 +97,24 @@ export function ManagerAppointments() {
                         </span>
                     ))}
                 </div>
-                {filtered.map((appt) => (
-                    <div key={`${appt.time}-${appt.client}`} className={`${GRID} border-b border-muted px-5 py-3.5 last:border-b-0`}>
-                        <span className="text-[13px] font-semibold text-foreground">{appt.time}</span>
+                {filtered.map((booking) => (
+                    <div key={booking.id} className={`${GRID} border-b border-muted px-5 py-3.5 last:border-b-0`}>
+                        <span className="text-[13px] font-semibold text-foreground">{booking.timeSlot}</span>
                         <div className="min-w-0">
-                            <p className="truncate text-[13px] font-semibold text-foreground">{appt.client}</p>
-                            <p className="truncate text-[11px] text-muted-foreground">{appt.phone}</p>
+                            <p className="truncate text-[13px] font-semibold text-foreground">{booking.customerName}</p>
+                            <p className="truncate text-[11px] text-muted-foreground">{booking.customerPhone || "—"}</p>
                         </div>
-                        <span className="truncate text-xs text-muted-foreground">{appt.service}</span>
-                        <span className="truncate text-xs text-muted-foreground">{appt.barber}</span>
-                        <span className="text-[13px] font-semibold tabular-nums text-foreground">{appt.price}</span>
+                        <span className="truncate text-xs text-muted-foreground">{booking.service}</span>
+                        <span className="truncate text-xs text-muted-foreground">{booking.barber}</span>
+                        <span className="text-[13px] font-semibold tabular-nums text-foreground">{booking.price || "—"}</span>
                         <span>
-                            <Badge tone={APPT_STATUS_TONE[appt.status]}>{appt.status}</Badge>
+                            <Badge tone={APPT_STATUS_TONE[BOOKING_STATUS_LABEL[booking.status]]}>
+                                {BOOKING_STATUS_LABEL[booking.status]}
+                            </Badge>
                         </span>
                         <button
-                            onClick={() => markDone(appt)}
-                            disabled={appt.status === "COMPLETED"}
+                            onClick={() => void markDone(booking)}
+                            disabled={booking.status === "completed" || booking.status === "cancelled"}
                             className="cursor-pointer rounded-[5px] border border-border bg-transparent px-2.5 py-[5px] text-[11px] font-medium text-muted-foreground hover:text-foreground disabled:cursor-default disabled:opacity-40"
                         >
                             Mark done
@@ -79,7 +122,7 @@ export function ManagerAppointments() {
                     </div>
                 ))}
                 {filtered.length === 0 && (
-                    <p className="px-5 py-8 text-center text-[13px] text-muted-foreground">No appointments match these filters.</p>
+                    <p className="px-5 py-8 text-center text-[13px] text-muted-foreground">No bookings for today.</p>
                 )}
             </Card>
         </div>
