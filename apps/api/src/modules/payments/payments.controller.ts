@@ -6,6 +6,7 @@ import {
     findPaymentById,
     listPayments,
     summarizePayments,
+    weeklyCommissions,
     type BranchSummary,
     type CreatePaymentInput,
     type MethodSummary,
@@ -74,6 +75,22 @@ export async function remove(req: Request, res: Response, next: NextFunction) {
 
         await deletePayment(id)
         res.json({ ok: true })
+    } catch (error) {
+        next(error)
+    }
+}
+
+/** This week's per-barber commissions — managers scoped to their branch, owners all (optional ?branchId=). */
+export async function commissions(req: Request, res: Response, next: NextFunction) {
+    try {
+        const user = req.user!
+        const branchId =
+            user.role === "manager"
+                ? (user.branchId ?? undefined)
+                : typeof req.query.branchId === "string"
+                  ? req.query.branchId
+                  : undefined
+        res.json(await weeklyCommissions(branchId))
     } catch (error) {
         next(error)
     }

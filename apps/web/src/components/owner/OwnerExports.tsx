@@ -1,11 +1,10 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { cn } from "@/lib/utils"
 import { Card } from "@/components/dashboard/primitives"
 import { loadInventory } from "@/components/dashboard/dashboard-data"
 import { BRANCHES } from "@/constants/branches"
-import { downloadCsv } from "@/lib/csv"
-import { isThisMonth, isThisWeek, isToday, loadAllPayments } from "@/lib/payments"
-import { OWNER_APPOINTMENTS } from "@/components/owner/owner-data"
+import { api, apiCsv, ApiRequestError } from "@/lib/api"
+import { downloadCsv, saveCsv } from "@/lib/csv"
 
 type DateRange = "today" | "week" | "month" | "custom"
 
@@ -19,30 +18,80 @@ const RANGE_OPTIONS: { value: DateRange; label: string }[] = [
 const inputClass =
     "rounded-md border border-border bg-card px-3 py-2 text-[13px] text-foreground outline-none focus:border-primary"
 
-function branchName(branchId: string): string {
-    return BRANCHES.find((branch) => branch.id === branchId)?.name ?? branchId
+function isoDate(date: Date): string {
+    const pad = (value: number) => String(value).padStart(2, "0")
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+}
+
+/** Resolve the selected range to from/to dates; null while a custom range is incomplete. */
+function rangeDates(range: DateRange, from: string, to: string): { from: string; to: string } | null {
+    const now = new Date()
+    if (range === "today") return { from: isoDate(now), to: isoDate(now) }
+    if (range === "week") {
+        const monday = new Date(now)
+        monday.setDate(now.getDate() - ((now.getDay() + 6) % 7))
+        return { from: isoDate(monday), to: isoDate(now) }
+    }
+    if (range === "month") return { from: isoDate(new Date(now.getFullYear(), now.getMonth(), 1)), to: isoDate(now) }
+    return from && to ? { from, to } : null
+}
+
+interface ExportCounts {
+    payments: number
+    appointments: number
 }
 
 export function OwnerExports() {
     const [range, setRange] = useState<DateRange>("today")
     const [from, setFrom] = useState("")
     const [to, setTo] = useState("")
+    // Record counts in range, from GET /api/exports/summary. The result is keyed
+    // by its query string so a stale response never shows for the current range.
+    const [summary, setSummary] = useState<{ query: string; counts?: ExportCounts; error?: string } | null>(null)
+    const [exportError, setExportError] = useState<string | null>(null)
 
-    const inRange = (iso: string): boolean => {
-        if (range === "today") return isToday(iso)
-        if (range === "week") return isThisWeek(iso)
-        if (range === "month") return isThisMonth(iso)
-        if (!from || !to) return false
-        const date = new Date(iso)
-        return date >= new Date(`${from}T00:00:00`) && date <= new Date(`${to}T23:59:59`)
-    }
+    const dates = rangeDates(range, from, to)
+    const query = dates ? `?from=${dates.from}&to=${dates.to}` : ""
+
+    useEffect(() => {
+        if (!query) return
+        let cancelled = false
+        api<ExportCounts>(`/exports/summary${query}`)
+            .then((counts) => {
+                if (!cancelled) setSummary({ query, counts })
+            })
+            .catch((err: unknown) => {
+                if (!cancelled) {
+                    setSummary({
+                        query,
+                        error: err instanceof ApiRequestError ? err.message : "Could not load export counts.",
+                    })
+                }
+            })
+        return () => {
+            cancelled = true
+        }
+    }, [query])
+
+    const counts = (summary?.query === query ? summary.counts : undefined) ?? null
+    const error = (summary?.query === query ? summary.error : undefined) ?? exportError
 
     const stamp = new Date().toISOString().slice(0, 10)
-    const customIncomplete = range === "custom" && (!from || !to)
 
-    const payments = loadAllPayments().filter((payment) => inRange(payment.timestamp))
-    // Demo appointments carry no dates — they represent today's schedule.
-    const appointmentsInRange = inRange(new Date().toISOString()) ? OWNER_APPOINTMENTS : []
+    const exportCsvFromApi = async (path: string, filename: string) => {
+        try {
+            saveCsv(filename, await apiCsv(path))
+        } catch (err) {
+            setExportError(err instanceof ApiRequestError ? err.message : "Export failed — try again.")
+        }
+    }
+
+    const countLabel = (count: number | undefined, noun: string): string => {
+        if (!dates) return "select a date range"
+        if (count === undefined) return "counting…"
+        return `${count} ${count === 1 ? noun : `${noun}s`} in range`
+    }
+
     const inventoryRows = BRANCHES.flatMap((branch) =>
         loadInventory(`ff_inventory_${branch.id}`).map((item) => ({ branch: branch.name, ...item })),
     )
@@ -51,41 +100,16 @@ export function OwnerExports() {
         {
             title: "Revenue Report",
             description: "Every recorded payment (services and product sales) across all branches.",
-            count: `${payments.length} ${payments.length === 1 ? "payment" : "payments"} in range`,
-            disabled: customIncomplete || payments.length === 0,
-            run: () =>
-                downloadCsv(
-                    `freshfades-revenue-${range}-${stamp}.csv`,
-                    ["Date", "Time", "Branch", "Type", "Customer", "Item", "Barber", "Amount (MK)", "Method", "Reference", "Notes"],
-                    payments.map((payment) => {
-                        const date = new Date(payment.timestamp)
-                        return [
-                            date.toLocaleDateString("en-GB"),
-                            date.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }),
-                            branchName(payment.branchId),
-                            payment.type,
-                            payment.customer,
-                            payment.quantity ? `${payment.quantity}× ${payment.service}` : payment.service,
-                            payment.barber || "—",
-                            payment.amount,
-                            payment.method,
-                            payment.reference || "—",
-                            payment.notes || "",
-                        ]
-                    }),
-                ),
+            count: countLabel(counts?.payments, "payment"),
+            disabled: !dates || !counts || counts.payments === 0,
+            run: () => exportCsvFromApi(`/exports/revenue${query}`, `freshfades-revenue-${range}-${stamp}.csv`),
         },
         {
             title: "Appointments Report",
-            description: "Booked appointments (demo data covers today's schedule only).",
-            count: `${appointmentsInRange.length} ${appointmentsInRange.length === 1 ? "appointment" : "appointments"} in range`,
-            disabled: customIncomplete || appointmentsInRange.length === 0,
-            run: () =>
-                downloadCsv(
-                    `freshfades-appointments-${range}-${stamp}.csv`,
-                    ["Time", "Client", "Phone", "Service", "Barber", "Price", "Status"],
-                    appointmentsInRange.map((appt) => [appt.time, appt.client, appt.phone, appt.service, appt.barber, appt.price, appt.status]),
-                ),
+            description: "Appointments booked online, across all branches.",
+            count: countLabel(counts?.appointments, "appointment"),
+            disabled: !dates || !counts || counts.appointments === 0,
+            run: () => exportCsvFromApi(`/exports/appointments${query}`, `freshfades-appointments-${range}-${stamp}.csv`),
         },
         {
             title: "Inventory Report",
@@ -130,6 +154,12 @@ export function OwnerExports() {
                     </div>
                 )}
             </Card>
+
+            {error && (
+                <Card className="mb-[18px] px-5 py-4">
+                    <p className="text-[13px] font-medium text-red-600">{error}</p>
+                </Card>
+            )}
 
             {/* Export cards */}
             <div className="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-4">

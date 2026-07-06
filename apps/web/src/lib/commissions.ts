@@ -1,3 +1,5 @@
+import { BARBERS } from "@/constants/barbers"
+import { api } from "@/lib/api"
 import { isThisWeek, type Payment } from "@/lib/payments"
 
 // Barber wages: 30% commission on every recorded service payment.
@@ -19,6 +21,23 @@ export function weekKey(now = new Date()): string {
     monday.setDate(now.getDate() - ((now.getDay() + 6) % 7))
     const pad = (value: number) => String(value).padStart(2, "0")
     return `${monday.getFullYear()}-${pad(monday.getMonth() + 1)}-${pad(monday.getDate())}`
+}
+
+interface ApiWeeklyCommissions {
+    weekStart: string
+    rate: number
+    commissions: { barberId: string; services: number; revenue: number; commission: number }[]
+}
+
+/** This week's per-barber commissions from GET /api/payments/commissions (all branches for owners). */
+export async function fetchWeeklyCommissions(): Promise<BarberCommission[]> {
+    const { commissions } = await api<ApiWeeklyCommissions>("/payments/commissions")
+    return commissions.map((entry) => ({
+        barber: BARBERS.find((barber) => barber.id === entry.barberId)?.name ?? entry.barberId,
+        services: entry.services,
+        revenue: entry.revenue,
+        commission: entry.commission,
+    }))
 }
 
 /** Per-barber commission for this week's service payments (product sales carry no commission). */

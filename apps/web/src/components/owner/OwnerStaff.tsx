@@ -1,9 +1,8 @@
-import { useMemo } from "react"
+import { useEffect, useState } from "react"
 import { cn } from "@/lib/utils"
 import { Badge, Card, InitialAvatar } from "@/components/dashboard/primitives"
 import { formatMk } from "@/components/dashboard/dashboard-data"
-import { weeklyCommissions } from "@/lib/commissions"
-import { loadAllPayments } from "@/lib/payments"
+import { fetchWeeklyCommissions, type BarberCommission } from "@/lib/commissions"
 import { LEADERBOARD, OWNER_STAFF } from "@/components/owner/owner-data"
 
 const LEADERBOARD_GRID = "grid grid-cols-[32px_1.5fr_1fr_1fr_1fr_1fr] items-center gap-2"
@@ -18,8 +17,21 @@ function StatRow({ label, value }: { label: string; value: React.ReactNode }) {
 }
 
 export function OwnerStaff() {
-    // 30% commission per barber this week, across all branches' recorded payments.
-    const commissions = useMemo(() => weeklyCommissions(loadAllPayments()), [])
+    // 30% commission per barber this week, across all branches — from GET /api/payments/commissions.
+    const [commissions, setCommissions] = useState<BarberCommission[] | null>(null)
+    const [commissionsFailed, setCommissionsFailed] = useState(false)
+
+    useEffect(() => {
+        fetchWeeklyCommissions()
+            .then(setCommissions)
+            .catch(() => setCommissionsFailed(true))
+    }, [])
+
+    const commissionValue = (name: string): React.ReactNode => {
+        if (commissionsFailed) return <span className="text-muted-foreground">unavailable</span>
+        if (!commissions) return <span className="text-muted-foreground">…</span>
+        return formatMk(commissions.find((c) => c.barber === name)?.commission ?? 0)
+    }
 
     return (
         <div>
@@ -53,7 +65,7 @@ export function OwnerStaff() {
                             <div className="flex justify-between">
                                 <span className="text-xs text-muted-foreground">Commission this week (all branches)</span>
                                 <span className="text-xs font-bold tabular-nums text-primary">
-                                    {formatMk(commissions.find((c) => c.barber === member.name)?.commission ?? 0)}
+                                    {commissionValue(member.name)}
                                 </span>
                             </div>
                         </div>

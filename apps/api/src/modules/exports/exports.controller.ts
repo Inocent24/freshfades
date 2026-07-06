@@ -1,0 +1,111 @@
+import type { NextFunction, Request, Response } from "express"
+import { ApiError } from "../../middleware/errorHandler"
+import { barberName, branchName, METHOD_LABELS } from "../../constants/directory"
+import { listPayments } from "../payments/payments.service"
+import { listBookings } from "../bookings/bookings.service"
+
+// Owner-facing CSV reports, generated from the payments and bookings tables.
+// Managers are scoped to their own branch; owners may pass ?branchId=.
+
+function toCsv(header: string[], rows: (string | number)[][]): string {
+    const escape = (cell: string | number) => `"${String(cell).replace(/"/g, '""')}"`
+    return [header, ...rows].map((row) => row.map(escape).join(",")).join("\r\n")
+}
+
+function sendCsv(res: Response, filename: string, csv: string) {
+    res.setHeader("Content-Type", "text/csv; charset=utf-8")
+    res.setHeader("Content-Disposition", `attachment; filename="${filename}"`)
+    res.send(csv)
+}
+
+interface ExportFilter {
+    branchId?: string
+    from?: string
+    to?: string
+}
+
+function resolveFilter(req: Request): ExportFilter {
+    const user = req.user!
+    const branchId =
+        user.role === "manager"
+            ? (user.branchId ?? undefined)
+            : typeof req.query.branchId === "string"
+              ? req.query.branchId
+              : undefined
+    const from = typeof req.query.from === "string" ? req.query.from : undefined
+    const to = typeof req.query.to === "string" ? req.query.to : undefined
+    for (const value of [from, to]) {
+        if (value && !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+            throw new ApiError(400, "from/to must be YYYY-MM-DD")
+        }
+    }
+    return { branchId, from, to }
+}
+
+/** Row counts for the export cards — how many records each report covers. */
+export async function summary(req: Request, res: Response, next: NextFunction) {
+    try {
+        const filter = resolveFilter(req)
+        const [payments, bookings] = await Promise.all([listPayments(filter), listBookings(filter)])
+        res.json({ payments: payments.length, appointments: bookings.length })
+    } catch (error) {
+        next(error)
+    }
+}
+
+/** Every recorded payment (services and product sales) as CSV. */
+export async function revenueCsv(req: Request, res: Response, next: NextFunction) {
+    try {
+        const filter = resolveFilter(req)
+        const payments = await listPayments(filter)
+        const csv = toCsv(
+            ["Date", "Time", "Branch", "Type", "Customer", "Item", "Barber", "Amount (MK)", "Method", "Reference", "Notes"],
+            payments.map((payment) => {
+                const date = new Date(payment.createdAt)
+                const item = (payment.type === "service" ? payment.serviceName : payment.productName) ?? ""
+                return [
+                    date.toLocaleDateString("en-GB"),
+                    date.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }),
+                    branchName(payment.branchId),
+                    payment.type,
+                    payment.customerName,
+                    payment.quantity ? `${payment.quantity}× ${item}` : item,
+                    barberName(payment.barberId) || "—",
+                    payment.totalAmount,
+                    METHOD_LABELS[payment.method] ?? payment.method,
+                    payment.referenceNumber || "—",
+                    payment.notes ?? "",
+                ]
+            }),
+        )
+        sendCsv(res, "freshfades-revenue.csv", csv)
+    } catch (error) {
+        next(error)
+    }
+}
+
+/** Booked appointments as CSV. */
+export async function appointmentsCsv(req: Request, res: Response, next: NextFunction) {
+    try {
+        const filter = resolveFilter(req)
+        const bookings = await listBookings(filter)
+        const csv = toCsv(
+            ["Date", "Time", "Branch", "Client", "Phone", "Service", "Barber", "Price", "Status"],
+            bookings.map((booking) => [
+                // pg returns DATE columns as Date objects — normalize either shape.
+                new Date(booking.bookingDate).toLocaleDateString("en-GB"),
+                booking.timeSlot,
+                branchName(booking.branchId),
+                booking.customerName,
+                booking.customerPhone || "—",
+                booking.service,
+                booking.barber,
+                booking.price || "—",
+                booking.status,
+            ]),
+        )
+        sendCsv(res, "freshfades-appointments.csv", csv)
+    } catch (error) {
+        next(error)
+    }
+}

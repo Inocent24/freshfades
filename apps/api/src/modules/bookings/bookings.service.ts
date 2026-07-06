@@ -76,7 +76,12 @@ export async function createBooking(input: CreateBookingInput): Promise<Booking>
     return toBooking(result.rows[0])
 }
 
-export async function listBookings(filter: { branchId?: string; date?: string }): Promise<Booking[]> {
+export async function listBookings(filter: {
+    branchId?: string
+    date?: string
+    from?: string
+    to?: string
+}): Promise<Booking[]> {
     const clauses: string[] = []
     const params: string[] = []
     if (filter.branchId) {
@@ -86,6 +91,14 @@ export async function listBookings(filter: { branchId?: string; date?: string })
     if (filter.date) {
         params.push(filter.date)
         clauses.push(`booking_date = $${params.length}::date`)
+    }
+    if (filter.from) {
+        params.push(filter.from)
+        clauses.push(`booking_date >= $${params.length}::date`)
+    }
+    if (filter.to) {
+        params.push(filter.to)
+        clauses.push(`booking_date <= $${params.length}::date`)
     }
     const where = clauses.length > 0 ? `WHERE ${clauses.join(" AND ")}` : ""
     const result = await pool.query<BookingRow>(

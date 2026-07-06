@@ -139,6 +139,60 @@ export async function deletePayment(id: number): Promise<void> {
     await pool.query("DELETE FROM payments WHERE id = $1", [id])
 }
 
+// Barber wages: 30% commission on every recorded service payment.
+export const COMMISSION_RATE = 0.3
+
+export interface BarberCommission {
+    barberId: string
+    services: number
+    revenue: number
+    commission: number
+}
+
+export interface WeeklyCommissions {
+    weekStart: string
+    rate: number
+    commissions: BarberCommission[]
+}
+
+interface CommissionRow {
+    barber_id: string
+    services: number
+    revenue: number
+    commission: number
+}
+
+/** Per-barber commission on this week's service payments (product sales carry no commission). */
+export async function weeklyCommissions(branchId?: string): Promise<WeeklyCommissions> {
+    const branchClause = branchId ? "AND branch_id = $1" : ""
+    const result = await pool.query<CommissionRow>(
+        `SELECT barber_id,
+            COUNT(*)::int AS services,
+            SUM(total_amount)::int AS revenue,
+            ROUND(SUM(total_amount) * ${COMMISSION_RATE})::int AS commission
+         FROM payments
+         WHERE type = 'service' AND barber_id IS NOT NULL
+            AND created_at >= date_trunc('week', now())
+            ${branchClause}
+         GROUP BY barber_id
+         ORDER BY commission DESC`,
+        branchId ? [branchId] : [],
+    )
+    const weekStart = await pool.query<{ week_start: string }>(
+        "SELECT to_char(date_trunc('week', now()), 'YYYY-MM-DD') AS week_start",
+    )
+    return {
+        weekStart: weekStart.rows[0].week_start,
+        rate: COMMISSION_RATE,
+        commissions: result.rows.map((row) => ({
+            barberId: row.barber_id,
+            services: row.services,
+            revenue: row.revenue,
+            commission: row.commission,
+        })),
+    }
+}
+
 export interface MethodSummary {
     amount: number
     count: number

@@ -41,6 +41,25 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
     return data as T
 }
 
+/** Fetches a CSV export from the API and returns the raw CSV text. */
+export async function apiCsv(path: string): Promise<string> {
+    const headers: Record<string, string> = {}
+    const token = localStorage.getItem("ff_token")
+    if (token) headers.Authorization = `Bearer ${token}`
+
+    let response: Response
+    try {
+        response = await fetch(`${API_BASE}${path}`, { headers })
+    } catch {
+        throw new ApiRequestError(0, "Cannot reach the server — check your connection and try again.")
+    }
+    if (!response.ok) {
+        const data = (await response.json().catch(() => null)) as { error?: string } | null
+        throw new ApiRequestError(response.status, data?.error ?? `Request failed (${response.status})`)
+    }
+    return response.text()
+}
+
 // ── API response/payload types ──────────────────────────────────────
 
 export interface ApiUser {

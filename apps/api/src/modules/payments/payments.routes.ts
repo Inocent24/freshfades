@@ -2,7 +2,7 @@ import { Router } from "express"
 import { z } from "zod"
 import { validate } from "../../middleware/validate"
 import { requireAuth } from "../../middleware/auth"
-import { create, list, remove, summary } from "./payments.controller"
+import { commissions, create, list, remove, summary } from "./payments.controller"
 
 const baseFields = {
     branchId: z.string().min(1).optional(),
@@ -36,4 +36,5 @@ paymentRoutes.use(requireAuth)
 paymentRoutes.post("/", validate(createSchema), create)
 paymentRoutes.get("/", list)
 paymentRoutes.get("/summary", summary)
+paymentRoutes.get("/commissions", commissions)
 paymentRoutes.delete("/:id", remove)
