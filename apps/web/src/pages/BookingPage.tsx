@@ -11,6 +11,7 @@ import { DetailsStep } from "@/components/booking/DetailsStep"
 import { Confirmation } from "@/components/booking/Confirmation"
 import { useHashQuery } from "@/lib/router"
 import { api, ApiRequestError, type BookingPayload } from "@/lib/api"
+import { logAudit } from "@/lib/audit"
 import type { Branch } from "@/constants/branches"
 import type { Service } from "@/constants/services"
 import type { Barber } from "@/constants/barbers"
@@ -65,6 +66,7 @@ export default function BookingPage() {
         }
         try {
             await api("/bookings", { method: "POST", body: payload })
+            logAudit(payload.branchId, "booking_created", `${payload.customerName} · ${payload.service} · ${payload.barber} · ${payload.timeSlot}`)
             next()
         } catch (error) {
             setSubmitError(

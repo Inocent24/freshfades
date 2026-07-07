@@ -12,6 +12,8 @@ export type AuditAction =
     | "walkin_added"
     | "walkin_seated"
     | "walkin_removed"
+    | "booking_created"
+    | "inventory_low"
 
 export const AUDIT_ACTION_LABEL: Record<AuditAction, string> = {
     payment_recorded: "Payment recorded",
@@ -23,6 +25,8 @@ export const AUDIT_ACTION_LABEL: Record<AuditAction, string> = {
     walkin_added: "Walk-in added",
     walkin_seated: "Walk-in seated",
     walkin_removed: "Walk-in removed",
+    booking_created: "Booking created",
+    inventory_low: "Low stock alert",
 }
 
 export interface AuditEntry {

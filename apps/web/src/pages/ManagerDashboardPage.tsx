@@ -10,6 +10,7 @@ import { ManagerReport } from "@/components/manager/ManagerReport"
 import { ManagerRecordPayment } from "@/components/manager/ManagerRecordPayment"
 import { ManagerWalkInQueue } from "@/components/manager/ManagerWalkInQueue"
 import { AuditLogPanel } from "@/components/dashboard/AuditLogPanel"
+import { NotificationBell } from "@/components/dashboard/NotificationBell"
 import { formatMk } from "@/components/dashboard/dashboard-data"
 import { STAFF } from "@/components/manager/manager-data"
 import { fetchBranchPayments, isToday, sumAmount, type Payment } from "@/lib/payments"
@@ -166,6 +167,9 @@ export default function ManagerDashboardPage() {
             if (updated.stock !== item.stock) {
                 logAudit(branch.id, "inventory_updated", `${updated.name}: stock ${item.stock} → ${updated.stock}`)
             }
+            if (updated.stock <= 3 && item.stock > 3) {
+                logAudit(branch.id, "inventory_low", `${updated.name} is low on stock (${updated.stock} left)`)
+            }
         } catch (error) {
             handleLoadError(error, "Could not update stock.")
         }
@@ -176,6 +180,9 @@ export default function ManagerDashboardPage() {
             const item = await createInventoryItem(input)
             setInventory((current) => [...current, item])
             logAudit(branch.id, "inventory_updated", `Item added: ${item.name} (${item.stock} in stock @ ${formatMk(item.price)})`)
+            if (item.stock <= 3) {
+                logAudit(branch.id, "inventory_low", `${item.name} added with low stock (${item.stock} left)`)
+            }
         } catch (error) {
             handleLoadError(error, "Could not add the item.")
         }
@@ -242,21 +249,7 @@ export default function ManagerDashboardPage() {
                         <p className="mt-px text-[11px] text-muted-foreground">{branch.name} · {today}</p>
                     </div>
                     <div className="flex items-center gap-2.5">
-                        <div className="relative cursor-pointer">
-                            <div className="flex h-[34px] w-[34px] items-center justify-center rounded-lg border border-border bg-background">
-                                <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
-                                    <path
-                                        d="M8 2a5 5 0 0 1 5 5v2l1 2H2l1-2V7a5 5 0 0 1 5-5zM6.5 13a1.5 1.5 0 0 0 3 0"
-                                        className="stroke-muted-foreground"
-                                        strokeWidth="1.4"
-                                        strokeLinecap="round"
-                                    />
-                                </svg>
-                            </div>
-                            <div className="absolute -right-[3px] -top-[3px] flex h-3.5 w-3.5 items-center justify-center rounded-full bg-primary">
-                                <span className="text-[8px] font-bold text-primary-foreground">2</span>
-                            </div>
-                        </div>
+                        <NotificationBell branchId={branch.id} />
                         <button
                             onClick={() => nav("report")}
                             className="cursor-pointer whitespace-nowrap rounded-[4px] border-none bg-foreground px-4 py-2 text-[11px] font-semibold tracking-[1px] text-primary"
