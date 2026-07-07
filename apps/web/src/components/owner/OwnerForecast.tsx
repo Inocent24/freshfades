@@ -29,7 +29,9 @@ export function OwnerForecast({ branchId, branchName }: { branchId: string; bran
     if (error) {
         return (
             <Card className="px-5 py-4">
-                <p className="text-[13px] font-medium text-red-600">{error}</p>
+                <p className="text-[13px] font-medium text-muted-foreground">
+                    Forecast service offline — start the forecast server to enable predictions.
+                </p>
             </Card>
         )
     }
