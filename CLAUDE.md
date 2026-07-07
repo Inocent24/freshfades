@@ -40,13 +40,15 @@ venv/bin/python -m app.main   # Flask on http://127.0.0.1:5000
 ## Workflow — Plan, Delegate, Review
 
 For every non-trivial task (anything beyond a single file edit):
-1. Write a detailed implementation plan first. Do not build anything yet.
-2. Hand the plan to the executor subagent to implement.
-3. Review the result against the plan and fix any gaps.
-4. Run the build and verify before committing.
-5. Commit with a descriptive message when everything passes.
+1. PLAN — Sonnet 5 reads the codebase and writes a detailed implementation plan. Do not build anything yet.
+2. DELEGATE — Hand the plan to the executor subagent (Sonnet 4.6) to implement all code changes.
+3. REVIEW — Sonnet 5 reviews every new and changed file against the plan and fixes any gaps the executor missed.
+4. VERIFY — Run the build, test all endpoints, check the UI works end to end.
+5. COMMIT — Only commit when everything passes. Never commit broken code.
 
-Set /effort high for planning and review. Use the executor subagent (Sonnet) for all implementation.
+Model assignments:
+- Planner/Reviewer: Sonnet 5
+- Executor: Sonnet 4.6 (defined in .claude/agents/executor.md)
 
 ## Architecture
 
