@@ -3,6 +3,7 @@ import { Badge, Card } from "@/components/dashboard/primitives"
 import { APPT_STATUS_TONE, HEATMAP, HEATMAP_MAX } from "@/components/dashboard/dashboard-data"
 import { OWNER_APPOINTMENTS, OWNER_NO_SHOWS, WEEK_DAYS, branchFigures } from "@/components/owner/owner-data"
 import { OwnerForecast } from "@/components/owner/OwnerForecast"
+import { TopSellersPanels } from "@/components/dashboard/TopSellers"
 import type { OwnerView } from "@/pages/OwnerDashboardPage"
 
 export function OwnerOverview({
@@ -106,6 +107,11 @@ export function OwnerOverview({
 
             <div className="mb-6 grid grid-cols-1 gap-4">
                 <OwnerForecast key={branchId} branchId={branchId} branchName={branchName} />
+            </div>
+
+            {/* Top services & best-selling products — cross-branch, with its own branch filter */}
+            <div className="mb-6">
+                <TopSellersPanels allowBranchFilter defaultPeriod="today" />
             </div>
 
             <div className="grid grid-cols-[2fr_1fr] gap-4 max-md:grid-cols-1">
