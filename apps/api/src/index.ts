@@ -10,6 +10,7 @@ import { bookingRoutes } from "./modules/bookings/bookings.routes"
 import { paymentRoutes } from "./modules/payments/payments.routes"
 import { exportRoutes } from "./modules/exports/exports.routes"
 import { inventoryRoutes } from "./modules/inventory/inventory.routes"
+import { orderRoutes } from "./modules/orders/orders.routes"
 import { staffRoutes } from "./modules/staff/staff.routes"
 import { queueRoutes } from "./modules/queue/queue.routes"
 import { forecastRoutes } from "./modules/forecast/forecast.routes"
@@ -47,6 +48,7 @@ app.use("/api/bookings", bookingRoutes)
 app.use("/api/payments", paymentRoutes)
 app.use("/api/exports", exportRoutes)
 app.use("/api/inventory", inventoryRoutes)
+app.use("/api/orders", orderRoutes)
 app.use("/api/staff", staffRoutes)
 app.use("/api/queue", queueRoutes)
 app.use("/api/forecast", forecastRoutes)

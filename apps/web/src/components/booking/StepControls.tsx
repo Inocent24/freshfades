@@ -1,11 +1,11 @@
 import { cn } from "@/lib/utils"
 import { navigate } from "@/lib/router"
 
-/** Ghost text button that abandons the wizard and returns to the landing page. */
-export function CancelButton() {
+/** Ghost text button that abandons the wizard and returns to the landing page (or runs `onCancel` if provided). */
+export function CancelButton({ onCancel }: { onCancel?: () => void }) {
     return (
         <button
-            onClick={() => navigate("home")}
+            onClick={() => (onCancel ? onCancel() : navigate("home"))}
             className="ml-auto cursor-pointer border-none bg-transparent px-4 py-3.5 text-xs font-semibold tracking-[1px] text-red-400/70 hover:text-red-400"
         >
             CANCEL

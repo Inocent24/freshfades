@@ -5,6 +5,7 @@ import { Footer } from "@/components/landing/Footer"
 import { ShopHeader, type ShopFilter } from "@/components/shop/ShopHeader"
 import { ProductGrid } from "@/components/shop/ProductGrid"
 import { CartDrawer, type CartItem } from "@/components/shop/CartDrawer"
+import { CheckoutFlow } from "@/components/checkout/CheckoutFlow"
 import { PRODUCTS, type Product } from "@/constants/products"
 
 export default function ShopPage() {
@@ -12,6 +13,7 @@ export default function ShopPage() {
     const [filter, setFilter] = useState<ShopFilter>("all")
     const [cart, setCart] = useState<CartItem[]>([])
     const [cartOpen, setCartOpen] = useState(false)
+    const [checkoutOpen, setCheckoutOpen] = useState(false)
 
     const query = search.trim().toLowerCase()
     const products = PRODUCTS.filter(
@@ -61,7 +63,22 @@ export default function ShopPage() {
                 </motion.div>
             </main>
             <Footer />
-            <CartDrawer open={cartOpen} items={cart} onClose={() => setCartOpen(false)} onRemove={removeFromCart} />
+            <CartDrawer
+                open={cartOpen}
+                items={cart}
+                onClose={() => setCartOpen(false)}
+                onRemove={removeFromCart}
+                onCheckout={() => {
+                    setCartOpen(false)
+                    setCheckoutOpen(true)
+                }}
+            />
+            <CheckoutFlow
+                open={checkoutOpen}
+                items={cart}
+                onClose={() => setCheckoutOpen(false)}
+                onSuccess={() => setCart([])}
+            />
         </div>
     )
 }

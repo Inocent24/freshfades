@@ -9,6 +9,7 @@ import { InventoryPanel } from "@/components/dashboard/InventoryPanel"
 import { ManagerReport } from "@/components/manager/ManagerReport"
 import { ManagerRecordPayment } from "@/components/manager/ManagerRecordPayment"
 import { ManagerWalkInQueue } from "@/components/manager/ManagerWalkInQueue"
+import { ManagerOrders } from "@/components/manager/ManagerOrders"
 import { AuditLogPanel } from "@/components/dashboard/AuditLogPanel"
 import { NotificationBell } from "@/components/dashboard/NotificationBell"
 import { formatMk } from "@/components/dashboard/dashboard-data"
@@ -26,8 +27,9 @@ import { addToQueueApi, fetchQueue, removeQueueEntryApi, seatQueueEntryApi, type
 import { clockApi, fetchClockStatuses, type ClockStatus } from "@/lib/staff"
 import { loadAudit, logAudit } from "@/lib/audit"
 import { fetchWeeklyCommissions, type BarberCommission } from "@/lib/commissions"
+import { fetchOrders, setOrderStatusApi, type OrderStatus, type ProductOrder } from "@/lib/orders"
 
-export type ManagerView = "overview" | "appts" | "payments" | "staff" | "inventory" | "report" | "audit"
+export type ManagerView = "overview" | "appts" | "payments" | "staff" | "inventory" | "orders" | "report" | "audit"
 
 const VIEW_TITLES: Record<ManagerView, string> = {
     overview: "Today's Overview",
@@ -35,6 +37,7 @@ const VIEW_TITLES: Record<ManagerView, string> = {
     payments: "Record Payment",
     staff: "Staff & Clock-In",
     inventory: "Inventory",
+    orders: "Product Orders",
     report: "Shift Report",
     audit: "Audit Log",
 }
@@ -57,6 +60,7 @@ export default function ManagerDashboardPage() {
     const [payments, setPayments] = useState<Payment[]>([])
     const [queue, setQueue] = useState<QueueEntry[]>([])
     const [commissions, setCommissions] = useState<BarberCommission[]>([])
+    const [orders, setOrders] = useState<ProductOrder[]>([])
     const [paymentPrefill, setPaymentPrefill] = useState<PaymentPrefill | null>(null)
     const [apiError, setApiError] = useState<string | null>(null)
 
@@ -86,6 +90,12 @@ export default function ManagerDashboardPage() {
             .catch((error: unknown) => handleLoadError(error, "Could not load clock-in statuses."))
     }, [])
 
+    const refreshOrders = useCallback(() => {
+        fetchOrders()
+            .then(setOrders)
+            .catch((error: unknown) => handleLoadError(error, "Could not load product orders."))
+    }, [])
+
     // Payments, inventory, queue, clock statuses, and commissions all come from the API.
     useEffect(() => {
         fetchBranchPayments()
@@ -112,6 +122,10 @@ export default function ManagerDashboardPage() {
             .then(setCommissions)
             .catch((error: unknown) => handleLoadError(error, "Could not load commissions."))
     }, [])
+
+    useEffect(() => {
+        refreshOrders()
+    }, [refreshOrders])
 
     const clockedIn = STAFF.map(
         (member) => clockStatusList.find((status) => status.barberId === member.id)?.clockedIn ?? false,
@@ -231,6 +245,17 @@ export default function ManagerDashboardPage() {
         }
     }
 
+    const setOrderStatus = async (order: ProductOrder, status: OrderStatus) => {
+        try {
+            const updated = await setOrderStatusApi(order.id, status)
+            setOrders((current) => current.map((o) => (o.id === updated.id ? updated : o)))
+        } catch (error) {
+            handleLoadError(error, "Could not update the order status.")
+        }
+    }
+
+    const pendingOrdersCount = orders.filter((o) => o.status === "pending").length
+
     return (
         <div className="flex min-h-screen bg-background font-sans text-foreground">
             <ManagerSidebar
@@ -239,6 +264,7 @@ export default function ManagerDashboardPage() {
                 onNav={nav}
                 shiftOpen={shiftOpen}
                 onToggleShift={() => setShiftOpen((open) => !open)}
+                pendingOrdersCount={pendingOrdersCount}
             />
 
             <main className="min-h-screen flex-1 overflow-y-auto">
@@ -321,6 +347,9 @@ export default function ManagerDashboardPage() {
                             onRemove={(item) => void removeInventoryItem(item)}
                             canRequestRestock
                         />
+                    )}
+                    {view === "orders" && (
+                        <ManagerOrders orders={orders} onSetStatus={(order, status) => void setOrderStatus(order, status)} />
                     )}
                     {view === "report" && (
                         <ManagerReport

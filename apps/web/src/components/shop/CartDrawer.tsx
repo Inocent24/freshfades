@@ -11,11 +11,13 @@ export function CartDrawer({
     items,
     onClose,
     onRemove,
+    onCheckout,
 }: {
     open: boolean
     items: CartItem[]
     onClose: () => void
     onRemove: (product: Product) => void
+    onCheckout: () => void
 }) {
     const count = items.reduce((total, item) => total + item.qty, 0)
     const total = items.reduce((sum, item) => sum + priceToNumber(item.product.price) * item.qty, 0)
@@ -95,9 +97,11 @@ export function CartDrawer({
                                         MK{total.toLocaleString()}
                                     </span>
                                 </div>
-                                {/* No-op until checkout exists */}
-                                <button className="w-full cursor-pointer rounded-full border-none bg-primary p-4 font-sans text-[13px] font-bold tracking-[2px] text-primary-foreground hover:brightness-110 active:brightness-90">
-                                    CHECKOUT
+                                <button
+                                    onClick={onCheckout}
+                                    className="w-full cursor-pointer rounded-full border-none bg-primary p-4 font-sans text-[13px] font-bold tracking-[2px] text-primary-foreground hover:brightness-110 active:brightness-90"
+                                >
+                                    RESERVE & COLLECT
                                 </button>
                             </div>
                         )}

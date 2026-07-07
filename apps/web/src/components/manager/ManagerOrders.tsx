@@ -1,0 +1,103 @@
+import { useState } from "react"
+import { Badge, Card } from "@/components/dashboard/primitives"
+import { formatMk } from "@/components/dashboard/dashboard-data"
+import { ORDER_STATUS_LABEL, ORDER_STATUS_TONE, type OrderStatus, type ProductOrder } from "@/lib/orders"
+
+const STATUS_FILTERS: { value: "all" | OrderStatus; label: string }[] = [
+    { value: "all", label: "All Statuses" },
+    { value: "pending", label: "Pending" },
+    { value: "ready", label: "Ready for Collection" },
+    { value: "collected", label: "Collected" },
+    { value: "cancelled", label: "Cancelled" },
+]
+
+export function ManagerOrders({
+    orders,
+    onSetStatus,
+}: {
+    orders: ProductOrder[]
+    onSetStatus: (order: ProductOrder, status: OrderStatus) => void
+}) {
+    const [statusFilter, setStatusFilter] = useState<"all" | OrderStatus>("all")
+
+    const filtered = statusFilter === "all" ? orders : orders.filter((order) => order.status === statusFilter)
+
+    return (
+        <Card className="overflow-hidden">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
+                <h3 className="font-sans text-sm font-bold text-foreground">Product Orders</h3>
+                <select
+                    value={statusFilter}
+                    onChange={(event) => setStatusFilter(event.target.value as "all" | OrderStatus)}
+                    className="cursor-pointer rounded-md border border-border bg-card px-3 py-[7px] text-[13px] text-foreground outline-none focus:border-primary"
+                >
+                    {STATUS_FILTERS.map((option) => (
+                        <option key={option.value} value={option.value}>{option.label}</option>
+                    ))}
+                </select>
+            </div>
+
+            {filtered.length === 0 ? (
+                <p className="px-5 py-8 text-center text-[13px] text-muted-foreground">No product orders yet.</p>
+            ) : (
+                <div className="flex flex-col">
+                    {filtered.map((order) => {
+                        const itemsSummary = order.items.map((item) => `${item.quantity}× ${item.name}`).join(", ")
+                        const collectionLabel = new Date(order.collectionTime).toLocaleString("en-GB", {
+                            day: "2-digit",
+                            month: "short",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                        })
+                        return (
+                            <div key={order.id} className="flex flex-col gap-2.5 border-b border-muted px-5 py-4 last:border-b-0">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <div>
+                                        <p className="text-[13px] font-semibold text-foreground">{order.customerName}</p>
+                                        <p className="text-[11px] text-muted-foreground">{order.customerPhone}</p>
+                                    </div>
+                                    <Badge tone={ORDER_STATUS_TONE[order.status]}>
+                                        {ORDER_STATUS_LABEL[order.status].toUpperCase()}
+                                    </Badge>
+                                </div>
+                                <p className="text-xs text-muted-foreground">{itemsSummary}</p>
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <p className="text-[11px] text-muted-foreground">
+                                        Collection: <span className="font-medium text-foreground">{collectionLabel}</span>
+                                    </p>
+                                    <p className="text-[13px] font-bold tabular-nums text-foreground">{formatMk(order.totalAmount)}</p>
+                                </div>
+                                {(order.status === "pending" || order.status === "ready") && (
+                                    <div className="flex gap-2 pt-1">
+                                        {order.status === "pending" && (
+                                            <button
+                                                onClick={() => onSetStatus(order, "ready")}
+                                                className="cursor-pointer rounded-[5px] border-none bg-primary px-3.5 py-[7px] text-[10px] font-bold tracking-[1px] text-primary-foreground hover:brightness-110"
+                                            >
+                                                MARK READY
+                                            </button>
+                                        )}
+                                        {order.status === "ready" && (
+                                            <button
+                                                onClick={() => onSetStatus(order, "collected")}
+                                                className="cursor-pointer rounded-[5px] border-none bg-primary px-3.5 py-[7px] text-[10px] font-bold tracking-[1px] text-primary-foreground hover:brightness-110"
+                                            >
+                                                MARK COLLECTED
+                                            </button>
+                                        )}
+                                        <button
+                                            onClick={() => onSetStatus(order, "cancelled")}
+                                            className="cursor-pointer rounded-[5px] border border-border bg-transparent px-3.5 py-[7px] text-[10px] font-bold tracking-[1px] text-muted-foreground hover:text-red-500"
+                                        >
+                                            CANCEL
+                                        </button>
+                                    </div>
+                                )}
+                            </div>
+                        )
+                    })}
+                </div>
+            )}
+        </Card>
+    )
+}

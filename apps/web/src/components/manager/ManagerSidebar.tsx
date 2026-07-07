@@ -55,6 +55,16 @@ const NAV_ITEMS: { view: ManagerView; label: string; icon: React.ReactNode }[] =
         ),
     },
     {
+        view: "orders",
+        label: "Product Orders",
+        icon: (
+            <svg width="15" height="15" viewBox="0 0 16 16" className="shrink-0">
+                <path d="M1.5 5L8 1.5 14.5 5M1.5 5v7.5L8 15.5l6.5-3V5M1.5 5L8 8.5 14.5 5M8 8.5v7"
+                    fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+        ),
+    },
+    {
         view: "report",
         label: "Shift Report",
         icon: (
@@ -105,12 +115,14 @@ export function ManagerSidebar({
     onNav,
     shiftOpen,
     onToggleShift,
+    pendingOrdersCount,
 }: {
     branchName: string
     view: ManagerView
     onNav: (view: ManagerView) => void
     shiftOpen: boolean
     onToggleShift: () => void
+    pendingOrdersCount: number
 }) {
     return (
         // Scoped .dark: the sidebar stays on the dark palette inside the light dashboard.
@@ -162,21 +174,29 @@ export function ManagerSidebar({
             <nav className="flex-1 px-3.5 py-3.5">
                 <p className="mb-2.5 text-[9px] font-semibold tracking-[2px] text-muted-foreground/60">MAIN MENU</p>
                 <div className="flex flex-col gap-0.5">
-                    {NAV_ITEMS.map((item) => (
-                        <button
-                            key={item.view}
-                            onClick={() => onNav(item.view)}
-                            className={cn(
-                                "flex w-full cursor-pointer items-center gap-[9px] rounded-[7px] border-none px-[11px] py-[9px] text-left text-[13px]",
-                                view === item.view
-                                    ? "bg-primary/[0.12] font-semibold text-primary"
-                                    : "bg-transparent text-muted-foreground hover:text-foreground",
-                            )}
-                        >
-                            {item.icon}
-                            {item.label}
-                        </button>
-                    ))}
+                    {NAV_ITEMS.map((item) => {
+                        const badgeCount = item.view === "orders" ? pendingOrdersCount : 0
+                        return (
+                            <button
+                                key={item.view}
+                                onClick={() => onNav(item.view)}
+                                className={cn(
+                                    "flex w-full cursor-pointer items-center gap-[9px] rounded-[7px] border-none px-[11px] py-[9px] text-left text-[13px]",
+                                    view === item.view
+                                        ? "bg-primary/[0.12] font-semibold text-primary"
+                                        : "bg-transparent text-muted-foreground hover:text-foreground",
+                                )}
+                            >
+                                {item.icon}
+                                {item.label}
+                                {badgeCount > 0 && (
+                                    <span className="ml-auto flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
+                                        {badgeCount}
+                                    </span>
+                                )}
+                            </button>
+                        )
+                    })}
                 </div>
             </nav>
 

@@ -6,10 +6,12 @@ export function BranchStep({
     selected,
     onSelect,
     onContinue,
+    onCancel,
 }: {
     selected: Branch | null
     onSelect: (branch: Branch) => void
     onContinue: () => void
+    onCancel?: () => void
 }) {
     return (
         <section className="min-h-[400px] bg-card px-12 pb-16 pt-[52px] max-md:px-6">
@@ -51,7 +53,7 @@ export function BranchStep({
                     <ContinueButton enabled={selected !== null} onClick={onContinue}>
                         CONTINUE →
                     </ContinueButton>
-                    <CancelButton />
+                    <CancelButton onCancel={onCancel} />
                 </div>
             </div>
         </section>
