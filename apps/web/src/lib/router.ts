@@ -1,6 +1,18 @@
 import { useSyncExternalStore } from "react"
 
-export type Route = "home" | "services" | "gallery" | "locations" | "shop" | "login" | "book" | "manager" | "owner" | "try-on"
+export type Route =
+    | "home"
+    | "services"
+    | "gallery"
+    | "locations"
+    | "shop"
+    | "login"
+    | "book"
+    | "manager"
+    | "owner"
+    | "try-on"
+    | "reset-password"
+    | "change-password"
 
 const HASH_TO_ROUTE: Record<string, Route> = {
     "#/services": "services",
@@ -12,10 +24,18 @@ const HASH_TO_ROUTE: Record<string, Route> = {
     "#/manager": "manager",
     "#/owner": "owner",
     "#/try-on": "try-on",
+    "#/change-password": "change-password",
 }
 
 export function currentRoute(): Route {
-    return HASH_TO_ROUTE[window.location.hash.split("?")[0]] ?? "home"
+    const hash = window.location.hash.split("?")[0]
+    if (hash.startsWith("#/reset-password/")) return "reset-password"
+    return HASH_TO_ROUTE[hash] ?? "home"
+}
+
+/** Third hash segment for #/reset-password/:token routes. */
+export function resetPasswordToken(): string {
+    return window.location.hash.split("?")[0].split("/")[2] ?? ""
 }
 
 export function navigate(route: Route, query?: string) {

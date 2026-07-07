@@ -3,43 +3,21 @@ import { cn } from "@/lib/utils"
 import { navigate } from "@/lib/router"
 import { api, ApiRequestError, type LoginResponse } from "@/lib/api"
 import { DEMO_ACCOUNTS, type DemoAccount } from "@/constants/demo-accounts"
+import { Field } from "@/components/login/Field"
 
-function Field({
-    label,
-    type = "text",
-    value,
-    placeholder,
-    onChange,
-    onEnter,
-}: {
-    label: string
-    type?: string
-    value: string
-    placeholder: string
-    onChange: (value: string) => void
-    onEnter?: () => void
-}) {
-    return (
-        <div>
-            <p className="mb-[7px] text-[11px] font-semibold tracking-[0.5px] text-muted-foreground">{label}</p>
-            <input
-                type={type}
-                value={value}
-                placeholder={placeholder}
-                onChange={(event) => onChange(event.target.value)}
-                onKeyDown={(event) => event.key === "Enter" && onEnter?.()}
-                className="w-full rounded-lg border border-input bg-card px-3.5 py-[11px] text-sm text-foreground outline-none transition-[border,box-shadow] duration-150 placeholder:text-muted-foreground/60 focus:border-primary focus:shadow-[0_0_0_3px_rgba(201,168,76,0.12)]"
-            />
-        </div>
-    )
-}
+type Mode = "signin" | "forgot"
 
 /** Sign-in panel backed by POST /api/auth/login. */
 export function LoginForm() {
+    const [mode, setMode] = useState<Mode>("signin")
     const [username, setUsername] = useState("")
     const [password, setPassword] = useState("")
     const [error, setError] = useState<string | null>(null)
     const [loading, setLoading] = useState(false)
+
+    const [forgotEmail, setForgotEmail] = useState("")
+    const [forgotMessage, setForgotMessage] = useState<{ text: string; isError: boolean } | null>(null)
+    const [forgotLoading, setForgotLoading] = useState(false)
 
     const ready = username.trim().length > 0 && password.length > 0 && !loading
 
@@ -56,7 +34,8 @@ export function LoginForm() {
             localStorage.setItem("ff_user", account.username)
             localStorage.setItem("ff_role", account.role.toUpperCase())
             localStorage.setItem("ff_branch", account.branchId ?? "")
-            navigate(account.role === "owner" ? "owner" : "manager")
+            localStorage.setItem("ff_must_change", account.mustChangePassword ? "1" : "")
+            navigate(account.mustChangePassword ? "change-password" : account.role === "owner" ? "owner" : "manager")
         } catch (err) {
             setError(err instanceof ApiRequestError ? err.message : "Something went wrong — try again.")
         } finally {
@@ -69,6 +48,103 @@ export function LoginForm() {
         setPassword(account.pass)
         setError(null)
         void signIn(account.user, account.pass)
+    }
+
+    const switchToForgot = () => {
+        setMode("forgot")
+        setError(null)
+        setForgotMessage(null)
+        setForgotEmail(username.includes("@") ? username : "")
+    }
+
+    const switchToSignIn = () => {
+        setMode("signin")
+        setForgotMessage(null)
+    }
+
+    const sendResetLink = async () => {
+        if (forgotEmail.trim().length === 0 || forgotLoading) return
+        setForgotLoading(true)
+        setForgotMessage(null)
+        try {
+            const { message } = await api<{ ok: boolean; message: string }>("/auth/forgot-password", {
+                method: "POST",
+                body: { email: forgotEmail.trim() },
+            })
+            setForgotMessage({ text: message, isError: false })
+        } catch (err) {
+            setForgotMessage({
+                text: err instanceof ApiRequestError ? err.message : "Something went wrong — try again.",
+                isError: true,
+            })
+        } finally {
+            setForgotLoading(false)
+        }
+    }
+
+    if (mode === "forgot") {
+        return (
+            <div className="flex flex-1 items-center justify-center bg-gradient-to-br from-secondary to-border p-12 max-md:p-6">
+                <div className="w-full max-w-[380px]">
+                    <div className="mb-5 h-0.5 w-7 bg-primary" />
+                    <h2 className="mb-1.5 font-sans text-[22px] font-bold text-foreground">Forgot password</h2>
+                    <p className="mb-8 text-[13px] text-muted-foreground">
+                        Enter your account email and we'll send you a reset link
+                    </p>
+
+                    {forgotMessage && (
+                        <div
+                            className={cn(
+                                "mb-5 flex items-center gap-2 rounded-lg border px-3.5 py-3",
+                                forgotMessage.isError
+                                    ? "border-destructive/30 bg-destructive/5"
+                                    : "border-green-500/30 bg-green-50",
+                            )}
+                        >
+                            <p
+                                className={cn(
+                                    "text-[13px] font-medium",
+                                    forgotMessage.isError ? "text-destructive" : "text-green-700",
+                                )}
+                            >
+                                {forgotMessage.text}
+                            </p>
+                        </div>
+                    )}
+
+                    <div className="mb-6 flex flex-col gap-4">
+                        <Field
+                            label="EMAIL"
+                            type="email"
+                            value={forgotEmail}
+                            placeholder="you@example.com"
+                            onChange={(value) => { setForgotEmail(value); setForgotMessage(null) }}
+                            onEnter={() => void sendResetLink()}
+                        />
+                    </div>
+
+                    <button
+                        onClick={() => void sendResetLink()}
+                        disabled={forgotEmail.trim().length === 0 || forgotLoading}
+                        className={cn(
+                            "w-full rounded-lg border-none p-3.5 text-[13px] font-bold tracking-[2px] transition-all duration-200",
+                            forgotEmail.trim().length > 0 && !forgotLoading
+                                ? "cursor-pointer bg-foreground text-primary hover:brightness-110 active:brightness-90"
+                                : "cursor-default bg-border text-muted-foreground",
+                        )}
+                    >
+                        {forgotLoading ? "SENDING…" : "SEND RESET LINK"}
+                    </button>
+
+                    <button
+                        onClick={switchToSignIn}
+                        className="mt-5 cursor-pointer bg-transparent text-[12px] text-muted-foreground hover:text-primary"
+                    >
+                        ← Back to sign in
+                    </button>
+                </div>
+            </div>
+        )
     }
 
     return (
@@ -90,28 +166,38 @@ export function LoginForm() {
                     </div>
                 )}
 
-                <div className="mb-6 flex flex-col gap-4">
+                <div className="mb-2.5 flex flex-col gap-4">
                     <Field
                         label="USERNAME"
                         value={username}
                         placeholder="Enter username"
                         onChange={(value) => { setUsername(value); setError(null) }}
                     />
-                    <Field
-                        label="PASSWORD"
-                        type="password"
-                        value={password}
-                        placeholder="Enter password"
-                        onChange={(value) => { setPassword(value); setError(null) }}
-                        onEnter={() => void signIn()}
-                    />
+                    <div>
+                        <Field
+                            label="PASSWORD"
+                            type="password"
+                            value={password}
+                            placeholder="Enter password"
+                            onChange={(value) => { setPassword(value); setError(null) }}
+                            onEnter={() => void signIn()}
+                        />
+                        <div className="mt-2 flex justify-end">
+                            <button
+                                onClick={switchToForgot}
+                                className="cursor-pointer bg-transparent text-[12px] text-muted-foreground hover:text-primary"
+                            >
+                                Forgot password?
+                            </button>
+                        </div>
+                    </div>
                 </div>
 
                 <button
                     onClick={() => void signIn()}
                     disabled={!ready}
                     className={cn(
-                        "w-full rounded-lg border-none p-3.5 text-[13px] font-bold tracking-[2px] transition-all duration-200",
+                        "mt-3.5 w-full rounded-lg border-none p-3.5 text-[13px] font-bold tracking-[2px] transition-all duration-200",
                         ready
                             ? "cursor-pointer bg-foreground text-primary hover:brightness-110 active:brightness-90"
                             : "cursor-default bg-border text-muted-foreground",

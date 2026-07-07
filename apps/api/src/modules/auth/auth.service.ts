@@ -1,4 +1,5 @@
 import bcrypt from "bcryptjs"
+import crypto from "crypto"
 import jwt from "jsonwebtoken"
 import { pool } from "../../config/db"
 import { env } from "../../config/env"
@@ -10,27 +11,43 @@ export interface UserRow {
     password_hash: string
     role: Role
     branch_id: string | null
+    email: string | null
+    must_change_password: boolean
+    is_active: boolean
+    last_login_at: string | null
 }
 
+const USER_COLUMNS =
+    "id, username, password_hash, role, branch_id, email, must_change_password, is_active, last_login_at"
+
 export async function findUserByUsername(username: string): Promise<UserRow | null> {
-    const result = await pool.query<UserRow>(
-        "SELECT id, username, password_hash, role, branch_id FROM users WHERE username = $1",
-        [username],
-    )
+    const result = await pool.query<UserRow>(`SELECT ${USER_COLUMNS} FROM users WHERE username = $1`, [username])
     return result.rows[0] ?? null
 }
 
 export async function findUserById(id: number): Promise<AuthUser | null> {
-    const result = await pool.query<UserRow>(
-        "SELECT id, username, password_hash, role, branch_id FROM users WHERE id = $1",
-        [id],
-    )
+    const result = await pool.query<UserRow>(`SELECT ${USER_COLUMNS} FROM users WHERE id = $1`, [id])
     const row = result.rows[0]
     return row ? toAuthUser(row) : null
 }
 
+export async function findUserByEmail(email: string): Promise<UserRow | null> {
+    const result = await pool.query<UserRow>(
+        `SELECT ${USER_COLUMNS} FROM users WHERE lower(email) = lower($1) AND is_active = true`,
+        [email],
+    )
+    return result.rows[0] ?? null
+}
+
 export function toAuthUser(row: UserRow): AuthUser {
-    return { id: row.id, username: row.username, role: row.role, branchId: row.branch_id }
+    return {
+        id: row.id,
+        username: row.username,
+        role: row.role,
+        branchId: row.branch_id,
+        email: row.email,
+        mustChangePassword: row.must_change_password,
+    }
 }
 
 export function verifyPassword(password: string, passwordHash: string): Promise<boolean> {
@@ -45,4 +62,51 @@ export function signToken(user: UserRow): string {
         branchId: user.branch_id,
     }
     return jwt.sign(payload, env.JWT_SECRET, { expiresIn: "7d" })
+}
+
+export async function updateLastLogin(id: number): Promise<void> {
+    await pool.query("UPDATE users SET last_login_at = now() WHERE id = $1", [id])
+}
+
+export async function changePassword(userId: number, newPassword: string): Promise<void> {
+    const passwordHash = await bcrypt.hash(newPassword, 10)
+    await pool.query(
+        "UPDATE users SET password_hash = $1, must_change_password = false WHERE id = $2",
+        [passwordHash, userId],
+    )
+}
+
+interface PasswordResetTokenRow {
+    id: number
+    user_id: number
+}
+
+/** Invalidates any outstanding tokens for this user, then issues a fresh one (1h expiry). */
+export async function createResetToken(userId: number): Promise<string> {
+    await pool.query(
+        "UPDATE password_reset_tokens SET used_at = now() WHERE user_id = $1 AND used_at IS NULL",
+        [userId],
+    )
+    const rawToken = crypto.randomBytes(32).toString("hex")
+    const tokenHash = crypto.createHash("sha256").update(rawToken).digest("hex")
+    await pool.query(
+        `INSERT INTO password_reset_tokens (user_id, token_hash, expires_at)
+         VALUES ($1, $2, now() + interval '1 hour')`,
+        [userId, tokenHash],
+    )
+    return rawToken
+}
+
+export async function findValidResetToken(rawToken: string): Promise<PasswordResetTokenRow | null> {
+    const tokenHash = crypto.createHash("sha256").update(rawToken).digest("hex")
+    const result = await pool.query<PasswordResetTokenRow>(
+        `SELECT id, user_id FROM password_reset_tokens
+         WHERE token_hash = $1 AND used_at IS NULL AND expires_at > now()`,
+        [tokenHash],
+    )
+    return result.rows[0] ?? null
+}
+
+export async function consumeResetToken(id: number): Promise<void> {
+    await pool.query("UPDATE password_reset_tokens SET used_at = now() WHERE id = $1", [id])
 }

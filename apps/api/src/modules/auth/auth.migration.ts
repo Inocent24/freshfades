@@ -39,4 +39,33 @@ export async function migrateAuth() {
             [account.username, passwordHash, account.role, account.branchId],
         )
     }
+
+    await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS email TEXT;`)
+    await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS must_change_password BOOLEAN NOT NULL DEFAULT false;`)
+    await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS is_active BOOLEAN NOT NULL DEFAULT true;`)
+    await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS last_login_at TIMESTAMPTZ;`)
+    await pool.query(
+        `CREATE UNIQUE INDEX IF NOT EXISTS users_email_lower_idx ON users (lower(email)) WHERE email IS NOT NULL;`,
+    )
+
+    await pool.query(`
+        CREATE TABLE IF NOT EXISTS password_reset_tokens (
+            id SERIAL PRIMARY KEY,
+            user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            token_hash TEXT UNIQUE NOT NULL,
+            expires_at TIMESTAMPTZ NOT NULL,
+            used_at TIMESTAMPTZ,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+        );
+    `)
+
+    const DEMO_EMAILS: [string, string][] = [
+        ["owner", "owner@freshfades.dev"],
+        ["mgr-mulanje", "mgr-mulanje@freshfades.dev"],
+        ["mgr-kamuzu", "mgr-kamuzu@freshfades.dev"],
+        ["mgr-town", "mgr-town@freshfades.dev"],
+    ]
+    for (const [username, email] of DEMO_EMAILS) {
+        await pool.query(`UPDATE users SET email = $1 WHERE username = $2 AND email IS NULL`, [email, username])
+    }
 }

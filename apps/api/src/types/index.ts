@@ -6,6 +6,8 @@ export interface AuthUser {
     username: string
     role: Role
     branchId: string | null
+    email: string | null
+    mustChangePassword: boolean
 }
 
 /** Claims carried in the JWT. */

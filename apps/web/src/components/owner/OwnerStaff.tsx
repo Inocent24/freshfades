@@ -4,6 +4,7 @@ import { Badge, Card, InitialAvatar } from "@/components/dashboard/primitives"
 import { formatMk } from "@/components/dashboard/dashboard-data"
 import { fetchWeeklyCommissions, type BarberCommission } from "@/lib/commissions"
 import { LEADERBOARD, OWNER_STAFF } from "@/components/owner/owner-data"
+import { OwnerManageUsers } from "@/components/owner/OwnerManageUsers"
 
 const LEADERBOARD_GRID = "grid grid-cols-[32px_1.5fr_1fr_1fr_1fr_1fr] items-center gap-2"
 
@@ -35,6 +36,8 @@ export function OwnerStaff() {
 
     return (
         <div>
+            <OwnerManageUsers />
+
             <div className="mb-6 grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-4">
                 {OWNER_STAFF.map((member) => (
                     <Card key={member.name} className="p-[22px]">

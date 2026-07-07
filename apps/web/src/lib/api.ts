@@ -67,6 +67,8 @@ export interface ApiUser {
     username: string
     role: "owner" | "manager"
     branchId: string | null
+    email: string | null
+    mustChangePassword: boolean
 }
 
 export interface LoginResponse {

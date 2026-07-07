@@ -189,15 +189,27 @@ export function ManagerSidebar({
                         <p className="text-xs font-semibold text-foreground">Manager</p>
                         <p className="truncate text-[10px] text-muted-foreground/60">{branchName}</p>
                     </div>
-                    <button
-                        onClick={logout}
-                        title="Sign out"
-                        className="ml-auto flex h-[26px] w-[26px] shrink-0 cursor-pointer items-center justify-center rounded-md border border-white/10 bg-white/5"
-                    >
-                        <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
-                            <path d="M10 2l4 4-4 4M14 6H6a4 4 0 0 0 0 8h1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-muted-foreground" />
-                        </svg>
-                    </button>
+                    <div className="ml-auto flex items-center gap-1.5">
+                        <button
+                            onClick={() => navigate("change-password")}
+                            title="Change password"
+                            className="flex h-[26px] w-[26px] shrink-0 cursor-pointer items-center justify-center rounded-md border border-white/10 bg-white/5"
+                        >
+                            <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
+                                <circle cx="6" cy="10" r="3" stroke="currentColor" strokeWidth="1.5" className="text-muted-foreground" />
+                                <path d="M8.2 7.8L14 2M11.5 4.5L13.5 6.5M9.5 6.5L11 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-muted-foreground" />
+                            </svg>
+                        </button>
+                        <button
+                            onClick={logout}
+                            title="Sign out"
+                            className="flex h-[26px] w-[26px] shrink-0 cursor-pointer items-center justify-center rounded-md border border-white/10 bg-white/5"
+                        >
+                            <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
+                                <path d="M10 2l4 4-4 4M14 6H6a4 4 0 0 0 0 8h1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-muted-foreground" />
+                            </svg>
+                        </button>
+                    </div>
                 </div>
             </div>
         </aside>

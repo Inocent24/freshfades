@@ -61,6 +61,7 @@ export default function ManagerDashboardPage() {
 
     useEffect(() => {
         if (!localStorage.getItem("ff_role")) navigate("login")
+        else if (localStorage.getItem("ff_must_change") === "1") navigate("change-password")
     }, [])
 
     /** 401 bounces to login (stale/expired token); everything else surfaces as the error banner. */

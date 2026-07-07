@@ -9,6 +9,8 @@ import ShopPage from "@/pages/ShopPage"
 import ManagerDashboardPage from "@/pages/ManagerDashboardPage"
 import OwnerDashboardPage from "@/pages/OwnerDashboardPage"
 import TryOnPage from "@/views/TryOn"
+import ResetPasswordPage from "@/pages/ResetPasswordPage"
+import ChangePasswordPage from "@/pages/ChangePasswordPage"
 
 function App() {
     const route = useRoute()
@@ -32,6 +34,10 @@ function App() {
             return <OwnerDashboardPage />
         case "try-on":
             return <TryOnPage />
+        case "reset-password":
+            return <ResetPasswordPage />
+        case "change-password":
+            return <ChangePasswordPage />
         default:
             return <LandingPage />
     }

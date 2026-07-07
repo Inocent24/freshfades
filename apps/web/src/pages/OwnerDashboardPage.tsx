@@ -41,6 +41,7 @@ export default function OwnerDashboardPage() {
 
     useEffect(() => {
         if (!localStorage.getItem("ff_role")) navigate("login")
+        else if (localStorage.getItem("ff_must_change") === "1") navigate("change-password")
     }, [])
 
     useEffect(() => {

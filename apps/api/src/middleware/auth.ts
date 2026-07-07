@@ -18,3 +18,12 @@ export function requireAuth(req: Request, _res: Response, next: NextFunction) {
         next(new ApiError(401, "Invalid or expired token"))
     }
 }
+
+/** Requires the authenticated user to be an owner; use after requireAuth. */
+export function requireOwner(req: Request, _res: Response, next: NextFunction) {
+    if (req.user!.role !== "owner") {
+        next(new ApiError(403, "Owner access required"))
+        return
+    }
+    next()
+}
