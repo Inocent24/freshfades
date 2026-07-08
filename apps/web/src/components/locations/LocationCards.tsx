@@ -74,8 +74,6 @@ function LocationCard({ branch }: { branch: Branch }) {
                                         <span key={line} className="block">{line}</span>
                                     ))}
                                 </p>
-                                <DetailLabel>PHONE</DetailLabel>
-                                <p className="mb-[18px] text-[15px] font-bold text-foreground">{branch.phone}</p>
                             </div>
                         </motion.div>
                     )}
