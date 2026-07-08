@@ -5,6 +5,7 @@ import { APPT_STATUS_TONE } from "@/components/dashboard/dashboard-data"
 import { BOOKING_STATUS_LABEL, fetchBookings, setBookingStatusApi, type Booking } from "@/lib/bookings"
 import { ApiRequestError } from "@/lib/api"
 import { BARBERS } from "@/constants/barbers"
+import { NewBookingModal } from "@/components/manager/NewBookingModal"
 
 const GRID = "grid grid-cols-[80px_1fr_1.2fr_1fr_0.8fr_0.8fr_100px] items-center gap-2"
 
@@ -19,14 +20,16 @@ function todayIso(): string {
     return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
 }
 
-export function ManagerAppointments() {
+export function ManagerAppointments({ branchId }: { branchId: string }) {
     const [bookings, setBookings] = useState<Booking[]>([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
     const [statusFilter, setStatusFilter] = useState("All Statuses")
     const [barberFilter, setBarberFilter] = useState("All Barbers")
+    const [showModal, setShowModal] = useState(false)
+    const [toast, setToast] = useState(false)
 
-    useEffect(() => {
+    const refreshBookings = () => {
         fetchBookings(todayIso())
             .then(setBookings)
             .catch((err: unknown) => {
@@ -37,6 +40,10 @@ export function ManagerAppointments() {
                 setError(err instanceof ApiRequestError ? err.message : "Could not load today's bookings.")
             })
             .finally(() => setLoading(false))
+    }
+
+    useEffect(() => {
+        refreshBookings()
     }, [])
 
     const filtered = bookings.filter(
@@ -84,7 +91,10 @@ export function ManagerAppointments() {
                     ))}
                 </select>
                 <div className="flex-1" />
-                <button className="cursor-pointer rounded-md border-none bg-primary px-5 py-2 text-xs font-bold tracking-[1px] text-primary-foreground">
+                <button
+                    onClick={() => setShowModal(true)}
+                    className="cursor-pointer rounded-md border-none bg-primary px-5 py-2 text-xs font-bold tracking-[1px] text-primary-foreground"
+                >
                     + NEW BOOKING
                 </button>
             </Card>
@@ -125,6 +135,23 @@ export function ManagerAppointments() {
                     <p className="px-5 py-8 text-center text-[13px] text-muted-foreground">No bookings for today.</p>
                 )}
             </Card>
+
+            {showModal && (
+                <NewBookingModal
+                    branchId={branchId}
+                    onClose={() => setShowModal(false)}
+                    onCreated={() => {
+                        refreshBookings()
+                        setToast(true)
+                        setTimeout(() => setToast(false), 3000)
+                    }}
+                />
+            )}
+            {toast && (
+                <div className="fixed bottom-6 right-6 z-[60] rounded-lg border border-green-500/30 bg-green-500/10 px-5 py-3 text-[13px] font-semibold text-green-600 shadow-lg">
+                    Booking created ✓
+                </div>
+            )}
         </div>
     )
 }

@@ -18,6 +18,7 @@ export interface Booking {
     price: string
     status: BookingStatus
     createdAt: string
+    notes: string | null
 }
 
 /** Status display mapping shared by the manager and owner appointments views. */
@@ -41,5 +42,20 @@ export async function setBookingStatusApi(id: number, status: BookingStatus): Pr
         method: "PATCH",
         body: { status },
     })
+    return booking
+}
+
+export interface CreateBookingInput {
+    branchId: string
+    service: string
+    barber: string
+    customerName: string
+    customerPhone?: string
+    timeSlot: string
+    notes?: string
+}
+
+export async function createBookingApi(input: CreateBookingInput): Promise<Booking> {
+    const { booking } = await api<{ booking: Booking }>("/bookings", { method: "POST", body: input })
     return booking
 }

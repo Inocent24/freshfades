@@ -340,7 +340,7 @@ export default function ManagerDashboardPage() {
                             }
                         />
                     )}
-                    {view === "appts" && <ManagerAppointments />}
+                    {view === "appts" && <ManagerAppointments branchId={branch.id} />}
                     {view === "payments" && (
                         <ManagerRecordPayment
                             key={paymentPrefill?.id ?? "blank"}

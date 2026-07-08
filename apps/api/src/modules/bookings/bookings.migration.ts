@@ -29,4 +29,6 @@ export async function migrateBookings() {
     await pool.query(
         "CREATE INDEX IF NOT EXISTS bookings_branch_date_idx ON bookings (branch_id, booking_date)",
     )
+
+    await pool.query("ALTER TABLE bookings ADD COLUMN IF NOT EXISTS notes TEXT")
 }

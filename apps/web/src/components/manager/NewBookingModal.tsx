@@ -1,0 +1,138 @@
+import { useState } from "react"
+import { Modal } from "@/components/dashboard/primitives"
+import { ApiRequestError } from "@/lib/api"
+import { createBookingApi, type Booking } from "@/lib/bookings"
+import { BOOKABLE_SERVICES } from "@/constants/services"
+import { BARBERS } from "@/constants/barbers"
+
+const TIME_SLOTS = [
+    "9:00 AM", "10:00 AM", "11:00 AM", "12:00 PM", "1:00 PM",
+    "2:00 PM", "3:00 PM", "4:00 PM", "5:00 PM", "6:00 PM",
+]
+
+const inputClass =
+    "w-full rounded-md border border-border bg-card px-3 py-2 text-[13px] text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary"
+
+export function NewBookingModal({
+    branchId,
+    onClose,
+    onCreated,
+}: {
+    branchId: string
+    onClose: () => void
+    onCreated: (booking: Booking) => void
+}) {
+    const [customerName, setCustomerName] = useState("")
+    const [customerPhone, setCustomerPhone] = useState("")
+    const [service, setService] = useState("")
+    const [barber, setBarber] = useState("")
+    const [timeSlot, setTimeSlot] = useState("")
+    const [notes, setNotes] = useState("")
+    const [submitting, setSubmitting] = useState(false)
+    const [error, setError] = useState<string | null>(null)
+
+    const ready = customerName.trim().length > 0 && service !== "" && barber !== "" && timeSlot !== ""
+
+    const submit = async () => {
+        if (!ready || submitting) return
+        setSubmitting(true)
+        setError(null)
+        try {
+            const booking = await createBookingApi({
+                branchId,
+                service,
+                barber,
+                customerName: customerName.trim(),
+                customerPhone: customerPhone.trim() || undefined,
+                timeSlot,
+                notes: notes.trim() || undefined,
+            })
+            onCreated(booking)
+            onClose()
+        } catch (err) {
+            setError(err instanceof ApiRequestError ? err.message : "Could not create the booking.")
+        } finally {
+            setSubmitting(false)
+        }
+    }
+
+    return (
+        <Modal title="New Booking" onClose={onClose}>
+            <div className="flex flex-col gap-3.5">
+                <div>
+                    <p className="mb-[5px] text-[10px] font-semibold tracking-[1px] text-muted-foreground">CUSTOMER NAME</p>
+                    <input
+                        value={customerName}
+                        onChange={(e) => setCustomerName(e.target.value)}
+                        placeholder="e.g. Chikondi Nyirenda"
+                        className={inputClass}
+                    />
+                </div>
+                <div>
+                    <p className="mb-[5px] text-[10px] font-semibold tracking-[1px] text-muted-foreground">CUSTOMER PHONE (OPTIONAL)</p>
+                    <input
+                        value={customerPhone}
+                        onChange={(e) => setCustomerPhone(e.target.value)}
+                        placeholder="e.g. 0991 234 567"
+                        className={inputClass}
+                    />
+                </div>
+                <div>
+                    <p className="mb-[5px] text-[10px] font-semibold tracking-[1px] text-muted-foreground">SERVICE</p>
+                    <select value={service} onChange={(e) => setService(e.target.value)} className={`${inputClass} cursor-pointer`}>
+                        <option value="" disabled>Select a service…</option>
+                        {BOOKABLE_SERVICES.map((option) => (
+                            <option key={option.name} value={option.name}>{option.name}</option>
+                        ))}
+                    </select>
+                </div>
+                <div>
+                    <p className="mb-[5px] text-[10px] font-semibold tracking-[1px] text-muted-foreground">BARBER</p>
+                    <select value={barber} onChange={(e) => setBarber(e.target.value)} className={`${inputClass} cursor-pointer`}>
+                        <option value="" disabled>Assign a barber…</option>
+                        {BARBERS.filter((b) => b.id !== "any").map((b) => (
+                            <option key={b.id} value={b.name}>{b.name}</option>
+                        ))}
+                    </select>
+                </div>
+                <div>
+                    <p className="mb-[5px] text-[10px] font-semibold tracking-[1px] text-muted-foreground">TIME SLOT</p>
+                    <select value={timeSlot} onChange={(e) => setTimeSlot(e.target.value)} className={`${inputClass} cursor-pointer`}>
+                        <option value="" disabled>Select a time…</option>
+                        {TIME_SLOTS.map((slot) => (
+                            <option key={slot} value={slot}>{slot}</option>
+                        ))}
+                    </select>
+                </div>
+                <div>
+                    <p className="mb-[5px] text-[10px] font-semibold tracking-[1px] text-muted-foreground">NOTES (OPTIONAL)</p>
+                    <textarea
+                        value={notes}
+                        onChange={(e) => setNotes(e.target.value)}
+                        placeholder="e.g. Prefers a shorter fade on the sides"
+                        rows={3}
+                        className={`${inputClass} resize-none`}
+                    />
+                </div>
+
+                {error && <p className="text-[12px] font-medium text-red-600">{error}</p>}
+
+                <div className="flex gap-2.5">
+                    <button
+                        onClick={() => void submit()}
+                        disabled={!ready || submitting}
+                        className="flex-1 cursor-pointer rounded-md border-none bg-foreground p-3 text-[12px] font-bold tracking-[1px] text-primary disabled:opacity-60"
+                    >
+                        {submitting ? "CREATING…" : "CREATE BOOKING"}
+                    </button>
+                    <button
+                        onClick={onClose}
+                        className="flex-1 cursor-pointer rounded-md border border-border bg-transparent p-3 text-[12px] font-semibold text-muted-foreground"
+                    >
+                        CANCEL
+                    </button>
+                </div>
+            </div>
+        </Modal>
+    )
+}

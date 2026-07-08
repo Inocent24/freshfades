@@ -13,6 +13,7 @@ const createSchema = z.object({
     bookingDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "bookingDate must be YYYY-MM-DD").optional(),
     timeSlot: z.string().min(1, "timeSlot is required"),
     price: z.string().optional(),
+    notes: z.string().optional(),
 })
 
 const statusSchema = z.object({

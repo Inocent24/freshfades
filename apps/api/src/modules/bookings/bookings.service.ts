@@ -14,6 +14,7 @@ export interface Booking {
     price: string
     status: BookingStatus
     createdAt: string
+    notes: string | null
 }
 
 interface BookingRow {
@@ -28,6 +29,7 @@ interface BookingRow {
     price: string
     status: BookingStatus
     created_at: string
+    notes: string | null
 }
 
 function toBooking(row: BookingRow): Booking {
@@ -43,6 +45,7 @@ function toBooking(row: BookingRow): Booking {
         price: row.price,
         status: row.status,
         createdAt: row.created_at,
+        notes: row.notes,
     }
 }
 
@@ -55,12 +58,13 @@ export interface CreateBookingInput {
     bookingDate?: string
     timeSlot: string
     price?: string
+    notes?: string
 }
 
 export async function createBooking(input: CreateBookingInput): Promise<Booking> {
     const result = await pool.query<BookingRow>(
-        `INSERT INTO bookings (branch_id, service, barber, customer_name, customer_phone, booking_date, time_slot, price)
-         VALUES ($1, $2, $3, $4, $5, COALESCE($6::date, CURRENT_DATE), $7, $8)
+        `INSERT INTO bookings (branch_id, service, barber, customer_name, customer_phone, booking_date, time_slot, price, notes)
+         VALUES ($1, $2, $3, $4, $5, COALESCE($6::date, CURRENT_DATE), $7, $8, $9)
          RETURNING *`,
         [
             input.branchId,
@@ -71,6 +75,7 @@ export async function createBooking(input: CreateBookingInput): Promise<Booking>
             input.bookingDate ?? null,
             input.timeSlot,
             input.price ?? "",
+            input.notes ?? null,
         ],
     )
     return toBooking(result.rows[0])
