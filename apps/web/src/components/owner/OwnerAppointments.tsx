@@ -74,10 +74,6 @@ export function OwnerAppointments() {
                         <option key={barber.id}>{barber.name}</option>
                     ))}
                 </select>
-                <div className="flex-1" />
-                <button className="cursor-pointer rounded-md border-none bg-primary px-5 py-2 text-xs font-bold tracking-[1px] text-primary-foreground">
-                    + NEW BOOKING
-                </button>
             </Card>
 
             <Card className="overflow-hidden">
