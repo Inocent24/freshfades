@@ -73,6 +73,21 @@ const NAV_ITEMS: { view: OwnerView; label: string; icon: React.ReactNode }[] = [
         ),
     },
     {
+        view: "settings",
+        label: "Branch Settings",
+        icon: (
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" className="shrink-0">
+                <circle cx="8" cy="8" r="2.2" stroke="currentColor" strokeWidth="1.4" />
+                <path
+                    d="M8 1.6v1.6M8 12.8v1.6M14.4 8h-1.6M3.2 8H1.6M12.3 3.7l-1.1 1.1M4.8 11.1l-1.1 1.1M12.3 12.3l-1.1-1.1M4.8 4.9 3.7 3.7"
+                    stroke="currentColor"
+                    strokeWidth="1.4"
+                    strokeLinecap="round"
+                />
+            </svg>
+        ),
+    },
+    {
         view: "audit",
         label: "Audit Log",
         icon: (

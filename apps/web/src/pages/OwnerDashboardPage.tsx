@@ -8,6 +8,7 @@ import { OwnerStaff } from "@/components/owner/OwnerStaff"
 import { OwnerRevenue } from "@/components/owner/OwnerRevenue"
 import { OwnerLoyalty } from "@/components/owner/OwnerLoyalty"
 import { OwnerBranchStock } from "@/components/owner/OwnerBranchStock"
+import { OwnerBranchSettings } from "@/components/owner/OwnerBranchSettings"
 import { OwnerExports } from "@/components/owner/OwnerExports"
 import { InventoryPanel } from "@/components/dashboard/InventoryPanel"
 import { AuditLogPanel } from "@/components/dashboard/AuditLogPanel"
@@ -16,7 +17,7 @@ import { loadInventory } from "@/components/dashboard/dashboard-data"
 import { loadAllAudit } from "@/lib/audit"
 import type { InventoryItem } from "@/lib/inventory"
 
-export type OwnerView = "overview" | "appts" | "staff" | "revenue" | "inventory" | "loyalty" | "stock" | "audit" | "exports"
+export type OwnerView = "overview" | "appts" | "staff" | "revenue" | "inventory" | "loyalty" | "stock" | "settings" | "audit" | "exports"
 
 const VIEW_TITLES: Record<OwnerView, string> = {
     overview: "Overview",
@@ -26,6 +27,7 @@ const VIEW_TITLES: Record<OwnerView, string> = {
     inventory: "Inventory",
     loyalty: "Loyalty Programme",
     stock: "Branch Stock",
+    settings: "Branch Settings",
     audit: "Audit Log",
     exports: "Export Reports",
 }
@@ -107,6 +109,7 @@ export default function OwnerDashboardPage() {
                     )}
                     {view === "loyalty" && <OwnerLoyalty />}
                     {view === "stock" && <OwnerBranchStock />}
+                    {view === "settings" && <OwnerBranchSettings key={branch.id} branchId={branch.id} branchName={branch.name} />}
                     {view === "audit" && <AuditLogPanel entries={loadAllAudit()} allowBranchFilter />}
                     {view === "exports" && <OwnerExports />}
                 </div>

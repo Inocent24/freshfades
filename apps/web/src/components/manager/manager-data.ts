@@ -56,9 +56,6 @@ export const NO_SHOWS = [
     { name: "James Chirwa", service: "Beard Trim · 2× missed", strikes: "2 strikes", tag: "WARN", tagTone: "amber" as BadgeTone },
 ]
 
-/** Daily branch revenue target; earnings come from recorded payments. */
-export const TARGET = { goal: 120000 }
-
 export const REPORT_KPIS = [
     { label: "TOTAL REVENUE", value: "MK95,000", note: "↑ 8% vs yesterday", noteUp: true },
     { label: "TOTAL CLIENTS", value: "11", note: "5 walk-ins · 6 bookings", noteUp: false },

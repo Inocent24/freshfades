@@ -15,6 +15,7 @@ import { staffRoutes } from "./modules/staff/staff.routes"
 import { queueRoutes } from "./modules/queue/queue.routes"
 import { forecastRoutes } from "./modules/forecast/forecast.routes"
 import { usersRoutes } from "./modules/users/users.routes"
+import { settingsRoutes } from "./modules/settings/settings.routes"
 
 const app = express()
 
@@ -53,6 +54,7 @@ app.use("/api/staff", staffRoutes)
 app.use("/api/queue", queueRoutes)
 app.use("/api/forecast", forecastRoutes)
 app.use("/api/users", usersRoutes)
+app.use("/api/settings", settingsRoutes)
 
 app.use(errorHandler)
 

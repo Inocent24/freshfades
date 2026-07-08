@@ -4,8 +4,9 @@ import { migrateBookings } from "./modules/bookings/bookings.migration"
 import { migratePayments } from "./modules/payments/payments.migration"
 import { migrateInventory } from "./modules/inventory/inventory.migration"
 import { migrateOrders } from "./modules/orders/orders.migration"
-import { migrateStaff } from "./modules/staff/staff.migration"
+import { migrateStaff, migrateBarbers } from "./modules/staff/staff.migration"
 import { migrateQueue } from "./modules/queue/queue.migration"
+import { migrateSettings } from "./modules/settings/settings.migration"
 
 // Runs all module migrations in order: npm run migrate
 
@@ -16,7 +17,9 @@ async function migrate() {
     await migrateInventory()
     await migrateOrders()
     await migrateStaff()
+    await migrateBarbers()
     await migrateQueue()
+    await migrateSettings()
     await pool.end()
 }
 

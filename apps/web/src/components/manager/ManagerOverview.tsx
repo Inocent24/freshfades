@@ -3,7 +3,7 @@ import { Badge, Card, InitialAvatar } from "@/components/dashboard/primitives"
 import { APPT_STATUS_TONE, HEATMAP, HEATMAP_MAX, formatMk } from "@/components/dashboard/dashboard-data"
 import { TopSellersPanels } from "@/components/dashboard/TopSellers"
 import { RevenueBreakdown } from "@/components/dashboard/RevenueBreakdown"
-import { APPOINTMENTS, NO_SHOWS, TARGET, type StaffMember } from "@/components/manager/manager-data"
+import { APPOINTMENTS, NO_SHOWS, type StaffMember } from "@/components/manager/manager-data"
 import type { ManagerView } from "@/pages/ManagerDashboardPage"
 
 export function ManagerOverview({
@@ -14,6 +14,7 @@ export function ManagerOverview({
     servicesToday,
     paymentsToday,
     walkInQueue,
+    dailyTarget,
 }: {
     staff: StaffMember[]
     clockedIn: boolean[]
@@ -24,8 +25,10 @@ export function ManagerOverview({
     paymentsToday: number
     /** Walk-in queue panel, composed by the page. */
     walkInQueue?: React.ReactNode
+    /** Branch's daily revenue target from settings; null = no target set (banner hidden). */
+    dailyTarget: number | null
 }) {
-    const targetPct = Math.min(100, Math.round((revenueToday / TARGET.goal) * 100))
+    const targetPct = dailyTarget !== null ? Math.min(100, Math.round((revenueToday / dailyTarget) * 100)) : 0
 
     const kpis = [
         { label: "REVENUE TODAY", value: formatMk(revenueToday), note: `${paymentsToday} ${paymentsToday === 1 ? "payment" : "payments"} recorded`, noteUp: revenueToday > 0, icon: "₲", iconClass: "bg-green-50 text-green-600" },
@@ -36,35 +39,37 @@ export function ManagerOverview({
 
     return (
         <div>
-            {/* Daily target banner (dark) */}
-            <div className="dark relative mb-5 flex flex-wrap items-center gap-6 overflow-hidden rounded-xl bg-background px-6 py-[18px]">
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-transparent to-primary/10" />
-                <div className="relative">
-                    <p className="mb-1 text-[9px] font-bold tracking-[2px] text-primary">TODAY'S TARGET</p>
-                    <p className="font-serif text-[26px] font-bold tabular-nums text-foreground">
-                        MK {TARGET.goal.toLocaleString()}
-                    </p>
-                </div>
-                <div className="relative min-w-40 flex-1">
-                    <div className="mb-1.5 flex justify-between">
-                        <span className="text-[11px] text-muted-foreground">Progress</span>
-                        <span className="text-[11px] font-bold text-primary">{targetPct}%</span>
+            {/* Daily target banner (dark) — only when the owner has set a target for this branch */}
+            {dailyTarget !== null && (
+                <div className="dark relative mb-5 flex flex-wrap items-center gap-6 overflow-hidden rounded-xl bg-background px-6 py-[18px]">
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-transparent to-primary/10" />
+                    <div className="relative">
+                        <p className="mb-1 text-[9px] font-bold tracking-[2px] text-primary">TODAY'S TARGET</p>
+                        <p className="font-serif text-[26px] font-bold tabular-nums text-foreground">
+                            MK {dailyTarget.toLocaleString()}
+                        </p>
                     </div>
-                    <div className="h-2 overflow-hidden rounded-[4px] bg-white/[0.08]">
-                        <div
-                            className="h-full rounded-[4px] bg-gradient-to-r from-primary to-primary/60 transition-[width] duration-500"
-                            style={{ width: `${targetPct}%` }}
-                        />
+                    <div className="relative min-w-40 flex-1">
+                        <div className="mb-1.5 flex justify-between">
+                            <span className="text-[11px] text-muted-foreground">Progress</span>
+                            <span className="text-[11px] font-bold text-primary">{targetPct}%</span>
+                        </div>
+                        <div className="h-2 overflow-hidden rounded-[4px] bg-white/[0.08]">
+                            <div
+                                className="h-full rounded-[4px] bg-gradient-to-r from-primary to-primary/60 transition-[width] duration-500"
+                                style={{ width: `${targetPct}%` }}
+                            />
+                        </div>
+                        <p className="mt-[5px] text-[10px] text-muted-foreground/60">
+                            MK {revenueToday.toLocaleString()} earned · MK {Math.max(0, dailyTarget - revenueToday).toLocaleString()} remaining
+                        </p>
                     </div>
-                    <p className="mt-[5px] text-[10px] text-muted-foreground/60">
-                        MK {revenueToday.toLocaleString()} earned · MK {Math.max(0, TARGET.goal - revenueToday).toLocaleString()} remaining
-                    </p>
+                    <div className="relative text-right">
+                        <p className="mb-[3px] text-[10px] text-muted-foreground/60">Next service in</p>
+                        <p className="text-lg font-bold tabular-nums text-foreground">14 min</p>
+                    </div>
                 </div>
-                <div className="relative text-right">
-                    <p className="mb-[3px] text-[10px] text-muted-foreground/60">Next service in</p>
-                    <p className="text-lg font-bold tabular-nums text-foreground">14 min</p>
-                </div>
-            </div>
+            )}
 
             {/* KPI row */}
             <div className="mb-5 grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3.5">

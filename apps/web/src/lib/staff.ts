@@ -24,3 +24,25 @@ export async function clockApi(barberId: string, action: ClockAction): Promise<C
     })
     return status
 }
+
+// Branch barbers + commission rates — GET /api/staff/:branchId, PATCH /api/staff/:id/commission.
+
+export interface Barber {
+    id: string
+    branchId: string
+    name: string
+    commissionRate: number
+}
+
+export async function fetchBarbers(branchId: string): Promise<Barber[]> {
+    const { barbers } = await api<{ barbers: Barber[] }>(`/staff/${encodeURIComponent(branchId)}`)
+    return barbers
+}
+
+export async function updateBarberCommissionApi(id: string, commissionRate: number): Promise<Barber> {
+    const { barber } = await api<{ barber: Barber }>(`/staff/${encodeURIComponent(id)}/commission`, {
+        method: "PATCH",
+        body: { commissionRate },
+    })
+    return barber
+}

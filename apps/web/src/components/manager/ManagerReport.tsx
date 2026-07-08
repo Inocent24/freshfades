@@ -2,7 +2,7 @@ import { useState } from "react"
 import { cn } from "@/lib/utils"
 import { Badge, Card } from "@/components/dashboard/primitives"
 import { formatMk } from "@/components/dashboard/dashboard-data"
-import { COMMISSION_RATE, type BarberCommission } from "@/lib/commissions"
+import type { BarberCommission } from "@/lib/commissions"
 import { REPORT_KPIS, type StaffMember } from "@/components/manager/manager-data"
 
 const textareaClass =
@@ -32,7 +32,7 @@ export function ManagerReport({
     shiftOpen: boolean
     staff: StaffMember[]
     clockedIn: boolean[]
-    /** This week's 30% commission per barber, from recorded payments. */
+    /** This week's commission per barber (individual rates), from recorded payments. */
     commissions: BarberCommission[]
 }) {
     const [sent, setSent] = useState(false)
@@ -113,12 +113,12 @@ export function ManagerReport({
                 </div>
             </div>
 
-            {/* Weekly wages (30% commission on service payments) */}
+            {/* Weekly wages (per-barber commission on service payments) */}
             <Card className="mb-5 overflow-hidden">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-[22px] py-[18px]">
                     <h3 className="font-sans text-sm font-bold text-foreground">Weekly Wages — This Week</h3>
                     <span className="text-[11px] text-muted-foreground">
-                        {Math.round(COMMISSION_RATE * 100)}% commission on recorded service payments
+                        Commission on recorded service payments
                     </span>
                 </div>
                 <div className={`${REPORT_GRID} border-b border-border bg-muted px-[22px] py-2.5`}>
@@ -136,7 +136,10 @@ export function ManagerReport({
                                 <div className="flex h-7 w-7 items-center justify-center rounded-full bg-muted">
                                     <span className="text-[11px] font-bold text-primary">{member.initial}</span>
                                 </div>
-                                <span className="text-[13px] font-semibold text-foreground">{member.name}</span>
+                                <div>
+                                    <span className="text-[13px] font-semibold text-foreground">{member.name}</span>
+                                    <p className="text-[10px] text-muted-foreground">{entry?.rate ?? 30}% commission</p>
+                                </div>
                             </div>
                             <span className="text-[13px] font-bold text-foreground">{entry?.services ?? 0}</span>
                             <span className="text-[13px] font-bold tabular-nums text-foreground">{formatMk(entry?.revenue ?? 0)}</span>

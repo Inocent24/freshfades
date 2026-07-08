@@ -210,19 +210,17 @@ export async function deletePayment(id: number): Promise<void> {
     }
 }
 
-// Barber wages: 30% commission on every recorded service payment.
-export const COMMISSION_RATE = 0.3
-
 export interface BarberCommission {
     barberId: string
     services: number
     revenue: number
+    /** This barber's individual commission rate (0-100), from the barbers table. */
+    rate: number
     commission: number
 }
 
 export interface WeeklyCommissions {
     weekStart: string
-    rate: number
     commissions: BarberCommission[]
 }
 
@@ -230,22 +228,27 @@ interface CommissionRow {
     barber_id: string
     services: number
     revenue: number
+    rate: number
     commission: number
 }
 
-/** Per-barber commission on this week's service payments (product sales carry no commission). */
+/** Per-barber commission on this week's service payments, using each barber's own rate
+ *  (payments.branch_id still scopes which branch's payments count — unrelated to which
+ *  branch a barber's rate row belongs to; a barber's rate is looked up purely by id). */
 export async function weeklyCommissions(branchId?: string): Promise<WeeklyCommissions> {
-    const branchClause = branchId ? "AND branch_id = $1" : ""
+    const branchClause = branchId ? "AND p.branch_id = $1" : ""
     const result = await pool.query<CommissionRow>(
-        `SELECT barber_id,
+        `SELECT p.barber_id,
             COUNT(*)::int AS services,
-            SUM(total_amount)::int AS revenue,
-            ROUND(SUM(total_amount) * ${COMMISSION_RATE})::int AS commission
-         FROM payments
-         WHERE type = 'service' AND barber_id IS NOT NULL
-            AND created_at >= date_trunc('week', now())
+            SUM(p.total_amount)::int AS revenue,
+            COALESCE(b.commission_rate, 30) AS rate,
+            ROUND(SUM(p.total_amount) * COALESCE(b.commission_rate, 30) / 100.0)::int AS commission
+         FROM payments p
+         LEFT JOIN barbers b ON b.id = p.barber_id
+         WHERE p.type = 'service' AND p.barber_id IS NOT NULL
+            AND p.created_at >= date_trunc('week', now())
             ${branchClause}
-         GROUP BY barber_id
+         GROUP BY p.barber_id, b.commission_rate
          ORDER BY commission DESC`,
         branchId ? [branchId] : [],
     )
@@ -254,11 +257,11 @@ export async function weeklyCommissions(branchId?: string): Promise<WeeklyCommis
     )
     return {
         weekStart: weekStart.rows[0].week_start,
-        rate: COMMISSION_RATE,
         commissions: result.rows.map((row) => ({
             barberId: row.barber_id,
             services: row.services,
             revenue: row.revenue,
+            rate: row.rate,
             commission: row.commission,
         })),
     }

@@ -1,22 +1,20 @@
 import { BARBERS } from "@/constants/barbers"
 import { api } from "@/lib/api"
 
-// Barber wages: 30% commission on every recorded service payment,
+// Barber wages: each barber's own commission rate on recorded service payments,
 // from GET /api/payments/commissions.
-
-export const COMMISSION_RATE = 0.3
 
 export interface BarberCommission {
     barber: string
     services: number
     revenue: number
     commission: number
+    rate: number
 }
 
 interface ApiWeeklyCommissions {
     weekStart: string
-    rate: number
-    commissions: { barberId: string; services: number; revenue: number; commission: number }[]
+    commissions: { barberId: string; services: number; revenue: number; commission: number; rate: number }[]
 }
 
 /** This week's per-barber commissions from GET /api/payments/commissions (all branches for owners). */
@@ -27,5 +25,6 @@ export async function fetchWeeklyCommissions(): Promise<BarberCommission[]> {
         services: entry.services,
         revenue: entry.revenue,
         commission: entry.commission,
+        rate: entry.rate,
     }))
 }

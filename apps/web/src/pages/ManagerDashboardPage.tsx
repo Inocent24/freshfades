@@ -28,6 +28,7 @@ import { clockApi, fetchClockStatuses, type ClockStatus } from "@/lib/staff"
 import { loadAudit, logAudit } from "@/lib/audit"
 import { fetchWeeklyCommissions, type BarberCommission } from "@/lib/commissions"
 import { fetchOrders, setOrderStatusApi, type OrderStatus, type ProductOrder } from "@/lib/orders"
+import { fetchBranchSettings } from "@/lib/settings"
 
 export type ManagerView = "overview" | "appts" | "payments" | "staff" | "inventory" | "orders" | "report" | "audit"
 
@@ -63,6 +64,7 @@ export default function ManagerDashboardPage() {
     const [orders, setOrders] = useState<ProductOrder[]>([])
     const [paymentPrefill, setPaymentPrefill] = useState<PaymentPrefill | null>(null)
     const [apiError, setApiError] = useState<string | null>(null)
+    const [dailyTarget, setDailyTarget] = useState<number | null>(null)
 
     useEffect(() => {
         if (!localStorage.getItem("ff_role")) navigate("login")
@@ -126,6 +128,12 @@ export default function ManagerDashboardPage() {
     useEffect(() => {
         refreshOrders()
     }, [refreshOrders])
+
+    useEffect(() => {
+        fetchBranchSettings(branch.id)
+            .then((settings) => setDailyTarget(settings.dailyRevenueTarget))
+            .catch((error: unknown) => handleLoadError(error, "Could not load the branch's daily target."))
+    }, [branch.id])
 
     const clockedIn = STAFF.map(
         (member) => clockStatusList.find((status) => status.barberId === member.id)?.clockedIn ?? false,
@@ -305,6 +313,7 @@ export default function ManagerDashboardPage() {
                             revenueToday={revenueToday}
                             servicesToday={servicesToday}
                             paymentsToday={todaysPayments.length}
+                            dailyTarget={dailyTarget}
                             walkInQueue={
                                 <ManagerWalkInQueue
                                     queue={queue}
