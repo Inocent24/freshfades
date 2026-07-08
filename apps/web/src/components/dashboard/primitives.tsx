@@ -39,6 +39,26 @@ export function Card({ className, children }: { className?: string; children: Re
     return <div className={cn("rounded-xl border border-border bg-card", className)}>{children}</div>
 }
 
+/** Fixed-inset overlay modal — no dialog dependency, matches the project's dependency-free UI patterns. */
+export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
+    return (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+            <div className="w-full max-w-[420px] rounded-xl border border-border bg-card p-6 shadow-2xl">
+                <div className="mb-5 flex items-center justify-between">
+                    <h3 className="font-sans text-sm font-bold text-foreground">{title}</h3>
+                    <button
+                        onClick={onClose}
+                        className="cursor-pointer rounded-[4px] bg-transparent p-1 text-lg leading-none text-muted-foreground/60 hover:text-foreground"
+                    >
+                        ✕
+                    </button>
+                </div>
+                {children}
+            </div>
+        </div>
+    )
+}
+
 /** Gold-ringed avatar circle with an initial, as used in staff lists. */
 export function InitialAvatar({ initial, size = 34 }: { initial: string; size?: number }) {
     return (

@@ -3,7 +3,7 @@ import { Badge, Card } from "@/components/dashboard/primitives"
 import { STOCK_CATEGORIES, formatMk, stockStatus } from "@/components/dashboard/dashboard-data"
 import type { InventoryItem } from "@/lib/inventory"
 
-const GRID = "grid grid-cols-[2fr_1fr_120px_1fr_1fr_60px] items-center gap-2"
+const GRID = "grid grid-cols-[2fr_1fr_120px_1fr_1fr_100px] items-center gap-2"
 
 const inputClass =
     "w-full rounded-md border border-border bg-card px-2.5 py-2 text-[13px] text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary"
@@ -25,6 +25,7 @@ export function InventoryPanel({
     onAddItem,
     onRemove,
     canRequestRestock = false,
+    onRequestRestock,
 }: {
     inventory: InventoryItem[]
     onAdjust: (item: InventoryItem, delta: number) => void
@@ -32,6 +33,8 @@ export function InventoryPanel({
     onRemove: (item: InventoryItem) => void
     /** Managers get a "request restock from owner" action on the low-stock banner. */
     canRequestRestock?: boolean
+    /** Per-row restock trigger — only the manager's dashboard passes this. */
+    onRequestRestock?: (item: InventoryItem) => void
 }) {
     const [showAdd, setShowAdd] = useState(false)
     const [newName, setNewName] = useState("")
@@ -76,11 +79,6 @@ export function InventoryPanel({
                             ? "running low — request restocking from owner."
                             : "are running low and need restocking soon."}
                     </p>
-                    {canRequestRestock && (
-                        <button className="ml-auto cursor-pointer rounded-md border-none bg-amber-500 px-4 py-2 text-[11px] font-bold tracking-[0.5px] text-foreground">
-                            REQUEST RESTOCK
-                        </button>
-                    )}
                 </div>
             )}
 
@@ -116,13 +114,24 @@ export function InventoryPanel({
                             <span>
                                 <Badge tone={status.tone}>{status.label}</Badge>
                             </span>
-                            <button
-                                onClick={() => onRemove(item)}
-                                title="Remove"
-                                className="flex cursor-pointer items-center justify-center rounded-[4px] bg-transparent p-1 text-base text-muted-foreground/40 hover:text-red-500"
-                            >
-                                ✕
-                            </button>
+                            <span className="flex items-center gap-1">
+                                {onRequestRestock && (
+                                    <button
+                                        onClick={() => onRequestRestock(item)}
+                                        title="Request restock"
+                                        className="flex cursor-pointer items-center justify-center rounded-[4px] bg-transparent p-1 text-sm text-muted-foreground/50 hover:text-primary"
+                                    >
+                                        ↑
+                                    </button>
+                                )}
+                                <button
+                                    onClick={() => onRemove(item)}
+                                    title="Remove"
+                                    className="flex cursor-pointer items-center justify-center rounded-[4px] bg-transparent p-1 text-base text-muted-foreground/40 hover:text-red-500"
+                                >
+                                    ✕
+                                </button>
+                            </span>
                         </div>
                     )
                 })}

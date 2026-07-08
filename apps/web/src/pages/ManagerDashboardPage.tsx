@@ -10,6 +10,8 @@ import { ManagerReport } from "@/components/manager/ManagerReport"
 import { ManagerRecordPayment } from "@/components/manager/ManagerRecordPayment"
 import { ManagerWalkInQueue } from "@/components/manager/ManagerWalkInQueue"
 import { ManagerOrders } from "@/components/manager/ManagerOrders"
+import { RestockRequestModal } from "@/components/manager/RestockRequestModal"
+import { ManagerRestockRequests } from "@/components/manager/ManagerRestockRequests"
 import { AuditLogPanel } from "@/components/dashboard/AuditLogPanel"
 import { NotificationBell } from "@/components/dashboard/NotificationBell"
 import { formatMk } from "@/components/dashboard/dashboard-data"
@@ -28,6 +30,7 @@ import { clockApi, fetchClockStatuses, type ClockStatus } from "@/lib/staff"
 import { loadAudit, logAudit } from "@/lib/audit"
 import { fetchWeeklyCommissions, type BarberCommission } from "@/lib/commissions"
 import { fetchOrders, setOrderStatusApi, type OrderStatus, type ProductOrder } from "@/lib/orders"
+import { fetchRestockRequests, type RestockRequest } from "@/lib/restock"
 import { fetchBranchSettings } from "@/lib/settings"
 
 export type ManagerView = "overview" | "appts" | "payments" | "staff" | "inventory" | "orders" | "report" | "audit"
@@ -62,6 +65,8 @@ export default function ManagerDashboardPage() {
     const [queue, setQueue] = useState<QueueEntry[]>([])
     const [commissions, setCommissions] = useState<BarberCommission[]>([])
     const [orders, setOrders] = useState<ProductOrder[]>([])
+    const [restockRequests, setRestockRequests] = useState<RestockRequest[]>([])
+    const [restockModalItem, setRestockModalItem] = useState<InventoryItem | null>(null)
     const [paymentPrefill, setPaymentPrefill] = useState<PaymentPrefill | null>(null)
     const [apiError, setApiError] = useState<string | null>(null)
     const [dailyTarget, setDailyTarget] = useState<number | null>(null)
@@ -98,6 +103,12 @@ export default function ManagerDashboardPage() {
             .catch((error: unknown) => handleLoadError(error, "Could not load product orders."))
     }, [])
 
+    const refreshRestockRequests = useCallback(() => {
+        fetchRestockRequests()
+            .then(setRestockRequests)
+            .catch((error: unknown) => handleLoadError(error, "Could not load restock requests."))
+    }, [])
+
     // Payments, inventory, queue, clock statuses, and commissions all come from the API.
     useEffect(() => {
         fetchBranchPayments()
@@ -128,6 +139,10 @@ export default function ManagerDashboardPage() {
     useEffect(() => {
         refreshOrders()
     }, [refreshOrders])
+
+    useEffect(() => {
+        refreshRestockRequests()
+    }, [refreshRestockRequests])
 
     useEffect(() => {
         fetchBranchSettings(branch.id)
@@ -349,13 +364,19 @@ export default function ManagerDashboardPage() {
                         />
                     )}
                     {view === "inventory" && (
-                        <InventoryPanel
-                            inventory={inventory}
-                            onAdjust={(item, delta) => void adjustInventory(item, delta)}
-                            onAddItem={(input) => void addInventoryItem(input)}
-                            onRemove={(item) => void removeInventoryItem(item)}
-                            canRequestRestock
-                        />
+                        <>
+                            <InventoryPanel
+                                inventory={inventory}
+                                onAdjust={(item, delta) => void adjustInventory(item, delta)}
+                                onAddItem={(input) => void addInventoryItem(input)}
+                                onRemove={(item) => void removeInventoryItem(item)}
+                                canRequestRestock
+                                onRequestRestock={(item) => setRestockModalItem(item)}
+                            />
+                            <div className="mt-5">
+                                <ManagerRestockRequests requests={restockRequests} />
+                            </div>
+                        </>
                     )}
                     {view === "orders" && (
                         <ManagerOrders orders={orders} onSetStatus={(order, status) => void setOrderStatus(order, status)} />
@@ -373,6 +394,14 @@ export default function ManagerDashboardPage() {
                     {view === "audit" && <AuditLogPanel entries={[...loadAudit(branch.id)].reverse()} />}
                 </div>
             </main>
+
+            {restockModalItem && (
+                <RestockRequestModal
+                    item={restockModalItem}
+                    onClose={() => setRestockModalItem(null)}
+                    onSubmitted={(request) => setRestockRequests((current) => [request, ...current])}
+                />
+            )}
         </div>
     )
 }

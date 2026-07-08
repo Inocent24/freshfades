@@ -8,6 +8,7 @@ import { OwnerStaff } from "@/components/owner/OwnerStaff"
 import { OwnerRevenue } from "@/components/owner/OwnerRevenue"
 import { OwnerLoyalty } from "@/components/owner/OwnerLoyalty"
 import { OwnerBranchStock } from "@/components/owner/OwnerBranchStock"
+import { OwnerRestockRequests } from "@/components/owner/OwnerRestockRequests"
 import { OwnerBranchSettings } from "@/components/owner/OwnerBranchSettings"
 import { OwnerExports } from "@/components/owner/OwnerExports"
 import { InventoryPanel } from "@/components/dashboard/InventoryPanel"
@@ -16,6 +17,7 @@ import { NotificationBell } from "@/components/dashboard/NotificationBell"
 import { loadInventory } from "@/components/dashboard/dashboard-data"
 import { loadAllAudit } from "@/lib/audit"
 import type { InventoryItem } from "@/lib/inventory"
+import { fetchRestockRequests, reviewRestockRequestApi, type RestockRequest } from "@/lib/restock"
 
 export type OwnerView = "overview" | "appts" | "staff" | "revenue" | "inventory" | "loyalty" | "stock" | "settings" | "audit" | "exports"
 
@@ -39,6 +41,7 @@ export default function OwnerDashboardPage() {
     const [inventory, setInventory] = useState<InventoryItem[]>(() =>
         loadInventory("ff_inventory_owner").map((item, index) => ({ id: index, branchId: "owner", ...item })),
     )
+    const [restockRequests, setRestockRequests] = useState<RestockRequest[]>([])
 
     const branch = BRANCHES.find((b) => b.id === branchId) ?? BRANCHES[0]
 
@@ -50,6 +53,10 @@ export default function OwnerDashboardPage() {
     useEffect(() => {
         localStorage.setItem("ff_inventory_owner", JSON.stringify(inventory))
     }, [inventory])
+
+    useEffect(() => {
+        fetchRestockRequests().then(setRestockRequests).catch(() => {})
+    }, [])
 
     const adjustOwnerStock = (item: InventoryItem, delta: number) => {
         setInventory((current) =>
@@ -68,13 +75,26 @@ export default function OwnerDashboardPage() {
         setInventory((current) => current.filter((entry) => entry.id !== item.id))
     }
 
+    const reviewRestockRequest = async (request: RestockRequest, status: "approved" | "rejected", reviewNote?: string) => {
+        const updated = await reviewRestockRequestApi(request.id, status, reviewNote)
+        setRestockRequests((current) => current.map((r) => (r.id === updated.id ? updated : r)))
+    }
+
+    const pendingRestockCount = restockRequests.filter((r) => r.status === "pending").length
+
     const now = new Date()
     const today = now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
     const monthLabel = now.toLocaleDateString("en-GB", { month: "long", year: "numeric" })
 
     return (
         <div className="flex min-h-screen bg-background font-sans text-foreground">
-            <OwnerSidebar activeBranch={branchId} onSelectBranch={setBranchId} view={view} onNav={setView} />
+            <OwnerSidebar
+                activeBranch={branchId}
+                onSelectBranch={setBranchId}
+                view={view}
+                onNav={setView}
+                pendingRestockCount={pendingRestockCount}
+            />
 
             <main className="min-h-screen flex-1 overflow-y-auto">
                 {/* Top bar */}
@@ -108,7 +128,15 @@ export default function OwnerDashboardPage() {
                         />
                     )}
                     {view === "loyalty" && <OwnerLoyalty />}
-                    {view === "stock" && <OwnerBranchStock />}
+                    {view === "stock" && (
+                        <>
+                            <OwnerRestockRequests
+                                requests={restockRequests}
+                                onReview={(r, s, n) => void reviewRestockRequest(r, s, n)}
+                            />
+                            <OwnerBranchStock />
+                        </>
+                    )}
                     {view === "settings" && <OwnerBranchSettings key={branch.id} branchId={branch.id} branchName={branch.name} />}
                     {view === "audit" && <AuditLogPanel entries={loadAllAudit()} allowBranchFilter />}
                     {view === "exports" && <OwnerExports />}

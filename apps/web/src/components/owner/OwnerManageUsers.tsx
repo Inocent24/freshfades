@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { cn } from "@/lib/utils"
-import { Badge, Card } from "@/components/dashboard/primitives"
+import { Badge, Card, Modal } from "@/components/dashboard/primitives"
 import { BRANCHES } from "@/constants/branches"
 import { ApiRequestError } from "@/lib/api"
 import {
@@ -29,26 +29,6 @@ function formatLastLogin(lastLoginAt: string | null): string {
         month: "short",
         year: "numeric",
     })
-}
-
-/** Fixed-inset overlay modal — no dialog dependency, matches the project's dependency-free UI patterns. */
-function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
-    return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-            <div className="w-full max-w-[420px] rounded-xl border border-border bg-card p-6 shadow-2xl">
-                <div className="mb-5 flex items-center justify-between">
-                    <h3 className="font-sans text-sm font-bold text-foreground">{title}</h3>
-                    <button
-                        onClick={onClose}
-                        className="cursor-pointer rounded-[4px] bg-transparent p-1 text-lg leading-none text-muted-foreground/60 hover:text-foreground"
-                    >
-                        ✕
-                    </button>
-                </div>
-                {children}
-            </div>
-        </div>
-    )
 }
 
 /** Shows a freshly generated temp password once, with a copy button and an email-status note. */

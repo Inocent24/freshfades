@@ -137,11 +137,13 @@ export function OwnerSidebar({
     onSelectBranch,
     view,
     onNav,
+    pendingRestockCount,
 }: {
     activeBranch: string
     onSelectBranch: (branchId: string) => void
     view: OwnerView
     onNav: (view: OwnerView) => void
+    pendingRestockCount: number
 }) {
     return (
         // Scoped .dark: the sidebar stays on the dark palette inside the light dashboard.
@@ -182,21 +184,29 @@ export function OwnerSidebar({
             <nav className="flex-1 px-3.5 py-3.5">
                 <p className="mb-2.5 text-[9px] font-semibold tracking-[2px] text-muted-foreground/60">MAIN MENU</p>
                 <div className="flex flex-col gap-0.5">
-                    {NAV_ITEMS.map((item) => (
-                        <button
-                            key={item.view}
-                            onClick={() => onNav(item.view)}
-                            className={cn(
-                                "flex w-full cursor-pointer items-center gap-[9px] rounded-[7px] border-none px-[11px] py-[9px] text-left text-[13px]",
-                                view === item.view
-                                    ? "bg-primary/[0.12] font-semibold text-primary"
-                                    : "bg-transparent text-muted-foreground hover:text-foreground",
-                            )}
-                        >
-                            {item.icon}
-                            {item.label}
-                        </button>
-                    ))}
+                    {NAV_ITEMS.map((item) => {
+                        const badgeCount = item.view === "stock" ? pendingRestockCount : 0
+                        return (
+                            <button
+                                key={item.view}
+                                onClick={() => onNav(item.view)}
+                                className={cn(
+                                    "flex w-full cursor-pointer items-center gap-[9px] rounded-[7px] border-none px-[11px] py-[9px] text-left text-[13px]",
+                                    view === item.view
+                                        ? "bg-primary/[0.12] font-semibold text-primary"
+                                        : "bg-transparent text-muted-foreground hover:text-foreground",
+                                )}
+                            >
+                                {item.icon}
+                                {item.label}
+                                {badgeCount > 0 && (
+                                    <span className="ml-auto flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
+                                        {badgeCount}
+                                    </span>
+                                )}
+                            </button>
+                        )
+                    })}
                 </div>
             </nav>
 

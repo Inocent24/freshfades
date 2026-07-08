@@ -3,6 +3,7 @@ import { migrateAuth } from "./modules/auth/auth.migration"
 import { migrateBookings } from "./modules/bookings/bookings.migration"
 import { migratePayments } from "./modules/payments/payments.migration"
 import { migrateInventory } from "./modules/inventory/inventory.migration"
+import { migrateRestock } from "./modules/restock/restock.migration"
 import { migrateOrders } from "./modules/orders/orders.migration"
 import { migrateStaff, migrateBarbers } from "./modules/staff/staff.migration"
 import { migrateQueue } from "./modules/queue/queue.migration"
@@ -15,6 +16,7 @@ async function migrate() {
     await migrateBookings()
     await migratePayments()
     await migrateInventory()
+    await migrateRestock()
     await migrateOrders()
     await migrateStaff()
     await migrateBarbers()

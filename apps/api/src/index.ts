@@ -11,6 +11,7 @@ import { paymentRoutes } from "./modules/payments/payments.routes"
 import { exportRoutes } from "./modules/exports/exports.routes"
 import { inventoryRoutes } from "./modules/inventory/inventory.routes"
 import { orderRoutes } from "./modules/orders/orders.routes"
+import { restockRoutes } from "./modules/restock/restock.routes"
 import { staffRoutes } from "./modules/staff/staff.routes"
 import { queueRoutes } from "./modules/queue/queue.routes"
 import { forecastRoutes } from "./modules/forecast/forecast.routes"
@@ -55,6 +56,7 @@ app.use("/api/queue", queueRoutes)
 app.use("/api/forecast", forecastRoutes)
 app.use("/api/users", usersRoutes)
 app.use("/api/settings", settingsRoutes)
+app.use("/api/restock", restockRoutes)
 
 app.use(errorHandler)
 
