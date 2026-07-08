@@ -78,11 +78,11 @@ export function Hero() {
                     transition={{ duration: 0.8, delay: 0.15, ease: "easeOut" }}
                     className="mb-[22px] max-w-[820px] font-serif text-[clamp(38px,6vw,74px)] font-bold leading-[1.07] text-foreground"
                 >
-                    Premium Grooming,<br />Perfectly Managed
+                    Crafting Confidence<br />One at a Time.
                 </motion.h1>
                 <div className="mb-[22px] h-px w-full max-w-[660px] bg-gradient-to-r from-transparent via-primary/40 to-transparent" />
                 <p className="mb-[42px] max-w-[450px] text-base leading-[1.72] text-muted-foreground">
-                    Book your appointment at any of our {BRANCHES.length} locations. Experience the intersection of tradition and technology.
+                    Great hair doesn't happen by chance. Book your appointment and elevate your style.
                 </p>
                 <motion.button
                     onClick={() => navigate("book")}

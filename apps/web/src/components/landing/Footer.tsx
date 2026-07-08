@@ -40,9 +40,9 @@ export function Footer() {
                     </p>
                     <div className="mb-2.5 flex flex-col gap-2">
                         <SocialLinks />
-                        <p className="text-[10px] tracking-[0.5px] text-muted-foreground/30">Terms and Conditions Apply</p>
+                        <p className="text-[10px] tracking-[0.5px] text-muted-foreground/30">Premium grooming across Malawi.</p>
                     </div>
-                    <p className="text-xs leading-relaxed text-muted-foreground/40">Premium grooming across Malawi.</p>
+                    <p className="text-xs leading-relaxed text-muted-foreground/40">Terms and Conditions Apply.</p>
                 </div>
 
                 <div>
