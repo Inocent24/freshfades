@@ -12,7 +12,7 @@ export interface DemoAccount {
 /** Placeholder credentials until real auth is wired. */
 export const DEMO_ACCOUNTS: DemoAccount[] = [
     { user: "owner", pass: "owner123", role: "OWNER", label: "Owner Account", branchId: null },
-    { user: "mgr-kamuzu", pass: "mgr123", role: "MANAGER", label: "Manager — Kamuzu Road", branchId: "salima-kamuzu" },
-    { user: "mgr-town", pass: "mgr123", role: "MANAGER", label: "Manager — Town Branch", branchId: "salima-town" },
-    { user: "mgr-mulanje", pass: "mgr123", role: "MANAGER", label: "Manager — Mulanje", branchId: "mulanje" },
+    { user: "mgr-kamuzu", pass: "mgr123", role: "MANAGER", label: "Manager Account 1", branchId: "salima-kamuzu" },
+    { user: "mgr-town", pass: "mgr123", role: "MANAGER", label: "Manager Account 2", branchId: "salima-town" },
+    { user: "mgr-mulanje", pass: "mgr123", role: "MANAGER", label: "Manager Account 3", branchId: "mulanje" },
 ]

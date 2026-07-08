@@ -40,21 +40,11 @@ export function BrandPanel() {
             <div className="relative z-[1]">
                 <div className="mb-7 h-0.5 w-8 bg-primary" />
                 <h1 className="mb-4 font-display text-4xl font-bold leading-[1.2] text-foreground">
-                    Staff<br />Portal
+                    Management<br />Portal
                 </h1>
                 <p className="max-w-[300px] text-sm leading-[1.7] text-foreground/60">
                     Manage appointments, staff, inventory and revenue across all Fresh Fades locations.
                 </p>
-                <div className="mt-10 flex flex-col gap-2.5">
-                    {BRANCHES.map((branch) => (
-                        <div key={branch.id} className="flex items-center gap-2.5">
-                            <div className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
-                            <span className="text-xs text-foreground/50">
-                                {branch.name.split(" – ")[0]} — {branch.teaserAddress[0]}
-                            </span>
-                        </div>
-                    ))}
-                </div>
             </div>
 
             <p className="relative z-[1] text-[10px] text-foreground/20">© 2026 FreshFades</p>
