@@ -57,7 +57,7 @@ export function BrandPanel() {
                 </div>
             </div>
 
-            <p className="relative z-[1] text-[10px] text-foreground/20">© 2025 Fresh Fades · GroomIQ</p>
+            <p className="relative z-[1] text-[10px] text-foreground/20">© 2026 FreshFades</p>
         </div>
     )
 }
