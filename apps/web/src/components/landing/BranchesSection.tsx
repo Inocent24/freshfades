@@ -1,6 +1,7 @@
 import { cn } from "@/lib/utils"
 import { navigate } from "@/lib/router"
 import { BRANCHES } from "@/constants/branches"
+import { LOCATION_CARD_IMAGE } from "@/constants/images"
 
 export function BranchesSection() {
     return (
@@ -23,9 +24,9 @@ export function BranchesSection() {
                                 <div className={cn("absolute inset-0 bg-gradient-to-br", branch.imagePlaceholderClass)} />
                                 <div
                                     className="absolute inset-0 bg-cover bg-center"
-                                    style={{ backgroundImage: `url('${branch.image}')` }}
+                                    style={{ backgroundImage: `url('${LOCATION_CARD_IMAGE[branch.id]}')` }}
                                 />
-                                <div className="absolute inset-0 bg-black/[0.44]" />
+                                <div className="absolute inset-0 bg-[rgba(0,0,0,0.55)]" />
                                 <span className="absolute right-3 top-3 rounded-[3px] bg-green-500 px-[9px] py-1 text-[9px] font-bold tracking-[1px] text-white">
                                     OPEN NOW
                                 </span>

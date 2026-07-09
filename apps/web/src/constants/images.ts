@@ -10,6 +10,9 @@ import heroSlide1 from "@/assets/landing/hero-1.jpg"
 import heroSlide2 from "@/assets/landing/hero-2.jpg"
 import heroSlide3 from "@/assets/landing/hero-3.jpg"
 import heroSlide4 from "@/assets/landing/hero-4.jpg"
+import locationImage1 from "@/assets/location/location-1.jpg"
+import locationImage2 from "@/assets/location/location-2.jpg"
+import locationImage3 from "@/assets/location/location-3.jpg"
 
 export interface HeroSlide {
     image: string
@@ -42,3 +45,16 @@ export const HERO_SLIDES: HeroSlide[] = [
 ]
 
 export const BARBER_ON_THE_GO_IMAGE = "/uploads/PHOTO-2026-07-01-14-43-56.jpg"
+
+/**
+ * Branch card photos (Find Us section, Locations page). None of the 3
+ * uploaded photos have branch-identifying filenames or signage, so they're
+ * assigned in capture-time order: earliest -> Mulanje, middle ->
+ * Salima-Kamuzu, latest -> Salima-Town. Swap the values below if the real
+ * mapping is known.
+ */
+export const LOCATION_CARD_IMAGE: Record<string, string> = {
+    mulanje: locationImage1,
+    "salima-kamuzu": locationImage2,
+    "salima-town": locationImage3,
+}
