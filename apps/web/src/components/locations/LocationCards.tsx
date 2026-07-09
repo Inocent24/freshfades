@@ -3,6 +3,16 @@ import { AnimatePresence, motion } from "motion/react"
 import { cn } from "@/lib/utils"
 import { navigate } from "@/lib/router"
 import { BRANCHES, type Branch } from "@/constants/branches"
+import location1 from "@/assets/location/location-1.jpg"
+import location2 from "@/assets/location/location-2.jpg"
+import location3 from "@/assets/location/location-3.jpg"
+
+/** Card-specific photos, kept separate from branch.image (used by BranchesSection/PortfolioSection). */
+const CARD_IMAGE: Record<string, string> = {
+    mulanje: location1,
+    "salima-kamuzu": location2,
+    "salima-town": location3,
+}
 
 function DetailLabel({ children }: { children: React.ReactNode }) {
     return <p className="mb-1.5 text-[10px] tracking-[2px] text-muted-foreground/50">{children}</p>
@@ -18,9 +28,9 @@ function LocationCard({ branch }: { branch: Branch }) {
                 <div className={cn("absolute inset-0 bg-gradient-to-br", branch.imagePlaceholderClass)} />
                 <div
                     className="absolute inset-0 animate-kenburns bg-cover bg-center"
-                    style={{ backgroundImage: `url('${branch.image}')` }}
+                    style={{ backgroundImage: `url('${CARD_IMAGE[branch.id]}')` }}
                 />
-                <div className="absolute inset-0 bg-black/[0.48]" />
+                <div className="absolute inset-0 bg-[rgba(0,0,0,0.55)]" />
                 <span className="absolute right-3.5 top-3.5 rounded-[3px] bg-green-500 px-2.5 py-[5px] text-[9px] font-bold tracking-[1.2px] text-white">
                     OPEN NOW
                 </span>
