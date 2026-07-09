@@ -1,21 +1,15 @@
-import { BRANCHES } from "@/constants/branches"
+import loginBg from "@/assets/login-bg.jpg"
 
-/** Dark left panel: brand mark, staff-portal pitch and branch list over a photo carousel. */
+/** Dark left panel: brand mark, staff-portal pitch and branch list over a photo background. */
 export function BrandPanel() {
     return (
         <div className="dark relative hidden w-[45%] flex-col justify-between overflow-hidden border-r border-white/5 bg-background p-12 text-foreground lg:flex">
             <div className="absolute inset-0 z-0">
-                {BRANCHES.map((branch, index) => (
-                    <div
-                        key={branch.id}
-                        className="absolute inset-0 animate-carousel bg-cover bg-center opacity-0"
-                        style={{
-                            backgroundImage: `url('${branch.image}')`,
-                            animationDelay: `${index * -6}s`,
-                        }}
-                    />
-                ))}
-                <div className="absolute inset-0 bg-gradient-to-br from-black/80 via-black/50 to-black/70" />
+                <div
+                    className="absolute inset-0 bg-cover bg-center"
+                    style={{ backgroundImage: `url('${loginBg}')` }}
+                />
+                <div className="absolute inset-0 bg-[rgba(0,0,0,0.65)]" />
             </div>
 
             <div className="relative z-[1] flex items-center gap-3">
