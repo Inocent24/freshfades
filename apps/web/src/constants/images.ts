@@ -13,6 +13,7 @@ import heroSlide4 from "@/assets/landing/hero-4.jpg"
 import locationImage1 from "@/assets/location/location-1.jpg"
 import locationImage2 from "@/assets/location/location-2.jpg"
 import locationImage3 from "@/assets/location/location-3.jpg"
+import barberOnTheGoPhoto from "@/assets/barber-on-the-go-photo.jpg"
 
 export interface HeroSlide {
     image: string
@@ -44,7 +45,12 @@ export const HERO_SLIDES: HeroSlide[] = [
     },
 ]
 
-export const BARBER_ON_THE_GO_IMAGE = "/uploads/PHOTO-2026-07-01-14-43-56.jpg"
+/**
+ * Cropped to the top 840px of the uploaded flyer (barber-on-the-go.jpg,
+ * 1414x2000) -- keeps the barber/briefcase/kit-table photo and excludes
+ * everything below it (pricing, phone number, socials, terms).
+ */
+export const BARBER_ON_THE_GO_IMAGE = barberOnTheGoPhoto
 
 /**
  * Branch card photos (Find Us section, Locations page). None of the 3
