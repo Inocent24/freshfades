@@ -2,7 +2,7 @@ import { BRANCHES } from "@/constants/branches"
 import { ContactModal } from "@/components/landing/ContactModal"
 import { SocialLinks } from "@/components/landing/SocialLinks"
 import { goToTarget, type NavTarget } from "@/components/landing/nav-targets"
-import { navigate } from "@/lib/router"
+import { navigate, type Route } from "@/lib/router"
 
 const FOOTER_LINKS: { label: string; target: NavTarget }[] = [
     { label: "Experience", target: { section: "top" } },
@@ -13,7 +13,10 @@ const FOOTER_LINKS: { label: string; target: NavTarget }[] = [
     { label: "Shop", target: { route: "shop" } },
 ]
 
-const LEGAL_LINKS = ["Privacy Policy", "Terms of Service"]
+const LEGAL_LINKS: { label: string; route: Route }[] = [
+    { label: "Privacy Policy", route: "privacy-policy" },
+    { label: "Terms of Service", route: "terms" },
+]
 
 export function Footer() {
     return (
@@ -79,21 +82,15 @@ export function Footer() {
                 <div>
                     <h4 className="mb-[18px] text-[10px] font-semibold tracking-[2px] text-muted-foreground">LEGAL</h4>
                     <div className="flex flex-col gap-3">
-                        {LEGAL_LINKS.map((label) =>
-                            label === "Privacy Policy" ? (
-                                <button
-                                    key={label}
-                                    onClick={() => navigate("privacy-policy")}
-                                    className="cursor-pointer bg-transparent p-0 text-left text-sm text-muted-foreground hover:text-foreground"
-                                >
-                                    {label}
-                                </button>
-                            ) : (
-                                <span key={label} className="cursor-pointer text-sm text-muted-foreground hover:text-foreground">
-                                    {label}
-                                </span>
-                            ),
-                        )}
+                        {LEGAL_LINKS.map((link) => (
+                            <button
+                                key={link.label}
+                                onClick={() => navigate(link.route)}
+                                className="cursor-pointer bg-transparent p-0 text-left text-sm text-muted-foreground hover:text-foreground"
+                            >
+                                {link.label}
+                            </button>
+                        ))}
                         <ContactModal />
                     </div>
                 </div>
