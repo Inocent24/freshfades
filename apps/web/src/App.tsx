@@ -11,6 +11,7 @@ import OwnerDashboardPage from "@/pages/OwnerDashboardPage"
 import TryOnPage from "@/views/TryOn"
 import ResetPasswordPage from "@/pages/ResetPasswordPage"
 import ChangePasswordPage from "@/pages/ChangePasswordPage"
+import PrivacyPolicyPage from "@/pages/PrivacyPolicyPage"
 
 function App() {
     const route = useRoute()
@@ -38,6 +39,8 @@ function App() {
             return <ResetPasswordPage />
         case "change-password":
             return <ChangePasswordPage />
+        case "privacy-policy":
+            return <PrivacyPolicyPage />
         default:
             return <LandingPage />
     }

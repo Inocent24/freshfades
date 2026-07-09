@@ -2,6 +2,7 @@ import { BRANCHES } from "@/constants/branches"
 import { ContactModal } from "@/components/landing/ContactModal"
 import { SocialLinks } from "@/components/landing/SocialLinks"
 import { goToTarget, type NavTarget } from "@/components/landing/nav-targets"
+import { navigate } from "@/lib/router"
 
 const FOOTER_LINKS: { label: string; target: NavTarget }[] = [
     { label: "Experience", target: { section: "top" } },
@@ -78,11 +79,21 @@ export function Footer() {
                 <div>
                     <h4 className="mb-[18px] text-[10px] font-semibold tracking-[2px] text-muted-foreground">LEGAL</h4>
                     <div className="flex flex-col gap-3">
-                        {LEGAL_LINKS.map((label) => (
-                            <span key={label} className="cursor-pointer text-sm text-muted-foreground hover:text-foreground">
-                                {label}
-                            </span>
-                        ))}
+                        {LEGAL_LINKS.map((label) =>
+                            label === "Privacy Policy" ? (
+                                <button
+                                    key={label}
+                                    onClick={() => navigate("privacy-policy")}
+                                    className="cursor-pointer bg-transparent p-0 text-left text-sm text-muted-foreground hover:text-foreground"
+                                >
+                                    {label}
+                                </button>
+                            ) : (
+                                <span key={label} className="cursor-pointer text-sm text-muted-foreground hover:text-foreground">
+                                    {label}
+                                </span>
+                            ),
+                        )}
                         <ContactModal />
                     </div>
                 </div>

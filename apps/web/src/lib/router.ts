@@ -13,6 +13,7 @@ export type Route =
     | "try-on"
     | "reset-password"
     | "change-password"
+    | "privacy-policy"
 
 const HASH_TO_ROUTE: Record<string, Route> = {
     "#/services": "services",
@@ -25,6 +26,7 @@ const HASH_TO_ROUTE: Record<string, Route> = {
     "#/owner": "owner",
     "#/try-on": "try-on",
     "#/change-password": "change-password",
+    "#/privacy-policy": "privacy-policy",
 }
 
 export function currentRoute(): Route {
