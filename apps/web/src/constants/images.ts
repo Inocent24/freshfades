@@ -1,40 +1,43 @@
 /**
  * Image manifest for the public landing page.
  *
- * Every path below resolves against apps/web/public/ — drop the real photos
- * into apps/web/public/uploads/ (keeping these filenames) and they replace the
- * gradient placeholders with no code changes. Branch photos live alongside the
- * branch entries in ./branches.ts; AI try-on style references live in
- * src/components/landing/TryOn.tsx.
+ * Hero slides are bundled from src/assets/landing/ via Vite asset imports.
+ * Branch photos live alongside the branch entries in ./branches.ts and
+ * still resolve against apps/web/public/uploads/; AI try-on style
+ * references live in src/components/landing/TryOn.tsx.
  */
+import heroSlide1 from "@/assets/landing/hero-1.jpg"
+import heroSlide2 from "@/assets/landing/hero-2.jpg"
+import heroSlide3 from "@/assets/landing/hero-3.jpg"
+import heroSlide4 from "@/assets/landing/hero-4.jpg"
 
 export interface HeroSlide {
     image: string
-    /** Tailwind gradient shown until the photo exists. */
+    /** Tailwind gradient shown behind the photo while it loads. */
     placeholderClass: string
     alt: string
 }
 
 export const HERO_SLIDES: HeroSlide[] = [
     {
-        image: "/uploads/FB_IMG_1780762589981.jpg",
+        image: heroSlide1,
         placeholderClass: "from-amber-900/60 via-stone-900 to-neutral-950",
-        alt: "Warm amber lounge",
+        alt: "FreshFades barber chairs and styling stations",
     },
     {
-        image: "/uploads/FB_IMG_1780762559702.jpg",
+        image: heroSlide2,
         placeholderClass: "from-slate-800 via-slate-950 to-neutral-950",
-        alt: "Cool midnight blue",
+        alt: "FreshFades reception counter and lounge",
     },
     {
-        image: "/uploads/FB_IMG_1780762572060.jpg",
+        image: heroSlide3,
         placeholderClass: "from-stone-800 via-stone-950 to-neutral-950",
-        alt: "Deep leather brown",
+        alt: "FreshFades barber chairs under statement lighting",
     },
     {
-        image: "/uploads/facebook_1780762386848_7469058802208782969.jpg",
+        image: heroSlide4,
         placeholderClass: "from-yellow-900/50 via-neutral-900 to-neutral-950",
-        alt: "Gold smoke",
+        alt: "FreshFades barbers with grooming tools",
     },
 ]
 

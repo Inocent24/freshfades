@@ -5,7 +5,7 @@ import { navigate } from "@/lib/router"
 import { BRANCHES } from "@/constants/branches"
 import { HERO_SLIDES } from "@/constants/images"
 
-const SLIDE_INTERVAL_MS = 4500
+const SLIDE_INTERVAL_MS = 4000
 
 const STATS = [
     { value: String(BRANCHES.length), label: "BRANCHES" },
@@ -16,14 +16,12 @@ const STATS = [
 export function Hero() {
     const [slide, setSlide] = useState(0)
 
-    // Re-arming on every slide change makes manual dot clicks reset the timer,
-    // matching the prototype's clearInterval-on-click behaviour.
     useEffect(() => {
         const timer = setInterval(() => {
             setSlide((current) => (current + 1) % HERO_SLIDES.length)
         }, SLIDE_INTERVAL_MS)
         return () => clearInterval(timer)
-    }, [slide])
+    }, [])
 
     return (
         <section className="relative flex min-h-[calc(100vh-68px)] flex-col items-center justify-center overflow-hidden bg-background px-6 pb-[110px] pt-[60px] text-center">
@@ -50,7 +48,7 @@ export function Hero() {
                 )
             })}
 
-            <div className="pointer-events-none absolute inset-0 bg-black/[0.68]" />
+            <div className="pointer-events-none absolute inset-0 bg-[rgba(0,0,0,0.55)]" />
 
             <div className="relative z-[2] flex w-full flex-col items-center">
                 <motion.div
@@ -99,20 +97,6 @@ export function Hero() {
                 >
                     BOOK NOW
                 </motion.button>
-            </div>
-
-            <div className="absolute bottom-20 flex items-center gap-2">
-                {HERO_SLIDES.map((heroSlide, index) => (
-                    <button
-                        key={heroSlide.image}
-                        aria-label={`Go to slide ${index + 1}`}
-                        onClick={() => setSlide(index)}
-                        className={cn(
-                            "h-2 w-2 shrink-0 cursor-pointer rounded-full transition-all duration-300",
-                            index === slide ? "scale-[1.3] bg-primary" : "bg-white/30",
-                        )}
-                    />
-                ))}
             </div>
 
             <div className="absolute bottom-6 flex items-center gap-10">
