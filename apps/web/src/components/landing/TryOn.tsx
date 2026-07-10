@@ -59,7 +59,7 @@ export function TryOn() {
     const fileInputRef = useRef<HTMLInputElement>(null)
 
     // Stubbed generation: walk the loading copy, then land on "coming soon".
-    // The real GroomIQ preview backend replaces this later.
+    // The real Shaves & Cuts preview backend replaces this later.
     useEffect(() => {
         if (phase !== "loading") return
         const timers = [
@@ -105,7 +105,12 @@ export function TryOn() {
                 <div className="mb-14 text-center">
                     <div className="mb-[22px] inline-flex items-center gap-2 rounded-[20px] border border-primary/25 bg-primary/[0.08] px-4 py-[7px]">
                         <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-primary" />
-                        <span className="text-[10px] font-bold tracking-[3px] text-primary">GROOMIQ AI · VIRTUAL TRY-ON</span>
+                        <span className="text-[10px] font-bold tracking-[3px] text-primary">
+                            <span className="font-serif italic tracking-widest">Shaves</span>
+                            <span className="text-foreground/40 mx-1">&</span>
+                            <span className="font-serif italic tracking-widest">Cuts</span>
+                            {" "}AI · VIRTUAL TRY-ON
+                        </span>
                     </div>
                     <h2 className="mb-4 font-serif text-[clamp(30px,4.5vw,52px)] leading-[1.12] text-foreground">
                         See It On You,<br />Before The First Snip
@@ -274,7 +279,13 @@ export function TryOn() {
                                 </div>
                                 <div>
                                     <p className="mb-2 text-[15px] font-medium text-foreground">{LOADING_STEPS[loadingStep]}</p>
-                                    <p className="text-[11px] leading-[1.7] text-muted-foreground/40">Powered by GroomIQ AI · Usually takes 5–10 seconds</p>
+                                    <p className="text-[11px] leading-[1.7] text-muted-foreground/40">
+                                        Powered by{" "}
+                                        <span className="font-serif italic tracking-widest text-primary">Shaves</span>
+                                        <span className="text-foreground/40 mx-1">&</span>
+                                        <span className="font-serif italic tracking-widest text-primary">Cuts</span>
+                                        {" "}AI · Usually takes 5–10 seconds
+                                    </p>
                                 </div>
                                 <div className="flex items-center gap-2">
                                     {[0, 0.2, 0.4, 0.6, 0.8].map((delay) => (
@@ -302,7 +313,11 @@ export function TryOn() {
                                 <div>
                                     <h3 className="mb-2 font-serif text-2xl text-foreground">AI previews are coming soon</h3>
                                     <p className="max-w-[360px] text-sm leading-[1.7] text-muted-foreground">
-                                        The GroomIQ try-on engine isn't connected yet. Your photo stayed on your device — nothing was uploaded.
+                                        The{" "}
+                                        <span className="font-serif italic tracking-widest text-primary">Shaves</span>
+                                        <span className="text-foreground/40 mx-1">&</span>
+                                        <span className="font-serif italic tracking-widest text-primary">Cuts</span>
+                                        {" "}try-on engine isn't connected yet. Your photo stayed on your device — nothing was uploaded.
                                     </p>
                                 </div>
                                 <button

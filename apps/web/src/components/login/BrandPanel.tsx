@@ -1,4 +1,5 @@
 import loginBg from "@/assets/login-bg.jpg"
+import freshFadesLogo from "@/assets/freshfades-logo.png"
 
 /** Dark left panel: brand mark, staff-portal pitch and branch list over a photo background. */
 export function BrandPanel() {
@@ -13,21 +14,15 @@ export function BrandPanel() {
             </div>
 
             <div className="relative z-[1] flex items-center gap-3">
-                <svg viewBox="0 0 56 68" className="h-11 w-9 shrink-0">
-                    <path d="M28 3L53 12L53 40Q53 62 28 66Q3 62 3 40L3 12Z" fill="white" />
-                    <circle cx="15" cy="16" r="5.5" fill="none" stroke="#910006" strokeWidth="2.2" />
-                    <circle cx="21" cy="25" r="4.5" fill="none" stroke="#910006" strokeWidth="2.2" />
-                    <line x1="15" y1="21" x2="21" y2="22" stroke="#910006" strokeWidth="1.8" strokeLinecap="round" />
-                    <line x1="24" y1="28" x2="40" y2="47" stroke="#910006" strokeWidth="2.5" strokeLinecap="round" />
-                    <circle cx="41" cy="16" r="5.5" fill="none" stroke="#29ABE2" strokeWidth="2.2" />
-                    <circle cx="35" cy="25" r="4.5" fill="none" stroke="#29ABE2" strokeWidth="2.2" />
-                    <line x1="41" y1="21" x2="35" y2="22" stroke="#29ABE2" strokeWidth="1.8" strokeLinecap="round" />
-                    <line x1="32" y1="28" x2="16" y2="47" stroke="#29ABE2" strokeWidth="2.5" strokeLinecap="round" />
-                    <circle cx="28" cy="37" r="2.5" fill="#777" stroke="white" strokeWidth=".5" />
-                </svg>
+                <img src={freshFadesLogo} alt="FreshFades" className="h-16 w-auto object-contain shrink-0" />
                 <div>
                     <p className="font-display text-base font-bold tracking-[1.5px] text-foreground">FRESHFADES</p>
-                    <p className="mt-0.5 text-[9px] tracking-[2px] text-foreground/40">GROOMIQ PLATFORM</p>
+                    <p className="mt-0.5 text-[9px] tracking-[2px] text-foreground/40">
+                        <span className="font-serif italic tracking-widest text-primary">Shaves</span>
+                        <span className="text-foreground/40 mx-1">&</span>
+                        <span className="font-serif italic tracking-widest text-primary">Cuts</span>
+                        {" "}PLATFORM
+                    </p>
                 </div>
             </div>
 

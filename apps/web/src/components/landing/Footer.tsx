@@ -3,6 +3,7 @@ import { ContactModal } from "@/components/landing/ContactModal"
 import { SocialLinks } from "@/components/landing/SocialLinks"
 import { goToTarget, type NavTarget } from "@/components/landing/nav-targets"
 import { navigate, type Route } from "@/lib/router"
+import freshFadesLogo from "@/assets/freshfades-logo.png"
 
 const FOOTER_LINKS: { label: string; target: NavTarget }[] = [
     { label: "Experience", target: { section: "top" } },
@@ -27,16 +28,7 @@ export function Footer() {
                         className="mb-[18px] flex cursor-pointer items-center gap-2.5"
                         onClick={() => goToTarget({ section: "top" })}
                     >
-                        <svg viewBox="0 0 56 68" className="h-[34px] w-7">
-                            <path d="M28 3L53 12L53 40Q53 62 28 66Q3 62 3 40L3 12Z" fill="white" />
-                            <circle cx="15" cy="16" r="5.5" fill="none" stroke="#910006" strokeWidth="2.2" />
-                            <circle cx="21" cy="25" r="4.5" fill="none" stroke="#910006" strokeWidth="2.2" />
-                            <line x1="24" y1="28" x2="40" y2="47" stroke="#910006" strokeWidth="2.5" strokeLinecap="round" />
-                            <circle cx="41" cy="16" r="5.5" fill="none" stroke="#29ABE2" strokeWidth="2.2" />
-                            <circle cx="35" cy="25" r="4.5" fill="none" stroke="#29ABE2" strokeWidth="2.2" />
-                            <line x1="32" y1="28" x2="16" y2="47" stroke="#29ABE2" strokeWidth="2.5" strokeLinecap="round" />
-                            <circle cx="28" cy="37" r="2.5" fill="#777" />
-                        </svg>
+                        <img src={freshFadesLogo} alt="FreshFades" className="h-[34px] w-auto object-contain shrink-0" />
                         <span className="font-display text-sm font-bold tracking-[1px] text-foreground">FRESHFADES</span>
                     </div>
                     <p className="mb-2.5 font-serif text-[13px] italic leading-relaxed text-primary">

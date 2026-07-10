@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "motion/react"
 import { cn } from "@/lib/utils"
 import { useRoute, type Route } from "@/lib/router"
 import { goToTarget, type NavTarget } from "@/components/landing/nav-targets"
+import freshFadesLogo from "@/assets/freshfades-logo.png"
 
 interface NavLink {
     label: string
@@ -36,20 +37,7 @@ export function Navbar() {
                     className="flex shrink-0 cursor-pointer items-center gap-[11px]"
                     onClick={() => navigate({ section: "top" })}
                 >
-                    <svg viewBox="0 0 56 68" className="h-10 w-[33px]">
-                        <defs><filter id="sh"><feDropShadow dx="0" dy="1" stdDeviation="2" floodColor="#00000055" /></filter></defs>
-                        <path d="M28 3L53 12L53 40Q53 62 28 66Q3 62 3 40L3 12Z" fill="white" filter="url(#sh)" />
-                        <circle cx="15" cy="16" r="5.5" fill="none" stroke="#910006" strokeWidth="2.2" />
-                        <circle cx="21" cy="25" r="4.5" fill="none" stroke="#910006" strokeWidth="2.2" />
-                        <line x1="15" y1="21" x2="21" y2="22" stroke="#910006" strokeWidth="1.8" strokeLinecap="round" />
-                        <line x1="24" y1="28" x2="40" y2="47" stroke="#910006" strokeWidth="2.5" strokeLinecap="round" />
-                        <circle cx="41" cy="16" r="5.5" fill="none" stroke="#29ABE2" strokeWidth="2.2" />
-                        <circle cx="35" cy="25" r="4.5" fill="none" stroke="#29ABE2" strokeWidth="2.2" />
-                        <line x1="41" y1="21" x2="35" y2="22" stroke="#29ABE2" strokeWidth="1.8" strokeLinecap="round" />
-                        <line x1="32" y1="28" x2="16" y2="47" stroke="#29ABE2" strokeWidth="2.5" strokeLinecap="round" />
-                        <circle cx="28" cy="37" r="2.5" fill="#777" stroke="white" strokeWidth=".5" />
-                        <text x="28" y="61" textAnchor="middle" fontFamily="Georgia,serif" fontSize="7" fontStyle="italic" fill="#04002F">Fresh Fades</text>
-                    </svg>
+                    <img src={freshFadesLogo} alt="FreshFades" className="h-10 w-auto object-contain shrink-0" />
                     <span className="font-display text-base font-bold tracking-[1.5px] text-foreground">FRESHFADES</span>
                 </div>
 
