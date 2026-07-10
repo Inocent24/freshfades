@@ -3,20 +3,24 @@ import type { DragEvent } from "react"
 import { AnimatePresence, motion } from "motion/react"
 import { cn } from "@/lib/utils"
 import { navigate } from "@/lib/router"
+import hairstyle1 from "@/assets/hairstyles/hairstyle-1-mini-twists.png"
+import hairstyle2 from "@/assets/hairstyles/hairstyle-2-cornrows.png"
+import hairstyle3 from "@/assets/hairstyles/hairstyle-3-curly-fade.png"
+import hairstyle4 from "@/assets/hairstyles/hairstyle-4-low-tape.png"
+import hairstyle5 from "@/assets/hairstyles/hairstyle-5-high-top.png"
 
 interface TryOnStyle {
     name: string
     tagline: string
-    /** Drop the real reference render at apps/web/public/uploads/<file> to replace the placeholder. */
     image: string
 }
 
 const TRY_STYLES: TryOnStyle[] = [
-    { name: "Mini Twists Fade", tagline: "Defined twists + low fade", image: "/uploads/style-1-mini-twists-fade.png" },
-    { name: "Cornrows Fade", tagline: "Braided cornrows + razor fade", image: "/uploads/style-2-cornrows-fade.png" },
-    { name: "Brush Fade", tagline: "Brushed up + clean fade", image: "/uploads/style-3-brush-fade.png" },
-    { name: "Low Tape Fade", tagline: "Clean low taper • sharp edge-up • short boxed beard", image: "/uploads/style-4-low-tape-fade.png" },
-    { name: "High Top Taper", tagline: "High top + tapered sides", image: "/uploads/style-5-high-top-taper.png" },
+    { name: "Mini Twists Fade", tagline: "Defined twists + low fade", image: hairstyle1 },
+    { name: "Cornrows Fade", tagline: "Braided cornrows + razor fade", image: hairstyle2 },
+    { name: "Curly Fade", tagline: "Natural curls + clean fade", image: hairstyle3 },
+    { name: "Low Tape Fade", tagline: "Clean low taper + sharp edge-up", image: hairstyle4 },
+    { name: "High Top Taper", tagline: "High top + tapered sides", image: hairstyle5 },
 ]
 
 const MAX_PHOTO_BYTES = 10 * 1024 * 1024
@@ -48,6 +52,7 @@ export function TryOn() {
     const [photoSrc, setPhotoSrc] = useState<string | null>(null)
     const [error, setError] = useState<string | null>(null)
     const [dragOver, setDragOver] = useState(false)
+    const [selectedStyle, setSelectedStyle] = useState<string | null>(null)
     const [loadingStep, setLoadingStep] = useState(0)
     const fileInputRef = useRef<HTMLInputElement>(null)
 
@@ -212,15 +217,22 @@ export function TryOn() {
                                         {TRY_STYLES.map((style, index) => (
                                             <div
                                                 key={style.name}
-                                                className="group relative overflow-hidden rounded-xl border border-white/[0.09] bg-card shadow-[0_6px_24px_rgba(0,0,0,.35)] transition-all duration-[250ms] hover:-translate-y-[5px] hover:border-primary/45 hover:shadow-[0_18px_44px_rgba(0,0,0,.55),0_0_24px_rgba(201,168,76,.16)]"
+                                                className={cn(
+                                                    "group relative aspect-[3/4] w-full overflow-hidden rounded-xl border-2 bg-card shadow-[0_6px_24px_rgba(0,0,0,.35)] transition-all duration-[250ms] hover:-translate-y-[5px] hover:shadow-[0_18px_44px_rgba(0,0,0,.55),0_0_24px_rgba(201,168,76,.16)]",
+                                                    selectedStyle === style.name ? "border-primary" : "border-white/[0.09] hover:border-primary/45",
+                                                )}
                                             >
-                                                <div className="relative aspect-[3/4] w-full bg-gradient-to-br from-stone-800 via-neutral-900 to-neutral-950">
-                                                    <div
-                                                        className="absolute inset-0 bg-cover bg-top"
-                                                        style={{ backgroundImage: `url("${style.image}")` }}
-                                                    />
-                                                </div>
-                                                <div className="absolute bottom-[7px] left-[7px] right-[7px] flex items-center gap-[9px] rounded-lg border border-white/10 bg-neutral-950/55 px-2.5 py-2 backdrop-blur-[10px]">
+                                                <img
+                                                    src={style.image}
+                                                    alt={style.name}
+                                                    className="absolute inset-0 h-full w-full object-cover object-top"
+                                                    style={{ imageRendering: "auto" }}
+                                                />
+                                                <div
+                                                    className="absolute inset-0"
+                                                    style={{ background: "linear-gradient(to top, rgba(0,0,0,0.85) 0%, transparent 50%)" }}
+                                                />
+                                                <div className="absolute bottom-[7px] left-[7px] right-[7px] flex items-center gap-[9px]">
                                                     <span className="flex h-[21px] w-[21px] shrink-0 items-center justify-center rounded-full border border-primary bg-black/50 text-[10px] font-bold text-white">
                                                         {index + 1}
                                                     </span>
@@ -230,7 +242,7 @@ export function TryOn() {
                                                     </div>
                                                 </div>
                                                 <div
-                                                    onClick={() => { if (!photoSrc) fileInputRef.current?.click() }}
+                                                    onClick={() => { setSelectedStyle(style.name); if (!photoSrc) fileInputRef.current?.click() }}
                                                     className="absolute inset-0 flex cursor-pointer items-center justify-center bg-gradient-to-t from-black/55 to-black/25 opacity-0 transition-opacity duration-[250ms] group-hover:opacity-100"
                                                 >
                                                     <span className="-translate-y-3.5 rounded-[20px] border border-primary/55 bg-neutral-950/80 px-4 py-2.5 text-[10px] font-bold tracking-[1.8px] text-primary backdrop-blur-sm">
