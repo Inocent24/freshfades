@@ -5,13 +5,20 @@ import { BARBER_ON_THE_GO_IMAGE } from "@/constants/images"
 export function BarberOnTheGo() {
     return (
         <section className="overflow-hidden bg-background">
-            <div className="mx-auto grid min-h-[680px] max-w-[1600px] grid-cols-1 lg:grid-cols-[420px_1fr]">
-                <div className="relative min-h-[420px] overflow-hidden">
+            <div className="mx-auto grid max-w-[1600px] grid-cols-1 lg:min-h-screen lg:grid-cols-2">
+                <div className="relative h-[40vh] overflow-hidden lg:h-auto">
                     <div className="absolute inset-0 bg-gradient-to-br from-stone-800 via-stone-900 to-background" />
-                    <div
-                        className="absolute inset-0 bg-cover bg-top"
-                        style={{ backgroundImage: `url('${BARBER_ON_THE_GO_IMAGE}')` }}
-                    />
+                    <div className="absolute inset-0 overflow-hidden">
+                        <img
+                            src={BARBER_ON_THE_GO_IMAGE}
+                            alt="Barber-on-the-Go mobile service"
+                            className="h-full w-full object-cover object-right-top"
+                            style={{
+                                animation: "kenBurnsBreath 8s ease-in-out infinite",
+                                transformOrigin: "center center",
+                            }}
+                        />
+                    </div>
                     <div className="absolute inset-0 bg-gradient-to-l from-background from-0% via-background/40 via-35% to-transparent to-60%" />
                     <div className="absolute inset-x-0 bottom-0 h-[100px] bg-gradient-to-t from-background to-transparent" />
                     <div className="absolute bottom-8 left-6 max-w-[200px] rounded-lg border border-primary/30 bg-black/70 px-[18px] py-3 backdrop-blur-md">

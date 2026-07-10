@@ -57,6 +57,14 @@
     }
 }
 
+/* Ken Burns breathing zoom for the Barber-on-the-Go image; applied via inline style, so kept
+   outside @theme inline (Tailwind only emits keyframes referenced by an --animate-* token). */
+@keyframes kenBurnsBreath {
+    0%   { transform: scale(1.0); }
+    50%  { transform: scale(1.12); }
+    100% { transform: scale(1.0); }
+}
+
 /* Light theme — the clean SaaS dashboard (staff/owner side) */
 :root {
     --radius: 0.5rem;
