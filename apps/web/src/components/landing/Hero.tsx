@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils"
 import { navigate } from "@/lib/router"
 import { BRANCHES } from "@/constants/branches"
 import { HERO_SLIDES } from "@/constants/images"
+import { HeroMarquee } from "@/components/landing/Marquee"
 
 const SLIDE_INTERVAL_MS = 4000
 
@@ -12,6 +13,14 @@ const STATS = [
     { value: "14+", label: "SERVICES" },
     { value: "AI", label: "POWERED" },
 ]
+
+// "︎" forces text (non-emoji) rendering for ✂ and ⚡ so text-primary gold applies;
+// 💈 is emoji-only and relies on opacity alone.
+const FLOATING_ICONS = [
+    { glyph: "✂︎", className: "right-[6%] top-[12%] text-[150px]", animation: "float-1 6s ease-in-out infinite" },
+    { glyph: "\u{1F488}", className: "bottom-[18%] left-[4%] text-[170px]", animation: "float-2 8s ease-in-out infinite" },
+    { glyph: "⚡︎", className: "left-[8%] top-[38%] text-[120px]", animation: "float-3 7s ease-in-out infinite" },
+] as const
 
 export function Hero() {
     const [slide, setSlide] = useState(0)
@@ -24,7 +33,7 @@ export function Hero() {
     }, [])
 
     return (
-        <section className="relative flex min-h-[calc(100vh-68px)] flex-col items-center justify-center overflow-hidden bg-background px-6 pb-[110px] pt-[60px] text-center">
+        <section className="relative flex min-h-[calc(100vh-68px)] flex-col items-center justify-center overflow-hidden bg-background px-6 pb-[160px] pt-[60px] text-center">
             {HERO_SLIDES.map((heroSlide, index) => {
                 const active = index === slide
                 return (
@@ -49,6 +58,20 @@ export function Hero() {
             })}
 
             <div className="pointer-events-none absolute inset-0 bg-[rgba(0,0,0,0.55)]" />
+
+            {FLOATING_ICONS.map((icon) => (
+                <span
+                    key={icon.glyph}
+                    aria-hidden="true"
+                    className={cn(
+                        "pointer-events-none absolute z-0 hidden select-none leading-none text-primary opacity-[0.06] will-change-transform md:block",
+                        icon.className,
+                    )}
+                    style={{ animation: icon.animation }}
+                >
+                    {icon.glyph}
+                </span>
+            ))}
 
             <div className="relative z-[2] flex w-full flex-col items-center">
                 <motion.div
@@ -99,7 +122,7 @@ export function Hero() {
                 </motion.button>
             </div>
 
-            <div className="absolute bottom-6 flex items-center gap-10">
+            <div className="absolute bottom-[68px] flex items-center gap-10">
                 {STATS.map((stat, index) => (
                     <div key={stat.label} className="flex items-center gap-10">
                         {index > 0 && <div className="h-9 w-px bg-white/[0.08]" />}
@@ -110,6 +133,8 @@ export function Hero() {
                     </div>
                 ))}
             </div>
+
+            <HeroMarquee />
         </section>
     )
 }

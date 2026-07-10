@@ -34,6 +34,10 @@
     --animate-pulse-dot: pulse-dot 2s ease-in-out infinite;
     --animate-carousel: carousel 18s ease-in-out infinite;
     --animate-kenburns: kenburns 24s ease-in-out infinite alternate;
+    /* Marquees reuse the existing `ticker` keyframes (0 → -50%); only speed differs.
+       Keyframes are emitted because they're referenced by --animate-* tokens. */
+    --animate-marquee: ticker 30s linear infinite;
+    --animate-marquee-hero: ticker 25s linear infinite;
 
     @keyframes ticker {
         0% { transform: translateX(0); }
@@ -63,6 +67,22 @@
     0%   { transform: scale(1.0); }
     50%  { transform: scale(1.12); }
     100% { transform: scale(1.0); }
+}
+
+/* Floating hero decorations; applied via inline style like kenBurnsBreath above, so these must
+   stay OUTSIDE @theme inline (Tailwind only emits @theme keyframes referenced by an --animate-*
+   token; plain CSS here is never tree-shaken). Transform-only — no layout properties. */
+@keyframes float-1 {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    50%      { transform: translateY(-20px) rotate(5deg); }
+}
+@keyframes float-2 {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    50%      { transform: translateY(-15px) rotate(-3deg); }
+}
+@keyframes float-3 {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    50%      { transform: translateY(-25px) rotate(8deg); }
 }
 
 /* Light theme — the clean SaaS dashboard (staff/owner side) */
@@ -121,5 +141,14 @@
     }
     h1, h2, h3, h4, h5, h6 {
         @apply font-serif;
+    }
+}
+
+/* Accessibility: kill all CSS animations for users who prefer reduced motion.
+   Neither Tailwind v4 nor tw-animate-css ships a reduced-motion guard, so this is the only
+   such rule. !important also overrides inline-style animations (kenBurnsBreath, floats). */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation: none !important;
     }
 }
