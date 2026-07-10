@@ -1,6 +1,5 @@
 import { motion } from "motion/react"
 import { Navbar } from "@/components/landing/Navbar"
-import { TopMarquee } from "@/components/landing/Marquee"
 import { Hero } from "@/components/landing/Hero"
 import { LiveTicker } from "@/components/landing/LiveTicker"
 import { FeaturedServices } from "@/components/landing/FeaturedServices"
@@ -16,7 +15,6 @@ export default function LandingPage() {
             <Navbar />
             <main className="pt-[68px]">
                 <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }}>
-                    <TopMarquee />
                     <Hero />
                     <LiveTicker />
                     <FeaturedServices />
