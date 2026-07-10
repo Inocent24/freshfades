@@ -8,6 +8,7 @@ import hairstyle2 from "@/assets/hairstyles/hairstyle-2-cornrows.png"
 import hairstyle3 from "@/assets/hairstyles/hairstyle-3-curly-fade.png"
 import hairstyle4 from "@/assets/hairstyles/hairstyle-4-low-tape.png"
 import hairstyle5 from "@/assets/hairstyles/hairstyle-5-high-top.png"
+import hairstyle6 from "@/assets/hairstyles/hairstyle-6-bald-beard.png"
 
 interface TryOnStyle {
     name: string
@@ -21,6 +22,7 @@ const TRY_STYLES: TryOnStyle[] = [
     { name: "Curly Fade", tagline: "Natural curls + clean fade", image: hairstyle3 },
     { name: "Low Tape Fade", tagline: "Clean low taper + sharp edge-up", image: hairstyle4 },
     { name: "High Top Taper", tagline: "High top + tapered sides", image: hairstyle5 },
+    { name: "Bald + Beard", tagline: "Clean shave + full thick beard", image: hairstyle6 },
 ]
 
 const MAX_PHOTO_BYTES = 10 * 1024 * 1024
