@@ -69,3 +69,16 @@ Model assignments:
 **`cn()` utility:** `src/lib/utils.ts` exports `cn()` (clsx + tailwind-merge) — use it for all className composition.
 
 **shadcn config:** `components.json` sets style `base-nova`, icon library `lucide`, CSS variables enabled, no prefix. New components go to `src/components/ui/`.
+## Security Reference
+
+Cybersecurity skills library: ~/Documents/cybersecurity-skills/skills/
+
+When working on security-sensitive code in this project, load the relevant
+skill file before implementing or reviewing. Key skills for this stack:
+
+- JWT auth → `testing-jwt-token-security/SKILL.md`
+- API endpoints → `testing-api-security-with-owasp-top-10/SKILL.md`
+- CORS config → `testing-cors-misconfiguration/SKILL.md`
+- Rate limiting → `implementing-api-rate-limiting-and-throttling/SKILL.md`
+- SQL queries → `exploiting-sql-injection-vulnerabilities/SKILL.md`
+- Payment endpoints → `exploiting-mass-assignment-in-rest-apis/SKILL.md`
