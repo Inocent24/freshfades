@@ -36,7 +36,7 @@ export function FeaturedServices() {
                 <p className="mb-3 text-[10px] font-semibold tracking-[3.5px] text-primary">IN-SHOP SERVICES</p>
                 <div className="mb-12 flex flex-wrap items-end justify-between gap-4">
                     <h2 className="font-serif text-[clamp(28px,4vw,44px)] leading-[1.15] text-foreground">
-                        Precision Cuts.<br />Premium Experience.
+                        <span className="text-primary">Sharp Fades.</span><br />Sharper Confidence.
                     </h2>
                     <button
                         onClick={() => navigate("services")}
