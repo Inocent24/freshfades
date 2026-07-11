@@ -1,5 +1,3 @@
-import { useState } from "react"
-import { AnimatePresence, motion } from "motion/react"
 import { cn } from "@/lib/utils"
 import { navigate } from "@/lib/router"
 import { BRANCHES, type Branch } from "@/constants/branches"
@@ -10,7 +8,6 @@ function DetailLabel({ children }: { children: React.ReactNode }) {
 }
 
 function LocationCard({ branch }: { branch: Branch }) {
-    const [contactOpen, setContactOpen] = useState(false)
     const busy = branch.queue.status === "busy"
 
     return (
@@ -58,33 +55,6 @@ function LocationCard({ branch }: { branch: Branch }) {
                     <span className="text-xs font-bold text-foreground">{branch.queue.ahead} ahead</span>
                     <span className="text-[11px] text-muted-foreground/60">· ~{branch.queue.waitMinutes} min</span>
                 </div>
-
-                <button
-                    onClick={() => setContactOpen((open) => !open)}
-                    className="mb-3 w-full cursor-pointer rounded-[4px] border border-white/[0.14] bg-transparent py-[13px] text-[11px] font-semibold tracking-[2px] text-muted-foreground hover:text-foreground"
-                >
-                    {contactOpen ? "HIDE CONTACT DETAILS" : "CONTACT DETAILS"}
-                </button>
-                <AnimatePresence initial={false}>
-                    {contactOpen && (
-                        <motion.div
-                            initial={{ height: 0, opacity: 0 }}
-                            animate={{ height: "auto", opacity: 1 }}
-                            exit={{ height: 0, opacity: 0 }}
-                            transition={{ duration: 0.25, ease: "easeOut" }}
-                            className="overflow-hidden"
-                        >
-                            <div className="pb-1 pt-2">
-                                <DetailLabel>ADDRESS</DetailLabel>
-                                <p className="mb-[18px] text-sm leading-[1.65] text-muted-foreground">
-                                    {branch.address.map((line) => (
-                                        <span key={line} className="block">{line}</span>
-                                    ))}
-                                </p>
-                            </div>
-                        </motion.div>
-                    )}
-                </AnimatePresence>
 
                 <button
                     onClick={() => navigate("book")}
