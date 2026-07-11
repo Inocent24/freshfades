@@ -7,8 +7,7 @@ export function LocationsHero() {
                     <h1 className="font-serif text-[clamp(40px,6vw,70px)] text-foreground">Find Us</h1>
                 </div>
                 <p className="max-w-[360px] text-[15px] leading-[1.72] text-muted-foreground">
-                    Experience premium grooming at our curated locations. Each studio offers a unique atmosphere of
-                    luxury and precision.
+                    Three locations. One standard of excellence.
                 </p>
             </div>
         </section>
