@@ -78,7 +78,7 @@ export default function TermsPage() {
                             <div className="mb-14 text-center">
                                 <div className="mb-[22px] inline-flex items-center gap-2 rounded-[20px] border border-primary/25 bg-primary/[0.08] px-4 py-[7px]">
                                     <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-                                    <span className="text-[10px] font-bold tracking-[3px] text-primary">LEGAL</span>
+                                    <span className="text-[10px] font-bold tracking-[3px] text-primary">SUPPORT</span>
                                 </div>
                                 <h1 className="mb-4 font-serif text-[clamp(30px,4.5vw,52px)] leading-[1.12] text-foreground">
                                     Terms of Service
