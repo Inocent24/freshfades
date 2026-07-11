@@ -113,7 +113,7 @@ export function TryOn() {
                         </span>
                     </div>
                     <h2 className="mb-4 font-serif text-[clamp(30px,4.5vw,52px)] leading-[1.12] text-foreground">
-                        See It On You,<br />Before The First Snip
+                        <span className="text-primary">See It First.</span><br />Then Own The Look.
                     </h2>
                     <p className="mx-auto max-w-[470px] text-[15px] leading-[1.75] text-muted-foreground">
                         Upload one clear front-facing photo. Our AI keeps your face exactly as it is — and previews all five signature styles.
