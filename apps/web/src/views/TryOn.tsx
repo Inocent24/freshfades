@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import type { DragEvent } from "react"
 import { motion } from "motion/react"
 import { cn } from "@/lib/utils"
@@ -6,6 +6,7 @@ import { Navbar } from "@/components/landing/Navbar"
 import { Footer } from "@/components/landing/Footer"
 import { FaceOverlay, type DetectionStatus } from "@/components/tryOn/FaceOverlay"
 import { StyleSelector, TRY_ON_STYLES, type TryOnStyle } from "@/components/tryOn/StyleSelector"
+import { TRYON_HANDOFF_KEY } from "@/components/landing/tryon-handoff"
 
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024
 
@@ -17,6 +18,20 @@ export default function TryOnPage() {
     const [dragOver, setDragOver] = useState(false)
     const canvasRef = useRef<HTMLCanvasElement | null>(null)
     const fileInputRef = useRef<HTMLInputElement>(null)
+
+    // Pick up a photo + style handed off from the home page's "Try On A Style" teaser, if any.
+    useEffect(() => {
+        const raw = sessionStorage.getItem(TRYON_HANDOFF_KEY)
+        if (!raw) return
+        sessionStorage.removeItem(TRYON_HANDOFF_KEY)
+        try {
+            const handoff = JSON.parse(raw) as { photo: string; styleId: string }
+            setPhotoSrc(handoff.photo)
+            setSelected(TRY_ON_STYLES.find((style) => style.id === handoff.styleId) ?? TRY_ON_STYLES[0])
+        } catch {
+            // Malformed handoff payload — ignore and let the user upload manually.
+        }
+    }, [])
 
     const onStatus = useCallback((next: DetectionStatus) => setStatus(next), [])
 
