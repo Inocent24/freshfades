@@ -103,7 +103,7 @@ export default function PrivacyPolicyPage() {
                             <div className="flex flex-col gap-10">
                                 {SECTIONS.map((section) => (
                                     <div key={section.heading}>
-                                        <h2 className="mb-2.5 font-serif text-xl text-foreground">{section.heading}</h2>
+                                        <h2 className="mb-2.5 font-serif text-xl text-primary">{section.heading}</h2>
                                         <div className="text-sm leading-[1.75] text-muted-foreground">{section.body}</div>
                                     </div>
                                 ))}
