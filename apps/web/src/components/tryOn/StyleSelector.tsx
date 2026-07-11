@@ -21,8 +21,8 @@ export interface TryOnStyle {
 export const TRY_ON_STYLES: TryOnStyle[] = [
     { id: "fade", name: "Fade", src: fadeSvg, anchor: "hair", widthScale: 1.5, aspect: 0.6, offsetY: 0.88 },
     { id: "haircut", name: "Haircut", src: haircutSvg, anchor: "hair", widthScale: 1.55, aspect: 0.65, offsetY: 0.9 },
-    { id: "loc-retwist", name: "Loc Retwist", src: locRetwistSvg, anchor: "hair", widthScale: 1.6, aspect: 0.85, offsetY: 0.62 },
-    { id: "beard-trim", name: "Beard Trim", src: beardTrimSvg, anchor: "beard", widthScale: 1.15, aspect: 0.7, offsetY: 0.72 },
+    { id: "loc-retwist", name: "Loc Retwist", src: locRetwistSvg, anchor: "hair", widthScale: 1.4, aspect: 0.85, offsetY: 0.86 },
+    { id: "beard-trim", name: "Beard Trim", src: beardTrimSvg, anchor: "beard", widthScale: 1.15, aspect: 0.7, offsetY: 0.93 },
 ]
 
 export function StyleSelector({ selectedId, onSelect }: { selectedId: string; onSelect: (style: TryOnStyle) => void }) {
