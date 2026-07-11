@@ -141,13 +141,55 @@ export function FaceOverlay({ photoSrc, style, canvasRef, onStatus }: {
         const angle = Math.atan2(right.y - left.y, right.x - left.x)
         const anchor = style.anchor === "hair" ? foreheadPx : chinPx
 
+        // The source images are full reference-model portraits, shot with a lot of
+        // plain backdrop padding on every side (the head only spans ~30%-70% of
+        // the frame width). Crop both vertically (hair-only / beard-only band)
+        // and horizontally (drop the side padding) so the rest of that model's
+        // face — and its backdrop — is never drawn onto the user's photo.
+        const isHair = style.anchor === "hair"
+        const cropTop = isHair ? 0.03 : 0.58
+        const cropBottom = isHair ? 0.36 : 1
+        const cropLeft = 0.25
+        const cropRight = 0.75
+        const naturalW = overlayEl.naturalWidth
+        const naturalH = overlayEl.naturalHeight
+        const cropX = naturalW * cropLeft
+        const cropW = naturalW * (cropRight - cropLeft)
+        const cropY = naturalH * cropTop
+        const cropH = naturalH * (cropBottom - cropTop)
+
         const w = faceWidth * style.widthScale
-        const h = w * style.aspect
+        const h = w * (cropH / cropW)
+
+        // Draw the crop onto an offscreen slice first, then mask it with an
+        // elliptical vignette that fades to transparent on every side. A head is
+        // round, not rectangular, and its width varies a lot row to row (narrow
+        // at the crown, wide at the ears) — a fade that only ran top-to-bottom
+        // still left the reference photo's backdrop visible in the corners. The
+        // vignette fades in every direction at once, matching that round shape.
+        const slice = document.createElement("canvas")
+        slice.width = w
+        slice.height = h
+        const sliceCtx = slice.getContext("2d")
+        if (sliceCtx) {
+            sliceCtx.drawImage(overlayEl, cropX, cropY, cropW, cropH, 0, 0, w, h)
+            sliceCtx.save()
+            sliceCtx.translate(w / 2, h / 2)
+            sliceCtx.scale(w / 2, h / 2)
+            const vignette = sliceCtx.createRadialGradient(0, 0, 0.35, 0, 0, 1)
+            vignette.addColorStop(0, "rgba(0,0,0,1)")
+            vignette.addColorStop(1, "rgba(0,0,0,0)")
+            sliceCtx.globalCompositeOperation = "destination-in"
+            sliceCtx.fillStyle = vignette
+            sliceCtx.fillRect(-1, -1, 2, 2)
+            sliceCtx.restore()
+        }
 
         ctx.save()
         ctx.translate(anchor.x, anchor.y)
         ctx.rotate(angle)
-        ctx.drawImage(overlayEl, -w / 2, -h * style.offsetY, w, h)
+        ctx.globalAlpha = 0.94
+        ctx.drawImage(slice, -w / 2, -h * style.offsetY)
         ctx.restore()
     }, [result, photoSrc, overlayEl, style, canvasRef])
 
