@@ -10,7 +10,7 @@ const SLIDE_INTERVAL_MS = 4000
 const STATS = [
     { value: String(BRANCHES.length), label: "BRANCHES" },
     { value: "14+", label: "SERVICES" },
-    { value: "AI", label: "POWERED" },
+    { value: "Premium", label: "EXPERIENCE" },
 ]
 
 export function Hero() {

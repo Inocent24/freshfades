@@ -38,7 +38,14 @@ export function Navbar() {
                     onClick={() => navigate({ section: "top" })}
                 >
                     <img src={freshFadesLogo} alt="FreshFades" className="h-10 w-auto object-contain shrink-0" />
-                    <span className="font-display text-base font-bold tracking-[1.5px] text-foreground">FRESHFADES</span>
+                    <div>
+                        <span className="font-display text-base font-bold tracking-[1.5px] text-foreground">FRESHFADES</span>
+                        <p className="mt-0.5 text-[8px] tracking-[2px] text-foreground/40">
+                            <span className="font-serif italic tracking-widest text-primary">Shaves</span>
+                            <span className="text-foreground/40 mx-1">&</span>
+                            <span className="font-serif italic tracking-widest text-primary">Cuts</span>
+                        </p>
+                    </div>
                 </div>
 
                 <div className="hidden flex-1 items-center justify-center gap-6 md:flex">

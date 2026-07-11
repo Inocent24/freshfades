@@ -22,68 +22,90 @@ const LEGAL_LINKS: { label: string; route: Route }[] = [
 export function Footer() {
     return (
         <footer className="border-t border-white/5 bg-neutral-950 px-12 pb-8 pt-14 max-md:px-6">
-            <div className="mx-auto mb-12 grid max-w-[1100px] grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-10">
-                <div>
+            <div className="mx-auto mb-12 grid max-w-[1100px] grid-cols-[repeat(auto-fit,minmax(180px,1fr))] items-stretch gap-6">
+                <div className="flex flex-col">
                     <div
-                        className="mb-[18px] flex cursor-pointer items-center gap-2.5"
+                        className="mb-3 flex cursor-pointer items-center gap-2.5 pl-1"
                         onClick={() => goToTarget({ section: "top" })}
                     >
                         <img src={freshFadesLogo} alt="FreshFades" className="h-[34px] w-auto object-contain shrink-0" />
-                        <span className="font-display text-sm font-bold tracking-[1px] text-foreground">FRESHFADES</span>
+                        <div>
+                            <span className="font-display text-sm font-bold tracking-[1px] text-foreground">FRESHFADES</span>
+                            <p className="mt-0.5 text-[9px] tracking-[2px] text-foreground/40">
+                                <span className="font-serif italic tracking-widest text-primary">Shaves</span>
+                                <span className="text-foreground/40 mx-1">&</span>
+                                <span className="font-serif italic tracking-widest text-primary">Cuts</span>
+                            </p>
+                        </div>
                     </div>
-                    <p className="mb-2.5 font-serif text-[13px] italic leading-relaxed text-primary">
-                        Crafting Confidence,<br />One Cut at a Time
-                    </p>
-                    <div className="mb-2.5 flex flex-col gap-2">
-                        <SocialLinks />
-                        <p className="text-[10px] tracking-[0.5px] text-muted-foreground/30">Premium grooming across Malawi.</p>
+                    <div className="box-border min-h-[200px] flex-1 rounded-xl border border-[rgba(201,168,76,0.25)] bg-[rgba(201,168,76,0.03)] p-6">
+                        <p className="mb-2.5 font-serif text-[13px] italic leading-relaxed text-primary">
+                            Crafting Confidence,<br />One Cut at a Time
+                        </p>
+                        <div className="flex flex-col gap-2">
+                            <SocialLinks />
+                        </div>
                     </div>
-                    <p className="text-xs leading-relaxed text-muted-foreground/40">Terms and Conditions Apply.</p>
                 </div>
 
-                <div>
-                    <h4 className="mb-[18px] text-[10px] font-semibold tracking-[2px] text-muted-foreground">NAVIGATE</h4>
-                    <div className="flex flex-col gap-3">
-                        {FOOTER_LINKS.map((link) => (
+                <div className="flex flex-col">
+                    <h4 className="mb-3 pl-1 text-xs font-semibold uppercase tracking-widest text-[rgba(201,168,76,0.7)]">NAVIGATE</h4>
+                    <div className="box-border min-h-[200px] flex-1 rounded-xl border border-[rgba(201,168,76,0.25)] bg-[rgba(201,168,76,0.03)] p-6">
+                        <div className="flex flex-col gap-3">
+                            {FOOTER_LINKS.map((link) => (
+                                <button
+                                    key={link.label}
+                                    onClick={() => goToTarget(link.target)}
+                                    className="cursor-pointer bg-transparent p-0 text-left text-sm text-muted-foreground hover:text-primary"
+                                >
+                                    {link.label}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+
+                <div className="flex flex-col">
+                    <h4 className="mb-3 pl-1 text-xs font-semibold uppercase tracking-widest text-[rgba(201,168,76,0.7)]">OUR BRANCHES</h4>
+                    <div className="box-border min-h-[200px] flex-1 rounded-xl border border-[rgba(201,168,76,0.25)] bg-[rgba(201,168,76,0.03)] p-6">
+                        <div className="flex flex-col">
+                            {BRANCHES.map((branch, index) => (
+                                <div
+                                    key={branch.id}
+                                    className={index === 0 ? "" : "mt-3 border-t border-[rgba(201,168,76,0.1)] pt-3"}
+                                >
+                                    <p className="mb-[3px] text-[13px] font-medium text-foreground">{branch.name}</p>
+                                    <p className="text-sm leading-[1.55] text-white/50">
+                                        {branch.teaserAddress[0]}
+                                        {branch.id === "mulanje" && <><br />{branch.teaserAddress[1]}</>}
+                                    </p>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+
+                <div className="flex flex-col">
+                    <h4 className="mb-3 pl-1 text-xs font-semibold uppercase tracking-widest text-[rgba(201,168,76,0.7)]">LEGAL</h4>
+                    <div className="box-border min-h-[200px] flex-1 rounded-xl border border-[rgba(201,168,76,0.25)] bg-[rgba(201,168,76,0.03)] p-6">
+                        <div className="flex flex-col gap-3">
+                            {LEGAL_LINKS.map((link) => (
+                                <button
+                                    key={link.label}
+                                    onClick={() => navigate(link.route)}
+                                    className="cursor-pointer bg-transparent p-0 text-left text-sm text-muted-foreground hover:text-primary"
+                                >
+                                    {link.label}
+                                </button>
+                            ))}
+                            <ContactModal />
                             <button
-                                key={link.label}
-                                onClick={() => goToTarget(link.target)}
-                                className="cursor-pointer bg-transparent p-0 text-left text-sm text-muted-foreground hover:text-foreground"
+                                onClick={() => navigate("about")}
+                                className="cursor-pointer bg-transparent p-0 text-left text-sm text-muted-foreground hover:text-primary"
                             >
-                                {link.label}
+                                About Us
                             </button>
-                        ))}
-                    </div>
-                </div>
-
-                <div>
-                    <h4 className="mb-[18px] text-[10px] font-semibold tracking-[2px] text-muted-foreground">OUR BRANCHES</h4>
-                    <div className="flex flex-col gap-4">
-                        {BRANCHES.map((branch) => (
-                            <div key={branch.id}>
-                                <p className="mb-[3px] text-[13px] font-medium text-foreground">{branch.name}</p>
-                                <p className="text-xs leading-[1.55] text-muted-foreground/40">
-                                    {branch.teaserAddress[0]}
-                                    {branch.id === "mulanje" && <><br />{branch.teaserAddress[1]}</>}
-                                </p>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-
-                <div>
-                    <h4 className="mb-[18px] text-[10px] font-semibold tracking-[2px] text-muted-foreground">LEGAL</h4>
-                    <div className="flex flex-col gap-3">
-                        {LEGAL_LINKS.map((link) => (
-                            <button
-                                key={link.label}
-                                onClick={() => navigate(link.route)}
-                                className="cursor-pointer bg-transparent p-0 text-left text-sm text-muted-foreground hover:text-foreground"
-                            >
-                                {link.label}
-                            </button>
-                        ))}
-                        <ContactModal />
+                        </div>
                     </div>
                 </div>
             </div>

@@ -124,7 +124,12 @@ export function ManagerSidebar({
                     <ShieldLogo />
                     <div>
                         <p className="font-display text-[13px] font-bold tracking-[1px] text-foreground">FRESHFADES</p>
-                        <p className="mt-0.5 text-[9px] tracking-[1.5px] text-muted-foreground/60">MANAGER PORTAL</p>
+                        <p className="mt-0.5 text-[9px] tracking-[1.5px] text-muted-foreground/60">
+                            <span className="font-serif italic tracking-widest text-primary">Shaves</span>
+                            <span className="text-foreground/40 mx-1">&</span>
+                            <span className="font-serif italic tracking-widest text-primary">Cuts</span>
+                            {" "}MANAGER PORTAL
+                        </p>
                     </div>
                 </div>
             </div>

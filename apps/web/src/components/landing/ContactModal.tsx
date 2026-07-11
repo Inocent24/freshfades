@@ -7,7 +7,7 @@ export function ContactModal() {
     return (
         <Dialog.Root>
             <Dialog.Trigger className="cursor-pointer bg-transparent p-0 text-left text-sm text-muted-foreground hover:text-foreground">
-                Contact
+                Contact Us
             </Dialog.Trigger>
             <Dialog.Portal>
                 <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm animate-in fade-in duration-200" />
