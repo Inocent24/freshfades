@@ -61,7 +61,7 @@ export function signToken(user: UserRow): string {
         role: user.role,
         branchId: user.branch_id,
     }
-    return jwt.sign(payload, env.JWT_SECRET, { expiresIn: "7d" })
+    return jwt.sign(payload, env.JWT_SECRET, { expiresIn: "1d" })
 }
 
 export async function updateLastLogin(id: number): Promise<void> {

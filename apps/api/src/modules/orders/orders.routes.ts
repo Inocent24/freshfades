@@ -2,6 +2,7 @@ import { Router } from "express"
 import { z } from "zod"
 import { validate } from "../../middleware/validate"
 import { requireAuth } from "../../middleware/auth"
+import { publicWriteLimiter } from "../../middleware/rateLimiters"
 import { BRANCH_IDS } from "../../constants/directory"
 import { create, list, setStatus } from "./orders.controller"
 
@@ -27,6 +28,6 @@ const statusSchema = z.object({
 
 export const orderRoutes = Router()
 
-orderRoutes.post("/", validate(createSchema), create)
+orderRoutes.post("/", publicWriteLimiter, validate(createSchema), create)
 orderRoutes.get("/", requireAuth, list)
 orderRoutes.patch("/:id/status", requireAuth, validate(statusSchema), setStatus)

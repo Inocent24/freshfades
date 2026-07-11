@@ -1,10 +1,10 @@
 import express from "express"
 import cors from "cors"
 import helmet from "helmet"
-import rateLimit from "express-rate-limit"
 import { env } from "./config/env"
 import { assertDbConnection } from "./config/db"
 import { errorHandler } from "./middleware/errorHandler"
+import { apiLimiter, authLimiter } from "./middleware/rateLimiters"
 import { authRoutes } from "./modules/auth/auth.routes"
 import { bookingRoutes } from "./modules/bookings/bookings.routes"
 import { paymentRoutes } from "./modules/payments/payments.routes"
@@ -21,23 +21,8 @@ import { settingsRoutes } from "./modules/settings/settings.routes"
 const app = express()
 
 app.use(helmet())
-app.use(cors())
+app.use(cors({ origin: env.WEB_URL }))
 app.use(express.json())
-
-// General API limit, plus a much stricter one on auth to slow credential guessing.
-const apiLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    limit: 300,
-    standardHeaders: "draft-8",
-    legacyHeaders: false,
-})
-const authLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    limit: 10,
-    standardHeaders: "draft-8",
-    legacyHeaders: false,
-    message: { error: "Too many login attempts — try again later" },
-})
 
 app.use("/api", apiLimiter)
 

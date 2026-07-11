@@ -1,0 +1,26 @@
+import rateLimit from "express-rate-limit"
+
+// General API limit, plus stricter ones on auth (credential guessing) and on
+// public, unauthenticated write endpoints (booking/order spam).
+export const apiLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 300,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+})
+
+export const authLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 10,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: { error: "Too many login attempts — try again later" },
+})
+
+export const publicWriteLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 20,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: { error: "Too many requests — try again later" },
+})

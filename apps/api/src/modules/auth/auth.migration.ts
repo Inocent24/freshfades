@@ -1,5 +1,6 @@
 import bcrypt from "bcryptjs"
 import { pool } from "../../config/db"
+import { env } from "../../config/env"
 
 // Creates the users table and seeds the demo accounts.
 // Run via src/migrate.ts: npm run migrate
@@ -30,16 +31,6 @@ export async function migrateAuth() {
         );
     `)
 
-    for (const account of DEMO_ACCOUNTS) {
-        const passwordHash = await bcrypt.hash(account.password, 10)
-        await pool.query(
-            `INSERT INTO users (username, password_hash, role, branch_id)
-             VALUES ($1, $2, $3, $4)
-             ON CONFLICT (username) DO NOTHING`,
-            [account.username, passwordHash, account.role, account.branchId],
-        )
-    }
-
     await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS email TEXT;`)
     await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS must_change_password BOOLEAN NOT NULL DEFAULT false;`)
     await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS is_active BOOLEAN NOT NULL DEFAULT true;`)
@@ -47,6 +38,21 @@ export async function migrateAuth() {
     await pool.query(
         `CREATE UNIQUE INDEX IF NOT EXISTS users_email_lower_idx ON users (lower(email)) WHERE email IS NOT NULL;`,
     )
+
+    // Demo accounts use well-known passwords — never seed them into a production
+    // database, and force a rotation on first login rather than leaving that
+    // well-known password live indefinitely.
+    if (env.NODE_ENV !== "production") {
+        for (const account of DEMO_ACCOUNTS) {
+            const passwordHash = await bcrypt.hash(account.password, 10)
+            await pool.query(
+                `INSERT INTO users (username, password_hash, role, branch_id, must_change_password)
+                 VALUES ($1, $2, $3, $4, true)
+                 ON CONFLICT (username) DO NOTHING`,
+                [account.username, passwordHash, account.role, account.branchId],
+            )
+        }
+    }
 
     await pool.query(`
         CREATE TABLE IF NOT EXISTS password_reset_tokens (
@@ -59,13 +65,15 @@ export async function migrateAuth() {
         );
     `)
 
-    const DEMO_EMAILS: [string, string][] = [
-        ["owner", "owner@freshfades.dev"],
-        ["mgr-mulanje", "mgr-mulanje@freshfades.dev"],
-        ["mgr-kamuzu", "mgr-kamuzu@freshfades.dev"],
-        ["mgr-town", "mgr-town@freshfades.dev"],
-    ]
-    for (const [username, email] of DEMO_EMAILS) {
-        await pool.query(`UPDATE users SET email = $1 WHERE username = $2 AND email IS NULL`, [email, username])
+    if (env.NODE_ENV !== "production") {
+        const DEMO_EMAILS: [string, string][] = [
+            ["owner", "owner@freshfades.dev"],
+            ["mgr-mulanje", "mgr-mulanje@freshfades.dev"],
+            ["mgr-kamuzu", "mgr-kamuzu@freshfades.dev"],
+            ["mgr-town", "mgr-town@freshfades.dev"],
+        ]
+        for (const [username, email] of DEMO_EMAILS) {
+            await pool.query(`UPDATE users SET email = $1 WHERE username = $2 AND email IS NULL`, [email, username])
+        }
     }
 }

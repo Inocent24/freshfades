@@ -303,13 +303,16 @@ interface SummaryRow {
 
 /** Daily/weekly/monthly totals and this month's payment-method breakdown, grouped by branch. */
 export async function summarizePayments(branchId?: string): Promise<BranchSummary[]> {
+    // $1 is reserved for branchId — method placeholders start at $2. The column
+    // aliases (${method}_amount/_count) still have to be interpolated (SQL
+    // aliases can't be parameterized), but that's driven by the fixed
+    // PAYMENT_METHODS constant, never by request input.
     const methodColumns = PAYMENT_METHODS.map(
-        (method) => `
-            COALESCE(SUM(total_amount) FILTER (WHERE payment_method = '${method}' AND created_at >= date_trunc('month', now())), 0)::int AS ${method}_amount,
-            COUNT(*) FILTER (WHERE payment_method = '${method}' AND created_at >= date_trunc('month', now()))::int AS ${method}_count`,
+        (method, i) => `
+            COALESCE(SUM(total_amount) FILTER (WHERE payment_method = $${i + 2} AND created_at >= date_trunc('month', now())), 0)::int AS ${method}_amount,
+            COUNT(*) FILTER (WHERE payment_method = $${i + 2} AND created_at >= date_trunc('month', now()))::int AS ${method}_count`,
     ).join(",")
 
-    const where = branchId ? "WHERE branch_id = $1" : ""
     const result = await pool.query<SummaryRow>(
         `SELECT branch_id,
             COALESCE(SUM(total_amount) FILTER (WHERE created_at >= CURRENT_DATE), 0)::int AS today,
@@ -321,10 +324,10 @@ export async function summarizePayments(branchId?: string): Promise<BranchSummar
             COALESCE(SUM(total_amount) FILTER (WHERE type = 'product' AND created_at >= date_trunc('month', now())), 0)::int AS product_month,
             ${methodColumns}
          FROM payments
-         ${where}
+         WHERE ($1::text IS NULL OR branch_id = $1)
          GROUP BY branch_id
          ORDER BY month DESC`,
-        branchId ? [branchId] : [],
+        [branchId ?? null, ...PAYMENT_METHODS],
     )
 
     return result.rows.map((row) => ({
@@ -411,13 +414,13 @@ async function topByRevenue(
             SUM(total_amount)::int AS revenue,
             ROUND(SUM(total_amount) * 100.0 / SUM(SUM(total_amount)) OVER (), 1) AS percentage
          FROM payments
-         WHERE type = '${type}' AND ${nameColumn} IS NOT NULL
-            AND ($1::text IS NULL OR branch_id = $1)
-            AND created_at >= $2::date
+         WHERE type = $1 AND ${nameColumn} IS NOT NULL
+            AND ($2::text IS NULL OR branch_id = $2)
+            AND created_at >= $3::date
          GROUP BY ${nameColumn}
          ORDER BY revenue DESC
          LIMIT 5`,
-        [branchId ?? null, since],
+        [type, branchId ?? null, since],
     )
     return result.rows.map((row) => ({ ...row, percentage: Number(row.percentage) }))
 }
@@ -446,18 +449,17 @@ export async function topItemsByPeriod(type: PaymentType, branchId?: string): Pr
     const revenueExpr = (period: TopItemPeriod) =>
         `COALESCE(SUM(total_amount) FILTER (WHERE ${TOP_ITEM_PERIOD_CONDITION[period]}), 0)::int`
 
-    const branchClause = branchId ? "AND branch_id = $1" : ""
     const result = await pool.query<TopItemRow>(
         `SELECT ${nameColumn} AS name,
             ${countExpr("today")} AS count_today, ${revenueExpr("today")} AS revenue_today,
             ${countExpr("week")} AS count_week, ${revenueExpr("week")} AS revenue_week,
             ${countExpr("month")} AS count_month, ${revenueExpr("month")} AS revenue_month
          FROM payments
-         WHERE type = '${type}' AND ${nameColumn} IS NOT NULL
+         WHERE type = $1 AND ${nameColumn} IS NOT NULL
             AND created_at >= LEAST(date_trunc('week', now()), date_trunc('month', now()))
-            ${branchClause}
+            AND ($2::text IS NULL OR branch_id = $2)
          GROUP BY ${nameColumn}`,
-        branchId ? [branchId] : [],
+        [type, branchId ?? null],
     )
 
     function buildPeriod(period: TopItemPeriod): TopItem[] {

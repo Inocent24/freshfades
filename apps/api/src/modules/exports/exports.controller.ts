@@ -9,7 +9,16 @@ import { listItems } from "../inventory/inventory.service"
 // Managers are scoped to their own branch; owners may pass ?branchId=.
 
 function toCsv(header: string[], rows: (string | number)[][]): string {
-    const escape = (cell: string | number) => `"${String(cell).replace(/"/g, '""')}"`
+    const escape = (cell: string | number) => {
+        let value = String(cell)
+        // Neutralize formula injection: several exported fields (customer name,
+        // notes, service, barber) originate from public, unauthenticated booking
+        // endpoints, and spreadsheet apps execute a leading =/+/-/@ as a formula.
+        if (/^[=+\-@]/.test(value)) {
+            value = `'${value}`
+        }
+        return `"${value.replace(/"/g, '""')}"`
+    }
     return [header, ...rows].map((row) => row.map(escape).join(",")).join("\r\n")
 }
 
