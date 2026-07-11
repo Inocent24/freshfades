@@ -86,7 +86,7 @@ export function Footer() {
                 </div>
 
                 <div className="flex flex-col">
-                    <h4 className="mb-3 pl-1 text-xs font-semibold uppercase tracking-widest text-[rgba(201,168,76,0.7)]">LEGAL</h4>
+                    <h4 className="mb-3 pl-1 text-xs font-semibold uppercase tracking-widest text-[rgba(201,168,76,0.7)]">SUPPORT</h4>
                     <div className="box-border min-h-[200px] flex-1 rounded-xl border border-[rgba(201,168,76,0.25)] bg-[rgba(201,168,76,0.03)] p-6">
                         <div className="flex flex-col gap-3">
                             {LEGAL_LINKS.map((link) => (
