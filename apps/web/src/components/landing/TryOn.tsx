@@ -20,12 +20,12 @@ interface TryOnStyle {
 }
 
 const TRY_STYLES: TryOnStyle[] = [
-    { name: "Mini Twists Fade", tagline: "Defined twists + low fade", image: hairstyle1, styleId: "loc-retwist" },
-    { name: "Cornrows Fade", tagline: "Braided cornrows + razor fade", image: hairstyle2, styleId: "fade" },
-    { name: "Curly Fade", tagline: "Natural curls + clean fade", image: hairstyle3, styleId: "fade" },
-    { name: "Low Tape Fade", tagline: "Clean low taper + sharp edge-up", image: hairstyle4, styleId: "haircut" },
-    { name: "High Top Taper", tagline: "High top + tapered sides", image: hairstyle5, styleId: "haircut" },
-    { name: "Bald + Beard", tagline: "Clean shave + full thick beard", image: hairstyle6, styleId: "beard-trim" },
+    { name: "Mini Twists Fade", tagline: "Defined twists + low fade", image: hairstyle1, styleId: "mini-twists" },
+    { name: "Cornrows Fade", tagline: "Braided cornrows + razor fade", image: hairstyle2, styleId: "cornrows" },
+    { name: "Curly Fade", tagline: "Natural curls + clean fade", image: hairstyle3, styleId: "curly-fade" },
+    { name: "Low Tape Fade", tagline: "Clean low taper + sharp edge-up", image: hairstyle4, styleId: "low-tape" },
+    { name: "High Top Taper", tagline: "High top + tapered sides", image: hairstyle5, styleId: "high-top" },
+    { name: "Bald + Beard", tagline: "Clean shave + full thick beard", image: hairstyle6, styleId: "bald-beard" },
 ]
 
 const MAX_PHOTO_BYTES = 10 * 1024 * 1024
