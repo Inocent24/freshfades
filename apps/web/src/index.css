@@ -33,7 +33,6 @@
     --animate-ticker: ticker 36s linear infinite;
     --animate-pulse-dot: pulse-dot 2s ease-in-out infinite;
     --animate-carousel: carousel 18s ease-in-out infinite;
-    --animate-kenburns: kenburns 24s ease-in-out infinite alternate;
 
     @keyframes ticker {
         0% { transform: translateX(0); }
@@ -50,19 +49,36 @@
         30% { opacity: 1; transform: scale(1); }
         33% { opacity: 0; transform: scale(1); }
     }
-    /* Slow Ken Burns zoom for static photos; runs alternate so it breathes back out. */
-    @keyframes kenburns {
-        from { transform: scale(1); }
-        to { transform: scale(1.12); }
-    }
 }
 
-/* Ken Burns breathing zoom for the Barber-on-the-Go image; applied via inline style, so kept
-   outside @theme inline (Tailwind only emits keyframes referenced by an --animate-* token). */
-@keyframes kenBurnsBreath {
-    0%   { transform: scale(1.0); }
-    50%  { transform: scale(1.12); }
-    100% { transform: scale(1.0); }
+/* Universal Ken Burns zoom-out: starts at native clarity (scale 1) so images are never
+   upscaled/blurry, then eases back to 0.95 once and holds — no infinite loop. Apply
+   `.ken-burns` to an oversized (105%), centered layer inside a `.ken-burns-container`
+   (or any overflow-hidden ancestor) so the pull-back never reveals an edge. Kept outside
+   @theme inline since it's a plain class, not a Tailwind --animate-* utility. */
+.ken-burns {
+    animation: kenBurnsOut 8s ease-out forwards;
+    transform-origin: center center;
+    will-change: transform;
+    backface-visibility: hidden;
+    image-rendering: -webkit-optimize-contrast;
+}
+
+@keyframes kenBurnsOut {
+    0%   { transform: scale(1) translateZ(0); }
+    100% { transform: scale(0.95) translateZ(0); }
+}
+
+.ken-burns-container {
+    overflow: hidden;
+    width: 100%;
+    height: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ken-burns {
+        animation: none;
+    }
 }
 
 /* Light theme — the clean SaaS dashboard (staff/owner side) */

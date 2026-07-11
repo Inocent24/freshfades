@@ -12,11 +12,8 @@ export function BarberOnTheGo() {
                         <img
                             src={BARBER_ON_THE_GO_IMAGE}
                             alt="Barber-on-the-Go mobile service"
-                            className="h-full w-full object-cover object-right-top"
-                            style={{
-                                animation: "kenBurnsBreath 8s ease-in-out infinite",
-                                transformOrigin: "center center",
-                            }}
+                            className="ken-burns absolute object-cover object-right-top"
+                            style={{ top: "-2.5%", left: "-2.5%", width: "105%", height: "105%" }}
                         />
                     </div>
                     <div className="absolute inset-0 bg-gradient-to-l from-background from-0% via-background/40 via-35% to-transparent to-60%" />

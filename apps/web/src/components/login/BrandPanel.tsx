@@ -5,10 +5,16 @@ import freshFadesLogo from "@/assets/freshfades-logo.png"
 export function BrandPanel() {
     return (
         <div className="dark relative hidden w-[45%] flex-col justify-between overflow-hidden border-r border-white/5 bg-background p-12 text-foreground lg:flex">
-            <div className="absolute inset-0 z-0">
+            <div className="absolute inset-0 z-0 overflow-hidden">
                 <div
-                    className="absolute inset-0 bg-cover bg-center"
-                    style={{ backgroundImage: `url('${loginBg}')` }}
+                    className="ken-burns absolute bg-cover bg-center"
+                    style={{
+                        backgroundImage: `url('${loginBg}')`,
+                        top: "-2.5%",
+                        left: "-2.5%",
+                        width: "105%",
+                        height: "105%",
+                    }}
                 />
                 <div className="absolute inset-0 bg-[rgba(0,0,0,0.65)]" />
             </div>

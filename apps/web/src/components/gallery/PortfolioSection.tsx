@@ -47,8 +47,14 @@ function OurSpaces() {
                     <div key={branch.id} className="relative h-[220px] overflow-hidden rounded-[10px]">
                         <div className={cn("absolute inset-0 bg-gradient-to-br", branch.imagePlaceholderClass)} />
                         <div
-                            className="absolute inset-0 bg-cover bg-center"
-                            style={{ backgroundImage: `url('${branch.image}')` }}
+                            className="ken-burns absolute bg-cover bg-center"
+                            style={{
+                                backgroundImage: `url('${branch.image}')`,
+                                top: "-2.5%",
+                                left: "-2.5%",
+                                width: "105%",
+                                height: "105%",
+                            }}
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent to-55%" />
                         <div className="absolute bottom-4 left-4">

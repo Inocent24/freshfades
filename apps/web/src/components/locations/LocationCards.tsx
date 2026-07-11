@@ -18,8 +18,14 @@ function LocationCard({ branch }: { branch: Branch }) {
             <div className="relative h-[220px] overflow-hidden">
                 <div className={cn("absolute inset-0 bg-gradient-to-br", branch.imagePlaceholderClass)} />
                 <div
-                    className="absolute inset-0 animate-kenburns bg-cover bg-center"
-                    style={{ backgroundImage: `url('${LOCATION_CARD_IMAGE[branch.id]}')` }}
+                    className="ken-burns absolute bg-cover bg-center"
+                    style={{
+                        backgroundImage: `url('${LOCATION_CARD_IMAGE[branch.id]}')`,
+                        top: "-2.5%",
+                        left: "-2.5%",
+                        width: "105%",
+                        height: "105%",
+                    }}
                 />
                 <div className="absolute inset-0 bg-[rgba(0,0,0,0.55)]" />
                 <span className="absolute right-3.5 top-3.5 rounded-[3px] bg-green-500 px-2.5 py-[5px] text-[9px] font-bold tracking-[1.2px] text-white">

@@ -20,11 +20,17 @@ export function BranchesSection() {
                 <div className="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-4">
                     {BRANCHES.map((branch) => (
                         <div key={branch.id} className="overflow-hidden rounded-xl border border-white/[0.07] bg-white/[0.03]">
-                            <div className="relative h-[178px]">
+                            <div className="relative h-[178px] overflow-hidden">
                                 <div className={cn("absolute inset-0 bg-gradient-to-br", branch.imagePlaceholderClass)} />
                                 <div
-                                    className="absolute inset-0 bg-cover bg-center"
-                                    style={{ backgroundImage: `url('${LOCATION_CARD_IMAGE[branch.id]}')` }}
+                                    className="ken-burns absolute bg-cover bg-center"
+                                    style={{
+                                        backgroundImage: `url('${LOCATION_CARD_IMAGE[branch.id]}')`,
+                                        top: "-2.5%",
+                                        left: "-2.5%",
+                                        width: "105%",
+                                        height: "105%",
+                                    }}
                                 />
                                 <div className="absolute inset-0 bg-[rgba(0,0,0,0.55)]" />
                                 <span className="absolute right-3 top-3 rounded-[3px] bg-green-500 px-[9px] py-1 text-[9px] font-bold tracking-[1px] text-white">

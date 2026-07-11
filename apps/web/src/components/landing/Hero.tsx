@@ -31,18 +31,24 @@ export function Hero() {
                     <motion.div
                         key={heroSlide.image}
                         aria-hidden
-                        className="pointer-events-none absolute inset-0"
+                        className="pointer-events-none absolute inset-0 overflow-hidden"
                         initial={false}
-                        animate={{ opacity: active ? 1 : 0, scale: active ? 1 : 1.12 }}
-                        transition={{
-                            opacity: { duration: 1.6, ease: "easeInOut" },
-                            scale: active ? { duration: 4.5, ease: "easeOut" } : { duration: 0.1 },
-                        }}
+                        animate={{ opacity: active ? 1 : 0 }}
+                        transition={{ duration: 1.6, ease: "easeInOut" }}
                     >
                         <div className={cn("absolute inset-0 bg-gradient-to-br", heroSlide.placeholderClass)} />
                         <div
-                            className="absolute inset-0 bg-cover bg-center"
-                            style={{ backgroundImage: `url('${heroSlide.image}')` }}
+                            // Remount (fresh key) each time this slide becomes active so the
+                            // CSS animation restarts from scale(1) instead of resuming mid-flight.
+                            key={active ? `active-${slide}` : "idle"}
+                            className={cn("absolute bg-cover bg-center", active && "ken-burns")}
+                            style={{
+                                backgroundImage: `url('${heroSlide.image}')`,
+                                top: "-2.5%",
+                                left: "-2.5%",
+                                width: "105%",
+                                height: "105%",
+                            }}
                         />
                     </motion.div>
                 )
