@@ -56,7 +56,7 @@ export function Footer() {
                                 <button
                                     key={link.label}
                                     onClick={() => goToTarget(link.target)}
-                                    className="cursor-pointer bg-transparent p-0 text-left text-sm text-muted-foreground hover:text-primary"
+                                    className="cursor-pointer bg-transparent p-0 text-left text-sm text-muted-foreground transition-colors hover:text-primary"
                                 >
                                     {link.label}
                                 </button>
@@ -93,7 +93,7 @@ export function Footer() {
                                 <button
                                     key={link.label}
                                     onClick={() => navigate(link.route)}
-                                    className="cursor-pointer bg-transparent p-0 text-left text-sm text-muted-foreground hover:text-primary"
+                                    className="cursor-pointer bg-transparent p-0 text-left text-sm text-muted-foreground transition-colors hover:text-primary"
                                 >
                                     {link.label}
                                 </button>
@@ -101,7 +101,7 @@ export function Footer() {
                             <ContactModal />
                             <button
                                 onClick={() => navigate("about")}
-                                className="cursor-pointer bg-transparent p-0 text-left text-sm text-muted-foreground hover:text-primary"
+                                className="cursor-pointer bg-transparent p-0 text-left text-sm text-muted-foreground transition-colors hover:text-primary"
                             >
                                 About Us
                             </button>

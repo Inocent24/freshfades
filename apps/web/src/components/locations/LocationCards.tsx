@@ -18,10 +18,10 @@ function LocationCard({ branch }: { branch: Branch }) {
                     className="ken-burns absolute bg-cover bg-center"
                     style={{
                         backgroundImage: `url('${LOCATION_CARD_IMAGE[branch.id]}')`,
-                        top: "-2.5%",
-                        left: "-2.5%",
-                        width: "105%",
-                        height: "105%",
+                        top: "-5%",
+                        left: "-5%",
+                        width: "110%",
+                        height: "110%",
                     }}
                 />
                 <div className="absolute inset-0 bg-[rgba(0,0,0,0.55)]" />

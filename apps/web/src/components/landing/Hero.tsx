@@ -1,11 +1,13 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { motion } from "motion/react"
 import { cn } from "@/lib/utils"
 import { navigate } from "@/lib/router"
 import { BRANCHES } from "@/constants/branches"
 import { HERO_SLIDES } from "@/constants/images"
 
-const SLIDE_INTERVAL_MS = 4000
+// Matches the 6s Ken Burns duration in index.css so the zoom always finishes
+// before the next slide takes over, instead of being cut off mid-flight.
+const SLIDE_INTERVAL_MS = 6000
 
 const STATS = [
     { value: String(BRANCHES.length), label: "BRANCHES" },
@@ -15,9 +17,17 @@ const STATS = [
 
 export function Hero() {
     const [slide, setSlide] = useState(0)
+    // Tracks the tick each slide last became active on, so its background layer
+    // only remounts (restarting the Ken Burns zoom) when it activates again —
+    // never on the way out, which used to snap its transform back to scale(1)
+    // mid-crossfade instead of holding its last frame through the fade. `slide`
+    // itself wraps every cycle, so a monotonic counter is needed instead.
+    const tick = useRef(0)
+    const lastActiveTick = useRef<number[]>(HERO_SLIDES.map(() => 0))
 
     useEffect(() => {
         const timer = setInterval(() => {
+            tick.current += 1
             setSlide((current) => (current + 1) % HERO_SLIDES.length)
         }, SLIDE_INTERVAL_MS)
         return () => clearInterval(timer)
@@ -27,6 +37,7 @@ export function Hero() {
         <section className="relative flex min-h-[calc(100vh-68px)] flex-col items-center justify-center overflow-hidden bg-background px-6 pb-[110px] pt-[60px] text-center">
             {HERO_SLIDES.map((heroSlide, index) => {
                 const active = index === slide
+                if (active) lastActiveTick.current[index] = tick.current
                 return (
                     <motion.div
                         key={heroSlide.image}
@@ -38,9 +49,7 @@ export function Hero() {
                     >
                         <div className={cn("absolute inset-0 bg-gradient-to-br", heroSlide.placeholderClass)} />
                         <div
-                            // Remount (fresh key) each time this slide becomes active so the
-                            // CSS animation restarts from scale(1.08) instead of resuming mid-flight.
-                            key={active ? `active-${slide}` : "idle"}
+                            key={`epoch-${lastActiveTick.current[index]}`}
                             className={cn("absolute bg-cover bg-center", active && "ken-burns-carousel")}
                             style={{
                                 backgroundImage: `url('${heroSlide.image}')`,

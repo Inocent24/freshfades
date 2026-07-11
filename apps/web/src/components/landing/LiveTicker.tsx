@@ -41,7 +41,7 @@ function TickerRun({ ariaHidden = false }: { ariaHidden?: boolean }) {
 export function LiveTicker() {
     return (
         <div className="overflow-hidden border-b border-white/5 bg-neutral-950 py-[11px]">
-            <div className="flex w-max animate-ticker">
+            <div className="ticker-track flex w-max animate-ticker">
                 <TickerRun />
                 <TickerRun ariaHidden />
             </div>

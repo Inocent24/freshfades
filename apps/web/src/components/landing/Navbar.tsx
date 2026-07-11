@@ -77,7 +77,7 @@ export function Navbar() {
 
                 <button
                     onClick={() => navigate({ route: "book" })}
-                    className="shrink-0 cursor-pointer rounded-[4px] bg-primary px-[22px] py-2.5 text-xs font-bold tracking-[1.5px] text-primary-foreground hover:brightness-110 active:brightness-90"
+                    className="shrink-0 cursor-pointer rounded-[4px] bg-primary px-[22px] py-2.5 text-xs font-bold tracking-[1.5px] text-primary-foreground transition-[filter] duration-150 hover:brightness-110 active:brightness-90"
                 >
                     BOOK NOW
                 </button>
@@ -103,7 +103,7 @@ export function Navbar() {
                         ))}
                         <button
                             onClick={() => navigate({ route: "book" })}
-                            className="mt-3 cursor-pointer rounded-[4px] bg-primary p-4 text-sm font-bold tracking-[1.5px] text-primary-foreground"
+                            className="mt-3 cursor-pointer rounded-[4px] bg-primary p-4 text-sm font-bold tracking-[1.5px] text-primary-foreground transition-[filter] duration-150 hover:brightness-110 active:brightness-90"
                         >
                             BOOK NOW
                         </button>

@@ -50,10 +50,10 @@ function OurSpaces() {
                             className="ken-burns absolute bg-cover bg-center"
                             style={{
                                 backgroundImage: `url('${branch.image}')`,
-                                top: "-2.5%",
-                                left: "-2.5%",
-                                width: "105%",
-                                height: "105%",
+                                top: "-5%",
+                                left: "-5%",
+                                width: "110%",
+                                height: "110%",
                             }}
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent to-55%" />

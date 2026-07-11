@@ -75,6 +75,12 @@
     height: 100%;
 }
 
+/* The live-activity ticker runs continuously (36s infinite), unlike the
+   short hover transitions elsewhere, so will-change is actually worth it here. */
+.ticker-track {
+    will-change: transform;
+}
+
 /* Carousel-specific Ken Burns: faster and more noticeable than the base .ken-burns above.
    Starts slightly zoomed in (1.08) so the pull-back reads clearly within one slide's short
    on-screen window; each slide gets a fresh DOM key when it becomes active (see Hero.tsx) so
@@ -111,7 +117,8 @@
 @media (prefers-reduced-motion: reduce) {
     .ken-burns,
     .ken-burns-carousel,
-    .ken-burns-breathe {
+    .ken-burns-breathe,
+    .ticker-track {
         animation: none;
     }
 }
