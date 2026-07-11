@@ -2,6 +2,7 @@ import { useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
 import { cn } from "@/lib/utils"
 import { SEED_REVIEWS, type Review } from "@/constants/reviews"
+import { Reveal } from "@/components/Reveal"
 
 function Stars({ rating, className }: { rating: number; className?: string }) {
     return (
@@ -163,7 +164,11 @@ export function ReviewsSection() {
 
                     <div className="grid max-h-[600px] min-w-[300px] flex-1 grid-cols-[repeat(auto-fill,minmax(290px,1fr))] content-start gap-4 overflow-y-auto scroll-smooth pr-1">
                         {reviews.map((review, index) => (
-                            <div key={`${review.name}-${index}`} className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-6">
+                            <Reveal
+                                key={`${review.name}-${index}`}
+                                index={index}
+                                className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-6 transition-transform duration-200 hover:-translate-y-1"
+                            >
                                 <div className="mb-3.5 flex items-center gap-3">
                                     <div className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-full border border-primary/30 bg-primary/[0.12] text-sm font-bold text-primary">
                                         {initialsOf(review.name)}
@@ -175,7 +180,7 @@ export function ReviewsSection() {
                                 </div>
                                 <Stars rating={review.rating} className="mb-3 text-sm tracking-[2px]" />
                                 <p className="text-sm leading-[1.7] text-muted-foreground">{review.text}</p>
-                            </div>
+                            </Reveal>
                         ))}
                     </div>
                 </div>

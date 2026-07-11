@@ -1,4 +1,5 @@
 import { navigate } from "@/lib/router"
+import { Reveal } from "@/components/Reveal"
 
 interface FeaturedService {
     name: string
@@ -46,13 +47,13 @@ export function FeaturedServices() {
                     </button>
                 </div>
                 <div className="grid grid-cols-[repeat(auto-fit,minmax(230px,1fr))] gap-px overflow-hidden rounded-xl bg-white/5">
-                    {FEATURED_SERVICES.map((service) => (
-                        <div key={service.name} className="bg-card px-7 py-8">
+                    {FEATURED_SERVICES.map((service, index) => (
+                        <Reveal key={service.name} index={index} className="bg-card px-7 py-8">
                             <div className="mb-5 h-0.5 w-8 rounded-[1px] bg-primary" />
                             <h3 className="mb-2 font-serif text-xl text-foreground">{service.name}</h3>
                             <p className="mb-5 text-[13px] leading-[1.65] text-muted-foreground/60">{service.blurb}</p>
                             <p className="text-[22px] font-semibold tabular-nums text-primary">{service.price}</p>
-                        </div>
+                        </Reveal>
                     ))}
                 </div>
             </div>

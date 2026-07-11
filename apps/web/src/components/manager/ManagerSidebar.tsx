@@ -89,7 +89,7 @@ const NAV_ITEMS: { view: ManagerView; label: string; icon: React.ReactNode }[] =
 
 function ShieldLogo() {
     return (
-        <img src={freshFadesLogo} alt="FreshFades" className="h-[34px] w-auto object-contain shrink-0" />
+        <img src={freshFadesLogo} alt="FreshFades" loading="eager" className="h-[34px] w-auto object-contain shrink-0" />
     )
 }
 

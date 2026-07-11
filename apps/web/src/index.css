@@ -51,6 +51,21 @@
     }
 }
 
+html {
+    scroll-behavior: smooth;
+}
+
+/* Global focus-visible ring for interactive elements without their own explicit
+   focus style — most bespoke marketing buttons across the app have no focus
+   treatment at all, so this gives keyboard users a visible gold ring. */
+button:focus-visible,
+a:focus-visible,
+[role="button"]:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+    border-radius: 2px;
+}
+
 /* Universal Ken Burns zoom-out: starts at native clarity (scale 1) so images are never
    upscaled/blurry, then eases back to 0.95 once and holds — no infinite loop. Apply
    `.ken-burns` to an oversized (105%), centered layer inside a `.ken-burns-container`

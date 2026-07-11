@@ -39,6 +39,7 @@ export function StyleSelector({ selectedId, onSelect }: { selectedId: string; on
                     <img
                         src={style.src}
                         alt={style.name}
+                        loading="lazy"
                         className="block h-full w-full object-cover object-top"
                     />
                     <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent px-2 pb-2 pt-3">

@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "motion/react"
 import { cn } from "@/lib/utils"
 import { BRANCHES } from "@/constants/branches"
 import { GALLERY_FILTERS, GALLERY_PHOTOS, type GalleryCategory, type GalleryPhoto } from "@/constants/gallery"
+import { Reveal } from "@/components/Reveal"
 
 function Lightbox({ photo, onClose }: { photo: GalleryPhoto; onClose: () => void }) {
     return (
@@ -110,31 +111,29 @@ export function PortfolioSection() {
                 </div>
 
                 <div className="mb-[60px] grid grid-cols-3 gap-2.5 max-md:grid-cols-1">
-                    {photos.map((photo) => (
-                        <div
-                            key={photo.id}
-                            onClick={() => setLightbox(photo)}
-                            className={cn(
-                                "group relative h-[320px] cursor-pointer overflow-hidden rounded-[10px] transition-all duration-[250ms] hover:-translate-y-1 hover:shadow-[0_16px_40px_rgba(0,0,0,0.5)]",
-                                photo.wide && "col-span-2 max-md:col-span-1",
-                            )}
-                        >
-                            <div className={cn("absolute inset-0 bg-gradient-to-br", photo.imagePlaceholderClass)} />
+                    {photos.map((photo, index) => (
+                        <Reveal key={photo.id} index={index} className={cn(photo.wide && "col-span-2 max-md:col-span-1")}>
                             <div
-                                className="absolute inset-0 bg-cover"
-                                style={{ backgroundImage: `url('${photo.image}')`, backgroundPosition: photo.position }}
-                            />
-                            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 to-transparent to-45%" />
-                            <div className="absolute inset-x-4 bottom-4">
-                                <span className="text-[8px] font-bold tracking-[2.5px] text-primary">{photo.tag}</span>
-                                <p className="mt-[3px] font-serif text-[15px] text-foreground">{photo.label}</p>
+                                onClick={() => setLightbox(photo)}
+                                className="group relative h-[320px] cursor-pointer overflow-hidden rounded-[10px] transition-all duration-[250ms] hover:-translate-y-1 hover:shadow-[0_16px_40px_rgba(0,0,0,0.5)]"
+                            >
+                                <div className={cn("absolute inset-0 bg-gradient-to-br", photo.imagePlaceholderClass)} />
+                                <div
+                                    className="absolute inset-0 bg-cover"
+                                    style={{ backgroundImage: `url('${photo.image}')`, backgroundPosition: photo.position }}
+                                />
+                                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 to-transparent to-45%" />
+                                <div className="absolute inset-x-4 bottom-4">
+                                    <span className="text-[8px] font-bold tracking-[2.5px] text-primary">{photo.tag}</span>
+                                    <p className="mt-[3px] font-serif text-[15px] text-foreground">{photo.label}</p>
+                                </div>
+                                <div className="absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-full border border-white/20 bg-black/40">
+                                    <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+                                        <path d="M1 1h8M5 1v8" stroke="white" strokeWidth="1.5" strokeLinecap="round" />
+                                    </svg>
+                                </div>
                             </div>
-                            <div className="absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-full border border-white/20 bg-black/40">
-                                <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
-                                    <path d="M1 1h8M5 1v8" stroke="white" strokeWidth="1.5" strokeLinecap="round" />
-                                </svg>
-                            </div>
-                        </div>
+                        </Reveal>
                     ))}
                 </div>
 

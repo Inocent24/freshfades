@@ -2,6 +2,7 @@ import { cn } from "@/lib/utils"
 import { navigate } from "@/lib/router"
 import { BRANCHES } from "@/constants/branches"
 import { LOCATION_CARD_IMAGE } from "@/constants/images"
+import { Reveal } from "@/components/Reveal"
 
 export function BranchesSection() {
     return (
@@ -18,8 +19,8 @@ export function BranchesSection() {
                     </button>
                 </div>
                 <div className="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-4">
-                    {BRANCHES.map((branch) => (
-                        <div key={branch.id} className="overflow-hidden rounded-xl border border-white/[0.07] bg-white/[0.03]">
+                    {BRANCHES.map((branch, index) => (
+                        <Reveal key={branch.id} index={index} className="overflow-hidden rounded-xl border border-white/[0.07] bg-white/[0.03] transition-transform duration-200 hover:-translate-y-1">
                             <div className="relative h-[178px] overflow-hidden">
                                 <div className={cn("absolute inset-0 bg-gradient-to-br", branch.imagePlaceholderClass)} />
                                 <div
@@ -51,7 +52,7 @@ export function BranchesSection() {
                                     BOOK AT THIS LOCATION
                                 </button>
                             </div>
-                        </div>
+                        </Reveal>
                     ))}
                 </div>
             </div>

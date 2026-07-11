@@ -223,6 +223,7 @@ export function TryOn() {
                                         <img
                                             src={style.image}
                                             alt={style.name}
+                                            loading="lazy"
                                             className="absolute inset-0 h-full w-full object-cover object-top"
                                             style={{ imageRendering: "auto" }}
                                         />

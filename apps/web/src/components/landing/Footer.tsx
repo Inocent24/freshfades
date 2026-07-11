@@ -28,7 +28,7 @@ export function Footer() {
                         className="mb-3 flex cursor-pointer items-center gap-2.5 pl-1"
                         onClick={() => goToTarget({ section: "top" })}
                     >
-                        <img src={freshFadesLogo} alt="FreshFades" className="h-[34px] w-auto object-contain shrink-0" />
+                        <img src={freshFadesLogo} alt="FreshFades" loading="eager" className="h-[34px] w-auto object-contain shrink-0" />
                         <div>
                             <span className="font-display text-sm font-bold tracking-[1px] text-foreground">FRESHFADES</span>
                             <p className="mt-0.5 text-[9px] tracking-[2px] text-foreground/40">

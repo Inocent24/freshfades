@@ -20,7 +20,7 @@ export function BrandPanel() {
             </div>
 
             <div className="relative z-[1] flex items-center gap-3">
-                <img src={freshFadesLogo} alt="FreshFades" className="h-16 w-auto object-contain shrink-0" />
+                <img src={freshFadesLogo} alt="FreshFades" loading="eager" className="h-16 w-auto object-contain shrink-0" />
                 <div>
                     <p className="font-display text-base font-bold tracking-[1.5px] text-foreground">FRESHFADES</p>
                     <p className="mt-0.5 text-[9px] tracking-[2px] text-foreground/40">

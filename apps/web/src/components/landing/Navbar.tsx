@@ -37,7 +37,7 @@ export function Navbar() {
                     className="flex shrink-0 cursor-pointer items-center gap-[11px]"
                     onClick={() => navigate({ section: "top" })}
                 >
-                    <img src={freshFadesLogo} alt="FreshFades" className="h-10 w-auto object-contain shrink-0" />
+                    <img src={freshFadesLogo} alt="FreshFades" loading="eager" className="h-10 w-auto object-contain shrink-0" />
                     <div>
                         <span className="font-display text-base font-bold tracking-[1.5px] text-foreground">FRESHFADES</span>
                         <p className="mt-0.5 text-[8px] tracking-[2px] text-foreground/40">
