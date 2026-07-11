@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useState } from "react"
 import { motion } from "motion/react"
 import { cn } from "@/lib/utils"
 import { navigate } from "@/lib/router"
@@ -16,19 +16,14 @@ const STATS = [
 ]
 
 export function Hero() {
-    const [slide, setSlide] = useState(0)
-    // Tracks the tick each slide last became active on, so its background layer
-    // only remounts (restarting the Ken Burns zoom) when it activates again —
-    // never on the way out, which used to snap its transform back to scale(1)
-    // mid-crossfade instead of holding its last frame through the fade. `slide`
-    // itself wraps every cycle, so a monotonic counter is needed instead.
-    const tick = useRef(0)
-    const lastActiveTick = useRef<number[]>(HERO_SLIDES.map(() => 0))
+    // `tick` counts every slide change monotonically; `slide` (which cycle
+    // position is on screen) is just tick wrapped by slide count.
+    const [tick, setTick] = useState(0)
+    const slide = tick % HERO_SLIDES.length
 
     useEffect(() => {
         const timer = setInterval(() => {
-            tick.current += 1
-            setSlide((current) => (current + 1) % HERO_SLIDES.length)
+            setTick((current) => current + 1)
         }, SLIDE_INTERVAL_MS)
         return () => clearInterval(timer)
     }, [])
@@ -37,7 +32,12 @@ export function Hero() {
         <section className="relative flex min-h-[calc(100vh-68px)] flex-col items-center justify-center overflow-hidden bg-background px-6 pb-[110px] pt-[60px] text-center">
             {HERO_SLIDES.map((heroSlide, index) => {
                 const active = index === slide
-                if (active) lastActiveTick.current[index] = tick.current
+                // The most recent tick at which this slide was active — stable while
+                // inactive, so its background layer only remounts (restarting the Ken
+                // Burns zoom) when it activates again, never on the way out. Without
+                // this it used to snap its transform back to scale(1) mid-crossfade
+                // instead of holding its last frame through the fade.
+                const lastActiveTick = tick - ((slide - index + HERO_SLIDES.length) % HERO_SLIDES.length)
                 return (
                     <motion.div
                         key={heroSlide.image}
@@ -49,7 +49,7 @@ export function Hero() {
                     >
                         <div className={cn("absolute inset-0 bg-gradient-to-br", heroSlide.placeholderClass)} />
                         <div
-                            key={`epoch-${lastActiveTick.current[index]}`}
+                            key={`epoch-${lastActiveTick}`}
                             className={cn("absolute bg-cover bg-center", active && "ken-burns-carousel")}
                             style={{
                                 backgroundImage: `url('${heroSlide.image}')`,

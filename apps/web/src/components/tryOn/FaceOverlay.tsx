@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import type { FaceMesh, NormalizedLandmarkList, Results } from "@mediapipe/face_mesh"
-import type { TryOnStyle } from "@/components/tryOn/StyleSelector"
+import type { TryOnStyle } from "@/components/tryOn/styles"
 
 // UMD bundle: loaded as a script (Vite can't import it as ESM); assets resolved from the same CDN.
 const MEDIAPIPE_CDN = "https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4"

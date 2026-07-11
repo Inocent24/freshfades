@@ -5,33 +5,40 @@ import { cn } from "@/lib/utils"
 import { Navbar } from "@/components/landing/Navbar"
 import { Footer } from "@/components/landing/Footer"
 import { FaceOverlay, type DetectionStatus } from "@/components/tryOn/FaceOverlay"
-import { StyleSelector, TRY_ON_STYLES, type TryOnStyle } from "@/components/tryOn/StyleSelector"
+import { StyleSelector } from "@/components/tryOn/StyleSelector"
+import { TRY_ON_STYLES, type TryOnStyle } from "@/components/tryOn/styles"
 import { TRYON_HANDOFF_KEY } from "@/components/landing/tryon-handoff"
 
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024
 
+/** Reads (but doesn't clear) a photo + style handed off from the home page's "Try On A Style" teaser, if any. */
+function readHandoff(): { photo: string; styleId: string } | null {
+    const raw = sessionStorage.getItem(TRYON_HANDOFF_KEY)
+    if (!raw) return null
+    try {
+        return JSON.parse(raw) as { photo: string; styleId: string }
+    } catch {
+        return null
+    }
+}
+
 export default function TryOnPage() {
-    const [photoSrc, setPhotoSrc] = useState<string | null>(null)
+    // Read once, via lazy initial state, so the handoff seeds the very first
+    // render instead of being applied a tick later from inside an effect.
+    const [handoff] = useState(readHandoff)
+    const [photoSrc, setPhotoSrc] = useState<string | null>(handoff?.photo ?? null)
     const [status, setStatus] = useState<DetectionStatus | null>(null)
-    const [selected, setSelected] = useState<TryOnStyle>(TRY_ON_STYLES[0])
+    const [selected, setSelected] = useState<TryOnStyle>(
+        () => TRY_ON_STYLES.find((style) => style.id === handoff?.styleId) ?? TRY_ON_STYLES[0],
+    )
     const [error, setError] = useState<string | null>(null)
     const [dragOver, setDragOver] = useState(false)
     const canvasRef = useRef<HTMLCanvasElement | null>(null)
     const fileInputRef = useRef<HTMLInputElement>(null)
 
-    // Pick up a photo + style handed off from the home page's "Try On A Style" teaser, if any.
     useEffect(() => {
-        const raw = sessionStorage.getItem(TRYON_HANDOFF_KEY)
-        if (!raw) return
-        sessionStorage.removeItem(TRYON_HANDOFF_KEY)
-        try {
-            const handoff = JSON.parse(raw) as { photo: string; styleId: string }
-            setPhotoSrc(handoff.photo)
-            setSelected(TRY_ON_STYLES.find((style) => style.id === handoff.styleId) ?? TRY_ON_STYLES[0])
-        } catch {
-            // Malformed handoff payload — ignore and let the user upload manually.
-        }
-    }, [])
+        if (handoff) sessionStorage.removeItem(TRYON_HANDOFF_KEY)
+    }, [handoff])
 
     const onStatus = useCallback((next: DetectionStatus) => setStatus(next), [])
 
