@@ -39,9 +39,9 @@ export function Hero() {
                         <div className={cn("absolute inset-0 bg-gradient-to-br", heroSlide.placeholderClass)} />
                         <div
                             // Remount (fresh key) each time this slide becomes active so the
-                            // CSS animation restarts from scale(1) instead of resuming mid-flight.
+                            // CSS animation restarts from scale(1.08) instead of resuming mid-flight.
                             key={active ? `active-${slide}` : "idle"}
-                            className={cn("absolute bg-cover bg-center", active && "ken-burns")}
+                            className={cn("absolute bg-cover bg-center", active && "ken-burns-carousel")}
                             style={{
                                 backgroundImage: `url('${heroSlide.image}')`,
                                 top: "-2.5%",

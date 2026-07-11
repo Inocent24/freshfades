@@ -75,8 +75,43 @@
     height: 100%;
 }
 
+/* Carousel-specific Ken Burns: faster and more noticeable than the base .ken-burns above.
+   Starts slightly zoomed in (1.08) so the pull-back reads clearly within one slide's short
+   on-screen window; each slide gets a fresh DOM key when it becomes active (see Hero.tsx) so
+   this restarts from 1.08 every time instead of resuming mid-flight. */
+.ken-burns-carousel {
+    animation: kenBurnsCarousel 6s ease-out forwards;
+    transform-origin: center center;
+    will-change: transform;
+    backface-visibility: hidden;
+    image-rendering: -webkit-optimize-contrast;
+}
+
+@keyframes kenBurnsCarousel {
+    0%   { transform: scale(1.08) translateZ(0); }
+    100% { transform: scale(1) translateZ(0); }
+}
+
+/* Barber-on-the-Go: continuous breathing zoom (distinct from the one-shot classes above —
+   this section wants a perpetual, noticeable in/out motion, not a settle-and-hold). */
+.ken-burns-breathe {
+    animation: kenBurnsBreathe 6s ease-in-out infinite;
+    transform-origin: center center;
+    will-change: transform;
+    backface-visibility: hidden;
+    image-rendering: -webkit-optimize-contrast;
+}
+
+@keyframes kenBurnsBreathe {
+    0%   { transform: scale(1) translateZ(0); }
+    50%  { transform: scale(1.08) translateZ(0); }
+    100% { transform: scale(1) translateZ(0); }
+}
+
 @media (prefers-reduced-motion: reduce) {
-    .ken-burns {
+    .ken-burns,
+    .ken-burns-carousel,
+    .ken-burns-breathe {
         animation: none;
     }
 }

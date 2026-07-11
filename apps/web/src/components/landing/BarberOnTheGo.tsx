@@ -12,7 +12,7 @@ export function BarberOnTheGo() {
                         <img
                             src={BARBER_ON_THE_GO_IMAGE}
                             alt="Barber-on-the-Go mobile service"
-                            className="ken-burns absolute object-cover object-right-top"
+                            className="ken-burns-breathe absolute object-cover object-right-top"
                             style={{ top: "-2.5%", left: "-2.5%", width: "105%", height: "105%" }}
                         />
                     </div>
