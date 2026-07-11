@@ -45,7 +45,7 @@ export function OrderSummaryStep({
                 <h2 className="mb-2 font-serif text-[26px] text-foreground">Review Your Reservation</h2>
                 <p className="mb-9 text-sm text-muted-foreground/60">{branch.name} · {collectionLabel}</p>
 
-                <div className="mb-9 rounded-[10px] border border-primary/20 bg-primary/[0.06] px-[22px] py-5">
+                <div className="mb-9 rounded-xl border border-primary/20 bg-primary/[0.06] px-[22px] py-5">
                     <p className="mb-3.5 text-[10px] font-semibold tracking-[2px] text-primary">RESERVATION SUMMARY</p>
                     <div className="mb-4 flex flex-col gap-2.5">
                         <SummaryRow label="Branch" value={branch.name} />

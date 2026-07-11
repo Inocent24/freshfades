@@ -77,7 +77,7 @@ export function DetailsStep({
                     <Input label="PHONE NUMBER" type="tel" placeholder="e.g. +265 999 123 456" value={phone} onChange={onPhoneChange} />
                 </div>
 
-                <div className="mb-9 rounded-[10px] border border-primary/20 bg-primary/[0.06] px-[22px] py-5">
+                <div className="mb-9 rounded-xl border border-primary/20 bg-primary/[0.06] px-[22px] py-5">
                     <p className="mb-3.5 text-[10px] font-semibold tracking-[2px] text-primary">BOOKING SUMMARY</p>
                     <div className="flex flex-col gap-2.5">
                         <SummaryRow label="Branch" value={summary.branch} />

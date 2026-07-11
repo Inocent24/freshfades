@@ -23,11 +23,11 @@ export function BarberOnTheGo() {
                     </div>
                 </div>
 
-                <div className="relative flex flex-col justify-center px-16 py-[72px] max-md:px-6">
+                <div className="relative flex flex-col justify-center px-12 py-[72px] max-md:px-6">
                     <div className="mb-7 h-[3px] w-12 rounded-[4px] bg-primary" />
 
-                    <h2 className="mb-1.5 font-serif text-[clamp(36px,5vw,64px)] font-bold leading-none text-foreground">Fresh Fades</h2>
-                    <h2 className="mb-9 font-serif text-[clamp(36px,5vw,64px)] font-bold leading-none text-primary">Barber-on-the-Go</h2>
+                    <h2 className="mb-1.5 font-serif text-[clamp(28px,4vw,44px)] leading-none text-foreground">Fresh Fades</h2>
+                    <h2 className="mb-9 font-serif text-[clamp(28px,4vw,44px)] leading-none text-primary">Barber-on-the-Go</h2>
 
                     <div className="mb-9 flex flex-wrap gap-3">
                         <div className="inline-flex flex-col items-center justify-center rounded-[30px] border border-white/10 bg-white/[0.06] px-6 py-3">

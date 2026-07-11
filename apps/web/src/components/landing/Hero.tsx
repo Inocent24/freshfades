@@ -77,10 +77,10 @@ export function Hero() {
                     }}
                     transition={{ duration: 4, ease: "easeInOut", repeat: Infinity }}
                 >
-                    <svg viewBox="0 0 240 240" className="h-[186px] w-[186px]">
-                        <circle cx="120" cy="120" r="113" fill="none" stroke="#C9A84C" strokeWidth="1.5" opacity=".65" />
-                        <circle cx="120" cy="120" r="104" fill="none" stroke="#C9A84C" strokeWidth=".7" opacity=".32" />
-                        <text x="120" y="140" textAnchor="middle" fontFamily="Georgia,serif" fontSize="58" fontStyle="italic" fill="#C9A84C" opacity=".83">Fade</text>
+                    <svg viewBox="0 0 240 240" className="h-[186px] w-[186px] text-primary">
+                        <circle cx="120" cy="120" r="113" fill="none" stroke="currentColor" strokeWidth="1.5" opacity=".65" />
+                        <circle cx="120" cy="120" r="104" fill="none" stroke="currentColor" strokeWidth=".7" opacity=".32" />
+                        <text x="120" y="140" textAnchor="middle" fontFamily="Georgia,serif" fontSize="58" fontStyle="italic" fill="currentColor" opacity=".83">Fade</text>
                     </svg>
                 </motion.div>
 
@@ -120,7 +120,7 @@ export function Hero() {
                         {index > 0 && <div className="h-9 w-px bg-white/[0.08]" />}
                         <div className="text-center">
                             <div className="font-serif text-3xl font-bold text-primary">{stat.value}</div>
-                            <div className="mt-[3px] text-[9px] tracking-[2.5px] text-muted-foreground/40">{stat.label}</div>
+                            <div className="mt-[3px] text-[9px] tracking-[2.5px] text-muted-foreground/50">{stat.label}</div>
                         </div>
                     </div>
                 ))}

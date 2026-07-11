@@ -111,8 +111,8 @@ export function Footer() {
             </div>
 
             <div className="mx-auto flex max-w-[1100px] flex-wrap items-center justify-between gap-3 border-t border-white/5 pt-6">
-                <p className="text-xs text-muted-foreground/40">© 2026 Fresh Fades v1.00</p>
-                <p className="text-xs text-muted-foreground/40">Developed by Centalis Systems</p>
+                <p className="text-xs text-muted-foreground/50">© 2026 Fresh Fades v1.00</p>
+                <p className="text-xs text-muted-foreground/50">Developed by Centalis Systems</p>
             </div>
         </footer>
     )

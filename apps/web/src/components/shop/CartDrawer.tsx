@@ -50,7 +50,7 @@ export function CartDrawer({
                                 title="Close cart"
                                 aria-label="Close cart"
                                 onClick={onClose}
-                                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/[0.12] bg-white/5 text-base leading-none text-muted-foreground hover:text-foreground"
+                                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/[0.12] bg-white/5 text-base leading-none text-muted-foreground hover:text-foreground"
                             >
                                 ✕
                             </button>

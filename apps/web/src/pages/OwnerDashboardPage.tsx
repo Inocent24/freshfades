@@ -16,6 +16,7 @@ import { AuditLogPanel } from "@/components/dashboard/AuditLogPanel"
 import { NotificationBell } from "@/components/dashboard/NotificationBell"
 import { loadInventory } from "@/components/dashboard/dashboard-data"
 import { loadAllAudit } from "@/lib/audit"
+import { ApiRequestError } from "@/lib/api"
 import type { InventoryItem } from "@/lib/inventory"
 import { fetchRestockRequests, reviewRestockRequestApi, type RestockRequest } from "@/lib/restock"
 
@@ -42,6 +43,7 @@ export default function OwnerDashboardPage() {
         loadInventory("ff_inventory_owner").map((item, index) => ({ id: index, branchId: "owner", ...item })),
     )
     const [restockRequests, setRestockRequests] = useState<RestockRequest[]>([])
+    const [apiError, setApiError] = useState<string | null>(null)
 
     const branch = BRANCHES.find((b) => b.id === branchId) ?? BRANCHES[0]
 
@@ -54,8 +56,19 @@ export default function OwnerDashboardPage() {
         localStorage.setItem("ff_inventory_owner", JSON.stringify(inventory))
     }, [inventory])
 
+    /** 401 bounces to login (stale/expired token); everything else surfaces as the error banner. */
+    function handleLoadError(error: unknown, fallback: string) {
+        if (error instanceof ApiRequestError && error.status === 401) {
+            navigate("login")
+            return
+        }
+        setApiError(error instanceof ApiRequestError ? error.message : fallback)
+    }
+
     useEffect(() => {
-        fetchRestockRequests().then(setRestockRequests).catch(() => {})
+        fetchRestockRequests()
+            .then(setRestockRequests)
+            .catch((error: unknown) => handleLoadError(error, "Could not load restock requests."))
     }, [])
 
     const adjustOwnerStock = (item: InventoryItem, delta: number) => {
@@ -115,6 +128,17 @@ export default function OwnerDashboardPage() {
                 </div>
 
                 <div className="px-7 py-6 max-md:px-4">
+                    {apiError && (
+                        <div className="mb-[18px] flex items-center gap-3 rounded-xl border border-red-500/30 bg-red-50 px-5 py-4">
+                            <p className="text-[13px] font-medium text-red-700">{apiError}</p>
+                            <button
+                                onClick={() => setApiError(null)}
+                                className="ml-auto cursor-pointer bg-transparent p-1 text-red-400 hover:text-red-700"
+                            >
+                                ✕
+                            </button>
+                        </div>
+                    )}
                     {view === "overview" && <OwnerOverview branchId={branch.id} branchName={branch.name} onNav={setView} />}
                     {view === "appts" && <OwnerAppointments />}
                     {view === "staff" && <OwnerStaff />}

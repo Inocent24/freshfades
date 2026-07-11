@@ -38,7 +38,7 @@ export function ServiceStep({
                                 key={service.name}
                                 onClick={() => onSelect(service)}
                                 className={cn(
-                                    "flex cursor-pointer items-center justify-between gap-4 rounded-[10px] px-5 py-4",
+                                    "flex cursor-pointer items-center justify-between gap-4 rounded-xl px-5 py-4",
                                     active
                                         ? "border-2 border-primary bg-primary/[0.08]"
                                         : "border border-white/[0.08] bg-white/[0.025]",

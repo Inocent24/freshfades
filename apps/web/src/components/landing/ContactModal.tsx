@@ -20,7 +20,7 @@ export function ContactModal() {
                                 Visit or call any of our three branches.
                             </Dialog.Description>
                         </div>
-                        <Dialog.Close className="cursor-pointer rounded-[4px] bg-transparent p-1 text-muted-foreground/60 hover:text-foreground">
+                        <Dialog.Close className="cursor-pointer rounded-[4px] bg-transparent p-3 text-muted-foreground/60 hover:text-foreground">
                             <X className="h-4 w-4" />
                         </Dialog.Close>
                     </div>

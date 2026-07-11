@@ -46,7 +46,7 @@ export function Confirmation({
                     {firstName ? `See you soon, ${firstName}!` : "See you at the lounge!"}
                 </p>
 
-                <div className="mb-5 flex items-center gap-3.5 rounded-[10px] border border-primary/30 bg-gradient-to-br from-primary/[0.12] to-primary/5 px-5 py-4">
+                <div className="mb-5 flex items-center gap-3.5 rounded-xl border border-primary/30 bg-gradient-to-br from-primary/[0.12] to-primary/5 px-5 py-4">
                     <div className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full bg-primary">
                         <span className="text-base font-bold text-primary-foreground">✦</span>
                     </div>
@@ -69,7 +69,7 @@ export function Confirmation({
                     </div>
                 </div>
 
-                <div className="mb-7 rounded-[10px] border border-white/[0.08] bg-white/[0.03] px-[22px] py-5">
+                <div className="mb-7 rounded-xl border border-white/[0.08] bg-white/[0.03] px-[22px] py-5">
                     <p className="mb-3.5 text-left text-[10px] font-semibold tracking-[2px] text-muted-foreground">
                         ADD A TIP FOR YOUR BARBER
                     </p>

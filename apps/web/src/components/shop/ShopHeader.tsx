@@ -22,12 +22,12 @@ export function ShopHeader({
     onOpenCart: () => void
 }) {
     return (
-        <section className="bg-background px-12 pb-9 pt-[72px] max-md:px-6">
+        <section className="bg-background px-12 pb-14 pt-[72px] max-md:px-6">
             <div className="mx-auto max-w-[1100px]">
                 <p className="mb-3.5 text-[10px] font-semibold tracking-[3.5px] text-primary">THE FRESHFADES SHOP</p>
                 <div className="mb-8 flex flex-wrap items-start justify-between gap-6">
                     <div>
-                        <h1 className="mb-3 font-serif text-[clamp(32px,5vw,54px)] leading-[1.1] text-foreground">
+                        <h1 className="mb-3 font-serif text-[clamp(34px,5vw,58px)] leading-[1.1] text-foreground">
                             Grooming Essentials
                         </h1>
                         <p className="max-w-[440px] text-[15px] leading-[1.7] text-muted-foreground">

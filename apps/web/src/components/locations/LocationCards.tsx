@@ -58,7 +58,7 @@ function LocationCard({ branch }: { branch: Branch }) {
 
                 <button
                     onClick={() => navigate("book")}
-                    className="w-full cursor-pointer rounded-[4px] border border-primary bg-transparent py-[13px] text-[11px] font-bold tracking-[2px] text-primary hover:brightness-110"
+                    className="w-full cursor-pointer rounded-[4px] border border-primary/50 bg-transparent py-[13px] text-[11px] font-bold tracking-[2px] text-primary hover:brightness-110"
                 >
                     BOOK AT THIS LOCATION
                 </button>

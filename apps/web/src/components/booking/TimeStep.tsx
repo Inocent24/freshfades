@@ -42,7 +42,7 @@ export function TimeStep({
                                 key={slot}
                                 onClick={() => onSelect(slot)}
                                 className={cn(
-                                    "cursor-pointer rounded-[10px] py-3.5 text-center font-sans text-[15px] font-medium tabular-nums",
+                                    "cursor-pointer rounded-xl py-3.5 text-center font-sans text-[15px] font-medium tabular-nums",
                                     active
                                         ? "border-2 border-primary bg-primary/[0.08] text-foreground"
                                         : "border border-white/[0.08] bg-white/[0.025] text-muted-foreground hover:text-foreground",

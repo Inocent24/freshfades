@@ -8,7 +8,7 @@ export function BookingHeader({ step, labels }: { step: number; labels: string[]
                 <p className="mb-3.5 text-[10px] font-semibold tracking-[3.5px] text-primary">
                     FRESHFADES BARBERSHOP
                 </p>
-                <h1 className="mb-3.5 font-serif text-[clamp(30px,5vw,52px)] text-foreground">
+                <h1 className="mb-3.5 font-serif text-[clamp(34px,5vw,58px)] text-foreground">
                     Book Your Appointment
                 </h1>
                 <p className="text-[15px] leading-[1.7] text-muted-foreground">

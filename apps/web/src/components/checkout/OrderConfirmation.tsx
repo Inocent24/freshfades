@@ -42,7 +42,7 @@ export function OrderConfirmation({
                     We'll have it ready for you — see you soon!
                 </p>
 
-                <div className="mb-5 flex items-center gap-3.5 rounded-[10px] border border-primary/30 bg-gradient-to-br from-primary/[0.12] to-primary/5 px-5 py-4">
+                <div className="mb-5 flex items-center gap-3.5 rounded-xl border border-primary/30 bg-gradient-to-br from-primary/[0.12] to-primary/5 px-5 py-4">
                     <div className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full bg-primary">
                         <span className="text-base font-bold text-primary-foreground">#</span>
                     </div>

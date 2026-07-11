@@ -59,7 +59,7 @@ function ReviewModal({
                         title="Close"
                         aria-label="Close"
                         onClick={onClose}
-                        className="flex h-[34px] w-[34px] cursor-pointer items-center justify-center rounded-full border border-white/[0.12] bg-white/5 text-[15px] leading-none text-muted-foreground hover:text-foreground"
+                        className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/[0.12] bg-white/5 text-[15px] leading-none text-muted-foreground hover:text-foreground"
                     >
                         ✕
                     </button>
@@ -163,7 +163,7 @@ export function ReviewsSection() {
 
                     <div className="grid max-h-[600px] min-w-[300px] flex-1 grid-cols-[repeat(auto-fill,minmax(290px,1fr))] content-start gap-4 overflow-y-auto scroll-smooth pr-1">
                         {reviews.map((review, index) => (
-                            <div key={`${review.name}-${index}`} className="rounded-[14px] border border-white/[0.07] bg-white/[0.03] p-6">
+                            <div key={`${review.name}-${index}`} className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-6">
                                 <div className="mb-3.5 flex items-center gap-3">
                                     <div className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-full border border-primary/30 bg-primary/[0.12] text-sm font-bold text-primary">
                                         {initialsOf(review.name)}

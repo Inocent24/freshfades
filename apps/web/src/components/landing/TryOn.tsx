@@ -250,7 +250,7 @@ export function TryOn() {
                                     </div>
                                 ))}
                             </div>
-                            <p className="mt-3.5 text-[10px] leading-[1.65] text-muted-foreground/40">
+                            <p className="mt-3.5 text-[10px] leading-[1.65] text-muted-foreground/50">
                                 Fictional AI models shown for style reference. Your skin tone, face shape and facial hair stay exactly as they are — only the hairstyle changes.
                             </p>
                         </div>

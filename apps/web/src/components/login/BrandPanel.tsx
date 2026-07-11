@@ -33,7 +33,7 @@ export function BrandPanel() {
 
             <div className="relative z-[1]">
                 <div className="mb-7 h-0.5 w-8 bg-primary" />
-                <h1 className="mb-4 font-display text-4xl font-bold leading-[1.2] text-foreground">
+                <h1 className="mb-4 font-serif text-4xl font-bold leading-[1.2] text-foreground">
                     Management<br />Portal
                 </h1>
                 <p className="max-w-[300px] text-sm leading-[1.7] text-foreground/60">

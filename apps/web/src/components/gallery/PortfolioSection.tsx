@@ -86,7 +86,7 @@ export function PortfolioSection() {
             <div className="mx-auto max-w-[1100px]">
                 <p className="mb-3.5 text-[10px] font-semibold tracking-[3.5px] text-primary">FRESHFADES · OUR WORK</p>
                 <div className="mb-9 flex flex-wrap items-end justify-between gap-4">
-                    <h1 className="font-serif text-[clamp(36px,5vw,60px)] leading-[1.1] text-foreground">The Portfolio</h1>
+                    <h1 className="font-serif text-[clamp(34px,5vw,58px)] leading-[1.1] text-foreground">The Portfolio</h1>
                     <p className="max-w-[340px] text-[15px] leading-[1.7] text-muted-foreground">
                         Real cuts. Real clients. Every style delivered with precision.
                     </p>

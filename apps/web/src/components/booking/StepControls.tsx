@@ -41,7 +41,7 @@ export function ContinueButton({
                 "rounded-[4px] bg-primary px-11 py-3.5 text-xs font-bold tracking-[2px] text-primary-foreground",
                 enabled
                     ? "cursor-pointer hover:brightness-110 active:brightness-90"
-                    : "cursor-not-allowed opacity-40",
+                    : "cursor-not-allowed opacity-50",
             )}
         >
             {children}
