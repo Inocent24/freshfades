@@ -41,6 +41,17 @@ const SECTIONS: Section[] = [
         ],
     },
     {
+        heading: "Use of Artificial Intelligence",
+        items: [
+            "FreshFades uses AI technology in our AR Try-On feature — MediaPipe Face Mesh, an AI-powered facial landmark detection technology, overlays hairstyle previews onto your uploaded photo",
+            "Your photos are processed entirely in your browser",
+            "No photos are uploaded to our servers",
+            "No photos are stored or shared",
+            "The hairstyle reference images shown are AI-generated and used for visual reference only — they do not represent real individuals",
+            "By using the Try-On feature you acknowledge and accept the use of this AI technology",
+        ],
+    },
+    {
         heading: "Liability",
         items: [
             "FreshFades is not liable for allergic reactions to products — customers should inform their barber of any known sensitivities",
