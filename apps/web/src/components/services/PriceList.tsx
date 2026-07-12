@@ -64,21 +64,6 @@ export function PriceList() {
                         </button>
                     </div>
                 )}
-
-                <div className="pb-5 pt-10 text-center">
-                    <p className="mb-2 font-serif text-[22px] italic text-foreground">
-                        Crafting Confidence, One Cut at a Time
-                    </p>
-                    <p className="mb-8 text-[13px] text-muted-foreground/50">
-                        All prices in Malawian Kwacha (MK) · Subject to change
-                    </p>
-                    <button
-                        onClick={() => navigate("book", mobileOnly ? "view=mobile" : undefined)}
-                        className="cursor-pointer rounded-[4px] bg-primary px-[46px] py-[15px] text-xs font-bold tracking-[2.5px] text-primary-foreground hover:brightness-110 active:brightness-90"
-                    >
-                        {mobileOnly ? "BOOK MOBILE SERVICE" : "BOOK YOUR APPOINTMENT"}
-                    </button>
-                </div>
             </div>
         </section>
     )
