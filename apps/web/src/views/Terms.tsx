@@ -69,7 +69,7 @@ export default function TermsPage() {
         <div className="dark min-h-screen overflow-x-hidden bg-background font-sans text-foreground">
             <Navbar />
             <main className="pt-[68px]">
-                <motion.div initial={false} animate={{ opacity: 1 }} transition={{ duration: 0.4 }}>
+                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }}>
                     <section className="relative overflow-hidden bg-neutral-950 px-[clamp(20px,5vw,48px)] pb-[104px] pt-24">
                         <div className="pointer-events-none absolute -top-[140px] -right-[100px] h-[460px] w-[460px] bg-[radial-gradient(circle,rgba(201,168,76,.08)_0%,transparent_68%)]" />
                         <div className="pointer-events-none absolute -bottom-[160px] -left-[120px] h-[520px] w-[520px] bg-[radial-gradient(circle,rgba(201,168,76,.05)_0%,transparent_68%)]" />

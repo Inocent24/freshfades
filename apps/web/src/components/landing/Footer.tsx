@@ -2,7 +2,8 @@ import { BRANCHES } from "@/constants/branches"
 import { ContactModal } from "@/components/landing/ContactModal"
 import { SocialLinks } from "@/components/landing/SocialLinks"
 import { goToTarget, type NavTarget } from "@/components/landing/nav-targets"
-import { navigate, type Route } from "@/lib/router"
+import { navigate, useRoute, type Route } from "@/lib/router"
+import { cn } from "@/lib/utils"
 import freshFadesLogo from "@/assets/freshfades-logo.png"
 
 const FOOTER_LINKS: { label: string; target: NavTarget }[] = [
@@ -20,6 +21,8 @@ const LEGAL_LINKS: { label: string; route: Route }[] = [
 ]
 
 export function Footer() {
+    const route = useRoute()
+
     return (
         <footer className="border-t border-white/5 bg-neutral-950 px-12 pb-8 pt-14 max-md:px-6">
             <div className="mx-auto mb-12 grid max-w-[1100px] grid-cols-[repeat(auto-fit,minmax(180px,1fr))] items-stretch gap-6">
@@ -93,7 +96,12 @@ export function Footer() {
                                 <button
                                     key={link.label}
                                     onClick={() => navigate(link.route)}
-                                    className="cursor-pointer bg-transparent p-0 text-left text-sm text-muted-foreground transition-colors hover:text-primary"
+                                    className={cn(
+                                        "cursor-pointer bg-transparent p-0 text-left text-sm transition-colors",
+                                        link.route === route
+                                            ? "text-primary"
+                                            : "text-muted-foreground hover:text-primary",
+                                    )}
                                 >
                                     {link.label}
                                 </button>
@@ -101,7 +109,12 @@ export function Footer() {
                             <ContactModal />
                             <button
                                 onClick={() => navigate("about")}
-                                className="cursor-pointer bg-transparent p-0 text-left text-sm text-muted-foreground transition-colors hover:text-primary"
+                                className={cn(
+                                    "cursor-pointer bg-transparent p-0 text-left text-sm transition-colors",
+                                    route === "about"
+                                        ? "text-primary"
+                                        : "text-muted-foreground hover:text-primary",
+                                )}
                             >
                                 About Us
                             </button>
