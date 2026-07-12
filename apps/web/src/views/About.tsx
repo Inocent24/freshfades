@@ -27,7 +27,6 @@ export default function AboutPage() {
                             <h1 className="mb-4 font-serif text-[clamp(34px,5vw,58px)] leading-[1.12] text-foreground">
                                 About FreshFades
                             </h1>
-                            <p className="font-serif text-lg italic text-primary">Grooming, Engineered.</p>
                         </div>
                     </section>
 
