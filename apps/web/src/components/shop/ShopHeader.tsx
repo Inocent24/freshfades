@@ -28,10 +28,10 @@ export function ShopHeader({
                 <div className="mb-8 flex flex-wrap items-start justify-between gap-6">
                     <div>
                         <h1 className="mb-3 font-serif text-[clamp(34px,5vw,58px)] leading-[1.1] text-foreground">
-                            Grooming Essentials
+                            Grooming Products
                         </h1>
                         <p className="max-w-[440px] text-[15px] leading-[1.7] text-muted-foreground">
-                            The same premium products our barbers use in the chair — now yours to take home.
+                            Smell Good. Look Good. Feel Good.
                         </p>
                     </div>
                     <button
