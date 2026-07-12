@@ -20,6 +20,7 @@ import { formatMk } from "@/components/dashboard/dashboard-data"
 import { STAFF } from "@/components/manager/manager-data"
 import { fetchBranchPayments, isToday, sumAmount, type Payment } from "@/lib/payments"
 import { ApiRequestError } from "@/lib/api"
+import { toast } from "@/lib/toast"
 import {
     adjustInventoryStock,
     createInventoryItem,
@@ -217,7 +218,13 @@ export default function ManagerDashboardPage() {
         }
     }
 
-    const addInventoryItem = async (input: { name: string; category: string; stock: number; price: number }) => {
+    const addInventoryItem = async (input: {
+        name: string
+        category: string
+        stock: number
+        price: number
+        imageUrl?: string
+    }) => {
         try {
             const item = await createInventoryItem(input)
             setInventory((current) => [...current, item])
@@ -225,6 +232,7 @@ export default function ManagerDashboardPage() {
             if (item.stock <= 3) {
                 logAudit(branch.id, "inventory_low", `${item.name} added with low stock (${item.stock} left)`)
             }
+            toast.success("Item added")
         } catch (error) {
             handleLoadError(error, "Could not add the item.")
         }
