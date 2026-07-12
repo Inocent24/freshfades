@@ -3,7 +3,7 @@ import { z } from "zod"
 import { validate } from "../../middleware/validate"
 import { requireAuth } from "../../middleware/auth"
 import { publicWriteLimiter } from "../../middleware/rateLimiters"
-import { create, list, setStatus } from "./bookings.controller"
+import { availableSlots, create, list, setStatus } from "./bookings.controller"
 
 const createSchema = z.object({
     branchId: z.string().min(1, "branchId is required"),
@@ -25,4 +25,5 @@ export const bookingRoutes = Router()
 
 bookingRoutes.post("/", publicWriteLimiter, validate(createSchema), create)
 bookingRoutes.get("/", requireAuth, list)
+bookingRoutes.get("/available-slots", availableSlots)
 bookingRoutes.patch("/:id/status", requireAuth, validate(statusSchema), setStatus)

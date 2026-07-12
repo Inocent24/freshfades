@@ -3,11 +3,17 @@ import { ApiError } from "../../middleware/errorHandler"
 import {
     createBooking,
     findBookingById,
+    getAvailableSlots,
     listBookings,
     updateBookingStatus,
     type BookingStatus,
     type CreateBookingInput,
 } from "./bookings.service"
+
+/** True when the error is a Postgres unique-violation (duplicate branch/barber/date/time). */
+function isUniqueViolation(error: unknown): boolean {
+    return typeof error === "object" && error !== null && (error as { code?: string }).code === "23505"
+}
 
 /** Public — the customer booking wizard posts here. */
 export async function create(req: Request, res: Response, next: NextFunction) {
@@ -15,7 +21,11 @@ export async function create(req: Request, res: Response, next: NextFunction) {
         const booking = await createBooking(req.body as CreateBookingInput)
         res.status(201).json({ booking })
     } catch (error) {
-        next(error)
+        next(
+            isUniqueViolation(error)
+                ? new ApiError(409, "This time slot is no longer available — please choose another.")
+                : error,
+        )
     }
 }
 
@@ -52,6 +62,24 @@ export async function setStatus(req: Request, res: Response, next: NextFunction)
 
         const { status } = req.body as { status: BookingStatus }
         res.json({ booking: await updateBookingStatus(id, status) })
+    } catch (error) {
+        next(error)
+    }
+}
+
+/** Public — the booking wizard calls this live as the customer picks branch/barber/date. */
+export async function availableSlots(req: Request, res: Response, next: NextFunction) {
+    try {
+        const branchId = typeof req.query.branchId === "string" ? req.query.branchId : ""
+        const barber = typeof req.query.barber === "string" ? req.query.barber : ""
+        const date = typeof req.query.date === "string" ? req.query.date : ""
+        if (!branchId || !barber || !date) {
+            throw new ApiError(400, "branchId, barber, and date are required")
+        }
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+            throw new ApiError(400, "date must be YYYY-MM-DD")
+        }
+        res.json({ slots: await getAvailableSlots({ branchId, barber, date }) })
     } catch (error) {
         next(error)
     }

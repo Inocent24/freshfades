@@ -104,4 +104,5 @@ export interface BookingPayload {
     customerName: string
     customerPhone?: string
     price?: string
+    bookingDate?: string
 }

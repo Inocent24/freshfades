@@ -31,4 +31,13 @@ export async function migrateBookings() {
     )
 
     await pool.query("ALTER TABLE bookings ADD COLUMN IF NOT EXISTS notes TEXT")
+
+    // Prevents a genuine double-booking race (two customers submitting the same
+    // branch+barber+date+time before either request completes) — cancelled
+    // bookings are excluded so their slot can be rebooked.
+    await pool.query(`
+        CREATE UNIQUE INDEX IF NOT EXISTS bookings_no_double_booking_idx
+        ON bookings (branch_id, barber, booking_date, time_slot)
+        WHERE status != 'cancelled'
+    `)
 }

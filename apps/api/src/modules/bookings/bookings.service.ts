@@ -1,4 +1,5 @@
 import { pool } from "../../config/db"
+import { generateBranchSlots, nowInBlantyre } from "./bookings.slots"
 
 export type BookingStatus = "confirmed" | "in_progress" | "completed" | "no_show" | "cancelled"
 
@@ -124,4 +125,25 @@ export async function updateBookingStatus(id: number, status: BookingStatus): Pr
         [id, status],
     )
     return result.rows[0] ? toBooking(result.rows[0]) : null
+}
+
+export async function getAvailableSlots(input: { branchId: string; barber: string; date: string }): Promise<string[]> {
+    const allSlots = generateBranchSlots(input.branchId)
+    if (allSlots.length === 0) return []
+
+    const result = await pool.query<{ time_slot: string }>(
+        `SELECT time_slot FROM bookings
+         WHERE branch_id = $1 AND barber = $2 AND booking_date = $3::date AND status != 'cancelled'`,
+        [input.branchId, input.barber, input.date],
+    )
+    const booked = new Set(result.rows.map((row) => row.time_slot))
+
+    const { date: today, time: nowTime } = nowInBlantyre()
+    const isToday = input.date === today
+
+    return allSlots.filter((slot) => {
+        if (booked.has(slot)) return false
+        if (isToday && slot <= nowTime) return false
+        return true
+    })
 }

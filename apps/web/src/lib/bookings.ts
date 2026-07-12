@@ -1,6 +1,24 @@
 import type { ApptStatus } from "@/components/dashboard/dashboard-data"
 import { api } from "@/lib/api"
 
+/** "Today" in Africa/Blantyre (YYYY-MM-DD) — this app only serves Malawi branches, so the date picker's default/min should reflect Malawi's date regardless of the visitor's own device timezone. */
+export function todayInBlantyre(): string {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Africa/Blantyre",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+    }).formatToParts(new Date())
+    const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "00"
+    return `${get("year")}-${get("month")}-${get("day")}`
+}
+
+export async function fetchAvailableSlots(input: { branchId: string; barber: string; date: string }): Promise<string[]> {
+    const params = new URLSearchParams({ branchId: input.branchId, barber: input.barber, date: input.date })
+    const { slots } = await api<{ slots: string[] }>(`/bookings/available-slots?${params.toString()}`)
+    return slots
+}
+
 // Appointments are created by the public booking wizard and managed by staff.
 // Source of truth is the API's bookings table.
 

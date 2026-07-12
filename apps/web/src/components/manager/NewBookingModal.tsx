@@ -1,14 +1,9 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Modal } from "@/components/dashboard/primitives"
 import { ApiRequestError } from "@/lib/api"
-import { createBookingApi, type Booking } from "@/lib/bookings"
+import { createBookingApi, fetchAvailableSlots, todayInBlantyre, type Booking } from "@/lib/bookings"
 import { BOOKABLE_SERVICES } from "@/constants/services"
 import { BARBERS } from "@/constants/barbers"
-
-const TIME_SLOTS = [
-    "9:00 AM", "10:00 AM", "11:00 AM", "12:00 PM", "1:00 PM",
-    "2:00 PM", "3:00 PM", "4:00 PM", "5:00 PM", "6:00 PM",
-]
 
 const inputClass =
     "w-full rounded-md border border-border bg-card px-3 py-2 text-[13px] text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary"
@@ -30,6 +25,36 @@ export function NewBookingModal({
     const [notes, setNotes] = useState("")
     const [submitting, setSubmitting] = useState(false)
     const [error, setError] = useState<string | null>(null)
+    const [slots, setSlots] = useState<string[]>([])
+    const [slotsLoading, setSlotsLoading] = useState(false)
+
+    // Available times are barber-specific — refetch whenever the assigned barber changes,
+    // and drop any previously chosen time slot since it may no longer be valid.
+    useEffect(() => {
+        setTimeSlot("")
+        if (!barber) {
+            setSlots([])
+            return
+        }
+        let cancelled = false
+        setSlotsLoading(true)
+        fetchAvailableSlots({ branchId, barber, date: todayInBlantyre() })
+            .then((result) => {
+                if (cancelled) return
+                setSlots(result)
+            })
+            .catch(() => {
+                if (cancelled) return
+                setSlots([])
+            })
+            .finally(() => {
+                if (cancelled) return
+                setSlotsLoading(false)
+            })
+        return () => {
+            cancelled = true
+        }
+    }, [branchId, barber])
 
     const ready = customerName.trim().length > 0 && service !== "" && barber !== "" && timeSlot !== ""
 
@@ -98,10 +123,20 @@ export function NewBookingModal({
                 <div>
                     <p className="mb-[5px] text-[10px] font-semibold tracking-[1px] text-muted-foreground">TIME SLOT</p>
                     <select value={timeSlot} onChange={(e) => setTimeSlot(e.target.value)} className={`${inputClass} cursor-pointer`}>
-                        <option value="" disabled>Select a time…</option>
-                        {TIME_SLOTS.map((slot) => (
-                            <option key={slot} value={slot}>{slot}</option>
-                        ))}
+                        {slotsLoading ? (
+                            <option value="" disabled>Loading…</option>
+                        ) : barber === "" ? (
+                            <option value="" disabled>Select a barber first…</option>
+                        ) : slots.length === 0 ? (
+                            <option value="" disabled>No available times</option>
+                        ) : (
+                            <>
+                                <option value="" disabled>Select a time…</option>
+                                {slots.map((slot) => (
+                                    <option key={slot} value={slot}>{slot}</option>
+                                ))}
+                            </>
+                        )}
                     </select>
                 </div>
                 <div>

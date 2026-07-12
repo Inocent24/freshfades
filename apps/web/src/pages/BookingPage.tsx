@@ -12,6 +12,7 @@ import { Confirmation } from "@/components/booking/Confirmation"
 import { useHashQuery } from "@/lib/router"
 import { api, ApiRequestError, type BookingPayload } from "@/lib/api"
 import { logAudit } from "@/lib/audit"
+import { todayInBlantyre } from "@/lib/bookings"
 import type { Branch } from "@/constants/branches"
 import type { Service } from "@/constants/services"
 import type { Barber } from "@/constants/barbers"
@@ -37,6 +38,7 @@ export default function BookingPage() {
     const [branch, setBranch] = useState<Branch | null>(null)
     const [service, setService] = useState<Service | null>(null)
     const [barber, setBarber] = useState<Barber | null>(null)
+    const [date, setDate] = useState<string>(todayInBlantyre())
     const [time, setTime] = useState<string | null>(null)
     const [name, setName] = useState("")
     const [phone, setPhone] = useState("")
@@ -49,6 +51,20 @@ export default function BookingPage() {
     }
     const back = () => goTo(stepIndex - 1)
     const next = () => goTo(stepIndex + 1)
+
+    // The previously selected time may no longer be valid once branch, barber, or date changes.
+    const onDateChange = (newDate: string) => {
+        setDate(newDate)
+        setTime(null)
+    }
+    const onBranchSelect = (newBranch: Branch) => {
+        setBranch(newBranch)
+        setTime(null)
+    }
+    const onBarberSelect = (newBarber: Barber) => {
+        setBarber(newBarber)
+        setTime(null)
+    }
 
     // POST the booking to the API; only advance to the confirmation screen on success.
     const confirmBooking = async () => {
@@ -63,6 +79,7 @@ export default function BookingPage() {
             customerName: name.trim(),
             customerPhone: phone.trim() || undefined,
             price: service?.price,
+            bookingDate: date,
         }
         try {
             await api("/bookings", { method: "POST", body: payload })
@@ -79,11 +96,14 @@ export default function BookingPage() {
         }
     }
 
+    // "YYYY-MM-DD" -> "Jul 12" for a compact summary line; falls back silently if unparseable.
+    const formattedDate = new Date(`${date}T00:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })
+
     const summary = {
         branch: branch?.name ?? "",
         service: service?.name ?? "",
         barber: barber?.name ?? "",
-        time: time ?? "",
+        time: time ? `${formattedDate} · ${time}` : "",
         price: service?.price ?? "",
     }
 
@@ -97,7 +117,7 @@ export default function BookingPage() {
                 <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }}>
                     {current && <BookingHeader step={stepIndex + 1} labels={flow.map((id) => STEP_LABELS[id])} />}
                     {current === "branch" && (
-                        <BranchStep selected={branch} onSelect={setBranch} onContinue={next} />
+                        <BranchStep selected={branch} onSelect={onBranchSelect} onContinue={next} />
                     )}
                     {current === "service" && (
                         <ServiceStep
@@ -112,7 +132,7 @@ export default function BookingPage() {
                         <BarberStep
                             contextLine={`${summary.branch} · ${summary.service}`}
                             selected={barber}
-                            onSelect={setBarber}
+                            onSelect={onBarberSelect}
                             onBack={back}
                             onContinue={next}
                         />
@@ -120,6 +140,10 @@ export default function BookingPage() {
                     {current === "time" && (
                         <TimeStep
                             contextLine={`${summary.branch} · ${summary.service} · ${summary.barber}`}
+                            branchId={branch?.id ?? ""}
+                            barberName={barber?.name ?? ""}
+                            date={date}
+                            onDateChange={onDateChange}
                             selected={time}
                             onSelect={setTime}
                             onBack={back}
