@@ -1,6 +1,7 @@
 import express from "express"
 import cors from "cors"
 import helmet from "helmet"
+import path from "path"
 import { env } from "./config/env"
 import { assertDbConnection } from "./config/db"
 import { errorHandler } from "./middleware/errorHandler"
@@ -17,6 +18,7 @@ import { queueRoutes } from "./modules/queue/queue.routes"
 import { forecastRoutes } from "./modules/forecast/forecast.routes"
 import { usersRoutes } from "./modules/users/users.routes"
 import { settingsRoutes } from "./modules/settings/settings.routes"
+import { galleryRoutes } from "./modules/gallery/gallery.routes"
 
 const app = express()
 
@@ -25,6 +27,15 @@ app.use(cors({ origin: env.WEB_URL }))
 app.use(express.json())
 
 app.use("/api", apiLimiter)
+
+app.use(
+    "/uploads/gallery",
+    (_req, res, next) => {
+        res.set("Cross-Origin-Resource-Policy", "cross-origin")
+        next()
+    },
+    express.static(path.join(__dirname, "../uploads/gallery")),
+)
 
 app.get("/api/health", (_req, res) => {
     res.json({ status: "ok", version: "1.0.0" })
@@ -42,6 +53,7 @@ app.use("/api/forecast", forecastRoutes)
 app.use("/api/users", usersRoutes)
 app.use("/api/settings", settingsRoutes)
 app.use("/api/restock", restockRoutes)
+app.use("/api/gallery", galleryRoutes)
 
 app.use(errorHandler)
 

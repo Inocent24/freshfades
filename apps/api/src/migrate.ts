@@ -8,6 +8,7 @@ import { migrateOrders } from "./modules/orders/orders.migration"
 import { migrateStaff, migrateBarbers } from "./modules/staff/staff.migration"
 import { migrateQueue } from "./modules/queue/queue.migration"
 import { migrateSettings } from "./modules/settings/settings.migration"
+import { migrateGallery } from "./modules/gallery/gallery.migration"
 
 // Runs all module migrations in order: npm run migrate
 
@@ -22,6 +23,7 @@ async function migrate() {
     await migrateBarbers()
     await migrateQueue()
     await migrateSettings()
+    await migrateGallery()
     await pool.end()
 }
 
