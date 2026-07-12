@@ -13,6 +13,7 @@ import { OwnerRestockRequests } from "@/components/owner/OwnerRestockRequests"
 import { OwnerBranchSettings } from "@/components/owner/OwnerBranchSettings"
 import { OwnerExports } from "@/components/owner/OwnerExports"
 import { InventoryPanel } from "@/components/dashboard/InventoryPanel"
+import { GalleryManagementPanel } from "@/components/dashboard/GalleryManagementPanel"
 import { AuditLogPanel } from "@/components/dashboard/AuditLogPanel"
 import { NotificationBell } from "@/components/dashboard/NotificationBell"
 import { loadInventory } from "@/components/dashboard/dashboard-data"
@@ -21,7 +22,7 @@ import { ApiRequestError } from "@/lib/api"
 import type { InventoryItem } from "@/lib/inventory"
 import { fetchRestockRequests, reviewRestockRequestApi, type RestockRequest } from "@/lib/restock"
 
-export type OwnerView = "overview" | "appts" | "staff" | "revenue" | "inventory" | "loyalty" | "stock" | "settings" | "audit" | "exports"
+export type OwnerView = "overview" | "appts" | "staff" | "revenue" | "inventory" | "loyalty" | "stock" | "gallery" | "settings" | "audit" | "exports"
 
 const VIEW_TITLES: Record<OwnerView, string> = {
     overview: "Overview",
@@ -31,6 +32,7 @@ const VIEW_TITLES: Record<OwnerView, string> = {
     inventory: "Inventory",
     loyalty: "Loyalty Programme",
     stock: "Branch Stock",
+    gallery: "Gallery",
     settings: "Branch Settings",
     audit: "Audit Log",
     exports: "Export Reports",
@@ -178,6 +180,7 @@ export default function OwnerDashboardPage() {
                             <OwnerBranchStock />
                         </>
                     )}
+                    {view === "gallery" && <GalleryManagementPanel />}
                     {view === "settings" && <OwnerBranchSettings key={branch.id} branchId={branch.id} branchName={branch.name} />}
                     {view === "audit" && <AuditLogPanel entries={loadAllAudit()} allowBranchFilter />}
                     {view === "exports" && <OwnerExports />}

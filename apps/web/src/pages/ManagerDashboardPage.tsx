@@ -7,6 +7,7 @@ import { ManagerOverview } from "@/components/manager/ManagerOverview"
 import { ManagerAppointments } from "@/components/manager/ManagerAppointments"
 import { ManagerStaff } from "@/components/manager/ManagerStaff"
 import { InventoryPanel } from "@/components/dashboard/InventoryPanel"
+import { GalleryManagementPanel } from "@/components/dashboard/GalleryManagementPanel"
 import { ManagerReport } from "@/components/manager/ManagerReport"
 import { ManagerRecordPayment } from "@/components/manager/ManagerRecordPayment"
 import { ManagerWalkInQueue } from "@/components/manager/ManagerWalkInQueue"
@@ -34,7 +35,7 @@ import { fetchOrders, setOrderStatusApi, type OrderStatus, type ProductOrder } f
 import { fetchRestockRequests, type RestockRequest } from "@/lib/restock"
 import { fetchBranchSettings } from "@/lib/settings"
 
-export type ManagerView = "overview" | "appts" | "payments" | "staff" | "inventory" | "orders" | "report" | "audit"
+export type ManagerView = "overview" | "appts" | "payments" | "staff" | "inventory" | "orders" | "gallery" | "report" | "audit"
 
 const VIEW_TITLES: Record<ManagerView, string> = {
     overview: "Today's Overview",
@@ -43,6 +44,7 @@ const VIEW_TITLES: Record<ManagerView, string> = {
     staff: "Staff & Clock-In",
     inventory: "Inventory",
     orders: "Product Orders",
+    gallery: "Gallery",
     report: "Shift Report",
     audit: "Audit Log",
 }
@@ -398,6 +400,7 @@ export default function ManagerDashboardPage() {
                     {view === "orders" && (
                         <ManagerOrders orders={orders} onSetStatus={(order, status) => void setOrderStatus(order, status)} />
                     )}
+                    {view === "gallery" && <GalleryManagementPanel />}
                     {view === "report" && (
                         <ManagerReport
                             branchName={branch.name}

@@ -112,6 +112,22 @@ const NAV_GROUPS: { groupLabel: string; items: NavItem[] }[] = [
         ],
     },
     {
+        groupLabel: "Gallery",
+        items: [
+            {
+                view: "gallery",
+                label: "Gallery",
+                icon: (
+                    <svg width="15" height="15" viewBox="0 0 16 16" fill="none" className="shrink-0">
+                        <rect x="1.5" y="2.5" width="13" height="11" rx="1.5" stroke="currentColor" strokeWidth="1.4" />
+                        <circle cx="5.5" cy="6" r="1.3" stroke="currentColor" strokeWidth="1.2" />
+                        <path d="M2 11.5l3.5-3.5 2.5 2.5 2-2L14.5 12" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                ),
+            },
+        ],
+    },
+    {
         groupLabel: "Settings",
         items: [
             {
