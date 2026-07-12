@@ -56,7 +56,14 @@ export async function list(req: Request, res: Response, next: NextFunction) {
 
 export async function create(req: Request, res: Response, next: NextFunction) {
     try {
-        const body = req.body as { name: string; category: string; stock: number; price: number; branchId?: string }
+        const body = req.body as {
+            name: string
+            category: string
+            stock: number
+            price: number
+            branchId?: string
+            imageUrl?: string
+        }
         const branchId = resolveBranchId(req, body.branchId)
         const item = await createItem({
             branchId,
@@ -64,10 +71,21 @@ export async function create(req: Request, res: Response, next: NextFunction) {
             category: body.category,
             stock: body.stock,
             price: body.price,
+            imageUrl: body.imageUrl,
         })
         res.status(201).json({ item })
     } catch (error) {
         next(isUniqueViolation(error) ? new ApiError(409, "Item already exists at this branch") : error)
+    }
+}
+
+export async function uploadImage(req: Request, res: Response, next: NextFunction) {
+    try {
+        if (!req.file) throw new ApiError(400, "image file is required")
+        const imageUrl = `${req.protocol}://${req.get("host")}/uploads/products/${req.file.filename}`
+        res.status(201).json({ imageUrl })
+    } catch (error) {
+        next(error)
     }
 }
 

@@ -25,6 +25,7 @@ import {
     createInventoryItem,
     deleteInventoryItem,
     fetchInventory,
+    updateInventoryItem,
     type InventoryItem,
 } from "@/lib/inventory"
 import { addToQueueApi, fetchQueue, removeQueueEntryApi, seatQueueEntryApi, type QueueEntry } from "@/lib/queue"
@@ -229,13 +230,32 @@ export default function ManagerDashboardPage() {
         }
     }
 
-    const removeInventoryItem = async (item: InventoryItem) => {
+    const removeInventoryItem = async (item: InventoryItem): Promise<boolean> => {
         try {
             await deleteInventoryItem(item.id)
             setInventory((current) => current.filter((entry) => entry.id !== item.id))
             logAudit(branch.id, "inventory_updated", `Item removed: ${item.name}`)
+            return true
         } catch (error) {
             handleLoadError(error, "Could not remove the item.")
+            return false
+        }
+    }
+
+    const editInventoryItem = async (item: InventoryItem): Promise<boolean> => {
+        try {
+            const updated = await updateInventoryItem(item.id, {
+                name: item.name,
+                category: item.category,
+                price: item.price,
+                imageUrl: item.imageUrl ?? undefined,
+            })
+            setInventory((current) => current.map((entry) => (entry.id === updated.id ? updated : entry)))
+            logAudit(branch.id, "inventory_updated", `Item updated: ${updated.name}`)
+            return true
+        } catch (error) {
+            handleLoadError(error, "Could not update the item.")
+            return false
         }
     }
 
@@ -388,7 +408,8 @@ export default function ManagerDashboardPage() {
                                 inventory={inventory}
                                 onAdjust={(item, delta) => void adjustInventory(item, delta)}
                                 onAddItem={(input) => void addInventoryItem(input)}
-                                onRemove={(item) => void removeInventoryItem(item)}
+                                onRemove={(item) => removeInventoryItem(item)}
+                                onEdit={(item) => editInventoryItem(item)}
                                 canRequestRestock
                                 onRequestRestock={(item) => setRestockModalItem(item)}
                             />

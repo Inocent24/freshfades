@@ -37,6 +37,15 @@ app.use(
     express.static(path.join(__dirname, "../uploads/gallery")),
 )
 
+app.use(
+    "/uploads/products",
+    (_req, res, next) => {
+        res.set("Cross-Origin-Resource-Policy", "cross-origin")
+        next()
+    },
+    express.static(path.join(__dirname, "../uploads/products")),
+)
+
 app.get("/api/health", (_req, res) => {
     res.json({ status: "ok", version: "1.0.0" })
 })

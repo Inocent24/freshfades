@@ -16,10 +16,18 @@ import { InventoryPanel } from "@/components/dashboard/InventoryPanel"
 import { GalleryManagementPanel } from "@/components/dashboard/GalleryManagementPanel"
 import { AuditLogPanel } from "@/components/dashboard/AuditLogPanel"
 import { NotificationBell } from "@/components/dashboard/NotificationBell"
-import { loadInventory } from "@/components/dashboard/dashboard-data"
+import { Skeleton } from "@/components/dashboard/primitives"
 import { loadAllAudit } from "@/lib/audit"
 import { ApiRequestError } from "@/lib/api"
-import type { InventoryItem } from "@/lib/inventory"
+import { toast } from "@/lib/toast"
+import {
+    adjustInventoryStock,
+    createInventoryItem,
+    deleteInventoryItem,
+    fetchInventory,
+    updateInventoryItem,
+    type InventoryItem,
+} from "@/lib/inventory"
 import { fetchRestockRequests, reviewRestockRequestApi, type RestockRequest } from "@/lib/restock"
 
 export type OwnerView = "overview" | "appts" | "staff" | "revenue" | "inventory" | "loyalty" | "stock" | "gallery" | "settings" | "audit" | "exports"
@@ -41,10 +49,8 @@ const VIEW_TITLES: Record<OwnerView, string> = {
 export default function OwnerDashboardPage() {
     const [view, setView] = useState<OwnerView>("overview")
     const [branchId, setBranchId] = useState(BRANCHES[0].id)
-    // Owner "warehouse" view — stays local (out of scope for the API-backed branch inventories).
-    const [inventory, setInventory] = useState<InventoryItem[]>(() =>
-        loadInventory("ff_inventory_owner").map((item, index) => ({ id: index, branchId: "owner", ...item })),
-    )
+    const [inventory, setInventory] = useState<InventoryItem[]>([])
+    const [inventoryLoading, setInventoryLoading] = useState(true)
     const [restockRequests, setRestockRequests] = useState<RestockRequest[]>([])
     const [apiError, setApiError] = useState<string | null>(null)
     const [mobileNavOpen, setMobileNavOpen] = useState(false)
@@ -55,10 +61,6 @@ export default function OwnerDashboardPage() {
         if (!localStorage.getItem("ff_role")) navigate("login")
         else if (localStorage.getItem("ff_must_change") === "1") navigate("change-password")
     }, [])
-
-    useEffect(() => {
-        localStorage.setItem("ff_inventory_owner", JSON.stringify(inventory))
-    }, [inventory])
 
     /** 401 bounces to login (stale/expired token); everything else surfaces as the error banner. */
     function handleLoadError(error: unknown, fallback: string) {
@@ -75,21 +77,57 @@ export default function OwnerDashboardPage() {
             .catch((error: unknown) => handleLoadError(error, "Could not load restock requests."))
     }, [])
 
-    const adjustOwnerStock = (item: InventoryItem, delta: number) => {
-        setInventory((current) =>
-            current.map((entry) => (entry.id === item.id ? { ...entry, stock: Math.max(0, entry.stock + delta) } : entry)),
-        )
+    useEffect(() => {
+        fetchInventory(branchId)
+            .then(setInventory)
+            .catch((error: unknown) => handleLoadError(error, "Could not load inventory."))
+            .finally(() => setInventoryLoading(false))
+    }, [branchId])
+
+    const adjustItem = async (item: InventoryItem, delta: number) => {
+        try {
+            const updated = await adjustInventoryStock(item.id, delta)
+            setInventory((current) => current.map((entry) => (entry.id === updated.id ? updated : entry)))
+        } catch (error) {
+            handleLoadError(error, "Could not update stock.")
+        }
     }
 
-    const addOwnerItem = (input: { name: string; category: string; stock: number; price: number }) => {
-        setInventory((current) => [
-            ...current,
-            { ...input, id: current.length ? Math.max(...current.map((entry) => entry.id)) + 1 : 0, branchId: "owner" },
-        ])
+    const addItem = async (input: { name: string; category: string; stock: number; price: number; imageUrl?: string }) => {
+        try {
+            const item = await createInventoryItem({ ...input, branchId })
+            setInventory((current) => [...current, item])
+            toast.success("Item added")
+        } catch (error) {
+            toast.error(error instanceof ApiRequestError ? error.message : "Could not add the item.")
+        }
     }
 
-    const removeOwnerItem = (item: InventoryItem) => {
-        setInventory((current) => current.filter((entry) => entry.id !== item.id))
+    const removeItem = async (item: InventoryItem): Promise<boolean> => {
+        try {
+            await deleteInventoryItem(item.id)
+            setInventory((current) => current.filter((entry) => entry.id !== item.id))
+            return true
+        } catch (error) {
+            handleLoadError(error, "Could not remove the item.")
+            return false
+        }
+    }
+
+    const editItem = async (item: InventoryItem): Promise<boolean> => {
+        try {
+            const updated = await updateInventoryItem(item.id, {
+                name: item.name,
+                category: item.category,
+                price: item.price,
+                imageUrl: item.imageUrl ?? undefined,
+            })
+            setInventory((current) => current.map((entry) => (entry.id === updated.id ? updated : entry)))
+            return true
+        } catch (error) {
+            handleLoadError(error, "Could not update the item.")
+            return false
+        }
     }
 
     const reviewRestockRequest = async (request: RestockRequest, status: "approved" | "rejected", reviewNote?: string) => {
@@ -162,14 +200,22 @@ export default function OwnerDashboardPage() {
                     {view === "appts" && <OwnerAppointments />}
                     {view === "staff" && <OwnerStaff />}
                     {view === "revenue" && <OwnerRevenue monthLabel={monthLabel} />}
-                    {view === "inventory" && (
-                        <InventoryPanel
-                            inventory={inventory}
-                            onAdjust={adjustOwnerStock}
-                            onAddItem={addOwnerItem}
-                            onRemove={removeOwnerItem}
-                        />
-                    )}
+                    {view === "inventory" &&
+                        (inventoryLoading ? (
+                            <div className="space-y-2.5">
+                                {Array.from({ length: 5 }).map((_, index) => (
+                                    <Skeleton key={index} className="h-12 w-full" />
+                                ))}
+                            </div>
+                        ) : (
+                            <InventoryPanel
+                                inventory={inventory}
+                                onAdjust={(item, delta) => void adjustItem(item, delta)}
+                                onAddItem={(input) => void addItem(input)}
+                                onRemove={(item) => removeItem(item)}
+                                onEdit={(item) => editItem(item)}
+                            />
+                        ))}
                     {view === "loyalty" && <OwnerLoyalty />}
                     {view === "stock" && (
                         <>

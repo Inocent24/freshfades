@@ -1,9 +1,15 @@
-import { useState } from "react"
-import { Badge, Card } from "@/components/dashboard/primitives"
+import { useEffect, useState } from "react"
+import { Badge, Card, Modal } from "@/components/dashboard/primitives"
+import { Button } from "@/components/ui/button"
+import { ConfirmDialog } from "@/components/dashboard/ConfirmDialog"
 import { STOCK_CATEGORIES, formatMk, stockStatus } from "@/components/dashboard/dashboard-data"
-import type { InventoryItem } from "@/lib/inventory"
+import { ApiRequestError } from "@/lib/api"
+import { uploadInventoryImage, type InventoryItem } from "@/lib/inventory"
+import { toast } from "@/lib/toast"
 
-const GRID = "grid grid-cols-[2fr_1fr_120px_1fr_1fr_100px] items-center gap-2"
+const GRID = "grid grid-cols-[2fr_1fr_120px_1fr_1fr_120px] items-center gap-2"
+
+const MAX_FILE_BYTES = 3 * 1024 * 1024
 
 const inputClass =
     "w-full rounded-md border border-border bg-card px-2.5 py-2 text-[13px] text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary"
@@ -19,18 +25,39 @@ function StepperButton({ label, onClick }: { label: string; onClick: () => void 
     )
 }
 
+/** Stroke-based "product" glyph placeholder, matching the dashed empty-state icon style used elsewhere. */
+function ProductPlaceholder({ className }: { className?: string }) {
+    return (
+        <div className={`flex shrink-0 items-center justify-center rounded-md border border-dashed border-border bg-muted text-muted-foreground/50 ${className ?? ""}`}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                <path
+                    d="M3 9.5L12 4l9 5.5M3 9.5V18a1.5 1.5 0 0 0 1.5 1.5h15A1.5 1.5 0 0 0 21 18V9.5M3 9.5l4.5 3M21 9.5l-4.5 3M7.5 12.5h9"
+                    stroke="currentColor"
+                    strokeWidth="1.4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                />
+            </svg>
+        </div>
+    )
+}
+
 export function InventoryPanel({
     inventory,
     onAdjust,
     onAddItem,
     onRemove,
+    onEdit,
     canRequestRestock = false,
     onRequestRestock,
 }: {
     inventory: InventoryItem[]
     onAdjust: (item: InventoryItem, delta: number) => void
-    onAddItem: (input: { name: string; category: string; stock: number; price: number }) => void
-    onRemove: (item: InventoryItem) => void
+    onAddItem: (input: { name: string; category: string; stock: number; price: number; imageUrl?: string }) => void
+    /** Returns whether the removal succeeded — the panel only toasts/closes on true. */
+    onRemove: (item: InventoryItem) => Promise<boolean>
+    /** Returns whether the edit succeeded — the panel only toasts/closes on true. */
+    onEdit: (item: InventoryItem) => Promise<boolean>
     /** Managers get a "request restock from owner" action on the low-stock banner. */
     canRequestRestock?: boolean
     /** Per-row restock trigger — only the manager's dashboard passes this. */
@@ -41,6 +68,33 @@ export function InventoryPanel({
     const [newCategory, setNewCategory] = useState(STOCK_CATEGORIES[0])
     const [newStock, setNewStock] = useState("")
     const [newPrice, setNewPrice] = useState("")
+    const [newImageFile, setNewImageFile] = useState<File | null>(null)
+    const [newImagePreview, setNewImagePreview] = useState<string | null>(null)
+    const [newImageError, setNewImageError] = useState<string | null>(null)
+    const [addSaving, setAddSaving] = useState(false)
+
+    const [deleteTarget, setDeleteTarget] = useState<InventoryItem | null>(null)
+
+    const [editTarget, setEditTarget] = useState<InventoryItem | null>(null)
+    const [editName, setEditName] = useState("")
+    const [editCategory, setEditCategory] = useState("")
+    const [editPrice, setEditPrice] = useState("")
+    const [editImageFile, setEditImageFile] = useState<File | null>(null)
+    const [editImagePreview, setEditImagePreview] = useState<string | null>(null)
+    const [editImageError, setEditImageError] = useState<string | null>(null)
+    const [editSaving, setEditSaving] = useState(false)
+
+    // Revoke object URLs when they change or the component unmounts.
+    useEffect(() => {
+        return () => {
+            if (newImagePreview) URL.revokeObjectURL(newImagePreview)
+        }
+    }, [newImagePreview])
+    useEffect(() => {
+        return () => {
+            if (editImagePreview) URL.revokeObjectURL(editImagePreview)
+        }
+    }, [editImagePreview])
 
     const lowCount = inventory.filter((item) => item.stock <= 3).length
 
@@ -50,17 +104,119 @@ export function InventoryPanel({
         setNewCategory(STOCK_CATEGORIES[0])
         setNewStock("")
         setNewPrice("")
+        setNewImageFile(null)
+        setNewImagePreview(null)
+        setNewImageError(null)
     }
 
-    const addItem = () => {
+    const onNewFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const selected = event.target.files?.[0] ?? null
+        setNewImageError(null)
+        if (!selected) {
+            setNewImageFile(null)
+            setNewImagePreview(null)
+            return
+        }
+        if (selected.size > MAX_FILE_BYTES) {
+            setNewImageError("That image is larger than 3MB — please choose a smaller file.")
+            setNewImageFile(null)
+            setNewImagePreview(null)
+            return
+        }
+        setNewImageFile(selected)
+        setNewImagePreview(URL.createObjectURL(selected))
+    }
+
+    const addItem = async () => {
         if (!newName.trim() || !newStock || !newPrice) return
+
+        let imageUrl: string | undefined
+        if (newImageFile) {
+            setAddSaving(true)
+            try {
+                imageUrl = await uploadInventoryImage(newImageFile)
+            } catch (error) {
+                toast.error(error instanceof ApiRequestError ? error.message : "Could not upload the image.")
+                setAddSaving(false)
+                return
+            }
+            setAddSaving(false)
+        }
+
         onAddItem({
             name: newName.trim(),
             category: newCategory,
             stock: Math.max(0, parseInt(newStock) || 0),
             price: parseInt(newPrice.replace(/[^0-9]/g, "")) || 0,
+            ...(imageUrl ? { imageUrl } : {}),
         })
         toggleAdd()
+    }
+
+    const openEdit = (item: InventoryItem) => {
+        setEditTarget(item)
+        setEditName(item.name)
+        setEditCategory(item.category)
+        setEditPrice(String(item.price))
+        setEditImageFile(null)
+        setEditImagePreview(null)
+        setEditImageError(null)
+    }
+
+    const closeEdit = () => setEditTarget(null)
+
+    const confirmRemove = async () => {
+        if (!deleteTarget) return
+        const ok = await onRemove(deleteTarget)
+        if (ok) toast.success("Item removed")
+        setDeleteTarget(null)
+    }
+
+    const onEditFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const selected = event.target.files?.[0] ?? null
+        setEditImageError(null)
+        if (!selected) {
+            setEditImageFile(null)
+            setEditImagePreview(null)
+            return
+        }
+        if (selected.size > MAX_FILE_BYTES) {
+            setEditImageError("That image is larger than 3MB — please choose a smaller file.")
+            setEditImageFile(null)
+            setEditImagePreview(null)
+            return
+        }
+        setEditImageFile(selected)
+        setEditImagePreview(URL.createObjectURL(selected))
+    }
+
+    const saveEdit = async () => {
+        if (!editTarget || !editName.trim() || !editPrice) return
+
+        let imageUrl = editTarget.imageUrl
+        setEditSaving(true)
+        if (editImageFile) {
+            try {
+                imageUrl = await uploadInventoryImage(editImageFile)
+            } catch (error) {
+                toast.error(error instanceof ApiRequestError ? error.message : "Could not upload the image.")
+                setEditSaving(false)
+                return
+            }
+        }
+
+        const ok = await onEdit({
+            ...editTarget,
+            name: editName.trim(),
+            category: editCategory,
+            price: parseInt(editPrice.replace(/[^0-9]/g, "")) || 0,
+            imageUrl,
+        })
+        setEditSaving(false)
+        if (ok) {
+            toast.success("Item updated")
+            setEditTarget(null)
+        }
     }
 
     return (
@@ -103,7 +259,14 @@ export function InventoryPanel({
                     const status = stockStatus(item.stock)
                     return (
                         <div key={item.id} className={`${GRID} border-b border-muted px-5 py-3`}>
-                            <span className="truncate text-[13px] font-semibold text-foreground">{item.name}</span>
+                            <span className="flex min-w-0 items-center gap-2.5">
+                                {item.imageUrl ? (
+                                    <img src={item.imageUrl} alt="" className="h-8 w-8 shrink-0 rounded-md object-cover" />
+                                ) : (
+                                    <ProductPlaceholder className="h-8 w-8" />
+                                )}
+                                <span className="truncate text-[13px] font-semibold text-foreground">{item.name}</span>
+                            </span>
                             <span className="text-xs text-muted-foreground">{item.category}</span>
                             <div className="flex items-center gap-1.5">
                                 <StepperButton label="−" onClick={() => onAdjust(item, -1)} />
@@ -125,7 +288,22 @@ export function InventoryPanel({
                                     </button>
                                 )}
                                 <button
-                                    onClick={() => onRemove(item)}
+                                    onClick={() => openEdit(item)}
+                                    title="Edit"
+                                    className="flex cursor-pointer items-center justify-center rounded-[4px] bg-transparent p-1 text-muted-foreground/50 hover:text-foreground"
+                                >
+                                    <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
+                                        <path
+                                            d="M11.3 2.3a1.5 1.5 0 0 1 2.1 2.1L5.5 12.3l-2.9.7.7-2.9 7.9-7.8Z"
+                                            stroke="currentColor"
+                                            strokeWidth="1.3"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                        />
+                                    </svg>
+                                </button>
+                                <button
+                                    onClick={() => setDeleteTarget(item)}
                                     title="Remove"
                                     className="flex cursor-pointer items-center justify-center rounded-[4px] bg-transparent p-1 text-base text-muted-foreground/40 hover:text-red-500"
                                 >
@@ -138,6 +316,23 @@ export function InventoryPanel({
                 {showAdd && (
                     <div className="border-t-2 border-dashed border-border bg-muted/50 px-5 py-[18px]">
                         <p className="mb-3.5 text-[10px] font-bold tracking-[1.5px] text-muted-foreground">NEW ITEM</p>
+                        <div className="mb-3.5 flex items-center gap-3">
+                            {newImagePreview ? (
+                                <img src={newImagePreview} alt="" className="h-12 w-12 rounded-md object-cover" />
+                            ) : (
+                                <ProductPlaceholder className="h-12 w-12" />
+                            )}
+                            <label className="cursor-pointer rounded-md border border-border bg-card px-3 py-[7px] text-[11px] font-semibold text-muted-foreground hover:text-foreground">
+                                Choose image…
+                                <input
+                                    type="file"
+                                    accept="image/jpeg,image/png,image/webp"
+                                    onChange={onNewFileChange}
+                                    className="hidden"
+                                />
+                            </label>
+                            {newImageError && <p className="text-xs text-destructive">{newImageError}</p>}
+                        </div>
                         <div className="grid grid-cols-[2fr_1fr_1fr_1fr_auto] items-end gap-2.5 max-md:grid-cols-2">
                             <div>
                                 <p className="mb-[5px] text-[10px] font-semibold text-muted-foreground">PRODUCT NAME</p>
@@ -161,10 +356,11 @@ export function InventoryPanel({
                             </div>
                             <div className="flex gap-2">
                                 <button
-                                    onClick={addItem}
-                                    className="cursor-pointer whitespace-nowrap rounded-md border-none bg-foreground px-[18px] py-[9px] text-[11px] font-bold text-primary"
+                                    onClick={() => void addItem()}
+                                    disabled={addSaving}
+                                    className="cursor-pointer whitespace-nowrap rounded-md border-none bg-foreground px-[18px] py-[9px] text-[11px] font-bold text-primary disabled:cursor-not-allowed disabled:opacity-60"
                                 >
-                                    SAVE
+                                    {addSaving ? "UPLOADING…" : "SAVE"}
                                 </button>
                                 <button
                                     onClick={toggleAdd}
@@ -177,6 +373,70 @@ export function InventoryPanel({
                     </div>
                 )}
             </Card>
+
+            {editTarget && (
+                <Modal title="Edit Item" onClose={closeEdit}>
+                    <div className="space-y-3.5">
+                        <div>
+                            <p className="mb-[5px] text-[10px] font-semibold text-muted-foreground">IMAGE</p>
+                            <div className="flex items-center gap-3">
+                                {editImagePreview ? (
+                                    <img src={editImagePreview} alt="" className="h-14 w-14 rounded-md object-cover" />
+                                ) : editTarget.imageUrl ? (
+                                    <img src={editTarget.imageUrl} alt="" className="h-14 w-14 rounded-md object-cover" />
+                                ) : (
+                                    <ProductPlaceholder className="h-14 w-14" />
+                                )}
+                                <label className="cursor-pointer rounded-md border border-border bg-card px-3 py-[7px] text-[11px] font-semibold text-muted-foreground hover:text-foreground">
+                                    Choose image…
+                                    <input
+                                        type="file"
+                                        accept="image/jpeg,image/png,image/webp"
+                                        onChange={onEditFileChange}
+                                        className="hidden"
+                                    />
+                                </label>
+                            </div>
+                            {editImageError && <p className="mt-1.5 text-xs text-destructive">{editImageError}</p>}
+                        </div>
+                        <div>
+                            <p className="mb-[5px] text-[10px] font-semibold text-muted-foreground">PRODUCT NAME</p>
+                            <input value={editName} onChange={(e) => setEditName(e.target.value)} className={inputClass} />
+                        </div>
+                        <div>
+                            <p className="mb-[5px] text-[10px] font-semibold text-muted-foreground">CATEGORY</p>
+                            <select value={editCategory} onChange={(e) => setEditCategory(e.target.value)} className={`${inputClass} cursor-pointer`}>
+                                {STOCK_CATEGORIES.map((category) => (
+                                    <option key={category}>{category}</option>
+                                ))}
+                            </select>
+                        </div>
+                        <div>
+                            <p className="mb-[5px] text-[10px] font-semibold text-muted-foreground">PRICE (MK)</p>
+                            <input value={editPrice} onChange={(e) => setEditPrice(e.target.value)} className={inputClass} />
+                        </div>
+                    </div>
+                    <div className="mt-5 flex justify-end gap-2">
+                        <Button variant="outline" onClick={closeEdit}>
+                            Cancel
+                        </Button>
+                        <Button onClick={() => void saveEdit()} disabled={editSaving}>
+                            {editSaving ? "Saving…" : "Save"}
+                        </Button>
+                    </div>
+                </Modal>
+            )}
+
+            {deleteTarget && (
+                <ConfirmDialog
+                    title="Remove item?"
+                    message={`Remove "${deleteTarget.name}" from inventory? This cannot be undone.`}
+                    confirmLabel="Remove"
+                    destructive
+                    onConfirm={() => void confirmRemove()}
+                    onCancel={() => setDeleteTarget(null)}
+                />
+            )}
         </div>
     )
 }

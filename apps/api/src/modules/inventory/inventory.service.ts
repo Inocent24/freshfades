@@ -7,6 +7,7 @@ export interface InventoryItem {
     category: string
     stock: number
     price: number
+    imageUrl: string | null
 }
 
 interface InventoryItemRow {
@@ -16,6 +17,7 @@ interface InventoryItemRow {
     category: string
     stock: number
     price: number
+    image_url: string | null
 }
 
 function toInventoryItem(row: InventoryItemRow): InventoryItem {
@@ -26,6 +28,7 @@ function toInventoryItem(row: InventoryItemRow): InventoryItem {
         category: row.category,
         stock: row.stock,
         price: row.price,
+        imageUrl: row.image_url,
     }
 }
 
@@ -44,14 +47,15 @@ export interface CreateInventoryItemInput {
     category: string
     stock: number
     price: number
+    imageUrl?: string
 }
 
 export async function createItem(input: CreateInventoryItemInput): Promise<InventoryItem> {
     const result = await pool.query<InventoryItemRow>(
-        `INSERT INTO inventory_items (branch_id, name, category, stock, price)
-         VALUES ($1, $2, $3, $4, $5)
+        `INSERT INTO inventory_items (branch_id, name, category, stock, price, image_url)
+         VALUES ($1, $2, $3, $4, $5, $6)
          RETURNING *`,
-        [input.branchId, input.name, input.category, input.stock, input.price],
+        [input.branchId, input.name, input.category, input.stock, input.price, input.imageUrl ?? null],
     )
     return toInventoryItem(result.rows[0])
 }
@@ -66,6 +70,7 @@ export interface UpdateInventoryItemInput {
     category?: string
     stock?: number
     price?: number
+    imageUrl?: string
 }
 
 export async function updateItem(id: number, input: UpdateInventoryItemInput): Promise<InventoryItem | null> {
@@ -87,6 +92,10 @@ export async function updateItem(id: number, input: UpdateInventoryItemInput): P
     if (input.price !== undefined) {
         params.push(input.price)
         fields.push(`price = $${params.length}`)
+    }
+    if (input.imageUrl !== undefined) {
+        params.push(input.imageUrl)
+        fields.push(`image_url = $${params.length}`)
     }
     fields.push("updated_at = now()")
 

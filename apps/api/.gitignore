@@ -3,3 +3,5 @@ dist/
 .env
 uploads/gallery/*
 !uploads/gallery/.gitkeep
+uploads/products/*
+!uploads/products/.gitkeep

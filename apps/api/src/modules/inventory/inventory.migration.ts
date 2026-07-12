@@ -28,6 +28,8 @@ export async function migrateInventory() {
         );
     `)
 
+    await pool.query(`ALTER TABLE inventory_items ADD COLUMN IF NOT EXISTS image_url TEXT;`)
+
     for (const branchId of BRANCH_IDS) {
         for (const item of DEFAULT_ITEMS) {
             await pool.query(
