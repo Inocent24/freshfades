@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { Badge, Card, type BadgeTone } from "@/components/dashboard/primitives"
+import { TableRow, EmptyState } from "@/components/dashboard/table"
 import { AUDIT_ACTION_LABEL, type AuditAction, type AuditEntry } from "@/lib/audit"
 import { downloadCsv } from "@/lib/csv"
 import { BRANCHES } from "@/constants/branches"
@@ -82,7 +83,7 @@ export function AuditLogPanel({
                     </button>
                 </div>
             </div>
-            <div className={`${grid} border-b border-border bg-muted px-5 py-3`}>
+            <div className={`${grid} sticky top-0 z-10 border-b border-border bg-muted px-5 py-3`}>
                 {(allowBranchFilter
                     ? ["TIME", "ACTOR", "BRANCH", "ACTION", "DESCRIPTION"]
                     : ["TIME", "ACTOR", "ACTION", "DESCRIPTION"]
@@ -92,8 +93,8 @@ export function AuditLogPanel({
                     </span>
                 ))}
             </div>
-            {filtered.map((entry) => (
-                <div key={entry.id} className={`${grid} border-b border-muted px-5 py-3 last:border-b-0`}>
+            {filtered.map((entry, index) => (
+                <TableRow key={entry.id} index={index} className={grid}>
                     <span className="text-xs tabular-nums text-muted-foreground">
                         {new Date(entry.timestamp).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}
                     </span>
@@ -107,11 +108,9 @@ export function AuditLogPanel({
                     <span className="truncate text-xs text-muted-foreground" title={entry.description}>
                         {entry.description}
                     </span>
-                </div>
+                </TableRow>
             ))}
-            {filtered.length === 0 && (
-                <p className="px-5 py-8 text-center text-[13px] text-muted-foreground">No audit entries yet.</p>
-            )}
+            {filtered.length === 0 && <EmptyState message="No audit entries yet." />}
         </Card>
     )
 }

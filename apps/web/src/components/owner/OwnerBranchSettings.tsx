@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react"
 import { Card } from "@/components/dashboard/primitives"
+import { ConfirmDialog } from "@/components/dashboard/ConfirmDialog"
 import { formatMk } from "@/components/dashboard/dashboard-data"
 import { ApiRequestError } from "@/lib/api"
+import { toast } from "@/lib/toast"
 import { fetchBranchSettings, updateBranchSettings, type BranchSettings } from "@/lib/settings"
 
 const inputClass =
@@ -12,6 +14,7 @@ export function OwnerBranchSettings({ branchId, branchName }: { branchId: string
     const [inputValue, setInputValue] = useState("")
     const [saving, setSaving] = useState(false)
     const [error, setError] = useState<string | null>(null)
+    const [confirmRemove, setConfirmRemove] = useState(false)
 
     useEffect(() => {
         fetchBranchSettings(branchId)
@@ -29,8 +32,10 @@ export function OwnerBranchSettings({ branchId, branchName }: { branchId: string
             const updated = await updateBranchSettings(branchId, value)
             setSettings(updated)
             setInputValue(updated.dailyRevenueTarget !== null ? String(updated.dailyRevenueTarget) : "")
+            return true
         } catch (err) {
             setError(err instanceof ApiRequestError ? err.message : "Could not update the daily target.")
+            return false
         } finally {
             setSaving(false)
         }
@@ -43,6 +48,12 @@ export function OwnerBranchSettings({ branchId, branchName }: { branchId: string
             return
         }
         void save(Math.round(parsed))
+    }
+
+    const confirmRemoveTarget = async () => {
+        const ok = await save(null)
+        setConfirmRemove(false)
+        if (ok) toast.success("Target removed")
     }
 
     const loading = settings === null && !error
@@ -95,7 +106,7 @@ export function OwnerBranchSettings({ branchId, branchName }: { branchId: string
                                 </button>
                                 {settings?.dailyRevenueTarget !== null && (
                                     <button
-                                        onClick={() => void save(null)}
+                                        onClick={() => setConfirmRemove(true)}
                                         disabled={saving}
                                         className="cursor-pointer whitespace-nowrap rounded-md border border-border bg-transparent px-[18px] py-[9px] text-[11px] font-semibold text-muted-foreground disabled:opacity-50"
                                     >
@@ -107,6 +118,17 @@ export function OwnerBranchSettings({ branchId, branchName }: { branchId: string
                     )}
                 </div>
             </Card>
+
+            {confirmRemove && (
+                <ConfirmDialog
+                    title="Remove daily target?"
+                    message="This removes the daily revenue target from this branch's manager overview. You can set a new one anytime."
+                    confirmLabel="Remove"
+                    destructive
+                    onConfirm={() => void confirmRemoveTarget()}
+                    onCancel={() => setConfirmRemove(false)}
+                />
+            )}
         </div>
     )
 }

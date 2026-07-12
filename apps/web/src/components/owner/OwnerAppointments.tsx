@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import { Badge, Card } from "@/components/dashboard/primitives"
+import { TableRow, EmptyState } from "@/components/dashboard/table"
 import { APPT_STATUS_TONE } from "@/components/dashboard/dashboard-data"
 import { BOOKING_STATUS_LABEL, fetchBookings, type Booking } from "@/lib/bookings"
 import { ApiRequestError } from "@/lib/api"
@@ -77,15 +78,15 @@ export function OwnerAppointments() {
             </Card>
 
             <Card className="overflow-hidden">
-                <div className={`${GRID} border-b border-border bg-muted px-5 py-3`}>
+                <div className={`${GRID} sticky top-0 z-10 border-b border-border bg-muted px-5 py-3`}>
                     {["TIME", "CLIENT", "SERVICE", "BARBER", "PRICE", "STATUS"].map((header) => (
                         <span key={header} className="text-[10px] font-bold tracking-[1px] text-muted-foreground">
                             {header}
                         </span>
                     ))}
                 </div>
-                {filtered.map((booking) => (
-                    <div key={booking.id} className={`${GRID} border-b border-muted px-5 py-3.5 last:border-b-0`}>
+                {filtered.map((booking, index) => (
+                    <TableRow key={booking.id} index={index} className={GRID}>
                         <span className="text-[13px] font-semibold text-foreground">{booking.timeSlot}</span>
                         <div className="min-w-0">
                             <p className="truncate text-[13px] font-semibold text-foreground">{booking.customerName}</p>
@@ -101,11 +102,9 @@ export function OwnerAppointments() {
                                 {BOOKING_STATUS_LABEL[booking.status]}
                             </Badge>
                         </span>
-                    </div>
+                    </TableRow>
                 ))}
-                {filtered.length === 0 && (
-                    <p className="px-5 py-8 text-center text-[13px] text-muted-foreground">No bookings for today.</p>
-                )}
+                {filtered.length === 0 && <EmptyState message="No bookings for today." />}
             </Card>
         </div>
     )

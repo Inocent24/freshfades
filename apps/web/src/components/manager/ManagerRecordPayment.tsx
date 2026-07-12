@@ -19,6 +19,7 @@ import {
 } from "@/lib/payments"
 import { ApiRequestError } from "@/lib/api"
 import { logAudit } from "@/lib/audit"
+import { toast } from "@/lib/toast"
 import type { StaffMember } from "@/components/manager/manager-data"
 
 /** Display price of a service, parsed to a number ("MK10,000" → 10000). */
@@ -79,10 +80,8 @@ export function ManagerRecordPayment({
     const [product, setProduct] = useState("")
     const [quantity, setQuantity] = useState("1")
 
-    const [lastSaved, setLastSaved] = useState<Payment | null>(null)
     const [confirmingDelete, setConfirmingDelete] = useState<string | null>(null)
     const [saving, setSaving] = useState(false)
-    const [apiError, setApiError] = useState<string | null>(null)
 
     const refLabel = METHOD_REF_LABEL[method]
     const customerOk = walkIn || customer.trim().length > 0
@@ -120,7 +119,6 @@ export function ManagerRecordPayment({
     const record = async () => {
         if (!ready || saving) return
         setSaving(true)
-        setApiError(null)
         const base = {
             branchId,
             customer: walkIn ? "Walk-in" : customer.trim(),
@@ -149,7 +147,7 @@ export function ManagerRecordPayment({
                 payment.type === "product" ? "product_sale_recorded" : "payment_recorded",
                 `${formatMk(payment.amount)} · ${payment.quantity ? `${payment.quantity}× ` : ""}${payment.service}${payment.barber ? ` · ${payment.barber}` : ""} · ${payment.method} — ${payment.customer}`,
             )
-            setLastSaved(payment)
+            toast.success(`${payment.type === "product" ? "Product sale" : "Payment"} recorded — ${formatMk(payment.amount)}`)
             // Reset for the next entry
             setCustomer("")
             setWalkIn(false)
@@ -163,18 +161,17 @@ export function ManagerRecordPayment({
             setNotes("")
             setNowLabel(nowDisplay())
         } catch (error) {
-            setApiError(error instanceof ApiRequestError ? error.message : "Could not record the payment — try again.")
+            toast.error(error instanceof ApiRequestError ? error.message : "Could not record the payment — try again.")
         } finally {
             setSaving(false)
         }
     }
 
     const deletePayment = async (payment: Payment) => {
-        setApiError(null)
         try {
             await deletePaymentApi(payment.id)
         } catch (error) {
-            setApiError(error instanceof ApiRequestError ? error.message : "Could not delete the payment — try again.")
+            toast.error(error instanceof ApiRequestError ? error.message : "Could not delete the payment — try again.")
             setConfirmingDelete(null)
             return
         }
@@ -195,40 +192,6 @@ export function ManagerRecordPayment({
 
     return (
         <div>
-            {apiError && (
-                <div className="mb-[18px] flex items-center gap-3 rounded-xl border border-red-500/30 bg-red-50 px-5 py-4">
-                    <p className="text-[13px] font-medium text-red-700">{apiError}</p>
-                    <button
-                        onClick={() => setApiError(null)}
-                        className="ml-auto cursor-pointer bg-transparent p-1 text-red-400 hover:text-red-700"
-                    >
-                        ✕
-                    </button>
-                </div>
-            )}
-            {lastSaved && (
-                <div className="mb-[18px] flex items-center gap-3 rounded-xl border border-green-500/30 bg-green-50 px-5 py-4">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-green-500/15">
-                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                            <path d="M3 8.5L6.5 12L13 4.5" className="stroke-green-600" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                        </svg>
-                    </div>
-                    <p className="text-[13px] font-medium text-green-900">
-                        {lastSaved.type === "product" ? "Product sale" : "Payment"} recorded —{" "}
-                        <strong>{formatMk(lastSaved.amount)}</strong> ·{" "}
-                        {lastSaved.type === "product" && lastSaved.quantity ? `${lastSaved.quantity}× ` : ""}
-                        {lastSaved.service} · {lastSaved.customer} · {lastSaved.method}
-                        {lastSaved.reference && ` (${lastSaved.reference})`}
-                    </p>
-                    <button
-                        onClick={() => setLastSaved(null)}
-                        className="ml-auto cursor-pointer bg-transparent p-1 text-green-700/60 hover:text-green-900"
-                    >
-                        ✕
-                    </button>
-                </div>
-            )}
-
             {/* Payment form */}
             <Card className="mb-[18px] p-6">
                 <div className="mb-5 flex flex-wrap items-start justify-between gap-3">

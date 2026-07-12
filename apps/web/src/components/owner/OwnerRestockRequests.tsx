@@ -1,6 +1,9 @@
 import { useState } from "react"
 import { Badge, Card } from "@/components/dashboard/primitives"
+import { ConfirmDialog } from "@/components/dashboard/ConfirmDialog"
+import { TableRow, EmptyState } from "@/components/dashboard/table"
 import { BRANCHES } from "@/constants/branches"
+import { toast } from "@/lib/toast"
 import { RESTOCK_STATUS_LABEL, RESTOCK_STATUS_TONE, type RestockRequest, type RestockStatus } from "@/lib/restock"
 
 export function OwnerRestockRequests({
@@ -8,12 +11,14 @@ export function OwnerRestockRequests({
     onReview,
 }: {
     requests: RestockRequest[]
-    onReview: (request: RestockRequest, status: "approved" | "rejected", reviewNote?: string) => void
+    /** Returns whether the review succeeded — the approve confirmation only toasts on true. */
+    onReview: (request: RestockRequest, status: "approved" | "rejected", reviewNote?: string) => Promise<boolean>
 }) {
     const [branchFilter, setBranchFilter] = useState<"all" | string>("all")
     const [statusFilter, setStatusFilter] = useState<"all" | RestockStatus>("pending")
     const [rejectingId, setRejectingId] = useState<number | null>(null)
     const [rejectNote, setRejectNote] = useState("")
+    const [approveTarget, setApproveTarget] = useState<RestockRequest | null>(null)
 
     const filtered = requests.filter(
         (r) =>
@@ -31,6 +36,13 @@ export function OwnerRestockRequests({
     const confirmReject = (request: RestockRequest) => {
         onReview(request, "rejected", rejectNote.trim() || undefined)
         setRejectingId(null)
+    }
+
+    const confirmApprove = async () => {
+        if (!approveTarget) return
+        const ok = await onReview(approveTarget, "approved")
+        if (ok) toast.success("Request approved")
+        setApproveTarget(null)
     }
 
     return (
@@ -61,10 +73,10 @@ export function OwnerRestockRequests({
                 </div>
             </div>
             {filtered.length === 0 ? (
-                <p className="px-5 py-8 text-center text-[13px] text-muted-foreground">No restock requests.</p>
+                <EmptyState message="No restock requests." />
             ) : (
-                filtered.map((request) => (
-                    <div key={request.id} className="flex flex-col gap-2 border-b border-muted px-5 py-3.5 last:border-b-0">
+                filtered.map((request, index) => (
+                    <TableRow key={request.id} index={index} className="flex flex-col gap-2">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                             <div>
                                 <p className="text-[13px] font-semibold text-foreground">
@@ -108,7 +120,7 @@ export function OwnerRestockRequests({
                             ) : (
                                 <div className="flex gap-2">
                                     <button
-                                        onClick={() => onReview(request, "approved")}
+                                        onClick={() => setApproveTarget(request)}
                                         className="cursor-pointer rounded-[5px] border-none bg-primary px-3.5 py-[7px] text-[10px] font-bold tracking-[1px] text-primary-foreground hover:brightness-110"
                                     >
                                         APPROVE
@@ -122,8 +134,18 @@ export function OwnerRestockRequests({
                                 </div>
                             )
                         )}
-                    </div>
+                    </TableRow>
                 ))
+            )}
+
+            {approveTarget && (
+                <ConfirmDialog
+                    title="Approve restock request?"
+                    message={`Approve +${approveTarget.requestedQuantity} ${approveTarget.productName} for ${branchName(approveTarget.branchId)}?`}
+                    confirmLabel="Approve"
+                    onConfirm={() => void confirmApprove()}
+                    onCancel={() => setApproveTarget(null)}
+                />
             )}
         </Card>
     )

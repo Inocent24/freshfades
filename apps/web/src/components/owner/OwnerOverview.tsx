@@ -4,6 +4,15 @@ import { APPT_STATUS_TONE, HEATMAP, HEATMAP_MAX } from "@/components/dashboard/d
 import { OWNER_APPOINTMENTS, OWNER_NO_SHOWS, WEEK_DAYS, branchFigures } from "@/components/owner/owner-data"
 import { OwnerForecast } from "@/components/owner/OwnerForecast"
 import { TopSellersPanels } from "@/components/dashboard/TopSellers"
+import {
+    CalendarIcon,
+    ChartIcon,
+    DownloadIcon,
+    GalleryIcon,
+    ProductIcon,
+    QuickActions,
+    UserPlusIcon,
+} from "@/components/dashboard/QuickActions"
 import type { OwnerView } from "@/pages/OwnerDashboardPage"
 
 export function OwnerOverview({
@@ -26,12 +35,23 @@ export function OwnerOverview({
         { label: "NO-SHOWS", value: figures.noShows, delta: figures.noShowsUpBad ? "↑ 2" : "—", deltaClass: figures.noShowsUpBad ? "text-red-500" : "text-muted-foreground", icon: "⚠", iconClass: "bg-red-50" },
     ]
 
+    const quickActions = [
+        { label: "New Appointment", icon: <CalendarIcon />, onClick: () => onNav("appts") },
+        { label: "Upload Gallery Photo", icon: <GalleryIcon />, onClick: () => onNav("gallery") },
+        { label: "Add Product", icon: <ProductIcon />, onClick: () => onNav("inventory") },
+        { label: "Add Staff Member", icon: <UserPlusIcon />, onClick: () => onNav("staff") },
+        { label: "View All Reports", icon: <ChartIcon />, onClick: () => onNav("revenue") },
+        { label: "Export CSV", icon: <DownloadIcon />, onClick: () => onNav("exports") },
+    ]
+
     return (
         <div>
+            <QuickActions actions={quickActions} />
+
             {/* KPI cards */}
             <div className="mb-6 grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3.5">
                 {kpis.map((kpi) => (
-                    <Card key={kpi.label} className="px-[22px] py-5">
+                    <Card key={kpi.label} className="px-[22px] py-5 shadow-sm">
                         <div className="mb-3.5 flex items-start justify-between">
                             <p className="text-[11px] font-semibold tracking-[0.5px] text-muted-foreground">{kpi.label}</p>
                             <div className={cn("flex h-7 w-7 items-center justify-center rounded-md text-[13px] font-bold", kpi.iconClass)}>

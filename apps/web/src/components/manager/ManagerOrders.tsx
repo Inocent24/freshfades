@@ -1,6 +1,9 @@
 import { useState } from "react"
 import { Badge, Card } from "@/components/dashboard/primitives"
+import { ConfirmDialog } from "@/components/dashboard/ConfirmDialog"
+import { TableRow, EmptyState } from "@/components/dashboard/table"
 import { formatMk } from "@/components/dashboard/dashboard-data"
+import { toast } from "@/lib/toast"
 import { ORDER_STATUS_LABEL, ORDER_STATUS_TONE, type OrderStatus, type ProductOrder } from "@/lib/orders"
 
 const STATUS_FILTERS: { value: "all" | OrderStatus; label: string }[] = [
@@ -16,11 +19,20 @@ export function ManagerOrders({
     onSetStatus,
 }: {
     orders: ProductOrder[]
-    onSetStatus: (order: ProductOrder, status: OrderStatus) => void
+    /** Returns whether the status change succeeded — cancel confirmation only toasts on true. */
+    onSetStatus: (order: ProductOrder, status: OrderStatus) => Promise<boolean>
 }) {
     const [statusFilter, setStatusFilter] = useState<"all" | OrderStatus>("all")
+    const [cancelTarget, setCancelTarget] = useState<ProductOrder | null>(null)
 
     const filtered = statusFilter === "all" ? orders : orders.filter((order) => order.status === statusFilter)
+
+    const confirmCancel = async () => {
+        if (!cancelTarget) return
+        const ok = await onSetStatus(cancelTarget, "cancelled")
+        if (ok) toast.success("Order cancelled")
+        setCancelTarget(null)
+    }
 
     return (
         <Card className="overflow-hidden">
@@ -38,10 +50,10 @@ export function ManagerOrders({
             </div>
 
             {filtered.length === 0 ? (
-                <p className="px-5 py-8 text-center text-[13px] text-muted-foreground">No product orders yet.</p>
+                <EmptyState message="No product orders yet." />
             ) : (
                 <div className="flex flex-col">
-                    {filtered.map((order) => {
+                    {filtered.map((order, index) => {
                         const itemsSummary = order.items.map((item) => `${item.quantity}× ${item.name}`).join(", ")
                         const collectionLabel = new Date(order.collectionTime).toLocaleString("en-GB", {
                             day: "2-digit",
@@ -50,7 +62,7 @@ export function ManagerOrders({
                             minute: "2-digit",
                         })
                         return (
-                            <div key={order.id} className="flex flex-col gap-2.5 border-b border-muted px-5 py-4 last:border-b-0">
+                            <TableRow key={order.id} index={index} className="flex flex-col gap-2.5">
                                 <div className="flex flex-wrap items-center justify-between gap-2">
                                     <div>
                                         <p className="text-[13px] font-semibold text-foreground">{order.customerName}</p>
@@ -86,17 +98,28 @@ export function ManagerOrders({
                                             </button>
                                         )}
                                         <button
-                                            onClick={() => onSetStatus(order, "cancelled")}
+                                            onClick={() => setCancelTarget(order)}
                                             className="cursor-pointer rounded-[5px] border border-border bg-transparent px-3.5 py-[7px] text-[10px] font-bold tracking-[1px] text-muted-foreground hover:text-red-500"
                                         >
                                             CANCEL
                                         </button>
                                     </div>
                                 )}
-                            </div>
+                            </TableRow>
                         )
                     })}
                 </div>
+            )}
+
+            {cancelTarget && (
+                <ConfirmDialog
+                    title="Cancel this order?"
+                    message={`Cancel ${cancelTarget.customerName}'s order (${formatMk(cancelTarget.totalAmount)})? This cannot be undone.`}
+                    confirmLabel="Cancel Order"
+                    destructive
+                    onConfirm={() => void confirmCancel()}
+                    onCancel={() => setCancelTarget(null)}
+                />
             )}
         </Card>
     )

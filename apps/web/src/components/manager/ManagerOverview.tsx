@@ -3,6 +3,14 @@ import { Badge, Card, InitialAvatar } from "@/components/dashboard/primitives"
 import { APPT_STATUS_TONE, HEATMAP, HEATMAP_MAX, formatMk } from "@/components/dashboard/dashboard-data"
 import { TopSellersPanels } from "@/components/dashboard/TopSellers"
 import { RevenueBreakdown } from "@/components/dashboard/RevenueBreakdown"
+import {
+    CalendarIcon,
+    ClockIcon,
+    GalleryIcon,
+    ProductIcon,
+    QuickActions,
+    WalkInIcon,
+} from "@/components/dashboard/QuickActions"
 import { APPOINTMENTS, NO_SHOWS, type StaffMember } from "@/components/manager/manager-data"
 import type { ManagerView } from "@/pages/ManagerDashboardPage"
 
@@ -37,8 +45,18 @@ export function ManagerOverview({
         { label: "NO-SHOWS", value: "1", note: "— same as yesterday", noteUp: false, icon: "⚠", iconClass: "bg-red-50" },
     ]
 
+    const quickActions = [
+        { label: "Add Walk-in", icon: <WalkInIcon />, onClick: () => onNav("overview") },
+        { label: "New Appointment", icon: <CalendarIcon />, onClick: () => onNav("appts") },
+        { label: "Upload Gallery Photo", icon: <GalleryIcon />, onClick: () => onNav("gallery") },
+        { label: "Add Product", icon: <ProductIcon />, onClick: () => onNav("inventory") },
+        { label: "Clock In/Out", icon: <ClockIcon />, onClick: () => onNav("staff") },
+    ]
+
     return (
         <div>
+            <QuickActions actions={quickActions} />
+
             {/* Daily target banner (dark) — only when the owner has set a target for this branch */}
             {dailyTarget !== null && (
                 <div className="dark relative mb-5 flex flex-wrap items-center gap-6 overflow-hidden rounded-xl bg-background px-6 py-[18px]">
@@ -74,7 +92,7 @@ export function ManagerOverview({
             {/* KPI row */}
             <div className="mb-5 grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3.5">
                 {kpis.map((kpi) => (
-                    <Card key={kpi.label} className="px-5 py-[18px]">
+                    <Card key={kpi.label} className="px-5 py-[18px] shadow-sm">
                         <div className="mb-3 flex items-start justify-between">
                             <p className="text-[10px] font-semibold tracking-[0.5px] text-muted-foreground">{kpi.label}</p>
                             <div className={cn("flex h-7 w-7 items-center justify-center rounded-md text-[13px] font-bold", kpi.iconClass)}>

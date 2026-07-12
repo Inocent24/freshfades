@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react"
 import { navigate } from "@/lib/router"
 import { Badge, Card } from "@/components/dashboard/primitives"
+import { TableRow, EmptyState } from "@/components/dashboard/table"
 import { APPT_STATUS_TONE } from "@/components/dashboard/dashboard-data"
 import { BOOKING_STATUS_LABEL, fetchBookings, setBookingStatusApi, type Booking } from "@/lib/bookings"
 import { ApiRequestError } from "@/lib/api"
+import { toast } from "@/lib/toast"
 import { BARBERS } from "@/constants/barbers"
 import { NewBookingModal } from "@/components/manager/NewBookingModal"
 
@@ -27,7 +29,6 @@ export function ManagerAppointments({ branchId }: { branchId: string }) {
     const [statusFilter, setStatusFilter] = useState("All Statuses")
     const [barberFilter, setBarberFilter] = useState("All Barbers")
     const [showModal, setShowModal] = useState(false)
-    const [toast, setToast] = useState(false)
 
     const refreshBookings = () => {
         fetchBookings(todayIso())
@@ -100,15 +101,15 @@ export function ManagerAppointments({ branchId }: { branchId: string }) {
             </Card>
 
             <Card className="overflow-hidden">
-                <div className={`${GRID} border-b border-border bg-muted px-5 py-3`}>
+                <div className={`${GRID} sticky top-0 z-10 border-b border-border bg-muted px-5 py-3`}>
                     {["TIME", "CLIENT", "SERVICE", "BARBER", "PRICE", "STATUS", "ACTION"].map((header) => (
                         <span key={header} className="text-[10px] font-bold tracking-[0.8px] text-muted-foreground">
                             {header}
                         </span>
                     ))}
                 </div>
-                {filtered.map((booking) => (
-                    <div key={booking.id} className={`${GRID} border-b border-muted px-5 py-3.5 last:border-b-0`}>
+                {filtered.map((booking, index) => (
+                    <TableRow key={booking.id} index={index} className={GRID}>
                         <span className="text-[13px] font-semibold text-foreground">{booking.timeSlot}</span>
                         <div className="min-w-0">
                             <p className="truncate text-[13px] font-semibold text-foreground">{booking.customerName}</p>
@@ -129,11 +130,9 @@ export function ManagerAppointments({ branchId }: { branchId: string }) {
                         >
                             Mark done
                         </button>
-                    </div>
+                    </TableRow>
                 ))}
-                {filtered.length === 0 && (
-                    <p className="px-5 py-8 text-center text-[13px] text-muted-foreground">No bookings for today.</p>
-                )}
+                {filtered.length === 0 && <EmptyState message="No bookings for today." />}
             </Card>
 
             {showModal && (
@@ -142,15 +141,9 @@ export function ManagerAppointments({ branchId }: { branchId: string }) {
                     onClose={() => setShowModal(false)}
                     onCreated={() => {
                         refreshBookings()
-                        setToast(true)
-                        setTimeout(() => setToast(false), 3000)
+                        toast.success("Booking created")
                     }}
                 />
-            )}
-            {toast && (
-                <div className="fixed bottom-6 right-6 z-[60] rounded-lg border border-green-500/30 bg-green-500/10 px-5 py-3 text-[13px] font-semibold text-green-600 shadow-lg">
-                    Booking created ✓
-                </div>
             )}
         </div>
     )

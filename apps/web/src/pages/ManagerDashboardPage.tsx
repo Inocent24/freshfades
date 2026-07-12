@@ -292,12 +292,14 @@ export default function ManagerDashboardPage() {
         }
     }
 
-    const setOrderStatus = async (order: ProductOrder, status: OrderStatus) => {
+    const setOrderStatus = async (order: ProductOrder, status: OrderStatus): Promise<boolean> => {
         try {
             const updated = await setOrderStatusApi(order.id, status)
             setOrders((current) => current.map((o) => (o.id === updated.id ? updated : o)))
+            return true
         } catch (error) {
             handleLoadError(error, "Could not update the order status.")
+            return false
         }
     }
 
@@ -419,7 +421,7 @@ export default function ManagerDashboardPage() {
                         </>
                     )}
                     {view === "orders" && (
-                        <ManagerOrders orders={orders} onSetStatus={(order, status) => void setOrderStatus(order, status)} />
+                        <ManagerOrders orders={orders} onSetStatus={(order, status) => setOrderStatus(order, status)} />
                     )}
                     {view === "gallery" && <GalleryManagementPanel />}
                     {view === "report" && (

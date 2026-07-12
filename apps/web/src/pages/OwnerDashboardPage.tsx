@@ -130,9 +130,19 @@ export default function OwnerDashboardPage() {
         }
     }
 
-    const reviewRestockRequest = async (request: RestockRequest, status: "approved" | "rejected", reviewNote?: string) => {
-        const updated = await reviewRestockRequestApi(request.id, status, reviewNote)
-        setRestockRequests((current) => current.map((r) => (r.id === updated.id ? updated : r)))
+    const reviewRestockRequest = async (
+        request: RestockRequest,
+        status: "approved" | "rejected",
+        reviewNote?: string,
+    ): Promise<boolean> => {
+        try {
+            const updated = await reviewRestockRequestApi(request.id, status, reviewNote)
+            setRestockRequests((current) => current.map((r) => (r.id === updated.id ? updated : r)))
+            return true
+        } catch (error) {
+            handleLoadError(error, "Could not update the restock request.")
+            return false
+        }
     }
 
     const pendingRestockCount = restockRequests.filter((r) => r.status === "pending").length
@@ -221,7 +231,7 @@ export default function OwnerDashboardPage() {
                         <>
                             <OwnerRestockRequests
                                 requests={restockRequests}
-                                onReview={(r, s, n) => void reviewRestockRequest(r, s, n)}
+                                onReview={(r, s, n) => reviewRestockRequest(r, s, n)}
                             />
                             <OwnerBranchStock />
                         </>
