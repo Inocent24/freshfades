@@ -1,89 +1,122 @@
 import { cn } from "@/lib/utils"
 import { navigate } from "@/lib/router"
+import { Badge } from "@/components/dashboard/primitives"
+import { SidebarShell } from "@/components/dashboard/SidebarShell"
 import type { ManagerView } from "@/pages/ManagerDashboardPage"
 import freshFadesLogo from "@/assets/freshfades-logo.png"
 
-const NAV_ITEMS: { view: ManagerView; label: string; icon: React.ReactNode }[] = [
+interface NavItem {
+    view: ManagerView
+    label: string
+    icon: React.ReactNode
+}
+
+const NAV_GROUPS: { groupLabel: string; items: NavItem[] }[] = [
     {
-        view: "overview",
-        label: "Today's Overview",
-        icon: (
-            <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" className="shrink-0">
-                <rect x="1" y="1" width="6" height="6" rx="1" /><rect x="9" y="1" width="6" height="6" rx="1" />
-                <rect x="1" y="9" width="6" height="6" rx="1" /><rect x="9" y="9" width="6" height="6" rx="1" />
-            </svg>
-        ),
+        groupLabel: "Overview",
+        items: [
+            {
+                view: "overview",
+                label: "Today's Overview",
+                icon: (
+                    <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" className="shrink-0">
+                        <rect x="1" y="1" width="6" height="6" rx="1" /><rect x="9" y="1" width="6" height="6" rx="1" />
+                        <rect x="1" y="9" width="6" height="6" rx="1" /><rect x="9" y="9" width="6" height="6" rx="1" />
+                    </svg>
+                ),
+            },
+        ],
     },
     {
-        view: "appts",
-        label: "Appointments",
-        icon: (
-            <svg width="15" height="15" viewBox="0 0 16 16" className="shrink-0">
-                <rect x="1" y="3" width="14" height="11" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
-                <path d="M5 1v4M11 1v4M1 7h14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-            </svg>
-        ),
+        groupLabel: "Appointments",
+        items: [
+            {
+                view: "appts",
+                label: "Appointments",
+                icon: (
+                    <svg width="15" height="15" viewBox="0 0 16 16" className="shrink-0">
+                        <rect x="1" y="3" width="14" height="11" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                        <path d="M5 1v4M11 1v4M1 7h14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                    </svg>
+                ),
+            },
+        ],
     },
     {
-        view: "payments",
-        label: "Record Payment",
-        icon: (
-            <svg width="15" height="15" viewBox="0 0 16 16" className="shrink-0">
-                <rect x="1" y="4" width="14" height="9" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
-                <circle cx="8" cy="8.5" r="2" fill="none" stroke="currentColor" strokeWidth="1.5" />
-                <path d="M3.5 6.5v0M12.5 10.5v0" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-            </svg>
-        ),
+        groupLabel: "Staff",
+        items: [
+            {
+                view: "staff",
+                label: "Staff & Clock-In",
+                icon: (
+                    <svg width="15" height="15" viewBox="0 0 16 16" className="shrink-0">
+                        <circle cx="8" cy="5" r="3" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                        <path d="M2 14c0-3.314 2.686-5 6-5s6 1.686 6 5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                    </svg>
+                ),
+            },
+        ],
     },
     {
-        view: "staff",
-        label: "Staff & Clock-In",
-        icon: (
-            <svg width="15" height="15" viewBox="0 0 16 16" className="shrink-0">
-                <circle cx="8" cy="5" r="3" fill="none" stroke="currentColor" strokeWidth="1.5" />
-                <path d="M2 14c0-3.314 2.686-5 6-5s6 1.686 6 5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-            </svg>
-        ),
+        groupLabel: "Business",
+        items: [
+            {
+                view: "payments",
+                label: "Record Payment",
+                icon: (
+                    <svg width="15" height="15" viewBox="0 0 16 16" className="shrink-0">
+                        <rect x="1" y="4" width="14" height="9" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                        <circle cx="8" cy="8.5" r="2" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                        <path d="M3.5 6.5v0M12.5 10.5v0" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                    </svg>
+                ),
+            },
+            {
+                view: "inventory",
+                label: "Inventory",
+                icon: (
+                    <svg width="15" height="15" viewBox="0 0 16 16" className="shrink-0">
+                        <rect x="2" y="2" width="12" height="12" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                        <path d="M5 8h6M8 5v6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                    </svg>
+                ),
+            },
+            {
+                view: "orders",
+                label: "Product Orders",
+                icon: (
+                    <svg width="15" height="15" viewBox="0 0 16 16" className="shrink-0">
+                        <path d="M1.5 5L8 1.5 14.5 5M1.5 5v7.5L8 15.5l6.5-3V5M1.5 5L8 8.5 14.5 5M8 8.5v7"
+                            fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                ),
+            },
+            {
+                view: "report",
+                label: "Shift Report",
+                icon: (
+                    <svg width="15" height="15" viewBox="0 0 16 16" fill="none" className="shrink-0">
+                        <rect x="3" y="1" width="10" height="14" rx="1.5" stroke="currentColor" strokeWidth="1.4" />
+                        <path d="M6 5h4M6 8h4M6 11h2" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+                    </svg>
+                ),
+            },
+        ],
     },
     {
-        view: "inventory",
-        label: "Inventory",
-        icon: (
-            <svg width="15" height="15" viewBox="0 0 16 16" className="shrink-0">
-                <rect x="2" y="2" width="12" height="12" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
-                <path d="M5 8h6M8 5v6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-            </svg>
-        ),
-    },
-    {
-        view: "orders",
-        label: "Product Orders",
-        icon: (
-            <svg width="15" height="15" viewBox="0 0 16 16" className="shrink-0">
-                <path d="M1.5 5L8 1.5 14.5 5M1.5 5v7.5L8 15.5l6.5-3V5M1.5 5L8 8.5 14.5 5M8 8.5v7"
-                    fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-        ),
-    },
-    {
-        view: "report",
-        label: "Shift Report",
-        icon: (
-            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" className="shrink-0">
-                <rect x="3" y="1" width="10" height="14" rx="1.5" stroke="currentColor" strokeWidth="1.4" />
-                <path d="M6 5h4M6 8h4M6 11h2" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
-            </svg>
-        ),
-    },
-    {
-        view: "audit",
-        label: "Audit Log",
-        icon: (
-            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" className="shrink-0">
-                <circle cx="8" cy="8" r="6.5" stroke="currentColor" strokeWidth="1.4" />
-                <path d="M8 4.5V8l2.5 1.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-        ),
+        groupLabel: "Settings",
+        items: [
+            {
+                view: "audit",
+                label: "Audit Log",
+                icon: (
+                    <svg width="15" height="15" viewBox="0 0 16 16" fill="none" className="shrink-0">
+                        <circle cx="8" cy="8" r="6.5" stroke="currentColor" strokeWidth="1.4" />
+                        <path d="M8 4.5V8l2.5 1.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                ),
+            },
+        ],
     },
 ]
 
@@ -108,6 +141,8 @@ export function ManagerSidebar({
     shiftOpen,
     onToggleShift,
     pendingOrdersCount,
+    mobileOpen,
+    onCloseMobile,
 }: {
     branchName: string
     view: ManagerView
@@ -115,15 +150,19 @@ export function ManagerSidebar({
     shiftOpen: boolean
     onToggleShift: () => void
     pendingOrdersCount: number
+    mobileOpen: boolean
+    onCloseMobile: () => void
 }) {
     return (
-        // Scoped .dark: the sidebar stays on the dark palette inside the light dashboard.
-        <aside className="dark sticky top-0 flex h-screen w-60 shrink-0 flex-col overflow-y-auto border-r border-border bg-background max-lg:hidden">
+        <SidebarShell mobileOpen={mobileOpen} onCloseMobile={onCloseMobile}>
             <div className="border-b border-border px-5 pb-[18px] pt-[22px]">
                 <div className="flex items-center gap-2.5">
                     <ShieldLogo />
                     <div>
-                        <p className="font-display text-[13px] font-bold tracking-[1px] text-foreground">FRESHFADES</p>
+                        <div className="flex items-center gap-1.5">
+                            <p className="font-display text-[13px] font-bold tracking-[1px] text-foreground">FRESHFADES</p>
+                            <Badge tone="blue">MANAGER</Badge>
+                        </div>
                         <p className="mt-0.5 text-[9px] tracking-[1.5px] text-muted-foreground/60">
                             <span className="font-serif italic tracking-widest text-primary">Shaves</span>
                             <span className="text-foreground/40 mx-1">&</span>
@@ -169,32 +208,39 @@ export function ManagerSidebar({
             </div>
 
             <nav className="flex-1 px-3.5 py-3.5">
-                <p className="mb-2.5 text-[9px] font-semibold tracking-[2px] text-muted-foreground/60">MAIN MENU</p>
-                <div className="flex flex-col gap-0.5">
-                    {NAV_ITEMS.map((item) => {
-                        const badgeCount = item.view === "orders" ? pendingOrdersCount : 0
-                        return (
-                            <button
-                                key={item.view}
-                                onClick={() => onNav(item.view)}
-                                className={cn(
-                                    "flex w-full cursor-pointer items-center gap-[9px] rounded-[7px] border-none px-[11px] py-[9px] text-left text-[13px]",
-                                    view === item.view
-                                        ? "bg-primary/[0.12] font-semibold text-primary"
-                                        : "bg-transparent text-muted-foreground hover:text-foreground",
-                                )}
-                            >
-                                {item.icon}
-                                {item.label}
-                                {badgeCount > 0 && (
-                                    <span className="ml-auto flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
-                                        {badgeCount}
-                                    </span>
-                                )}
-                            </button>
-                        )
-                    })}
-                </div>
+                {NAV_GROUPS.map((group) => (
+                    <div key={group.groupLabel} className="mb-4 last:mb-0">
+                        <p className="mb-2 text-[9px] font-semibold tracking-[2px] text-muted-foreground/60">
+                            {group.groupLabel.toUpperCase()}
+                        </p>
+                        <div className="flex flex-col gap-0.5">
+                            {group.items.map((item) => {
+                                const badgeCount = item.view === "orders" ? pendingOrdersCount : 0
+                                const active = view === item.view
+                                return (
+                                    <button
+                                        key={item.view}
+                                        onClick={() => onNav(item.view)}
+                                        className={cn(
+                                            "flex w-full cursor-pointer items-center gap-[9px] rounded-[7px] border-l-2 px-[11px] py-[9px] text-left text-[13px]",
+                                            active
+                                                ? "border-primary bg-primary/[0.12] font-semibold text-primary"
+                                                : "border-transparent bg-transparent text-muted-foreground hover:text-foreground",
+                                        )}
+                                    >
+                                        {item.icon}
+                                        {item.label}
+                                        {badgeCount > 0 && (
+                                            <span className="ml-auto flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
+                                                {badgeCount}
+                                            </span>
+                                        )}
+                                    </button>
+                                )
+                            })}
+                        </div>
+                    </div>
+                ))}
             </nav>
 
             <div className="border-t border-border p-3.5">
@@ -210,7 +256,7 @@ export function ManagerSidebar({
                         <button
                             onClick={() => navigate("change-password")}
                             title="Change password"
-                            className="flex h-[26px] w-[26px] shrink-0 cursor-pointer items-center justify-center rounded-md border border-white/10 bg-white/5"
+                            className="flex h-[30px] w-[30px] shrink-0 cursor-pointer items-center justify-center rounded-md border border-white/10 bg-white/5"
                         >
                             <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
                                 <circle cx="6" cy="10" r="3" stroke="currentColor" strokeWidth="1.5" className="text-muted-foreground" />
@@ -220,7 +266,7 @@ export function ManagerSidebar({
                         <button
                             onClick={logout}
                             title="Sign out"
-                            className="flex h-[26px] w-[26px] shrink-0 cursor-pointer items-center justify-center rounded-md border border-white/10 bg-white/5"
+                            className="flex h-[30px] w-[30px] shrink-0 cursor-pointer items-center justify-center rounded-md border border-white/10 bg-white/5"
                         >
                             <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
                                 <path d="M10 2l4 4-4 4M14 6H6a4 4 0 0 0 0 8h1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-muted-foreground" />
@@ -229,6 +275,6 @@ export function ManagerSidebar({
                     </div>
                 </div>
             </div>
-        </aside>
+        </SidebarShell>
     )
 }

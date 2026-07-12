@@ -1,4 +1,5 @@
 import { useRoute } from "@/lib/router"
+import { Toaster } from "@/components/ui/toast"
 import LandingPage from "@/pages/LandingPage"
 import ServicesPage from "@/pages/ServicesPage"
 import LocationsPage from "@/pages/LocationsPage"
@@ -18,6 +19,15 @@ import AboutPage from "@/views/About"
 function App() {
     const route = useRoute()
 
+    return (
+        <>
+            <Toaster />
+            {renderRoute(route)}
+        </>
+    )
+}
+
+function renderRoute(route: ReturnType<typeof useRoute>) {
     switch (route) {
         case "services":
             return <ServicesPage />

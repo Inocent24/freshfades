@@ -5,11 +5,11 @@ import type { BadgeTone } from "@/components/dashboard/primitives"
 export type ApptStatus = "CONFIRMED" | "COMPLETED" | "IN PROGRESS" | "NO-SHOW" | "CANCELLED"
 
 export const APPT_STATUS_TONE: Record<ApptStatus, BadgeTone> = {
-    CONFIRMED: "blue",
-    COMPLETED: "green",
+    CONFIRMED: "green",
+    COMPLETED: "blue",
     "IN PROGRESS": "amber",
     "NO-SHOW": "red",
-    CANCELLED: "neutral",
+    CANCELLED: "red",
 }
 
 export const HEATMAP = [

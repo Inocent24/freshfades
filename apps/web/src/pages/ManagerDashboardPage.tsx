@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react"
 import { navigate } from "@/lib/router"
 import { BRANCHES } from "@/constants/branches"
+import { Button } from "@/components/ui/button"
 import { ManagerSidebar } from "@/components/manager/ManagerSidebar"
 import { ManagerOverview } from "@/components/manager/ManagerOverview"
 import { ManagerAppointments } from "@/components/manager/ManagerAppointments"
@@ -70,6 +71,7 @@ export default function ManagerDashboardPage() {
     const [paymentPrefill, setPaymentPrefill] = useState<PaymentPrefill | null>(null)
     const [apiError, setApiError] = useState<string | null>(null)
     const [dailyTarget, setDailyTarget] = useState<number | null>(null)
+    const [mobileNavOpen, setMobileNavOpen] = useState(false)
 
     useEffect(() => {
         if (!localStorage.getItem("ff_role")) navigate("login")
@@ -288,14 +290,29 @@ export default function ManagerDashboardPage() {
                 shiftOpen={shiftOpen}
                 onToggleShift={() => setShiftOpen((open) => !open)}
                 pendingOrdersCount={pendingOrdersCount}
+                mobileOpen={mobileNavOpen}
+                onCloseMobile={() => setMobileNavOpen(false)}
             />
 
             <main className="min-h-screen flex-1 overflow-y-auto">
                 {/* Top bar */}
                 <div className="sticky top-0 z-40 flex h-[60px] items-center justify-between border-b border-border bg-card px-7">
-                    <div>
-                        <h1 className="font-serif text-base font-bold text-foreground">{VIEW_TITLES[view]}</h1>
-                        <p className="mt-px text-[11px] text-muted-foreground">{branch.name} · {today}</p>
+                    <div className="flex items-center gap-3">
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            className="lg:hidden"
+                            onClick={() => setMobileNavOpen(true)}
+                            aria-label="Open navigation"
+                        >
+                            <svg width="18" height="18" viewBox="0 0 16 16" fill="none">
+                                <path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                            </svg>
+                        </Button>
+                        <div>
+                            <h1 className="font-serif text-base font-bold text-foreground">{VIEW_TITLES[view]}</h1>
+                            <p className="mt-px text-[11px] text-muted-foreground">{branch.name} · {today}</p>
+                        </div>
                     </div>
                     <div className="flex items-center gap-2.5">
                         <NotificationBell branchId={branch.id} />

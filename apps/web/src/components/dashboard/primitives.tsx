@@ -59,6 +59,11 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
     )
 }
 
+/** Simple pulsing placeholder block used while data is loading. */
+export function Skeleton({ className, style }: { className?: string; style?: React.CSSProperties }) {
+    return <div className={cn("animate-pulse rounded-md bg-muted", className)} style={style} />
+}
+
 /** Gold-ringed avatar circle with an initial, as used in staff lists. */
 export function InitialAvatar({ initial, size = 34 }: { initial: string; size?: number }) {
     return (
