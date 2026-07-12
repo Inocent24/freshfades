@@ -98,7 +98,7 @@ export function UploadPhotoModal({
                         ✕
                     </button>
                 </div>
-                <p className="mb-6 text-[13px] text-muted-foreground">Add a new photo to the portfolio gallery.</p>
+                <p className="mb-6 text-[13px] text-muted-foreground">Add a new photo to the gallery.</p>
 
                 {error && (
                     <div className="mb-5 flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-3.5 py-3">

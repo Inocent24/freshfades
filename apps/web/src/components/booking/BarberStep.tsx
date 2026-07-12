@@ -57,7 +57,7 @@ export function BarberStep({
                                         </div>
                                         <p className="mb-2 text-xs text-muted-foreground/60">{barber.specialty}</p>
                                         <div className="flex gap-[5px] max-sm:hidden">
-                                            {barber.portfolio.map((label, index) => (
+                                            {barber.gallery.map((label, index) => (
                                                 <div
                                                     key={label}
                                                     className={cn(

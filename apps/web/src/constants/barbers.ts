@@ -9,8 +9,8 @@ export interface Barber {
     isSenior: boolean
     /** Display string, e.g. "420+" or "—". */
     clientCount: string
-    /** Labels for the portfolio thumbnails. */
-    portfolio: string[]
+    /** Labels for the gallery thumbnails. */
+    gallery: string[]
 }
 
 export const BARBERS: Barber[] = [
@@ -22,7 +22,7 @@ export const BARBERS: Barber[] = [
         rating: 5,
         isSenior: true,
         clientCount: "420+",
-        portfolio: ["HIGH FADE", "TAPER", "BALD FADE"],
+        gallery:["HIGH FADE", "TAPER", "BALD FADE"],
     },
     {
         id: "kondwani",
@@ -32,7 +32,7 @@ export const BARBERS: Barber[] = [
         rating: 5,
         isSenior: false,
         clientCount: "380+",
-        portfolio: ["DESIGNS", "DREADS", "MOHAWK"],
+        gallery:["DESIGNS", "DREADS", "MOHAWK"],
     },
     {
         id: "takondwa",
@@ -42,7 +42,7 @@ export const BARBERS: Barber[] = [
         rating: 4,
         isSenior: false,
         clientCount: "290+",
-        portfolio: ["BEARD", "SKIN", "SHAVE"],
+        gallery:["BEARD", "SKIN", "SHAVE"],
     },
     {
         id: "any",
@@ -52,6 +52,6 @@ export const BARBERS: Barber[] = [
         rating: 5,
         isSenior: false,
         clientCount: "—",
-        portfolio: ["ALL STYLES"],
+        gallery:["ALL STYLES"],
     },
 ]
