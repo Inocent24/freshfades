@@ -42,10 +42,12 @@ export function ProductGrid({
     products,
     onAdd,
     onClearSearch,
+    categoryIsEmpty,
 }: {
     products: Product[]
     onAdd: (product: Product) => void
     onClearSearch: () => void
+    categoryIsEmpty: boolean
 }) {
     return (
         <section className="bg-background px-12 pb-20 pt-7 max-md:px-6">
@@ -54,6 +56,11 @@ export function ProductGrid({
                     {products.map((product) => (
                         <ProductCard key={product.name} product={product} onAdd={() => onAdd(product)} />
                     ))}
+                </div>
+            ) : categoryIsEmpty ? (
+                <div className="mx-auto max-w-[1100px] rounded-2xl border border-dashed border-white/[0.12] px-6 py-[72px] text-center">
+                    <p className="mb-2.5 font-serif text-2xl text-foreground">Coming Soon</p>
+                    <p className="mb-6 text-sm text-muted-foreground">New products in this category are launching shortly — check back soon.</p>
                 </div>
             ) : (
                 <div className="mx-auto max-w-[1100px] rounded-2xl border border-dashed border-white/[0.12] px-6 py-[72px] text-center">

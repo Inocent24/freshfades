@@ -21,6 +21,7 @@ export default function ShopPage() {
             (filter === "all" || product.category === filter) &&
             (!query || `${product.name} ${product.description}`.toLowerCase().includes(query)),
     )
+    const categoryIsEmpty = filter !== "all" && !PRODUCTS.some((product) => product.category === filter)
 
     const addToCart = (product: Product) => {
         setCart((items) => {
@@ -59,6 +60,7 @@ export default function ShopPage() {
                             setSearch("")
                             setFilter("all")
                         }}
+                        categoryIsEmpty={categoryIsEmpty}
                     />
                 </motion.div>
             </main>
