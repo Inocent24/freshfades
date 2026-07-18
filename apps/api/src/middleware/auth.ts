@@ -7,9 +7,9 @@ import type { AuthTokenPayload } from "../types"
 
 /**
  * Requires a valid "Authorization: Bearer <jwt>" header; sets req.user.
- * Also re-checks `is_active` on every request — tokens are otherwise stateless
- * and would keep working for their full lifetime even after an account is
- * deactivated.
+ * Re-reads `is_active`, `role`, and `branch_id` on every request — tokens are
+ * otherwise stateless, so a deactivated account, role change, or branch
+ * reassignment would not take effect until the token expired (up to 24h).
  */
 export async function requireAuth(req: Request, _res: Response, next: NextFunction) {
     const header = req.headers.authorization
@@ -19,14 +19,16 @@ export async function requireAuth(req: Request, _res: Response, next: NextFuncti
     }
     try {
         const payload = jwt.verify(header.slice("Bearer ".length), env.JWT_SECRET) as unknown as AuthTokenPayload
-        const result = await pool.query<{ is_active: boolean }>("SELECT is_active FROM users WHERE id = $1", [
-            payload.sub,
-        ])
-        if (!result.rows[0]?.is_active) {
+        const result = await pool.query<{ is_active: boolean; role: AuthTokenPayload["role"]; branch_id: string | null }>(
+            "SELECT is_active, role, branch_id FROM users WHERE id = $1",
+            [payload.sub],
+        )
+        const row = result.rows[0]
+        if (!row?.is_active) {
             next(new ApiError(401, "Invalid or expired token"))
             return
         }
-        req.user = payload
+        req.user = { ...payload, role: row.role, branchId: row.branch_id }
         next()
     } catch {
         next(new ApiError(401, "Invalid or expired token"))

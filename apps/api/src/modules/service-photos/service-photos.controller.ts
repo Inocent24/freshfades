@@ -2,6 +2,7 @@ import type { NextFunction, Request, Response } from "express"
 import fs from "fs"
 import path from "path"
 import { ApiError } from "../../middleware/errorHandler"
+import { BRANCH_IDS } from "../../constants/directory"
 import { createPhoto, deletePhoto, findPhotoById, listPhotos, type ServicePhoto } from "./service-photos.service"
 
 const UPLOAD_DIR = path.join(__dirname, "../../../uploads/service-photos")
@@ -17,9 +18,10 @@ function deleteUploadedFile(url: string) {
 function resolveBranchId(req: Request, bodyBranchId?: string): string | null {
     const user = req.user!
     if (user.role === "manager") {
-        if (!user.branchId) throw new ApiError(400, "Manager account has no branch")
+        if (!user.branchId) throw new ApiError(403, "Manager account has no branch assigned")
         return user.branchId
     }
+    if (bodyBranchId && !BRANCH_IDS.includes(bodyBranchId)) throw new ApiError(400, "Unknown branch")
     return bodyBranchId ?? null
 }
 

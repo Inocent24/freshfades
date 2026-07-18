@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from "express"
 import { ApiError } from "../../middleware/errorHandler"
+import { resolveListBranch, resolveWriteBranch } from "../../lib/scope"
 import {
     adjustStock,
     createItem,
@@ -10,17 +11,6 @@ import {
     type InventoryItem,
     type UpdateInventoryItemInput,
 } from "./inventory.service"
-
-/** Managers always work at their own branch; owners must name a branch. */
-function resolveBranchId(req: Request, bodyBranchId?: string): string {
-    const user = req.user!
-    if (user.role === "manager") {
-        if (!user.branchId) throw new ApiError(400, "Manager account has no branch")
-        return user.branchId
-    }
-    if (!bodyBranchId) throw new ApiError(400, "branchId is required for owner accounts")
-    return bodyBranchId
-}
 
 /** True when the error is a Postgres unique-violation (duplicate branch/name). */
 function isUniqueViolation(error: unknown): boolean {
@@ -41,14 +31,7 @@ async function loadOwnedItem(req: Request, id: number): Promise<InventoryItem> {
 
 export async function list(req: Request, res: Response, next: NextFunction) {
     try {
-        const user = req.user!
-        const branchId =
-            user.role === "manager"
-                ? (user.branchId ?? undefined)
-                : typeof req.query.branchId === "string"
-                  ? req.query.branchId
-                  : undefined
-        res.json({ items: await listItems(branchId) })
+        res.json({ items: await listItems(resolveListBranch(req, req.query.branchId)) })
     } catch (error) {
         next(error)
     }
@@ -64,7 +47,7 @@ export async function create(req: Request, res: Response, next: NextFunction) {
             branchId?: string
             imageUrl?: string
         }
-        const branchId = resolveBranchId(req, body.branchId)
+        const branchId = resolveWriteBranch(req, body.branchId)
         const item = await createItem({
             branchId,
             name: body.name,

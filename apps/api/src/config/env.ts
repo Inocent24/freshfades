@@ -5,9 +5,15 @@ dotenv.config()
 
 const envSchema = z.object({
     DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
+    DATABASE_SSL_STRICT: z
+        .string()
+        .default("false")
+        .transform((value) => value === "true"),
     JWT_SECRET: z.string().min(1, "JWT_SECRET is required"),
     PORT: z.coerce.number().default(4000),
-    FORECAST_URL: z.string().default("http://127.0.0.1:5000"),
+    // 5001 rather than 5000 — macOS AirPlay Receiver squats on 5000 and
+    // answers 403 to everything, which used to masquerade as a forecast error.
+    FORECAST_URL: z.string().default("http://127.0.0.1:5001"),
     MAILTRAP_HOST: z.string().optional(),
     MAILTRAP_PORT: z.coerce.number().optional(),
     MAILTRAP_USER: z.string().optional(),

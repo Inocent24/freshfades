@@ -1,29 +1,12 @@
 import type { NextFunction, Request, Response } from "express"
 import { ApiError } from "../../middleware/errorHandler"
+import { resolveListBranch, resolveWriteBranch } from "../../lib/scope"
 import { addToQueue, findEntryById, listQueue, resolveEntry } from "./queue.service"
-
-/** Managers always work at their own branch; owners must name a branch. */
-function resolveBranchId(req: Request, bodyBranchId?: string): string {
-    const user = req.user!
-    if (user.role === "manager") {
-        if (!user.branchId) throw new ApiError(400, "Manager account has no branch")
-        return user.branchId
-    }
-    if (!bodyBranchId) throw new ApiError(400, "branchId is required for owner accounts")
-    return bodyBranchId
-}
 
 /** Managers see their branch only; owners see all waiting entries (optional ?branchId=). */
 export async function list(req: Request, res: Response, next: NextFunction) {
     try {
-        const user = req.user!
-        const branchId =
-            user.role === "manager"
-                ? (user.branchId ?? undefined)
-                : typeof req.query.branchId === "string"
-                  ? req.query.branchId
-                  : undefined
-        res.json({ entries: await listQueue(branchId) })
+        res.json({ entries: await listQueue(resolveListBranch(req, req.query.branchId)) })
     } catch (error) {
         next(error)
     }
@@ -33,7 +16,7 @@ export async function create(req: Request, res: Response, next: NextFunction) {
     try {
         const body = req.body as { customer?: string; service: string; barber: string; branchId?: string }
         const entry = await addToQueue({
-            branchId: resolveBranchId(req, body.branchId),
+            branchId: resolveWriteBranch(req, body.branchId),
             customer: body.customer,
             service: body.service,
             barber: body.barber,

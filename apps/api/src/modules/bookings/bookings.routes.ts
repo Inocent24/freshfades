@@ -3,11 +3,12 @@ import { z } from "zod"
 import { validate } from "../../middleware/validate"
 import { requireAuth } from "../../middleware/auth"
 import { publicWriteLimiter } from "../../middleware/rateLimiters"
+import { BRANCH_IDS } from "../../constants/directory"
 import { availableSlots, create, list, setStatus } from "./bookings.controller"
 
 const createSchema = z
     .object({
-        branchId: z.string().min(1, "branchId is required"),
+        branchId: z.string().refine((id) => BRANCH_IDS.includes(id), "Unknown branch"),
         // Legacy single-service shape (still sent by NewBookingModal), and the new
         // multi-service array shape (sent by the customer booking wizard). At least
         // one must be present — see the refine() below.

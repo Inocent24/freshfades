@@ -65,7 +65,23 @@ export interface CreateBookingInput {
     notes?: string
 }
 
+/**
+ * The barber must actually work at the chosen branch (or be the "Any
+ * Available" placeholder) — otherwise cross-branch bookings slip in and the
+ * per-barber double-booking guard can't do its job.
+ */
+export async function assertBarberAtBranch(branchId: string, barber: string): Promise<void> {
+    if (barber === "Any Available") return
+    const result = await pool.query("SELECT 1 FROM barbers WHERE branch_id = $1 AND name = $2", [branchId, barber])
+    if (result.rowCount === 0) {
+        throw new BarberBranchMismatchError(`${barber} does not work at this branch`)
+    }
+}
+
+export class BarberBranchMismatchError extends Error {}
+
 export async function createBooking(input: CreateBookingInput): Promise<Booking> {
+    await assertBarberAtBranch(input.branchId, input.barber)
     const result = await pool.query<BookingRow>(
         `INSERT INTO bookings (branch_id, services, barber, customer_name, customer_phone, booking_date, time_slot, price, notes)
          VALUES ($1, $2, $3, $4, $5, COALESCE($6::date, CURRENT_DATE), $7, $8, $9)

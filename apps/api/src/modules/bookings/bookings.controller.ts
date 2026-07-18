@@ -1,6 +1,8 @@
 import type { NextFunction, Request, Response } from "express"
 import { ApiError } from "../../middleware/errorHandler"
+import { resolveListBranch } from "../../lib/scope"
 import {
+    BarberBranchMismatchError,
     createBooking,
     findBookingById,
     getAvailableSlots,
@@ -25,6 +27,10 @@ export async function create(req: Request, res: Response, next: NextFunction) {
         const booking = await createBooking({ ...body, services })
         res.status(201).json({ booking })
     } catch (error) {
+        if (error instanceof BarberBranchMismatchError) {
+            next(new ApiError(400, error.message))
+            return
+        }
         next(
             isUniqueViolation(error)
                 ? new ApiError(409, "This time slot is no longer available — please choose another.")
@@ -36,13 +42,7 @@ export async function create(req: Request, res: Response, next: NextFunction) {
 /** Staff — managers see their branch only; owners see all (optional ?branchId= and ?date=). */
 export async function list(req: Request, res: Response, next: NextFunction) {
     try {
-        const user = req.user!
-        const branchId =
-            user.role === "manager"
-                ? (user.branchId ?? undefined)
-                : typeof req.query.branchId === "string"
-                  ? req.query.branchId
-                  : undefined
+        const branchId = resolveListBranch(req, req.query.branchId)
         const date = typeof req.query.date === "string" ? req.query.date : undefined
         res.json({ bookings: await listBookings({ branchId, date }) })
     } catch (error) {

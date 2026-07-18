@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from "express"
 import { ApiError } from "../../middleware/errorHandler"
+import { resolveListBranch, resolveWriteBranch } from "../../lib/scope"
 import {
     createPayment,
     deletePayment,
@@ -15,23 +16,12 @@ import {
     type PaymentMethod,
 } from "./payments.service"
 
-/** Managers always record at their own branch; owners must name a branch. */
-function resolveBranchId(req: Request, bodyBranchId?: string): string {
-    const user = req.user!
-    if (user.role === "manager") {
-        if (!user.branchId) throw new ApiError(400, "Manager account has no branch")
-        return user.branchId
-    }
-    if (!bodyBranchId) throw new ApiError(400, "branchId is required for owner accounts")
-    return bodyBranchId
-}
-
 export async function create(req: Request, res: Response, next: NextFunction) {
     try {
         const body = req.body as Omit<CreatePaymentInput, "branchId" | "cashier"> & { branchId?: string }
         const payment = await createPayment({
             ...body,
-            branchId: resolveBranchId(req, body.branchId),
+            branchId: resolveWriteBranch(req, body.branchId),
             cashier: req.user!.username,
         })
         res.status(201).json({ payment })
@@ -42,13 +32,7 @@ export async function create(req: Request, res: Response, next: NextFunction) {
 
 export async function list(req: Request, res: Response, next: NextFunction) {
     try {
-        const user = req.user!
-        const branchId =
-            user.role === "manager"
-                ? (user.branchId ?? undefined)
-                : typeof req.query.branchId === "string"
-                  ? req.query.branchId
-                  : undefined
+        const branchId = resolveListBranch(req, req.query.branchId)
         const from = typeof req.query.from === "string" ? req.query.from : undefined
         const to = typeof req.query.to === "string" ? req.query.to : undefined
         for (const value of [from, to]) {
@@ -85,13 +69,7 @@ export async function remove(req: Request, res: Response, next: NextFunction) {
 /** This week's per-barber commissions — managers scoped to their branch, owners all (optional ?branchId=). */
 export async function commissions(req: Request, res: Response, next: NextFunction) {
     try {
-        const user = req.user!
-        const branchId =
-            user.role === "manager"
-                ? (user.branchId ?? undefined)
-                : typeof req.query.branchId === "string"
-                  ? req.query.branchId
-                  : undefined
+        const branchId = resolveListBranch(req, req.query.branchId)
         res.json(await weeklyCommissions(branchId))
     } catch (error) {
         next(error)
@@ -101,13 +79,7 @@ export async function commissions(req: Request, res: Response, next: NextFunctio
 /** Top services/products by revenue since ?since= (YYYY-MM-DD, default month start) — managers scoped to their branch, owners all (optional ?branchId=). */
 export async function breakdown(req: Request, res: Response, next: NextFunction) {
     try {
-        const user = req.user!
-        const branchId =
-            user.role === "manager"
-                ? (user.branchId ?? undefined)
-                : typeof req.query.branchId === "string"
-                  ? req.query.branchId
-                  : undefined
+        const branchId = resolveListBranch(req, req.query.branchId)
         const since = typeof req.query.since === "string" ? req.query.since : undefined
         if (since && !/^\d{4}-\d{2}-\d{2}$/.test(since)) {
             throw new ApiError(400, "since must be YYYY-MM-DD")
@@ -129,13 +101,7 @@ function emptyMethods(): Record<PaymentMethod, MethodSummary> {
 
 export async function summary(req: Request, res: Response, next: NextFunction) {
     try {
-        const user = req.user!
-        const branchId =
-            user.role === "manager"
-                ? (user.branchId ?? undefined)
-                : typeof req.query.branchId === "string"
-                  ? req.query.branchId
-                  : undefined
+        const branchId = resolveListBranch(req, req.query.branchId)
         const [branches, topServices, topProducts] = await Promise.all([
             summarizePayments(branchId),
             topItemsByPeriod("service", branchId),
