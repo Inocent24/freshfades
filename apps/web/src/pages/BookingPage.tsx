@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { motion } from "motion/react"
 import { Navbar } from "@/components/landing/Navbar"
 import { Footer } from "@/components/landing/Footer"
@@ -13,6 +13,7 @@ import { useHashQuery } from "@/lib/router"
 import { api, ApiRequestError, type BookingPayload } from "@/lib/api"
 import { logAudit } from "@/lib/audit"
 import { todayInBlantyre } from "@/lib/bookings"
+import { fetchServices, formatServicePrice, isAddonName } from "@/lib/services"
 import type { Branch } from "@/constants/branches"
 import type { Service } from "@/constants/services"
 import type { Barber } from "@/constants/barbers"
@@ -44,6 +45,21 @@ export default function BookingPage() {
     const [phone, setPhone] = useState("")
     const [submitting, setSubmitting] = useState(false)
     const [submitError, setSubmitError] = useState<string | null>(null)
+    const [inShopServices, setInShopServices] = useState<Service[] | undefined>(undefined)
+
+    useEffect(() => {
+        fetchServices("in-shop")
+            .then((services) => {
+                setInShopServices(
+                    services
+                        .filter((s) => !isAddonName(s.name))
+                        .map((s) => ({ name: s.name, price: formatServicePrice(s) })),
+                )
+            })
+            .catch(() => {
+                // Fetch failed — ServiceStep falls back to the BOOKABLE_SERVICES constant.
+            })
+    }, [])
 
     const goTo = (index: number) => {
         setStepIndex(index)
@@ -122,6 +138,7 @@ export default function BookingPage() {
                     {current === "service" && (
                         <ServiceStep
                             mobile={mobile}
+                            services={inShopServices}
                             selected={service}
                             onSelect={setService}
                             onBack={stepIndex > 0 ? back : undefined}

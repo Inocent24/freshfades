@@ -8,6 +8,7 @@ export function ServiceStep({
     onSelect,
     onBack,
     onContinue,
+    services: servicesProp,
 }: {
     /** Barber-on-the-Go flow: outdoor services only. */
     mobile?: boolean
@@ -16,8 +17,10 @@ export function ServiceStep({
     /** Omitted when this is the first step of the flow. */
     onBack?: () => void
     onContinue: () => void
+    /** In-shop services sourced from the API; falls back to constants when undefined (mobile flow keeps using constants). */
+    services?: Service[]
 }) {
-    const services = mobile ? BOOKABLE_OUTDOOR_SERVICES : BOOKABLE_SERVICES
+    const services = mobile ? BOOKABLE_OUTDOOR_SERVICES : (servicesProp ?? BOOKABLE_SERVICES)
 
     return (
         <section className="min-h-[400px] bg-card px-12 pb-16 pt-[52px] max-md:px-6">

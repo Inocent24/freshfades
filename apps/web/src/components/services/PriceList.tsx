@@ -1,5 +1,7 @@
+import { useEffect, useState } from "react"
 import { navigate, useHashQuery } from "@/lib/router"
 import { IN_SHOP_SERVICES, OUTDOOR_SERVICES, type Service } from "@/constants/services"
+import { fetchServices, formatServicePrice, isAddonName, stripAddonSuffix, type ApiService } from "@/lib/services"
 
 function PriceRows({ services }: { services: Service[] }) {
     return (
@@ -26,9 +28,53 @@ function PriceRows({ services }: { services: Service[] }) {
     )
 }
 
+function ApiPriceRows({ services }: { services: ApiService[] }) {
+    return (
+        <div className="mb-10 rounded-b-[10px] border border-t-0 border-white/5 bg-white/[0.025] px-[26px]">
+            {services.map((service) => (
+                <div
+                    key={service.id}
+                    className="flex items-center justify-between gap-5 border-b border-white/[0.045] py-[15px] last:border-b-0"
+                >
+                    <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                        <div className="flex items-center gap-2.5">
+                            <span className="text-sm font-medium tracking-[0.3px] text-foreground">
+                                {stripAddonSuffix(service.name)}
+                            </span>
+                            {isAddonName(service.name) && (
+                                <span className="shrink-0 rounded-[3px] border border-white/15 px-[7px] py-0.5 text-[9px] tracking-[0.8px] text-muted-foreground">
+                                    ADD-ON
+                                </span>
+                            )}
+                        </div>
+                        {service.description && (
+                            <span className="text-[11px] text-muted-foreground/60">{service.description}</span>
+                        )}
+                    </div>
+                    <span className="whitespace-nowrap text-[15px] font-semibold tabular-nums text-primary">
+                        {formatServicePrice(service)}
+                    </span>
+                </div>
+            ))}
+        </div>
+    )
+}
+
 export function PriceList() {
     // "#/services?view=mobile" (Barber-on-the-Go CTA) shows only the outdoor/mobile section.
     const mobileOnly = useHashQuery().get("view") === "mobile"
+
+    const [services, setServices] = useState<ApiService[] | null>(null)
+    const [failed, setFailed] = useState(false)
+
+    useEffect(() => {
+        fetchServices()
+            .then(setServices)
+            .catch(() => setFailed(true))
+    }, [])
+
+    const inShop = services?.filter((s) => s.category === "in-shop") ?? null
+    const outdoor = services?.filter((s) => s.category === "outdoor") ?? null
 
     return (
         <section className="bg-card px-12 py-16 max-md:px-6">
@@ -40,7 +86,11 @@ export function PriceList() {
                                 IN-SHOP SERVICES
                             </h2>
                         </div>
-                        <PriceRows services={IN_SHOP_SERVICES} />
+                        {failed ? (
+                            <PriceRows services={IN_SHOP_SERVICES} />
+                        ) : (
+                            inShop && <ApiPriceRows services={inShop} />
+                        )}
                     </>
                 )}
 
@@ -52,7 +102,11 @@ export function PriceList() {
                         </span>
                     </h2>
                 </div>
-                <PriceRows services={OUTDOOR_SERVICES} />
+                {failed ? (
+                    <PriceRows services={OUTDOOR_SERVICES} />
+                ) : (
+                    outdoor && <ApiPriceRows services={outdoor} />
+                )}
 
                 {mobileOnly && (
                     <div className="text-center">

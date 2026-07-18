@@ -15,6 +15,7 @@ import { OwnerExports } from "@/components/owner/OwnerExports"
 import { InventoryPanel } from "@/components/dashboard/InventoryPanel"
 import { GalleryManagementPanel } from "@/components/dashboard/GalleryManagementPanel"
 import { ServicePhotosPanel } from "@/components/dashboard/ServicePhotosPanel"
+import { ServicesPricingPanel } from "@/components/dashboard/ServicesPricingPanel"
 import { AuditLogPanel } from "@/components/dashboard/AuditLogPanel"
 import { NotificationBell } from "@/components/dashboard/NotificationBell"
 import { Skeleton } from "@/components/dashboard/primitives"
@@ -31,13 +32,14 @@ import {
 } from "@/lib/inventory"
 import { fetchRestockRequests, reviewRestockRequestApi, type RestockRequest } from "@/lib/restock"
 
-export type OwnerView = "overview" | "appts" | "staff" | "revenue" | "inventory" | "loyalty" | "stock" | "gallery" | "shopPhotos" | "settings" | "audit" | "exports"
+export type OwnerView = "overview" | "appts" | "staff" | "revenue" | "services" | "inventory" | "loyalty" | "stock" | "gallery" | "shopPhotos" | "settings" | "audit" | "exports"
 
 const VIEW_TITLES: Record<OwnerView, string> = {
     overview: "Overview",
     appts: "Appointments",
     staff: "Staff",
     revenue: "Revenue",
+    services: "Services & Pricing",
     inventory: "Inventory",
     loyalty: "Loyalty Programme",
     stock: "Branch Stock",
@@ -212,6 +214,7 @@ export default function OwnerDashboardPage() {
                     {view === "appts" && <OwnerAppointments />}
                     {view === "staff" && <OwnerStaff />}
                     {view === "revenue" && <OwnerRevenue monthLabel={monthLabel} />}
+                    {view === "services" && <ServicesPricingPanel />}
                     {view === "inventory" &&
                         (inventoryLoading ? (
                             <div className="space-y-2.5">

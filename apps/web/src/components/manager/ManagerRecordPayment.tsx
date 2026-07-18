@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { cn } from "@/lib/utils"
 import { Badge, Card } from "@/components/dashboard/primitives"
 import { BOOKABLE_OUTDOOR_SERVICES, BOOKABLE_SERVICES } from "@/constants/services"
@@ -18,6 +18,7 @@ import {
     type PaymentType,
 } from "@/lib/payments"
 import { ApiRequestError } from "@/lib/api"
+import { fetchServices, formatServicePrice, type ApiService } from "@/lib/services"
 import { logAudit } from "@/lib/audit"
 import { toast } from "@/lib/toast"
 import type { StaffMember } from "@/components/manager/manager-data"
@@ -83,6 +84,17 @@ export function ManagerRecordPayment({
     const [confirmingDelete, setConfirmingDelete] = useState<string | null>(null)
     const [saving, setSaving] = useState(false)
 
+    // Service list, sourced from the API; falls back to the constants-based lists on fetch failure.
+    const [apiServices, setApiServices] = useState<ApiService[] | null>(null)
+
+    useEffect(() => {
+        fetchServices()
+            .then(setApiServices)
+            .catch(() => {
+                // Fetch failed — keep apiServices null so the form falls back to constants.
+            })
+    }, [])
+
     const refLabel = METHOD_REF_LABEL[method]
     const customerOk = walkIn || customer.trim().length > 0
     const referenceOk = refLabel === null || reference.trim().length > 0
@@ -100,8 +112,25 @@ export function ManagerRecordPayment({
 
     const ready = mode === "service" ? serviceReady : productReady
 
+    // Service dropdown options: API-sourced when available, else the constants-based fallback lists.
+    const inShopOptions = apiServices
+        ? apiServices
+              .filter((s) => s.category === "in-shop")
+              .map((s) => ({ name: s.name, label: `${s.name} — ${formatServicePrice(s)}` }))
+        : BOOKABLE_SERVICES.map((s) => ({ name: s.name, label: `${s.name} — ${s.price}` }))
+    const outdoorOptions = apiServices
+        ? apiServices
+              .filter((s) => s.category === "outdoor")
+              .map((s) => ({ name: s.name, label: `${s.name} — ${formatServicePrice(s)}` }))
+        : BOOKABLE_OUTDOOR_SERVICES.map((s) => ({ name: s.name, label: `${s.name} — ${s.price}` }))
+
     const selectService = (name: string) => {
         setService(name)
+        if (apiServices) {
+            const found = apiServices.find((s) => s.name === name)
+            if (found) setAmount(String(found.price))
+            return
+        }
         const parsed = priceFor(name)
         if (parsed !== null) setAmount(String(parsed))
     }
@@ -250,13 +279,13 @@ export function ManagerRecordPayment({
                                 <select value={service} onChange={(event) => selectService(event.target.value)} className={`${inputClass} cursor-pointer`}>
                                     <option value="" disabled>Select a service…</option>
                                     <optgroup label="In-Shop">
-                                        {BOOKABLE_SERVICES.map((option) => (
-                                            <option key={option.name} value={option.name}>{option.name} — {option.price}</option>
+                                        {inShopOptions.map((option) => (
+                                            <option key={option.name} value={option.name}>{option.label}</option>
                                         ))}
                                     </optgroup>
                                     <optgroup label="Outdoor / Mobile">
-                                        {BOOKABLE_OUTDOOR_SERVICES.map((option) => (
-                                            <option key={`outdoor-${option.name}`} value={option.name}>{option.name} — {option.price}</option>
+                                        {outdoorOptions.map((option) => (
+                                            <option key={`outdoor-${option.name}`} value={option.name}>{option.label}</option>
                                         ))}
                                     </optgroup>
                                 </select>
