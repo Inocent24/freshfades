@@ -5,6 +5,7 @@ import { GALLERY_FILTERS, type GalleryCategory } from "@/constants/gallery"
 import { fetchGalleryPhotos, type GalleryPhoto } from "@/lib/gallery"
 import { assetUrl, ApiRequestError } from "@/lib/api"
 import { Reveal } from "@/components/Reveal"
+import { useEscapeClose } from "@/lib/use-escape"
 
 /** Shared neutral placeholder shown behind every card while its image loads — dynamic/uploaded photos have no per-photo curated gradient. */
 const PLACEHOLDER_GRADIENT = "from-neutral-900 via-neutral-950 to-black"
@@ -18,6 +19,7 @@ function photoCaption(photo: GalleryPhoto): string {
 }
 
 function Lightbox({ photo, onClose }: { photo: GalleryPhoto; onClose: () => void }) {
+    useEscapeClose(onClose)
     return (
         <motion.div
             initial={{ opacity: 0 }}

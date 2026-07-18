@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils"
 import { ApiRequestError } from "@/lib/api"
 import { uploadGalleryPhoto } from "@/lib/gallery"
 import type { GalleryCategory } from "@/constants/gallery"
+import { useEscapeClose } from "@/lib/use-escape"
 
 const MAX_FILE_BYTES = 5 * 1024 * 1024
 
@@ -20,6 +21,7 @@ export function UploadPhotoModal({
     onClose: () => void
     onUploaded: () => void
 }) {
+    useEscapeClose(onClose)
     const [file, setFile] = useState<File | null>(null)
     const [fileError, setFileError] = useState<string | null>(null)
     const [category, setCategory] = useState<GalleryCategory | "">("")

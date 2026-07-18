@@ -1,5 +1,11 @@
 import { pool } from "../../config/db"
 
+// NOTE: despite the module name, this powers the *product photo* showcase on
+// the shop page (the feature was rebranded after launch). The table, route
+// path (/api/service-photos), and upload dir keep the original name because
+// renaming them would break stored URLs for a working feature; `serviceName`
+// holds a product name.
+
 export interface ServicePhoto {
     id: number
     url: string

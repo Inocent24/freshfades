@@ -1,20 +1,24 @@
+import { lazy, Suspense } from "react"
 import { useRoute } from "@/lib/router"
 import { Toaster } from "@/components/ui/toast"
 import LandingPage from "@/pages/LandingPage"
-import ServicesPage from "@/pages/ServicesPage"
-import LocationsPage from "@/pages/LocationsPage"
-import LoginPage from "@/pages/LoginPage"
-import BookingPage from "@/pages/BookingPage"
-import GalleryPage from "@/pages/GalleryPage"
-import ShopPage from "@/pages/ShopPage"
-import ManagerDashboardPage from "@/pages/ManagerDashboardPage"
-import OwnerDashboardPage from "@/pages/OwnerDashboardPage"
-import TryOnPage from "@/views/TryOn"
-import ResetPasswordPage from "@/pages/ResetPasswordPage"
-import ChangePasswordPage from "@/pages/ChangePasswordPage"
-import PrivacyPolicyPage from "@/pages/PrivacyPolicyPage"
-import TermsPage from "@/views/Terms"
-import AboutPage from "@/views/About"
+
+// Every non-landing route is lazy-loaded so the initial bundle stays lean —
+// the dashboards and the MediaPipe-heavy try-on only download when visited.
+const ServicesPage = lazy(() => import("@/pages/ServicesPage"))
+const LocationsPage = lazy(() => import("@/pages/LocationsPage"))
+const LoginPage = lazy(() => import("@/pages/LoginPage"))
+const BookingPage = lazy(() => import("@/pages/BookingPage"))
+const GalleryPage = lazy(() => import("@/pages/GalleryPage"))
+const ShopPage = lazy(() => import("@/pages/ShopPage"))
+const ManagerDashboardPage = lazy(() => import("@/pages/ManagerDashboardPage"))
+const OwnerDashboardPage = lazy(() => import("@/pages/OwnerDashboardPage"))
+const TryOnPage = lazy(() => import("@/views/TryOn"))
+const ResetPasswordPage = lazy(() => import("@/pages/ResetPasswordPage"))
+const ChangePasswordPage = lazy(() => import("@/pages/ChangePasswordPage"))
+const PrivacyPolicyPage = lazy(() => import("@/pages/PrivacyPolicyPage"))
+const TermsPage = lazy(() => import("@/views/Terms"))
+const AboutPage = lazy(() => import("@/views/About"))
 
 function App() {
     const route = useRoute()
@@ -22,7 +26,7 @@ function App() {
     return (
         <>
             <Toaster />
-            {renderRoute(route)}
+            <Suspense fallback={<div className="min-h-screen bg-background" />}>{renderRoute(route)}</Suspense>
         </>
     )
 }

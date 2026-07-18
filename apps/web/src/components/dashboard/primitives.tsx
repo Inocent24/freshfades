@@ -1,3 +1,4 @@
+import { useEffect } from "react"
 import { cn } from "@/lib/utils"
 
 /** Small status chip used across the staff dashboards. */
@@ -41,9 +42,29 @@ export function Card({ className, children }: { className?: string; children: Re
 
 /** Fixed-inset overlay modal — no dialog dependency, matches the project's dependency-free UI patterns. */
 export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
+    // Escape closes, matching native dialog behaviour.
+    useEffect(() => {
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (event.key === "Escape") onClose()
+        }
+        window.addEventListener("keydown", onKeyDown)
+        return () => window.removeEventListener("keydown", onKeyDown)
+    }, [onClose])
+
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-            <div className="w-full max-w-[420px] rounded-xl border border-border bg-card p-6 shadow-2xl">
+        <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+            onClick={(event) => {
+                // Backdrop click closes; clicks inside the panel don't bubble here.
+                if (event.target === event.currentTarget) onClose()
+            }}
+        >
+            <div
+                role="dialog"
+                aria-modal="true"
+                aria-label={title}
+                className="w-full max-w-[420px] rounded-xl border border-border bg-card p-6 shadow-2xl"
+            >
                 <div className="mb-5 flex items-center justify-between">
                     <h3 className="font-sans text-sm font-bold text-foreground">{title}</h3>
                     <button

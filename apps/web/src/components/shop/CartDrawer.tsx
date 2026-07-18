@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from "motion/react"
 import { priceToNumber, type Product } from "@/constants/products"
+import { useEscapeClose } from "@/lib/use-escape"
 
 export interface CartItem {
     product: Product
@@ -19,6 +20,7 @@ export function CartDrawer({
     onRemove: (product: Product) => void
     onCheckout: () => void
 }) {
+    useEscapeClose(onClose, open)
     const count = items.reduce((total, item) => total + item.qty, 0)
     const total = items.reduce((sum, item) => sum + priceToNumber(item.product.price) * item.qty, 0)
 

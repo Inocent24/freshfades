@@ -3,6 +3,7 @@ import { motion } from "motion/react"
 import { cn } from "@/lib/utils"
 import { ApiRequestError } from "@/lib/api"
 import { createService, updateService, type ApiService } from "@/lib/services"
+import { useEscapeClose } from "@/lib/use-escape"
 
 const inputClass =
     "mb-[22px] w-full rounded-[10px] border border-white/[0.13] bg-white/5 px-4 py-[13px] font-sans text-sm text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary"
@@ -17,6 +18,7 @@ export function ServiceFormModal({
     onClose: () => void
     onSaved: () => void
 }) {
+    useEscapeClose(onClose)
     const [name, setName] = useState(service?.name ?? "")
     const [price, setPrice] = useState(service ? String(service.price) : "")
     const [maxPrice, setMaxPrice] = useState(service?.priceMax ? String(service.priceMax) : "")

@@ -1,9 +1,9 @@
-import h1 from "@/assets/hairstyles/hairstyle-1-mini-twists.png"
-import h2 from "@/assets/hairstyles/hairstyle-2-cornrows.png"
-import h3 from "@/assets/hairstyles/hairstyle-3-curly-fade.png"
-import h4 from "@/assets/hairstyles/hairstyle-4-low-tape.png"
-import h5 from "@/assets/hairstyles/hairstyle-5-high-top.png"
-import h6 from "@/assets/hairstyles/hairstyle-6-bald-beard.png"
+import h1 from "@/assets/hairstyles/hairstyle-1-mini-twists.webp"
+import h2 from "@/assets/hairstyles/hairstyle-2-cornrows.webp"
+import h3 from "@/assets/hairstyles/hairstyle-3-curly-fade.webp"
+import h4 from "@/assets/hairstyles/hairstyle-4-low-tape.webp"
+import h5 from "@/assets/hairstyles/hairstyle-5-high-top.webp"
+import h6 from "@/assets/hairstyles/hairstyle-6-bald-beard.webp"
 
 export interface TryOnStyle {
     id: string

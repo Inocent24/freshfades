@@ -4,12 +4,12 @@ import { motion } from "motion/react"
 import { cn } from "@/lib/utils"
 import { navigate } from "@/lib/router"
 import { TRYON_HANDOFF_KEY } from "@/components/landing/tryon-handoff"
-import hairstyle1 from "@/assets/hairstyles/hairstyle-1-mini-twists.png"
-import hairstyle2 from "@/assets/hairstyles/hairstyle-2-cornrows.png"
-import hairstyle3 from "@/assets/hairstyles/hairstyle-3-curly-fade.png"
-import hairstyle4 from "@/assets/hairstyles/hairstyle-4-low-tape.png"
-import hairstyle5 from "@/assets/hairstyles/hairstyle-5-high-top.png"
-import hairstyle6 from "@/assets/hairstyles/hairstyle-6-bald-beard.png"
+import hairstyle1 from "@/assets/hairstyles/hairstyle-1-mini-twists.webp"
+import hairstyle2 from "@/assets/hairstyles/hairstyle-2-cornrows.webp"
+import hairstyle3 from "@/assets/hairstyles/hairstyle-3-curly-fade.webp"
+import hairstyle4 from "@/assets/hairstyles/hairstyle-4-low-tape.webp"
+import hairstyle5 from "@/assets/hairstyles/hairstyle-5-high-top.webp"
+import hairstyle6 from "@/assets/hairstyles/hairstyle-6-bald-beard.webp"
 
 interface TryOnStyle {
     name: string

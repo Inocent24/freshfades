@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils"
 import { ApiRequestError } from "@/lib/api"
 import { uploadServicePhoto } from "@/lib/servicePhotos"
 import { BRANCHES } from "@/constants/branches"
+import { useEscapeClose } from "@/lib/use-escape"
 
 const MAX_FILE_BYTES = 5 * 1024 * 1024
 
@@ -16,6 +17,7 @@ export function UploadProductPhotoModal({
     onClose: () => void
     onUploaded: () => void
 }) {
+    useEscapeClose(onClose)
     const role = localStorage.getItem("ff_role")
     const managerBranchId = localStorage.getItem("ff_branch")
     const managerBranch = BRANCHES.find((branch) => branch.id === managerBranchId)
