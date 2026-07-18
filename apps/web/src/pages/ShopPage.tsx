@@ -4,6 +4,7 @@ import { Navbar } from "@/components/landing/Navbar"
 import { Footer } from "@/components/landing/Footer"
 import { ShopHeader, type ShopFilter } from "@/components/shop/ShopHeader"
 import { ProductGrid } from "@/components/shop/ProductGrid"
+import { ProductPhotoShowcase } from "@/components/shop/ProductPhotoShowcase"
 import { CartDrawer, type CartItem } from "@/components/shop/CartDrawer"
 import { CheckoutFlow } from "@/components/checkout/CheckoutFlow"
 import { PRODUCTS, type Product } from "@/constants/products"
@@ -62,6 +63,7 @@ export default function ShopPage() {
                         }}
                         categoryIsEmpty={categoryIsEmpty}
                     />
+                    <ProductPhotoShowcase />
                 </motion.div>
             </main>
             <Footer />

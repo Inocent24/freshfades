@@ -119,7 +119,7 @@ const NAV_GROUPS: { groupLabel: string; items: NavItem[] }[] = [
             },
             {
                 view: "shopPhotos",
-                label: "Shop Photos",
+                label: "Product Photos",
                 icon: (
                     <svg width="15" height="15" viewBox="0 0 16 16" fill="none" className="shrink-0">
                         <path d="M5.5 3l.8-1.2a1 1 0 0 1 .84-.45h1.72a1 1 0 0 1 .84.45L10.5 3H13a1.5 1.5 0 0 1 1.5 1.5v7A1.5 1.5 0 0 1 13 13H3a1.5 1.5 0 0 1-1.5-1.5v-7A1.5 1.5 0 0 1 3 3h2.5z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />

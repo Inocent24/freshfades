@@ -5,17 +5,23 @@ import { requireAuth } from "../../middleware/auth"
 import { publicWriteLimiter } from "../../middleware/rateLimiters"
 import { availableSlots, create, list, setStatus } from "./bookings.controller"
 
-const createSchema = z.object({
-    branchId: z.string().min(1, "branchId is required"),
-    service: z.string().min(1, "service is required"),
-    barber: z.string().min(1, "barber is required"),
-    customerName: z.string().min(1, "customerName is required"),
-    customerPhone: z.string().optional(),
-    bookingDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "bookingDate must be YYYY-MM-DD").optional(),
-    timeSlot: z.string().min(1, "timeSlot is required"),
-    price: z.string().optional(),
-    notes: z.string().optional(),
-})
+const createSchema = z
+    .object({
+        branchId: z.string().min(1, "branchId is required"),
+        // Legacy single-service shape (still sent by NewBookingModal), and the new
+        // multi-service array shape (sent by the customer booking wizard). At least
+        // one must be present — see the refine() below.
+        service: z.string().min(1).optional(),
+        services: z.array(z.string().min(1)).min(1).optional(),
+        barber: z.string().min(1, "barber is required"),
+        customerName: z.string().min(1, "customerName is required"),
+        customerPhone: z.string().optional(),
+        bookingDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "bookingDate must be YYYY-MM-DD").optional(),
+        timeSlot: z.string().min(1, "timeSlot is required"),
+        price: z.string().optional(),
+        notes: z.string().optional(),
+    })
+    .refine((d) => (d.services && d.services.length > 0) || !!d.service, { message: "services is required" })
 
 const statusSchema = z.object({
     status: z.enum(["confirmed", "in_progress", "completed", "no_show", "cancelled"]),

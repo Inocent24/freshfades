@@ -1,6 +1,7 @@
 import { pool } from "../../config/db"
 
-// Creates the service_photos table. Run via src/migrate.ts: npm run migrate
+// Creates the service_photos table (product photos shown on the public shop page).
+// Run via src/migrate.ts: npm run migrate
 //
 // Branch-scoped (unlike the gallery): managers upload/delete/list only their own branch,
 // owners see and manage everything. No FK on branch_id — no branches table exists.

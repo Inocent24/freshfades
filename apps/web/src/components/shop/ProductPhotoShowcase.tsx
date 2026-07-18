@@ -6,7 +6,7 @@ import { Reveal } from "@/components/Reveal"
 /** Shared neutral placeholder shown behind every card while its image loads. */
 const PLACEHOLDER_GRADIENT = "from-neutral-900 via-neutral-950 to-black"
 
-export function ServicePhotoShowcase() {
+export function ProductPhotoShowcase() {
     const [photos, setPhotos] = useState<ServicePhoto[]>([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState(false)
@@ -29,9 +29,9 @@ export function ServicePhotoShowcase() {
     return (
         <section className="bg-background px-12 pb-14 pt-[72px] max-md:px-6">
             <div className="mx-auto max-w-[1100px]">
-                <p className="mb-3.5 text-[10px] font-semibold tracking-[3.5px] text-primary">FRESHFADES · IN ACTION</p>
+                <p className="mb-3.5 text-[10px] font-semibold tracking-[3.5px] text-primary">FRESHFADES · PRODUCTS</p>
                 <h2 className="mb-9 font-serif text-[clamp(28px,4vw,44px)] leading-[1.15] text-foreground">
-                    Our Services in Action
+                    Products We Use & Sell
                 </h2>
 
                 <div className="mb-10 flex flex-wrap gap-2">

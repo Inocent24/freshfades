@@ -6,6 +6,8 @@ export type BookingStatus = "confirmed" | "in_progress" | "completed" | "no_show
 export interface Booking {
     id: number
     branchId: string
+    services: string[]
+    /** Joined display string ("Haircut & Shave + Beard Trim") — legacy field, appointment views read it. */
     service: string
     barber: string
     customerName: string
@@ -21,7 +23,7 @@ export interface Booking {
 interface BookingRow {
     id: number
     branch_id: string
-    service: string
+    services: string[]
     barber: string
     customer_name: string
     customer_phone: string
@@ -37,7 +39,8 @@ function toBooking(row: BookingRow): Booking {
     return {
         id: row.id,
         branchId: row.branch_id,
-        service: row.service,
+        services: row.services,
+        service: row.services.join(" + "),
         barber: row.barber,
         customerName: row.customer_name,
         customerPhone: row.customer_phone,
@@ -52,7 +55,7 @@ function toBooking(row: BookingRow): Booking {
 
 export interface CreateBookingInput {
     branchId: string
-    service: string
+    services: string[]
     barber: string
     customerName: string
     customerPhone?: string
@@ -64,12 +67,12 @@ export interface CreateBookingInput {
 
 export async function createBooking(input: CreateBookingInput): Promise<Booking> {
     const result = await pool.query<BookingRow>(
-        `INSERT INTO bookings (branch_id, service, barber, customer_name, customer_phone, booking_date, time_slot, price, notes)
+        `INSERT INTO bookings (branch_id, services, barber, customer_name, customer_phone, booking_date, time_slot, price, notes)
          VALUES ($1, $2, $3, $4, $5, COALESCE($6::date, CURRENT_DATE), $7, $8, $9)
          RETURNING *`,
         [
             input.branchId,
-            input.service,
+            input.services,
             input.barber,
             input.customerName,
             input.customerPhone ?? "",

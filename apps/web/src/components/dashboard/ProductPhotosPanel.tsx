@@ -3,7 +3,7 @@ import { Badge, Card, Skeleton } from "@/components/dashboard/primitives"
 import { ConfirmDialog } from "@/components/dashboard/ConfirmDialog"
 import { EmptyState } from "@/components/dashboard/table"
 import { Button } from "@/components/ui/button"
-import { UploadServicePhotoModal } from "@/components/dashboard/UploadServicePhotoModal"
+import { UploadProductPhotoModal } from "@/components/dashboard/UploadProductPhotoModal"
 import { ApiRequestError } from "@/lib/api"
 import { toast } from "@/lib/toast"
 import { deleteServicePhoto, fetchServicePhotos, type ServicePhoto } from "@/lib/servicePhotos"
@@ -19,7 +19,7 @@ function ServicePhotoCardSkeleton() {
     )
 }
 
-export function ServicePhotosPanel() {
+export function ProductPhotosPanel() {
     const role = localStorage.getItem("ff_role")
     const managerBranchId = localStorage.getItem("ff_branch")
 
@@ -59,9 +59,9 @@ export function ServicePhotosPanel() {
         <div>
             <div className="mb-[18px] flex items-center justify-between">
                 <div>
-                    <h2 className="font-serif text-base font-bold text-foreground">Shop Photos</h2>
+                    <h2 className="font-serif text-base font-bold text-foreground">Product Photos</h2>
                     <p className="mt-0.5 text-[13px] text-muted-foreground">
-                        Upload photos of your services for the public services page
+                        Upload photos of the products you use and sell — shown on the public shop page
                     </p>
                 </div>
                 <Button variant="default" onClick={() => setShowUpload(true)}>
@@ -77,7 +77,7 @@ export function ServicePhotosPanel() {
                         ))}
                     </div>
                 ) : photos.length === 0 ? (
-                    <EmptyState message="No service photos yet. Upload your first photo to get started." />
+                    <EmptyState message="No product photos yet. Upload your first photo to get started." />
                 ) : (
                     <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
                         {photos.map((photo) => {
@@ -115,7 +115,7 @@ export function ServicePhotosPanel() {
             </Card>
 
             {showUpload && (
-                <UploadServicePhotoModal
+                <UploadProductPhotoModal
                     onClose={() => setShowUpload(false)}
                     onUploaded={() => {
                         toast.success("Photo uploaded")
@@ -127,7 +127,7 @@ export function ServicePhotosPanel() {
             {deleteTarget && (
                 <ConfirmDialog
                     title="Delete photo?"
-                    message="This photo will be permanently removed from the public services page."
+                    message="This photo will be permanently removed from the public shop page."
                     confirmLabel="Delete"
                     destructive
                     onConfirm={() => void confirmDelete()}

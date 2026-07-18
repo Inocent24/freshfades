@@ -29,7 +29,7 @@ export function Confirmation({
     summary,
 }: {
     firstName: string
-    summary: { branch: string; service: string; barber: string; time: string; price: string }
+    summary: { branch: string; services: { name: string; price: string }[]; barber: string; time: string; total: string }
 }) {
     const [tip, setTip] = useState(0)
 
@@ -61,11 +61,13 @@ export function Confirmation({
 
                 <div className="mb-7 rounded-xl border border-white/[0.08] bg-white/[0.03] p-[22px] text-left">
                     <div className="flex flex-col gap-3">
-                        <DetailRow label="Service" value={summary.service} />
+                        {summary.services.map((service) => (
+                            <DetailRow key={service.name} label={service.name} value={service.price} />
+                        ))}
                         <DetailRow label="Branch" value={summary.branch} />
                         <DetailRow label="Barber" value={summary.barber} />
                         <DetailRow label="Time" value={summary.time} />
-                        <DetailRow label="Price" value={summary.price} gold last />
+                        <DetailRow label="Total" value={summary.total} gold last />
                     </div>
                 </div>
 

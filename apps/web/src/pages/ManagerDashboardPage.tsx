@@ -8,7 +8,7 @@ import { ManagerAppointments } from "@/components/manager/ManagerAppointments"
 import { ManagerStaff } from "@/components/manager/ManagerStaff"
 import { InventoryPanel } from "@/components/dashboard/InventoryPanel"
 import { GalleryManagementPanel } from "@/components/dashboard/GalleryManagementPanel"
-import { ServicePhotosPanel } from "@/components/dashboard/ServicePhotosPanel"
+import { ProductPhotosPanel } from "@/components/dashboard/ProductPhotosPanel"
 import { ManagerReport } from "@/components/manager/ManagerReport"
 import { ManagerRecordPayment } from "@/components/manager/ManagerRecordPayment"
 import { ManagerWalkInQueue } from "@/components/manager/ManagerWalkInQueue"
@@ -48,7 +48,7 @@ const VIEW_TITLES: Record<ManagerView, string> = {
     inventory: "Inventory",
     orders: "Product Orders",
     gallery: "Gallery",
-    shopPhotos: "Shop Photos",
+    shopPhotos: "Product Photos",
     report: "Shift Report",
     audit: "Audit Log",
 }
@@ -434,7 +434,7 @@ export default function ManagerDashboardPage() {
                         <ManagerOrders orders={orders} onSetStatus={(order, status) => setOrderStatus(order, status)} />
                     )}
                     {view === "gallery" && <GalleryManagementPanel />}
-                    {view === "shopPhotos" && <ServicePhotosPanel />}
+                    {view === "shopPhotos" && <ProductPhotosPanel />}
                     {view === "report" && (
                         <ManagerReport
                             branchName={branch.name}

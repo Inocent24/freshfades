@@ -4,16 +4,12 @@ import { cn } from "@/lib/utils"
 import { ApiRequestError } from "@/lib/api"
 import { uploadServicePhoto } from "@/lib/servicePhotos"
 import { BRANCHES } from "@/constants/branches"
-import { IN_SHOP_SERVICES, OUTDOOR_SERVICES } from "@/constants/services"
 
 const MAX_FILE_BYTES = 5 * 1024 * 1024
 
-/** Distinct service names across both service lists, in-shop first, in source order. */
-const SERVICE_OPTIONS = Array.from(
-    new Set([...IN_SHOP_SERVICES, ...OUTDOOR_SERVICES].map((service) => service.name)),
-)
+const PRODUCT_OPTIONS = ["Pomade", "Beard Oil", "Hair Wax", "Shampoo", "Conditioner"]
 
-export function UploadServicePhotoModal({
+export function UploadProductPhotoModal({
     onClose,
     onUploaded,
 }: {
@@ -95,7 +91,7 @@ export function UploadServicePhotoModal({
                         ✕
                     </button>
                 </div>
-                <p className="mb-6 text-[13px] text-muted-foreground">Add a new photo to the public services page.</p>
+                <p className="mb-6 text-[13px] text-muted-foreground">Add a new photo to the public shop page.</p>
 
                 {error && (
                     <div className="mb-5 flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-3.5 py-3">
@@ -118,16 +114,16 @@ export function UploadServicePhotoModal({
                 </label>
                 {fileError && <p className="-mt-4 mb-[22px] text-xs text-destructive">{fileError}</p>}
 
-                <p className="mb-2.5 text-[10px] font-semibold tracking-[2px] text-primary">SERVICE</p>
+                <p className="mb-2.5 text-[10px] font-semibold tracking-[2px] text-primary">PRODUCT</p>
                 <select
                     value={serviceName}
                     onChange={(event) => setServiceName(event.target.value)}
                     className="mb-[22px] w-full rounded-[10px] border border-white/[0.13] bg-white/5 px-4 py-[13px] font-sans text-sm text-foreground outline-none focus:border-primary"
                 >
                     <option value="" disabled>
-                        Select a service…
+                        Select a product…
                     </option>
-                    {SERVICE_OPTIONS.map((name) => (
+                    {PRODUCT_OPTIONS.map((name) => (
                         <option key={name} value={name}>
                             {name}
                         </option>

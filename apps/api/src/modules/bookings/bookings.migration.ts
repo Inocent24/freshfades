@@ -14,7 +14,7 @@ export async function migrateBookings() {
         CREATE TABLE IF NOT EXISTS bookings (
             id SERIAL PRIMARY KEY,
             branch_id TEXT NOT NULL,
-            service TEXT NOT NULL,
+            services TEXT[] NOT NULL,
             barber TEXT NOT NULL,
             customer_name TEXT NOT NULL,
             customer_phone TEXT NOT NULL DEFAULT '',
@@ -31,6 +31,17 @@ export async function migrateBookings() {
     )
 
     await pool.query("ALTER TABLE bookings ADD COLUMN IF NOT EXISTS notes TEXT")
+
+    // Legacy conversion: pre-existing installs have a single `service TEXT` column —
+    // rename it to `services` and widen it to TEXT[] (existing rows become 1-element arrays).
+    // Idempotent: once renamed, the `service` column no longer exists and this is a no-op.
+    const legacy = await pool.query(
+        "SELECT 1 FROM information_schema.columns WHERE table_name = 'bookings' AND column_name = 'service'",
+    )
+    if (legacy.rows.length > 0) {
+        await pool.query("ALTER TABLE bookings RENAME COLUMN service TO services")
+        await pool.query("ALTER TABLE bookings ALTER COLUMN services TYPE TEXT[] USING ARRAY[services]")
+    }
 
     // Prevents a genuine double-booking race (two customers submitting the same
     // branch+barber+date+time before either request completes) — cancelled

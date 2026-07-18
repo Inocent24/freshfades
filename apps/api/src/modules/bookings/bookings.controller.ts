@@ -18,7 +18,11 @@ function isUniqueViolation(error: unknown): boolean {
 /** Public — the customer booking wizard posts here. */
 export async function create(req: Request, res: Response, next: NextFunction) {
     try {
-        const booking = await createBooking(req.body as CreateBookingInput)
+        // Accepts both the new `services: string[]` shape and the legacy single
+        // `service: string` shape (still sent by NewBookingModal) — normalize to an array.
+        const body = req.body as Omit<CreateBookingInput, "services"> & { services?: string[]; service?: string }
+        const services = body.services ?? [body.service!]
+        const booking = await createBooking({ ...body, services })
         res.status(201).json({ booking })
     } catch (error) {
         next(

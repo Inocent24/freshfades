@@ -98,7 +98,10 @@ export interface LoginResponse {
 
 export interface BookingPayload {
     branchId: string
-    service: string
+    /** Legacy single-service shape — kept for NewBookingModal. */
+    service?: string
+    /** Multi-service shape — sent by the customer booking wizard. */
+    services?: string[]
     barber: string
     timeSlot: string
     customerName: string

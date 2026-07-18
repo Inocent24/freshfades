@@ -71,7 +71,7 @@ export function ManagerRecordPayment({
     const [notes, setNotes] = useState("")
     const [nowLabel, setNowLabel] = useState(nowDisplay)
     // Service sale
-    const [service, setService] = useState(initial?.service ?? "")
+    const [selectedServices, setSelectedServices] = useState<string[]>(initial?.service ? [initial.service] : [])
     const [barber, setBarber] = useState(initial?.barber ?? "")
     const [amount, setAmount] = useState(() => {
         const parsed = initial?.service ? priceFor(initial.service) : null
@@ -101,7 +101,7 @@ export function ManagerRecordPayment({
 
     // Service-mode derived values
     const amountValue = parseInt(amount, 10) || 0
-    const serviceReady = customerOk && service !== "" && barber !== "" && amountValue > 0 && referenceOk
+    const serviceReady = customerOk && selectedServices.length > 0 && barber !== "" && amountValue > 0 && referenceOk
 
     // Product-mode derived values
     const unitPrice = product ? priceToNumber(PRODUCTS.find((p) => p.name === product)?.price ?? "") : 0
@@ -112,27 +112,30 @@ export function ManagerRecordPayment({
 
     const ready = mode === "service" ? serviceReady : productReady
 
-    // Service dropdown options: API-sourced when available, else the constants-based fallback lists.
+    // Service checkbox options: API-sourced when available, else the constants-based fallback lists.
     const inShopOptions = apiServices
-        ? apiServices
-              .filter((s) => s.category === "in-shop")
-              .map((s) => ({ name: s.name, label: `${s.name} — ${formatServicePrice(s)}` }))
-        : BOOKABLE_SERVICES.map((s) => ({ name: s.name, label: `${s.name} — ${s.price}` }))
+        ? apiServices.filter((s) => s.category === "in-shop").map((s) => ({ name: s.name, price: formatServicePrice(s) }))
+        : BOOKABLE_SERVICES.map((s) => ({ name: s.name, price: s.price }))
     const outdoorOptions = apiServices
-        ? apiServices
-              .filter((s) => s.category === "outdoor")
-              .map((s) => ({ name: s.name, label: `${s.name} — ${formatServicePrice(s)}` }))
-        : BOOKABLE_OUTDOOR_SERVICES.map((s) => ({ name: s.name, label: `${s.name} — ${s.price}` }))
+        ? apiServices.filter((s) => s.category === "outdoor").map((s) => ({ name: s.name, price: formatServicePrice(s) }))
+        : BOOKABLE_OUTDOOR_SERVICES.map((s) => ({ name: s.name, price: s.price }))
 
-    const selectService = (name: string) => {
-        setService(name)
+    /** Numeric price for a service name — API price when available, else the constants-based fallback. */
+    const amountFor = (name: string): number => {
         if (apiServices) {
             const found = apiServices.find((s) => s.name === name)
-            if (found) setAmount(String(found.price))
-            return
+            if (found) return found.price
         }
-        const parsed = priceFor(name)
-        if (parsed !== null) setAmount(String(parsed))
+        return priceFor(name) ?? 0
+    }
+
+    /** Toggling a service recomputes the amount to the sum of all selected services' prices — the amount stays manually editable afterward. */
+    const toggleService = (name: string) => {
+        const next = selectedServices.includes(name)
+            ? selectedServices.filter((s) => s !== name)
+            : [...selectedServices, name]
+        setSelectedServices(next)
+        setAmount(String(next.reduce((total, n) => total + amountFor(n), 0)))
     }
 
     const selectProduct = (name: string) => {
@@ -157,7 +160,7 @@ export function ManagerRecordPayment({
         }
         const input: Omit<Payment, "id" | "timestamp"> =
             mode === "service"
-                ? { ...base, type: "service", service, barber, amount: amountValue }
+                ? { ...base, type: "service", service: selectedServices.join(" + "), barber, amount: amountValue }
                 : {
                       ...base,
                       type: "product",
@@ -180,7 +183,7 @@ export function ManagerRecordPayment({
             // Reset for the next entry
             setCustomer("")
             setWalkIn(false)
-            setService("")
+            setSelectedServices([])
             setBarber("")
             setAmount("")
             setProduct("")
@@ -275,20 +278,49 @@ export function ManagerRecordPayment({
                     {mode === "service" ? (
                         <>
                             <div>
-                                <FieldLabel>SERVICE RENDERED</FieldLabel>
-                                <select value={service} onChange={(event) => selectService(event.target.value)} className={`${inputClass} cursor-pointer`}>
-                                    <option value="" disabled>Select a service…</option>
-                                    <optgroup label="In-Shop">
-                                        {inShopOptions.map((option) => (
-                                            <option key={option.name} value={option.name}>{option.label}</option>
-                                        ))}
-                                    </optgroup>
-                                    <optgroup label="Outdoor / Mobile">
-                                        {outdoorOptions.map((option) => (
-                                            <option key={`outdoor-${option.name}`} value={option.name}>{option.label}</option>
-                                        ))}
-                                    </optgroup>
-                                </select>
+                                <FieldLabel>SERVICES RENDERED</FieldLabel>
+                                <div className="max-h-[220px] overflow-y-auto rounded-md border border-border bg-card">
+                                    <p className="border-b border-border bg-muted px-3 py-1.5 text-[10px] font-bold tracking-[1px] text-muted-foreground">
+                                        IN-SHOP
+                                    </p>
+                                    {inShopOptions.map((option) => (
+                                        <label
+                                            key={option.name}
+                                            className="flex cursor-pointer items-center justify-between gap-2 border-b border-muted px-3 py-2 last:border-b-0 hover:bg-muted/50"
+                                        >
+                                            <span className="flex items-center gap-2 text-[13px] text-foreground">
+                                                <input
+                                                    type="checkbox"
+                                                    checked={selectedServices.includes(option.name)}
+                                                    onChange={() => toggleService(option.name)}
+                                                    className="accent-primary"
+                                                />
+                                                {option.name}
+                                            </span>
+                                            <span className="whitespace-nowrap text-xs text-muted-foreground">{option.price}</span>
+                                        </label>
+                                    ))}
+                                    <p className="border-b border-t border-border bg-muted px-3 py-1.5 text-[10px] font-bold tracking-[1px] text-muted-foreground">
+                                        OUTDOOR / MOBILE
+                                    </p>
+                                    {outdoorOptions.map((option) => (
+                                        <label
+                                            key={`outdoor-${option.name}`}
+                                            className="flex cursor-pointer items-center justify-between gap-2 border-b border-muted px-3 py-2 last:border-b-0 hover:bg-muted/50"
+                                        >
+                                            <span className="flex items-center gap-2 text-[13px] text-foreground">
+                                                <input
+                                                    type="checkbox"
+                                                    checked={selectedServices.includes(option.name)}
+                                                    onChange={() => toggleService(option.name)}
+                                                    className="accent-primary"
+                                                />
+                                                {option.name}
+                                            </span>
+                                            <span className="whitespace-nowrap text-xs text-muted-foreground">{option.price}</span>
+                                        </label>
+                                    ))}
+                                </div>
                             </div>
                             <div>
                                 <FieldLabel>BARBER</FieldLabel>

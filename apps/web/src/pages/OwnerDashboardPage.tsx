@@ -14,7 +14,7 @@ import { OwnerBranchSettings } from "@/components/owner/OwnerBranchSettings"
 import { OwnerExports } from "@/components/owner/OwnerExports"
 import { InventoryPanel } from "@/components/dashboard/InventoryPanel"
 import { GalleryManagementPanel } from "@/components/dashboard/GalleryManagementPanel"
-import { ServicePhotosPanel } from "@/components/dashboard/ServicePhotosPanel"
+import { ProductPhotosPanel } from "@/components/dashboard/ProductPhotosPanel"
 import { ServicesPricingPanel } from "@/components/dashboard/ServicesPricingPanel"
 import { AuditLogPanel } from "@/components/dashboard/AuditLogPanel"
 import { NotificationBell } from "@/components/dashboard/NotificationBell"
@@ -44,7 +44,7 @@ const VIEW_TITLES: Record<OwnerView, string> = {
     loyalty: "Loyalty Programme",
     stock: "Branch Stock",
     gallery: "Gallery",
-    shopPhotos: "Shop Photos",
+    shopPhotos: "Product Photos",
     settings: "Branch Settings",
     audit: "Audit Log",
     exports: "Export Reports",
@@ -242,7 +242,7 @@ export default function OwnerDashboardPage() {
                         </>
                     )}
                     {view === "gallery" && <GalleryManagementPanel />}
-                    {view === "shopPhotos" && <ServicePhotosPanel />}
+                    {view === "shopPhotos" && <ProductPhotosPanel />}
                     {view === "settings" && <OwnerBranchSettings key={branch.id} branchId={branch.id} branchName={branch.name} />}
                     {view === "audit" && <AuditLogPanel entries={loadAllAudit()} allowBranchFilter />}
                     {view === "exports" && <OwnerExports />}

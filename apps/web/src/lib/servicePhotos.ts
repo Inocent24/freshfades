@@ -1,6 +1,6 @@
 import { api, apiUpload } from "@/lib/api"
 
-// Service photos — source of truth is the API's service_photos table.
+// Product photos — source of truth is the API's service_photos table, shown on the public shop page.
 
 export interface ServicePhoto {
     id: number

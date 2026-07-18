@@ -78,3 +78,16 @@ export function isAddonName(name: string): boolean {
 export function stripAddonSuffix(name: string): string {
     return name.replace(ADDON_SUFFIX, "")
 }
+
+/** A service option in the booking wizard / cashier's multi-select — name, display price, and numeric amount for totals. */
+export interface BookableService {
+    name: string
+    price: string
+    amount: number
+}
+
+/** First number in a price label ("MK10,000 – MK20,000" → 10000; no digits → 0). */
+export function parsePriceLabel(label: string): number {
+    const match = label.match(/[\d,]+/)
+    return match ? Number(match[0].replace(/,/g, "")) : 0
+}

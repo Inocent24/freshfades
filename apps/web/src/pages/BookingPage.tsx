@@ -13,9 +13,8 @@ import { useHashQuery } from "@/lib/router"
 import { api, ApiRequestError, type BookingPayload } from "@/lib/api"
 import { logAudit } from "@/lib/audit"
 import { todayInBlantyre } from "@/lib/bookings"
-import { fetchServices, formatServicePrice, isAddonName } from "@/lib/services"
+import { fetchServices, formatServicePrice, isAddonName, type BookableService } from "@/lib/services"
 import type { Branch } from "@/constants/branches"
-import type { Service } from "@/constants/services"
 import type { Barber } from "@/constants/barbers"
 
 type StepId = "branch" | "service" | "barber" | "time" | "details"
@@ -30,6 +29,13 @@ const STEP_LABELS: Record<StepId, string> = {
     details: "YOUR NAME",
 }
 
+/** Sum of the selected services' amounts, formatted "MK10,000"; "From " prefix when any selected service has no fixed price (amount 0) or is a range ("–" in its price label). Mirrors ServiceStep's own total so the summary and the step's live total always agree. */
+function formatTotal(selected: BookableService[]): string {
+    const sum = selected.reduce((total, service) => total + service.amount, 0)
+    const approximate = selected.some((service) => service.amount === 0 || service.price.includes("–"))
+    return `${approximate ? "From " : ""}MK${sum.toLocaleString("en-US")}`
+}
+
 export default function BookingPage() {
     // "#/book?view=mobile" (Barber-on-the-Go CTAs) books outdoor services only.
     const mobile = useHashQuery().get("view") === "mobile"
@@ -37,7 +43,7 @@ export default function BookingPage() {
 
     const [stepIndex, setStepIndex] = useState(0)
     const [branch, setBranch] = useState<Branch | null>(null)
-    const [service, setService] = useState<Service | null>(null)
+    const [services, setServices] = useState<BookableService[]>([])
     const [barber, setBarber] = useState<Barber | null>(null)
     const [date, setDate] = useState<string>(todayInBlantyre())
     const [time, setTime] = useState<string | null>(null)
@@ -45,15 +51,15 @@ export default function BookingPage() {
     const [phone, setPhone] = useState("")
     const [submitting, setSubmitting] = useState(false)
     const [submitError, setSubmitError] = useState<string | null>(null)
-    const [inShopServices, setInShopServices] = useState<Service[] | undefined>(undefined)
+    const [inShopServices, setInShopServices] = useState<BookableService[] | undefined>(undefined)
 
     useEffect(() => {
         fetchServices("in-shop")
-            .then((services) => {
+            .then((apiServices) => {
                 setInShopServices(
-                    services
+                    apiServices
                         .filter((s) => !isAddonName(s.name))
-                        .map((s) => ({ name: s.name, price: formatServicePrice(s) })),
+                        .map((s) => ({ name: s.name, price: formatServicePrice(s), amount: s.price })),
                 )
             })
             .catch(() => {
@@ -67,6 +73,15 @@ export default function BookingPage() {
     }
     const back = () => goTo(stepIndex - 1)
     const next = () => goTo(stepIndex + 1)
+
+    // Toggles a service in/out of the selection (click adds; clicking an already-selected service removes it).
+    const toggleService = (service: BookableService) => {
+        setServices((current) =>
+            current.some((s) => s.name === service.name)
+                ? current.filter((s) => s.name !== service.name)
+                : [...current, service],
+        )
+    }
 
     // The previously selected time may no longer be valid once branch, barber, or date changes.
     const onDateChange = (newDate: string) => {
@@ -87,19 +102,20 @@ export default function BookingPage() {
         if (submitting) return
         setSubmitting(true)
         setSubmitError(null)
+        const serviceNames = services.map((s) => s.name)
         const payload: BookingPayload = {
             branchId: branch?.id ?? "",
-            service: service?.name ?? "",
+            services: serviceNames,
             barber: barber?.name ?? "",
             timeSlot: time ?? "",
             customerName: name.trim(),
             customerPhone: phone.trim() || undefined,
-            price: service?.price,
+            price: formatTotal(services),
             bookingDate: date,
         }
         try {
             await api("/bookings", { method: "POST", body: payload })
-            logAudit(payload.branchId, "booking_created", `${payload.customerName} · ${payload.service} · ${payload.barber} · ${payload.timeSlot}`)
+            logAudit(payload.branchId, "booking_created", `${payload.customerName} · ${serviceNames.join(" + ")} · ${payload.barber} · ${payload.timeSlot}`)
             next()
         } catch (error) {
             setSubmitError(
@@ -114,13 +130,24 @@ export default function BookingPage() {
 
     // "YYYY-MM-DD" -> "Jul 12" for a compact summary line; falls back silently if unparseable.
     const formattedDate = new Date(`${date}T00:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })
+    const total = formatTotal(services)
 
+    // Legacy-shaped summary (joined service string + total price) for BarberStep/TimeStep context lines and DetailsStep's summary card.
     const summary = {
         branch: branch?.name ?? "",
-        service: service?.name ?? "",
+        service: services.map((s) => s.name).join(" + "),
         barber: barber?.name ?? "",
         time: time ? `${formattedDate} · ${time}` : "",
-        price: service?.price ?? "",
+        price: services.length > 0 ? total : "",
+    }
+
+    // Per-service summary for the confirmation screen, which lists each booked service with its own price.
+    const confirmationSummary = {
+        branch: summary.branch,
+        services: services.map((s) => ({ name: s.name, price: s.price })),
+        barber: summary.barber,
+        time: summary.time,
+        total,
     }
 
     // Past the last collect step = confirmation screen.
@@ -139,8 +166,8 @@ export default function BookingPage() {
                         <ServiceStep
                             mobile={mobile}
                             services={inShopServices}
-                            selected={service}
-                            onSelect={setService}
+                            selected={services}
+                            onToggle={toggleService}
                             onBack={stepIndex > 0 ? back : undefined}
                             onContinue={next}
                         />
@@ -182,7 +209,7 @@ export default function BookingPage() {
                         />
                     )}
                     {current === null && (
-                        <Confirmation firstName={name.trim().split(" ")[0] ?? ""} summary={summary} />
+                        <Confirmation firstName={name.trim().split(" ")[0] ?? ""} summary={confirmationSummary} />
                     )}
                 </motion.div>
             </main>
