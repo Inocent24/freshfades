@@ -26,7 +26,13 @@ function App() {
     return (
         <>
             <Toaster />
-            <Suspense fallback={<div className="min-h-screen bg-background" />}>{renderRoute(route)}</Suspense>
+            {/* Hard-coded dark placeholder: bg-background resolves to the LIGHT
+                theme outside a .dark wrapper, which flashed white while lazy
+                chunks loaded on the dark public routes. Matches the #111111
+                pre-CSS background in index.html. */}
+            <Suspense fallback={<div style={{ background: "#111111", minHeight: "100vh" }} />}>
+                {renderRoute(route)}
+            </Suspense>
         </>
     )
 }
