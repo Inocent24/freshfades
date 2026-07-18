@@ -19,6 +19,7 @@ import { forecastRoutes } from "./modules/forecast/forecast.routes"
 import { usersRoutes } from "./modules/users/users.routes"
 import { settingsRoutes } from "./modules/settings/settings.routes"
 import { galleryRoutes } from "./modules/gallery/gallery.routes"
+import { servicePhotoRoutes } from "./modules/service-photos/service-photos.routes"
 
 const app = express()
 
@@ -46,6 +47,15 @@ app.use(
     express.static(path.join(__dirname, "../uploads/products")),
 )
 
+app.use(
+    "/uploads/service-photos",
+    (_req, res, next) => {
+        res.set("Cross-Origin-Resource-Policy", "cross-origin")
+        next()
+    },
+    express.static(path.join(__dirname, "../uploads/service-photos")),
+)
+
 app.get("/api/health", (_req, res) => {
     res.json({ status: "ok", version: "1.0.0" })
 })
@@ -63,6 +73,7 @@ app.use("/api/users", usersRoutes)
 app.use("/api/settings", settingsRoutes)
 app.use("/api/restock", restockRoutes)
 app.use("/api/gallery", galleryRoutes)
+app.use("/api/service-photos", servicePhotoRoutes)
 
 app.use(errorHandler)
 
