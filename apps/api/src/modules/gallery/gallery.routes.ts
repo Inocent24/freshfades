@@ -51,7 +51,6 @@ function uploadSingle(req: Request, res: Response, next: NextFunction) {
 const uploadSchema = z.object({
     category: z.enum(["fades", "designs", "before-after"]),
     caption: z.string().max(100).optional(),
-    branchId: z.string().optional(),
 })
 
 export const galleryRoutes = Router()

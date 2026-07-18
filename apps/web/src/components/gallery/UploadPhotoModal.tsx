@@ -3,7 +3,6 @@ import { motion } from "motion/react"
 import { cn } from "@/lib/utils"
 import { ApiRequestError } from "@/lib/api"
 import { uploadGalleryPhoto } from "@/lib/gallery"
-import { BRANCHES } from "@/constants/branches"
 import type { GalleryCategory } from "@/constants/gallery"
 
 const MAX_FILE_BYTES = 5 * 1024 * 1024
@@ -21,15 +20,10 @@ export function UploadPhotoModal({
     onClose: () => void
     onUploaded: () => void
 }) {
-    const role = localStorage.getItem("ff_role")
-    const managerBranchId = localStorage.getItem("ff_branch")
-    const managerBranch = BRANCHES.find((branch) => branch.id === managerBranchId)
-
     const [file, setFile] = useState<File | null>(null)
     const [fileError, setFileError] = useState<string | null>(null)
     const [category, setCategory] = useState<GalleryCategory | "">("")
     const [caption, setCaption] = useState("")
-    const [branchId, setBranchId] = useState(role === "MANAGER" ? (managerBranchId ?? "") : "")
     const [submitting, setSubmitting] = useState(false)
     const [error, setError] = useState<string | null>(null)
 
@@ -59,7 +53,6 @@ export function UploadPhotoModal({
                 image: file,
                 category,
                 caption: caption.trim() || undefined,
-                branchId: role === "OWNER" ? (branchId || undefined) : undefined,
             })
             onUploaded()
             onClose()
@@ -148,26 +141,6 @@ export function UploadPhotoModal({
                     placeholder="e.g. Waves Fade + Design"
                     className="mb-[22px] w-full rounded-[10px] border border-white/[0.13] bg-white/5 px-4 py-[13px] font-sans text-sm text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary"
                 />
-
-                <p className="mb-2.5 text-[10px] font-semibold tracking-[2px] text-primary">BRANCH</p>
-                {role === "MANAGER" ? (
-                    <div className="mb-6 w-full cursor-not-allowed rounded-[10px] border border-white/[0.13] bg-white/[0.03] px-4 py-[13px] font-sans text-sm text-muted-foreground">
-                        {managerBranch?.name ?? "Your branch"}
-                    </div>
-                ) : (
-                    <select
-                        value={branchId}
-                        onChange={(event) => setBranchId(event.target.value)}
-                        className="mb-6 w-full rounded-[10px] border border-white/[0.13] bg-white/5 px-4 py-[13px] font-sans text-sm text-foreground outline-none focus:border-primary"
-                    >
-                        <option value="">No specific branch / General</option>
-                        {BRANCHES.map((branch) => (
-                            <option key={branch.id} value={branch.id}>
-                                {branch.name}
-                            </option>
-                        ))}
-                    </select>
-                )}
 
                 <div className="flex gap-3">
                     <button

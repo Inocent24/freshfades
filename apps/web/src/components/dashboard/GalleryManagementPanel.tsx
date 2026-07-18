@@ -4,7 +4,6 @@ import { ConfirmDialog } from "@/components/dashboard/ConfirmDialog"
 import { EmptyState } from "@/components/dashboard/table"
 import { Button } from "@/components/ui/button"
 import { UploadPhotoModal } from "@/components/gallery/UploadPhotoModal"
-import { BRANCHES } from "@/constants/branches"
 import { ApiRequestError } from "@/lib/api"
 import { toast } from "@/lib/toast"
 import { deleteGalleryPhoto, fetchGalleryPhotos, type GalleryPhoto } from "@/lib/gallery"
@@ -32,18 +31,13 @@ function GalleryCardSkeleton() {
 }
 
 export function GalleryManagementPanel() {
-    const role = localStorage.getItem("ff_role")
-    const managerBranchId = localStorage.getItem("ff_branch")
-
     const [photos, setPhotos] = useState<GalleryPhoto[]>([])
     const [loading, setLoading] = useState(true)
     const [showUpload, setShowUpload] = useState(false)
     const [deleteTarget, setDeleteTarget] = useState<GalleryPhoto | null>(null)
 
     const refetch = () => {
-        const request =
-            role === "MANAGER" ? fetchGalleryPhotos({ branch: managerBranchId ?? undefined }) : fetchGalleryPhotos()
-        request
+        fetchGalleryPhotos()
             .then(setPhotos)
             .catch((error: unknown) => {
                 toast.error(error instanceof ApiRequestError ? error.message : "Could not load gallery photos.")
@@ -94,7 +88,6 @@ export function GalleryManagementPanel() {
                 ) : (
                     <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
                         {photos.map((photo) => {
-                            const branchName = BRANCHES.find((b) => b.id === photo.branchId)?.name ?? "All Branches"
                             const uploadedOn = new Date(photo.createdAt).toLocaleDateString("en-GB", {
                                 day: "numeric",
                                 month: "short",
@@ -118,8 +111,7 @@ export function GalleryManagementPanel() {
                                     <div className="mt-2 flex items-center gap-1.5">
                                         <Badge tone={CATEGORY_TONES[photo.category]}>{CATEGORY_LABELS[photo.category]}</Badge>
                                     </div>
-                                    <p className="mt-1.5 truncate text-[12px] font-medium text-foreground">{branchName}</p>
-                                    <p className="text-[11px] text-muted-foreground/70">{uploadedOn}</p>
+                                    <p className="mt-1.5 text-[11px] text-muted-foreground/70">{uploadedOn}</p>
                                 </div>
                             )
                         })}

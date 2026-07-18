@@ -5,7 +5,6 @@ export interface GalleryPhoto {
     url: string
     category: string
     caption: string | null
-    branchId: string | null
     uploadedBy: number | null
     createdAt: string
 }
@@ -15,7 +14,6 @@ interface GalleryPhotoRow {
     url: string
     category: string
     caption: string | null
-    branch_id: string | null
     uploaded_by: number | null
     created_at: string
 }
@@ -26,7 +24,6 @@ function toGalleryPhoto(row: GalleryPhotoRow): GalleryPhoto {
         url: row.url,
         category: row.category,
         caption: row.caption,
-        branchId: row.branch_id,
         uploadedBy: row.uploaded_by,
         createdAt: row.created_at,
     }
@@ -34,23 +31,17 @@ function toGalleryPhoto(row: GalleryPhotoRow): GalleryPhoto {
 
 export interface ListPhotosFilters {
     category?: string
-    branchId?: string
 }
 
 export async function listPhotos(filters: ListPhotosFilters): Promise<GalleryPhoto[]> {
-    const conditions: string[] = []
     const params: string[] = []
+    let where = ""
 
     if (filters.category) {
         params.push(filters.category)
-        conditions.push(`category = $${params.length}`)
-    }
-    if (filters.branchId) {
-        params.push(filters.branchId)
-        conditions.push(`branch_id = $${params.length}`)
+        where = "WHERE category = $1"
     }
 
-    const where = conditions.length ? `WHERE ${conditions.join(" AND ")}` : ""
     const result = await pool.query<GalleryPhotoRow>(
         `SELECT * FROM gallery_photos ${where} ORDER BY created_at DESC`,
         params,
@@ -62,16 +53,15 @@ export interface CreatePhotoInput {
     url: string
     category: string
     caption: string | null
-    branchId: string | null
     uploadedBy: number
 }
 
 export async function createPhoto(input: CreatePhotoInput): Promise<GalleryPhoto> {
     const result = await pool.query<GalleryPhotoRow>(
-        `INSERT INTO gallery_photos (url, category, caption, branch_id, uploaded_by)
-         VALUES ($1, $2, $3, $4, $5)
+        `INSERT INTO gallery_photos (url, category, caption, uploaded_by)
+         VALUES ($1, $2, $3, $4)
          RETURNING *`,
-        [input.url, input.category, input.caption, input.branchId, input.uploadedBy],
+        [input.url, input.category, input.caption, input.uploadedBy],
     )
     return toGalleryPhoto(result.rows[0])
 }
