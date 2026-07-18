@@ -20,13 +20,13 @@ cp .env.example .env   # then fill in DATABASE_URL
 ## Run
 
 ```bash
-venv/bin/python -m app.main   # http://127.0.0.1:5000
+venv/bin/python -m app.main   # http://127.0.0.1:5001
 ```
 
-> **macOS note:** AirPlay Receiver also listens on `*:5000`. The service
-> binds `127.0.0.1:5000` specifically (not `0.0.0.0`), which avoids the
-> conflict. Always call it via `http://127.0.0.1:5000` — `localhost` can
-> resolve to `::1` and hit AirPlay instead.
+> **macOS note:** AirPlay Receiver (ControlCenter) listens on `*:5000` on
+> both IPv4 and IPv6 and answers 403 to everything, so binding 5000 at all
+> is a trap — requests reach AirPlay, not Flask. The service therefore
+> defaults to `127.0.0.1:5001`.
 
 ## Endpoints
 
@@ -41,4 +41,4 @@ venv/bin/python -m app.main   # http://127.0.0.1:5000
 ## Environment variables
 
 - `DATABASE_URL` — same Postgres connection string as `apps/api` (e.g. `postgres://user:pass@localhost:5432/freshfades`)
-- `PORT` — port to listen on (default `5000`)
+- `FORECAST_PORT` — port to listen on (default `5001`)

@@ -34,7 +34,7 @@ Forecast service (`apps/forecast/`, Flask + NeuralProphet):
 ```bash
 cd apps/forecast
 python3 -m venv venv && venv/bin/pip install -r requirements.txt   # once
-venv/bin/python -m app.main   # Flask on http://127.0.0.1:5000
+venv/bin/python -m app.main   # Flask on http://127.0.0.1:5001 (5000 is taken by macOS AirPlay)
 ```
 
 ## Workflow — Plan, Delegate, Review
