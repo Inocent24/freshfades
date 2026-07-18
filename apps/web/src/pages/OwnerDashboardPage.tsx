@@ -62,8 +62,11 @@ export default function OwnerDashboardPage() {
     const branch = BRANCHES.find((b) => b.id === branchId) ?? BRANCHES[0]
 
     useEffect(() => {
-        if (!localStorage.getItem("ff_role")) navigate("login")
+        const role = localStorage.getItem("ff_role")
+        if (!role) navigate("login")
         else if (localStorage.getItem("ff_must_change") === "1") navigate("change-password")
+        // Managers who land here get their own dashboard, not a half-broken owner shell.
+        else if (role !== "OWNER") navigate("manager")
     }, [])
 
     /** 401 bounces to login (stale/expired token); everything else surfaces as the error banner. */

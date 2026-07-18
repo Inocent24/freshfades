@@ -91,6 +91,8 @@ export default function BookingPage() {
     const onBranchSelect = (newBranch: Branch) => {
         setBranch(newBranch)
         setTime(null)
+        // The chosen barber may not work at the new branch.
+        setBarber((current) => (current && current.branchId !== null && current.branchId !== newBranch.id ? null : current))
     }
     const onBarberSelect = (newBarber: Barber) => {
         setBarber(newBarber)
@@ -175,6 +177,7 @@ export default function BookingPage() {
                     {current === "barber" && (
                         <BarberStep
                             contextLine={`${summary.branch} · ${summary.service}`}
+                            branchId={branch?.id ?? ""}
                             selected={barber}
                             onSelect={onBarberSelect}
                             onBack={back}

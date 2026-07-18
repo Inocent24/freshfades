@@ -4,6 +4,7 @@ import { api } from "@/lib/api"
 
 export interface QueueEntry {
     id: number
+    branchId: string
     /** "Walk-in" when no name was given. */
     customer: string
     service: string
@@ -26,7 +27,14 @@ interface ApiQueueEntry {
 }
 
 function fromApiQueueEntry(entry: ApiQueueEntry): QueueEntry {
-    return { id: entry.id, customer: entry.customer, service: entry.service, barber: entry.barber, addedAt: entry.addedAt }
+    return {
+        id: entry.id,
+        branchId: entry.branchId,
+        customer: entry.customer,
+        service: entry.service,
+        barber: entry.barber,
+        addedAt: entry.addedAt,
+    }
 }
 
 /** The signed-in manager's branch waiting queue, FIFO order. */

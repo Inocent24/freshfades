@@ -7,6 +7,13 @@ const MEMBERS_GRID = "grid grid-cols-[28px_1.5fr_1fr_1fr_1fr_1fr] items-center g
 export function OwnerLoyalty() {
     return (
         <div>
+            {/* The loyalty programme has no backend yet — everything below is illustrative. */}
+            <div className="mb-[22px] rounded-xl border border-amber-300 bg-amber-50 px-5 py-4">
+                <p className="text-[13px] font-semibold text-amber-800">
+                    Preview — sample data. The loyalty programme hasn't launched yet; members and points shown here are
+                    illustrative only.
+                </p>
+            </div>
             {/* Summary cards */}
             <div className="mb-[22px] grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3.5">
                 {LOYALTY_SUMMARY.map((item) => (
@@ -30,14 +37,6 @@ export function OwnerLoyalty() {
                         <br />
                         10 visits = <span className="font-semibold text-primary">1 free haircut</span> redeemed at any branch
                     </p>
-                </div>
-                <div className="ml-auto flex gap-2 max-md:ml-0">
-                    <button className="cursor-pointer rounded-md border-none bg-primary px-5 py-2.5 text-[11px] font-bold tracking-[1px] text-primary-foreground">
-                        EXPORT MEMBERS
-                    </button>
-                    <button className="cursor-pointer rounded-md border border-white/[0.12] bg-white/[0.07] px-5 py-2.5 text-[11px] font-semibold tracking-[1px] text-foreground">
-                        SEND REMINDER SMS
-                    </button>
                 </div>
             </div>
 

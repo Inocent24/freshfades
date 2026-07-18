@@ -1,11 +1,12 @@
 import { cn } from "@/lib/utils"
-import { BARBERS, type Barber } from "@/constants/barbers"
+import { barbersForBranch, type Barber } from "@/constants/barbers"
 import { BackButton, CancelButton, ContinueButton } from "@/components/booking/StepControls"
 
 const THUMB_CLASSES = ["bg-stone-900", "bg-slate-900", "bg-neutral-900"]
 
 export function BarberStep({
     contextLine,
+    branchId,
     selected,
     onSelect,
     onBack,
@@ -13,6 +14,8 @@ export function BarberStep({
 }: {
     /** "Branch · Service" summary shown under the heading. */
     contextLine: string
+    /** Only this branch's barbers (plus "Any Available") are offered. */
+    branchId: string
     selected: Barber | null
     onSelect: (barber: Barber) => void
     onBack: () => void
@@ -24,7 +27,7 @@ export function BarberStep({
                 <h2 className="mb-2 font-serif text-[26px] text-foreground">Choose Your Barber</h2>
                 <p className="mb-9 text-sm text-muted-foreground/60">{contextLine}</p>
                 <div className="mb-10 flex flex-col gap-3.5">
-                    {BARBERS.map((barber) => {
+                    {barbersForBranch(branchId).map((barber) => {
                         const active = selected?.id === barber.id
                         return (
                             <div

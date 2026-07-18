@@ -1,6 +1,8 @@
 export interface Barber {
     id: string
     name: string
+    /** Branch this barber works at; null = the "Any Available" placeholder (valid at every branch). */
+    branchId: string | null
     /** Single character shown in the avatar circle. */
     initial: string
     specialty: string
@@ -16,6 +18,7 @@ export interface Barber {
 export const BARBERS: Barber[] = [
     {
         id: "chisomo",
+        branchId: "mulanje",
         name: "Chisomo Phiri",
         initial: "C",
         specialty: "Fades & Tapers",
@@ -26,6 +29,7 @@ export const BARBERS: Barber[] = [
     },
     {
         id: "kondwani",
+        branchId: "salima-kamuzu",
         name: "Kondwani Mwale",
         initial: "K",
         specialty: "Master · Hair Designs",
@@ -36,6 +40,7 @@ export const BARBERS: Barber[] = [
     },
     {
         id: "takondwa",
+        branchId: "salima-town",
         name: "Takondwa Banda",
         initial: "T",
         specialty: "Beard & Skin Care",
@@ -46,6 +51,7 @@ export const BARBERS: Barber[] = [
     },
     {
         id: "any",
+        branchId: null,
         name: "Any Available",
         initial: "✦",
         specialty: "Next free barber · No wait",
@@ -55,3 +61,8 @@ export const BARBERS: Barber[] = [
         gallery:["ALL STYLES"],
     },
 ]
+
+/** Barbers bookable at a branch — its own staff plus "Any Available". */
+export function barbersForBranch(branchId: string): Barber[] {
+    return BARBERS.filter((barber) => barber.branchId === null || barber.branchId === branchId)
+}

@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils"
 import { Badge, Card } from "@/components/dashboard/primitives"
 import { formatMk } from "@/components/dashboard/dashboard-data"
 import type { BarberCommission } from "@/lib/commissions"
-import { REPORT_KPIS, type StaffMember } from "@/components/manager/manager-data"
+import type { StaffMember } from "@/components/manager/manager-data"
 
 const textareaClass =
     "w-full resize-none rounded-lg border border-border bg-card px-3 py-2.5 text-[13px] text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary"
@@ -26,6 +26,9 @@ export function ManagerReport({
     staff,
     clockedIn,
     commissions,
+    revenueToday,
+    clientsToday,
+    noShowsToday,
 }: {
     branchName: string
     today: string
@@ -34,31 +37,45 @@ export function ManagerReport({
     clockedIn: boolean[]
     /** This week's commission per barber (individual rates), from recorded payments. */
     commissions: BarberCommission[]
+    /** Today's totals from recorded payments and bookings. */
+    revenueToday: number
+    clientsToday: number
+    noShowsToday: number
 }) {
     const [sent, setSent] = useState(false)
+
+    const kpis = [
+        { label: "TOTAL REVENUE", value: formatMk(revenueToday), note: "from recorded payments" },
+        { label: "TOTAL CLIENTS", value: String(clientsToday), note: "payments recorded today" },
+        { label: "NO-SHOWS", value: String(noShowsToday), note: "from today's bookings" },
+        {
+            label: "AVG PER CLIENT",
+            value: clientsToday > 0 ? formatMk(Math.round(revenueToday / clientsToday)) : "MK—",
+            note: "",
+        },
+    ]
 
     const summaryLines = [
         { label: "Branch", value: branchName, className: "text-xs font-semibold text-foreground" },
         { label: "Date", value: today, className: "text-xs text-muted-foreground" },
-        { label: "Shift opened", value: "08:00 AM", className: "text-xs text-muted-foreground" },
-        { label: "Total revenue", value: "MK 95,000", className: "text-[13px] font-bold tabular-nums text-primary" },
-        { label: "Clients served", value: "11", className: "text-[13px] font-bold text-foreground" },
-        { label: "No-shows", value: "1", className: "text-xs font-semibold text-red-500" },
+        { label: "Total revenue", value: formatMk(revenueToday), className: "text-[13px] font-bold tabular-nums text-primary" },
+        { label: "Clients served", value: String(clientsToday), className: "text-[13px] font-bold text-foreground" },
+        {
+            label: "No-shows",
+            value: String(noShowsToday),
+            className: noShowsToday > 0 ? "text-xs font-semibold text-red-500" : "text-xs text-muted-foreground",
+        },
     ]
 
     return (
         <div>
             {/* Summary KPI cards */}
             <div className="mb-[22px] grid grid-cols-[repeat(auto-fit,minmax(160px,1fr))] gap-3.5">
-                {REPORT_KPIS.map((kpi) => (
+                {kpis.map((kpi) => (
                     <Card key={kpi.label} className="px-5 py-[18px]">
                         <p className="mb-2.5 text-[10px] font-semibold tracking-[0.5px] text-muted-foreground">{kpi.label}</p>
                         <p className="font-serif text-2xl font-bold tabular-nums text-foreground">{kpi.value}</p>
-                        {kpi.note && (
-                            <p className={cn("mt-1.5 text-[11px]", kpi.noteUp ? "font-semibold text-green-600" : "text-muted-foreground")}>
-                                {kpi.note}
-                            </p>
-                        )}
+                        {kpi.note && <p className="mt-1.5 text-[11px] text-muted-foreground">{kpi.note}</p>}
                     </Card>
                 ))}
             </div>

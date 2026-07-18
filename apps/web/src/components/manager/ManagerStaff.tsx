@@ -88,13 +88,13 @@ export function ManagerStaff({
                             </div>
                             <div>
                                 <div className="mb-[5px] flex justify-between">
-                                    <span className="text-[10px] text-muted-foreground">Weekly target</span>
-                                    <span className="text-[10px] font-semibold text-foreground">{member.targetPct}%</span>
+                                    <span className="text-[10px] text-muted-foreground">Share of today's revenue</span>
+                                    <span className="text-[10px] font-semibold text-foreground">{member.sharePct}%</span>
                                 </div>
                                 <div className="h-[5px] overflow-hidden rounded-[3px] bg-muted">
                                     <div
-                                        className={cn("h-full rounded-[3px]", member.targetPct > 70 ? "bg-primary" : "bg-primary/60")}
-                                        style={{ width: `${member.targetPct}%` }}
+                                        className={cn("h-full rounded-[3px]", member.sharePct > 70 ? "bg-primary" : "bg-primary/60")}
+                                        style={{ width: `${member.sharePct}%` }}
                                     />
                                 </div>
                             </div>

@@ -18,8 +18,10 @@ import { ManagerRestockRequests } from "@/components/manager/ManagerRestockReque
 import { AuditLogPanel } from "@/components/dashboard/AuditLogPanel"
 import { NotificationBell } from "@/components/dashboard/NotificationBell"
 import { formatMk } from "@/components/dashboard/dashboard-data"
-import { STAFF } from "@/components/manager/manager-data"
+import type { StaffMember } from "@/components/manager/manager-data"
+import { barbersForBranch } from "@/constants/barbers"
 import { fetchBranchPayments, isToday, sumAmount, type Payment } from "@/lib/payments"
+import { fetchBookings, todayInBlantyre, type Booking } from "@/lib/bookings"
 import { ApiRequestError } from "@/lib/api"
 import { toast } from "@/lib/toast"
 import {
@@ -69,6 +71,7 @@ export default function ManagerDashboardPage() {
     const [clockStatusList, setClockStatusList] = useState<ClockStatus[]>([])
     const [inventory, setInventory] = useState<InventoryItem[]>([])
     const [payments, setPayments] = useState<Payment[]>([])
+    const [todaysBookings, setTodaysBookings] = useState<Booking[]>([])
     const [queue, setQueue] = useState<QueueEntry[]>([])
     const [commissions, setCommissions] = useState<BarberCommission[]>([])
     const [orders, setOrders] = useState<ProductOrder[]>([])
@@ -80,8 +83,11 @@ export default function ManagerDashboardPage() {
     const [mobileNavOpen, setMobileNavOpen] = useState(false)
 
     useEffect(() => {
-        if (!localStorage.getItem("ff_role")) navigate("login")
+        const role = localStorage.getItem("ff_role")
+        if (!role) navigate("login")
         else if (localStorage.getItem("ff_must_change") === "1") navigate("change-password")
+        // Owners who land here get their own dashboard (it has no branch JWT scoping).
+        else if (role !== "MANAGER") navigate("owner")
     }, [])
 
     /** 401 bounces to login (stale/expired token); everything else surfaces as the error banner. */
@@ -135,6 +141,12 @@ export default function ManagerDashboardPage() {
     }, [])
 
     useEffect(() => {
+        fetchBookings(todayInBlantyre())
+            .then(setTodaysBookings)
+            .catch((error: unknown) => handleLoadError(error, "Could not load today's appointments."))
+    }, [])
+
+    useEffect(() => {
         refreshClockStatuses()
     }, [refreshClockStatuses])
 
@@ -158,19 +170,39 @@ export default function ManagerDashboardPage() {
             .catch((error: unknown) => handleLoadError(error, "Could not load the branch's daily target."))
     }, [branch.id])
 
-    const clockedIn = STAFF.map(
-        (member) => clockStatusList.find((status) => status.barberId === member.id)?.clockedIn ?? false,
-    )
-    const clockInTimes = STAFF.map((member) => {
-        const status = clockStatusList.find((s) => s.barberId === member.id)
-        return status?.clockInTime
-            ? new Date(status.clockInTime).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })
-            : null
-    })
-
     const todaysPayments = payments.filter((payment) => isToday(payment.timestamp))
     const revenueToday = sumAmount(todaysPayments)
     const servicesToday = todaysPayments.filter((payment) => payment.type === "service").length
+    const noShowsToday = todaysBookings.filter((booking) => booking.status === "no_show").length
+
+    // This branch's barbers with today's real stats from recorded payments and clock events.
+    const staff: StaffMember[] = barbersForBranch(branch.id)
+        .filter((barber) => barber.id !== "any")
+        .map((barber) => {
+            const status = clockStatusList.find((s) => s.barberId === barber.id)
+            const mine = todaysPayments.filter(
+                (payment) => payment.type === "service" && payment.barber === barber.name,
+            )
+            const revenue = sumAmount(mine)
+            return {
+                id: barber.id,
+                name: barber.name,
+                initial: barber.initial,
+                role: barber.specialty,
+                clockInTime: status?.clockInTime
+                    ? new Date(status.clockInTime).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })
+                    : "—",
+                clientsToday: mine.length,
+                revenueToday: formatMk(revenue),
+                rating: barber.rating.toFixed(1),
+                sharePct: revenueToday > 0 ? Math.round((revenue / revenueToday) * 100) : 0,
+            }
+        })
+
+    const clockedIn = staff.map(
+        (member) => clockStatusList.find((status) => status.barberId === member.id)?.clockedIn ?? false,
+    )
+    const clockInTimes = staff.map((member) => (member.clockInTime === "—" ? null : member.clockInTime))
 
     const today = new Date().toLocaleDateString("en-GB", {
         weekday: "long",
@@ -186,7 +218,7 @@ export default function ManagerDashboardPage() {
     }
 
     const toggleClock = async (index: number) => {
-        const member = STAFF[index]
+        const member = staff[index]
         const goingOnDuty = !clockedIn[index]
         try {
             const status = await clockApi(member.id, goingOnDuty ? "in" : "out")
@@ -373,17 +405,20 @@ export default function ManagerDashboardPage() {
                     )}
                     {view === "overview" && (
                         <ManagerOverview
-                            staff={STAFF}
+                            staff={staff}
                             clockedIn={clockedIn}
                             onNav={nav}
                             revenueToday={revenueToday}
                             servicesToday={servicesToday}
                             paymentsToday={todaysPayments.length}
                             dailyTarget={dailyTarget}
+                            appointments={todaysBookings}
+                            walkInsWaiting={queue.length}
+                            noShowsToday={noShowsToday}
                             walkInQueue={
                                 <ManagerWalkInQueue
                                     queue={queue}
-                                    staff={STAFF}
+                                    staff={staff}
                                     onAdd={(customer, service, barber) => void addWalkIn(customer, service, barber)}
                                     onSeat={(entry) => void seatWalkIn(entry)}
                                     onRemove={(entry) => void removeWalkIn(entry)}
@@ -396,7 +431,7 @@ export default function ManagerDashboardPage() {
                         <ManagerRecordPayment
                             key={paymentPrefill?.id ?? "blank"}
                             branchId={branch.id}
-                            staff={STAFF}
+                            staff={staff}
                             payments={payments}
                             onChange={setPayments}
                             inventory={inventory}
@@ -406,7 +441,7 @@ export default function ManagerDashboardPage() {
                     )}
                     {view === "staff" && (
                         <ManagerStaff
-                            staff={STAFF}
+                            staff={staff}
                             clockedIn={clockedIn}
                             clockInTimes={clockInTimes}
                             onToggleClock={(index) => void toggleClock(index)}
@@ -440,9 +475,12 @@ export default function ManagerDashboardPage() {
                             branchName={branch.name}
                             today={today}
                             shiftOpen={shiftOpen}
-                            staff={STAFF}
+                            staff={staff}
                             clockedIn={clockedIn}
                             commissions={commissions}
+                            revenueToday={revenueToday}
+                            clientsToday={todaysPayments.length}
+                            noShowsToday={noShowsToday}
                         />
                     )}
                     {view === "audit" && <AuditLogPanel entries={[...loadAudit(branch.id)].reverse()} />}

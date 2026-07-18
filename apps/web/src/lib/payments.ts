@@ -117,6 +117,17 @@ export async function fetchBranchPayments(): Promise<Payment[]> {
     return payments.map(fromApiPayment)
 }
 
+/** Owner: payments for a branch and date range (YYYY-MM-DD, inclusive). */
+export async function fetchPaymentsFiltered(filter: { branchId?: string; from?: string; to?: string }): Promise<Payment[]> {
+    const params = new URLSearchParams()
+    if (filter.branchId) params.set("branchId", filter.branchId)
+    if (filter.from) params.set("from", filter.from)
+    if (filter.to) params.set("to", filter.to)
+    const query = params.toString()
+    const { payments } = await api<{ payments: ApiPayment[] }>(`/payments${query ? `?${query}` : ""}`)
+    return payments.map(fromApiPayment)
+}
+
 export async function recordPaymentApi(input: Omit<Payment, "id" | "timestamp">): Promise<Payment> {
     const shared = {
         customerName: input.customer,

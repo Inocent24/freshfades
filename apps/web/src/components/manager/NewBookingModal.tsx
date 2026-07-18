@@ -3,7 +3,7 @@ import { Modal } from "@/components/dashboard/primitives"
 import { ApiRequestError } from "@/lib/api"
 import { createBookingApi, fetchAvailableSlots, todayInBlantyre, type Booking } from "@/lib/bookings"
 import { BOOKABLE_SERVICES } from "@/constants/services"
-import { BARBERS } from "@/constants/barbers"
+import { barbersForBranch } from "@/constants/barbers"
 
 const inputClass =
     "w-full rounded-md border border-border bg-card px-3 py-2 text-[13px] text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary"
@@ -115,7 +115,7 @@ export function NewBookingModal({
                     <p className="mb-[5px] text-[10px] font-semibold tracking-[1px] text-muted-foreground">BARBER</p>
                     <select value={barber} onChange={(e) => setBarber(e.target.value)} className={`${inputClass} cursor-pointer`}>
                         <option value="" disabled>Assign a barber…</option>
-                        {BARBERS.filter((b) => b.id !== "any").map((b) => (
+                        {barbersForBranch(branchId).filter((b) => b.id !== "any").map((b) => (
                             <option key={b.id} value={b.name}>{b.name}</option>
                         ))}
                     </select>

@@ -1,89 +1,9 @@
 import { BRANCHES } from "@/constants/branches"
-import type { ApptStatus } from "@/components/dashboard/dashboard-data"
 import type { BadgeTone } from "@/components/dashboard/primitives"
 
-// Placeholder demo data until the dashboard is wired to live bookings.
-// Per-branch figures are keyed by branch id from BRANCHES.
-
-interface BranchFigures {
-    revenueToday: string
-    bookings: string
-    walkIns: string
-    noShows: string
-    noShowsUpBad: boolean
-    weeklyRevenue: number[]
-}
-
-const FIGURES: Record<string, BranchFigures> = {
-    mulanje: {
-        revenueToday: "MK95,000", bookings: "9", walkIns: "4", noShows: "1", noShowsUpBad: false,
-        weeklyRevenue: [45000, 72000, 58000, 95000, 110000, 88000, 34000],
-    },
-    "salima-kamuzu": {
-        revenueToday: "MK112,000", bookings: "12", walkIns: "6", noShows: "0", noShowsUpBad: false,
-        weeklyRevenue: [62000, 88000, 74000, 112000, 130000, 102000, 48000],
-    },
-    "salima-town": {
-        revenueToday: "MK78,500", bookings: "7", walkIns: "3", noShows: "2", noShowsUpBad: true,
-        weeklyRevenue: [38000, 55000, 44000, 78500, 92000, 70000, 22000],
-    },
-}
-
-export const WEEK_DAYS = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]
-
-export function branchFigures(branchId: string): BranchFigures {
-    return FIGURES[branchId] ?? FIGURES.mulanje
-}
-
-export interface OwnerAppt {
-    time: string
-    client: string
-    phone: string
-    service: string
-    barber: string
-    price: string
-    status: ApptStatus
-}
-
-export const OWNER_APPOINTMENTS: OwnerAppt[] = [
-    { time: "08:00", client: "Chisomo Banda", phone: "+265 991 234 567", service: "Haircut & Shave", barber: "Chisomo Phiri", price: "MK10,000", status: "CONFIRMED" },
-    { time: "09:00", client: "Takondwa Mwale", phone: "+265 888 123 456", service: "Magic Powder Shave", barber: "Kondwani Mwale", price: "MK12,000", status: "COMPLETED" },
-    { time: "10:00", client: "Kondwani Phiri", phone: "+265 999 876 543", service: "Beard Trim", barber: "Takondwa Banda", price: "MK5,000", status: "IN PROGRESS" },
-    { time: "11:00", client: "Bright Tembo", phone: "+265 887 654 321", service: "Facial Steaming", barber: "Chisomo Phiri", price: "MK15,000", status: "CONFIRMED" },
-    { time: "12:00", client: "Mercy Kumwenda", phone: "+265 992 111 222", service: "Haircut & Shave", barber: "Kondwani Mwale", price: "MK10,000", status: "NO-SHOW" },
-]
-
-export const OWNER_NO_SHOWS: { name: string; service: string; strikes: string; tag?: { label: string; tone: BadgeTone } }[] = [
-    { name: "Pilirani Nkosi", service: "Haircut & Shave · 3× missed", strikes: "3 strikes", tag: { label: "BLOCKED", tone: "redSolid" } },
-    { name: "James Chirwa", service: "Beard Trim · 2× missed", strikes: "2 strikes", tag: { label: "WARN", tone: "amber" } },
-    { name: "Violet Nyirenda", service: "Hair Designs · 1× missed", strikes: "1 strikes" },
-]
-
-export interface OwnerStaffCard {
-    name: string
-    initial: string
-    role: string
-    clientsToday: string
-    revenueToday: string
-    rating: string
-    noShows: string
-    noShowsClass: string
-    targetPct: number
-    activeLabel: string
-    activeTone: BadgeTone
-}
-
-export const OWNER_STAFF: OwnerStaffCard[] = [
-    { name: "Chisomo Phiri", initial: "C", role: "Senior Barber · Fades & Tapers", clientsToday: "6", revenueToday: "MK60,000", rating: "4.9", noShows: "0", noShowsClass: "text-green-600", targetPct: 82, activeLabel: "ACTIVE", activeTone: "green" },
-    { name: "Kondwani Mwale", initial: "K", role: "Master Barber · Hair Designs", clientsToday: "5", revenueToday: "MK52,000", rating: "5.0", noShows: "1", noShowsClass: "text-amber-500", targetPct: 74, activeLabel: "ACTIVE", activeTone: "green" },
-    { name: "Takondwa Banda", initial: "T", role: "Barber · Beard & Skin", clientsToday: "3", revenueToday: "MK27,000", rating: "4.7", noShows: "0", noShowsClass: "text-green-600", targetPct: 55, activeLabel: "BREAK", activeTone: "amber" },
-]
-
-export const LEADERBOARD = [
-    { rank: 1, initial: "C", name: "Chisomo Phiri", clients: "42", revenue: "MK420K", rating: "4.9", retention: "91%", rankClass: "text-primary" },
-    { rank: 2, initial: "K", name: "Kondwani Mwale", clients: "38", revenue: "MK390K", rating: "5.0", retention: "88%", rankClass: "text-muted-foreground" },
-    { rank: 3, initial: "T", name: "Takondwa Banda", clients: "29", revenue: "MK261K", rating: "4.7", retention: "79%", rankClass: "text-amber-700" },
-]
+// Sample data for the loyalty programme PREVIEW only — the programme has no
+// backend yet, and OwnerLoyalty labels it as illustrative. Everything else the
+// owner dashboard shows comes from the API.
 
 function branchName(id: string): string {
     return BRANCHES.find((branch) => branch.id === id)?.name ?? id
