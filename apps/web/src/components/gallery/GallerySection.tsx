@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from "motion/react"
 import { cn } from "@/lib/utils"
 import { GALLERY_FILTERS, type GalleryCategory } from "@/constants/gallery"
 import { fetchGalleryPhotos, type GalleryPhoto } from "@/lib/gallery"
-import { ApiRequestError } from "@/lib/api"
+import { assetUrl, ApiRequestError } from "@/lib/api"
 import { Reveal } from "@/components/Reveal"
 
 /** Shared neutral placeholder shown behind every card while its image loads — dynamic/uploaded photos have no per-photo curated gradient. */
@@ -32,7 +32,7 @@ function Lightbox({ photo, onClose }: { photo: GalleryPhoto; onClose: () => void
                     <div className={cn("absolute inset-0 rounded-[10px] bg-gradient-to-br", PLACEHOLDER_GRADIENT)} />
                     <div
                         className="absolute inset-0 rounded-[10px] bg-contain bg-center bg-no-repeat"
-                        style={{ backgroundImage: `url('${photo.url}')` }}
+                        style={{ backgroundImage: `url('${assetUrl(photo.url)}')` }}
                     />
                 </div>
                 <div className="absolute inset-x-0 -bottom-10 text-center">
@@ -128,7 +128,7 @@ export function GallerySection() {
                                     <div className={cn("absolute inset-0 bg-gradient-to-br", PLACEHOLDER_GRADIENT)} />
                                     <div
                                         className="absolute inset-0 bg-cover bg-center"
-                                        style={{ backgroundImage: `url('${photo.url}')` }}
+                                        style={{ backgroundImage: `url('${assetUrl(photo.url)}')` }}
                                     />
                                     <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 to-transparent to-45%" />
                                     <div className="absolute inset-x-4 bottom-4">

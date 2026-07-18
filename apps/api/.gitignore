@@ -5,3 +5,6 @@ uploads/gallery/*
 !uploads/gallery/.gitkeep
 uploads/products/*
 !uploads/products/.gitkeep
+uploads/service-photos/*
+!uploads/service-photos/.gitkeep
+backups/

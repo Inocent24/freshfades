@@ -65,7 +65,8 @@ export async function create(req: Request, res: Response, next: NextFunction) {
 export async function uploadImage(req: Request, res: Response, next: NextFunction) {
     try {
         if (!req.file) throw new ApiError(400, "image file is required")
-        const imageUrl = `${req.protocol}://${req.get("host")}/uploads/products/${req.file.filename}`
+        // Stored relative — the web app prefixes the API origin, so URLs survive host changes.
+        const imageUrl = `/uploads/products/${req.file.filename}`
         res.status(201).json({ imageUrl })
     } catch (error) {
         next(error)

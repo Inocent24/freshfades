@@ -2,6 +2,15 @@
 
 const API_BASE = import.meta.env.VITE_API_BASE ?? "http://localhost:4000/api"
 
+/**
+ * Uploaded images are stored with relative `/uploads/…` paths; prefix the API
+ * origin so they resolve regardless of which host the API runs on. Absolute
+ * URLs (older rows, external images) pass through untouched.
+ */
+export function assetUrl(url: string): string {
+    return url.startsWith("/uploads/") ? `${API_BASE.replace(/\/api$/, "")}${url}` : url
+}
+
 export class ApiRequestError extends Error {
     readonly status: number
 

@@ -28,7 +28,8 @@ export async function create(req: Request, res: Response, next: NextFunction) {
         if (!req.file) throw new ApiError(400, "image file is required")
 
         const body = req.body as { category: string; caption?: string }
-        const url = `${req.protocol}://${req.get("host")}/uploads/gallery/${req.file.filename}`
+        // Stored relative — the web app prefixes the API origin, so URLs survive host changes.
+        const url = `/uploads/gallery/${req.file.filename}`
 
         const photo = await createPhoto({
             url,

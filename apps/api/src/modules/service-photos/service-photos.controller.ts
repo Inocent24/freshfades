@@ -54,7 +54,8 @@ export async function create(req: Request, res: Response, next: NextFunction) {
 
         const body = req.body as { serviceName: string; branchId?: string }
         const branchId = resolveBranchId(req, body.branchId)
-        const url = `${req.protocol}://${req.get("host")}/uploads/service-photos/${req.file.filename}`
+        // Stored relative — the web app prefixes the API origin, so URLs survive host changes.
+        const url = `/uploads/service-photos/${req.file.filename}`
 
         const photo = await createPhoto({
             url,

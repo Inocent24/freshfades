@@ -3,7 +3,7 @@ import { Badge, Card, Modal } from "@/components/dashboard/primitives"
 import { Button } from "@/components/ui/button"
 import { ConfirmDialog } from "@/components/dashboard/ConfirmDialog"
 import { STOCK_CATEGORIES, formatMk, stockStatus } from "@/components/dashboard/dashboard-data"
-import { ApiRequestError } from "@/lib/api"
+import { assetUrl, ApiRequestError } from "@/lib/api"
 import { uploadInventoryImage, type InventoryItem } from "@/lib/inventory"
 import { toast } from "@/lib/toast"
 
@@ -261,7 +261,7 @@ export function InventoryPanel({
                         <div key={item.id} className={`${GRID} border-b border-muted px-5 py-3`}>
                             <span className="flex min-w-0 items-center gap-2.5">
                                 {item.imageUrl ? (
-                                    <img src={item.imageUrl} alt="" className="h-8 w-8 shrink-0 rounded-md object-cover" />
+                                    <img src={assetUrl(item.imageUrl)} alt="" className="h-8 w-8 shrink-0 rounded-md object-cover" />
                                 ) : (
                                     <ProductPlaceholder className="h-8 w-8" />
                                 )}
@@ -383,7 +383,7 @@ export function InventoryPanel({
                                 {editImagePreview ? (
                                     <img src={editImagePreview} alt="" className="h-14 w-14 rounded-md object-cover" />
                                 ) : editTarget.imageUrl ? (
-                                    <img src={editTarget.imageUrl} alt="" className="h-14 w-14 rounded-md object-cover" />
+                                    <img src={assetUrl(editTarget.imageUrl)} alt="" className="h-14 w-14 rounded-md object-cover" />
                                 ) : (
                                     <ProductPlaceholder className="h-14 w-14" />
                                 )}

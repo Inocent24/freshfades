@@ -4,7 +4,7 @@ import { ConfirmDialog } from "@/components/dashboard/ConfirmDialog"
 import { EmptyState } from "@/components/dashboard/table"
 import { Button } from "@/components/ui/button"
 import { UploadProductPhotoModal } from "@/components/dashboard/UploadProductPhotoModal"
-import { ApiRequestError } from "@/lib/api"
+import { assetUrl, ApiRequestError } from "@/lib/api"
 import { toast } from "@/lib/toast"
 import { deleteServicePhoto, fetchServicePhotos, type ServicePhoto } from "@/lib/servicePhotos"
 import { BRANCHES } from "@/constants/branches"
@@ -90,7 +90,7 @@ export function ProductPhotosPanel() {
                             return (
                                 <div key={photo.id} className="group relative">
                                     <img
-                                        src={photo.url}
+                                        src={assetUrl(photo.url)}
                                         alt={photo.serviceName}
                                         className="aspect-square w-full rounded-lg object-cover"
                                     />

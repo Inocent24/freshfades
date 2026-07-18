@@ -6,7 +6,7 @@ import { BRANCH_IDS } from "./constants/directory"
 // row is tagged notes = 'demo-seed', which is also how a future cleanup would
 // find them. Run via: npm run seed:demo
 
-const SERVICE_NAMES = ["Haircut & Shave", "Beard Trim", "Hair Design", "Facial Steaming"]
+const SERVICE_NAMES = ["Haircut & Shave", "Beard Trim", "Hair Designs", "Facial Steaming"]
 const AMOUNTS = [5000, 8000, 10000, 12000, 15000, 18000]
 const BARBER_IDS = ["chisomo", "kondwani", "takondwa"]
 const PAYMENT_METHODS = ["mpamba", "airtel", "bank", "cash"]

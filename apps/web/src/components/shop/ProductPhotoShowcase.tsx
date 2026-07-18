@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { assetUrl } from "@/lib/api"
 import { cn } from "@/lib/utils"
 import { fetchServicePhotos, type ServicePhoto } from "@/lib/servicePhotos"
 import { Reveal } from "@/components/Reveal"
@@ -69,7 +70,7 @@ export function ProductPhotoShowcase() {
                                 <div className={cn("absolute inset-0 bg-gradient-to-br", PLACEHOLDER_GRADIENT)} />
                                 <div
                                     className="absolute inset-0 bg-cover bg-center"
-                                    style={{ backgroundImage: `url('${photo.url}')` }}
+                                    style={{ backgroundImage: `url('${assetUrl(photo.url)}')` }}
                                 />
                                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 to-transparent to-45%" />
                                 <div className="absolute inset-x-4 bottom-4">

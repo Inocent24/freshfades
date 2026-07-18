@@ -4,7 +4,7 @@ import { ConfirmDialog } from "@/components/dashboard/ConfirmDialog"
 import { EmptyState } from "@/components/dashboard/table"
 import { Button } from "@/components/ui/button"
 import { UploadPhotoModal } from "@/components/gallery/UploadPhotoModal"
-import { ApiRequestError } from "@/lib/api"
+import { assetUrl, ApiRequestError } from "@/lib/api"
 import { toast } from "@/lib/toast"
 import { deleteGalleryPhoto, fetchGalleryPhotos, type GalleryPhoto } from "@/lib/gallery"
 
@@ -96,7 +96,7 @@ export function GalleryManagementPanel() {
                             return (
                                 <div key={photo.id} className="group relative">
                                     <img
-                                        src={photo.url}
+                                        src={assetUrl(photo.url)}
                                         alt={photo.caption ?? CATEGORY_LABELS[photo.category]}
                                         className="aspect-square w-full rounded-lg object-cover"
                                     />
