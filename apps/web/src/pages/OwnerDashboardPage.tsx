@@ -19,7 +19,7 @@ import { ServicesPricingPanel } from "@/components/dashboard/ServicesPricingPane
 import { AuditLogPanel } from "@/components/dashboard/AuditLogPanel"
 import { NotificationBell } from "@/components/dashboard/NotificationBell"
 import { Skeleton } from "@/components/dashboard/primitives"
-import { loadAllAudit } from "@/lib/audit"
+import { fetchAudit, type AuditEntry } from "@/lib/audit"
 import { ApiRequestError } from "@/lib/api"
 import { toast } from "@/lib/toast"
 import {
@@ -58,6 +58,7 @@ export default function OwnerDashboardPage() {
     const [restockRequests, setRestockRequests] = useState<RestockRequest[]>([])
     const [apiError, setApiError] = useState<string | null>(null)
     const [mobileNavOpen, setMobileNavOpen] = useState(false)
+    const [auditEntries, setAuditEntries] = useState<AuditEntry[]>([])
 
     const branch = BRANCHES.find((b) => b.id === branchId) ?? BRANCHES[0]
 
@@ -77,6 +78,14 @@ export default function OwnerDashboardPage() {
         }
         setApiError(error instanceof ApiRequestError ? error.message : fallback)
     }
+
+    // Refetched each time the audit view opens so it reflects every device's actions.
+    useEffect(() => {
+        if (view !== "audit") return
+        fetchAudit()
+            .then(setAuditEntries)
+            .catch((error: unknown) => handleLoadError(error, "Could not load the audit log."))
+    }, [view])
 
     useEffect(() => {
         fetchRestockRequests()
@@ -247,7 +256,7 @@ export default function OwnerDashboardPage() {
                     {view === "gallery" && <GalleryManagementPanel />}
                     {view === "shopPhotos" && <ProductPhotosPanel />}
                     {view === "settings" && <OwnerBranchSettings key={branch.id} branchId={branch.id} branchName={branch.name} />}
-                    {view === "audit" && <AuditLogPanel entries={loadAllAudit()} allowBranchFilter />}
+                    {view === "audit" && <AuditLogPanel entries={auditEntries} allowBranchFilter />}
                     {view === "exports" && <OwnerExports />}
                 </div>
             </main>

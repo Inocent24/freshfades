@@ -11,6 +11,7 @@ import { migrateSettings } from "./modules/settings/settings.migration"
 import { migrateGallery } from "./modules/gallery/gallery.migration"
 import { migrateServicePhotos } from "./modules/service-photos/service-photos.migration"
 import { migrateServices } from "./modules/services/services.migration"
+import { migrateAudit } from "./modules/audit/audit.migration"
 
 // Runs all module migrations in order: npm run migrate
 
@@ -28,6 +29,7 @@ async function migrate() {
     await migrateGallery()
     await migrateServicePhotos()
     await migrateServices()
+    await migrateAudit()
     await pool.end()
 }
 

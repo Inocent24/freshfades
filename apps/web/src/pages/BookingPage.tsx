@@ -11,7 +11,6 @@ import { DetailsStep } from "@/components/booking/DetailsStep"
 import { Confirmation } from "@/components/booking/Confirmation"
 import { useHashQuery } from "@/lib/router"
 import { api, ApiRequestError, type BookingPayload } from "@/lib/api"
-import { logAudit } from "@/lib/audit"
 import { todayInBlantyre } from "@/lib/bookings"
 import { fetchServices, formatServicePrice, isAddonName, type BookableService } from "@/lib/services"
 import type { Branch } from "@/constants/branches"
@@ -116,8 +115,9 @@ export default function BookingPage() {
             bookingDate: date,
         }
         try {
+            // The API writes the booking_created audit entry server-side —
+            // public visitors have no token to POST /api/audit with.
             await api("/bookings", { method: "POST", body: payload })
-            logAudit(payload.branchId, "booking_created", `${payload.customerName} · ${serviceNames.join(" + ")} · ${payload.barber} · ${payload.timeSlot}`)
             next()
         } catch (error) {
             setSubmitError(

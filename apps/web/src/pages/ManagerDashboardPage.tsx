@@ -34,7 +34,7 @@ import {
 } from "@/lib/inventory"
 import { addToQueueApi, fetchQueue, removeQueueEntryApi, seatQueueEntryApi, type QueueEntry } from "@/lib/queue"
 import { clockApi, fetchClockStatuses, type ClockStatus } from "@/lib/staff"
-import { loadAudit, logAudit } from "@/lib/audit"
+import { fetchAudit, logAudit, type AuditEntry } from "@/lib/audit"
 import { fetchWeeklyCommissions, type BarberCommission } from "@/lib/commissions"
 import { fetchOrders, setOrderStatusApi, type OrderStatus, type ProductOrder } from "@/lib/orders"
 import { fetchRestockRequests, type RestockRequest } from "@/lib/restock"
@@ -81,6 +81,7 @@ export default function ManagerDashboardPage() {
     const [apiError, setApiError] = useState<string | null>(null)
     const [dailyTarget, setDailyTarget] = useState<number | null>(null)
     const [mobileNavOpen, setMobileNavOpen] = useState(false)
+    const [auditEntries, setAuditEntries] = useState<AuditEntry[]>([])
 
     useEffect(() => {
         const role = localStorage.getItem("ff_role")
@@ -163,6 +164,14 @@ export default function ManagerDashboardPage() {
     useEffect(() => {
         refreshRestockRequests()
     }, [refreshRestockRequests])
+
+    // Refetched each time the audit view opens so it reflects other devices' actions too.
+    useEffect(() => {
+        if (view !== "audit") return
+        fetchAudit()
+            .then(setAuditEntries)
+            .catch((error: unknown) => handleLoadError(error, "Could not load the audit log."))
+    }, [view])
 
     useEffect(() => {
         fetchBranchSettings(branch.id)
@@ -483,7 +492,7 @@ export default function ManagerDashboardPage() {
                             noShowsToday={noShowsToday}
                         />
                     )}
-                    {view === "audit" && <AuditLogPanel entries={[...loadAudit(branch.id)].reverse()} />}
+                    {view === "audit" && <AuditLogPanel entries={auditEntries} />}
                 </div>
             </main>
 

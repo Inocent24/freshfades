@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from "express"
 import { ApiError } from "../../middleware/errorHandler"
 import { resolveListBranch } from "../../lib/scope"
+import { createAuditEntry } from "../audit/audit.service"
 import {
     BarberBranchMismatchError,
     createBooking,
@@ -25,6 +26,14 @@ export async function create(req: Request, res: Response, next: NextFunction) {
         const body = req.body as Omit<CreateBookingInput, "services"> & { services?: string[]; service?: string }
         const services = body.services ?? [body.service!]
         const booking = await createBooking({ ...body, services })
+        // Bookings arrive unauthenticated, so the audit entry is written
+        // server-side rather than trusting a client POST to /api/audit.
+        void createAuditEntry({
+            branchId: booking.branchId,
+            actor: "public",
+            action: "booking_created",
+            description: `${booking.customerName} · ${booking.service} · ${booking.barber} · ${booking.timeSlot}`,
+        }).catch(() => {})
         res.status(201).json({ booking })
     } catch (error) {
         if (error instanceof BarberBranchMismatchError) {

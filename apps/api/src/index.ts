@@ -21,6 +21,7 @@ import { settingsRoutes } from "./modules/settings/settings.routes"
 import { galleryRoutes } from "./modules/gallery/gallery.routes"
 import { servicePhotoRoutes } from "./modules/service-photos/service-photos.routes"
 import { serviceRoutes } from "./modules/services/services.routes"
+import { auditRoutes } from "./modules/audit/audit.routes"
 
 const app = express()
 
@@ -76,6 +77,7 @@ app.use("/api/restock", restockRoutes)
 app.use("/api/gallery", galleryRoutes)
 app.use("/api/service-photos", servicePhotoRoutes)
 app.use("/api/services", serviceRoutes)
+app.use("/api/audit", auditRoutes)
 
 app.use(errorHandler)
 

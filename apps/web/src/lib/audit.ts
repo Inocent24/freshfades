@@ -1,6 +1,7 @@
-import { BRANCHES } from "@/constants/branches"
+import { api } from "@/lib/api"
 
-// Append-only audit trail per branch (ff_audit_<branchId>) in localStorage.
+// Server-backed audit trail (audit_log table) — shared across every device,
+// unlike the old localStorage version which only showed local history.
 
 export type AuditAction =
     | "payment_recorded"
@@ -40,35 +41,39 @@ export interface AuditEntry {
     description: string
 }
 
-const MAX_ENTRIES = 1000
-const storageKey = (branchId: string) => `ff_audit_${branchId}`
 
-export function loadAudit(branchId: string): AuditEntry[] {
-    try {
-        const saved = localStorage.getItem(storageKey(branchId))
-        if (saved) return JSON.parse(saved) as AuditEntry[]
-    } catch {
-        // corrupt data — start fresh
+interface ApiAuditEntry {
+    id: number
+    branchId: string
+    actor: string
+    action: string
+    description: string
+    createdAt: string
+}
+
+function fromApi(entry: ApiAuditEntry): AuditEntry {
+    return {
+        id: String(entry.id),
+        timestamp: entry.createdAt,
+        actor: entry.actor,
+        branchId: entry.branchId,
+        action: entry.action as AuditAction,
+        description: entry.description,
     }
-    return []
 }
 
-/** All branches' entries, newest first, for the owner dashboard. */
-export function loadAllAudit(): AuditEntry[] {
-    return BRANCHES.flatMap((branch) => loadAudit(branch.id)).sort((a, b) =>
-        b.timestamp.localeCompare(a.timestamp),
-    )
+/** Newest first. Managers are scoped server-side; owners get all branches (or one via branchId). */
+export async function fetchAudit(branchId?: string): Promise<AuditEntry[]> {
+    const query = branchId ? `?branchId=${encodeURIComponent(branchId)}` : ""
+    const { entries } = await api<{ entries: ApiAuditEntry[] }>(`/audit${query}`)
+    return entries.map(fromApi)
 }
 
+/**
+ * Fire-and-forget action logging. The API stamps the actor from the JWT and
+ * pins managers to their own branch, so a failed log never blocks the action
+ * that triggered it.
+ */
 export function logAudit(branchId: string, action: AuditAction, description: string) {
-    const entry: AuditEntry = {
-        id: crypto.randomUUID(),
-        timestamp: new Date().toISOString(),
-        actor: localStorage.getItem("ff_user") ?? "unknown",
-        branchId,
-        action,
-        description,
-    }
-    const entries = [...loadAudit(branchId), entry].slice(-MAX_ENTRIES)
-    localStorage.setItem(storageKey(branchId), JSON.stringify(entries))
+    void api("/audit", { method: "POST", body: { branchId, action, description } }).catch(() => {})
 }

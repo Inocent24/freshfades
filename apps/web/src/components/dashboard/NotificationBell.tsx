@@ -1,7 +1,7 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Badge } from "@/components/dashboard/primitives"
-import { loadAudit, loadAllAudit } from "@/lib/audit"
+import { fetchAudit } from "@/lib/audit"
 import {
     deriveNotifications,
     getLastSeen,
@@ -15,17 +15,22 @@ import {
 export function NotificationBell({ branchId }: { branchId?: string }) {
     const scopeId = branchId ?? "owner"
     const [open, setOpen] = useState(false)
-    const [notifications, setNotifications] = useState<Notification[]>(() => {
-        const entries = branchId ? [...loadAudit(branchId)].reverse() : loadAllAudit()
-        return deriveNotifications(entries)
-    })
+    // Server-backed audit trail — the API scopes managers to their branch.
+    const [notifications, setNotifications] = useState<Notification[]>([])
     const [lastSeen, setLastSeen] = useState<string | null>(() => getLastSeen(scopeId))
 
     const refresh = () => {
-        const entries = branchId ? [...loadAudit(branchId)].reverse() : loadAllAudit()
-        setNotifications(deriveNotifications(entries))
-        setLastSeen(getLastSeen(scopeId))
+        fetchAudit()
+            .then((entries) => {
+                setNotifications(deriveNotifications(entries))
+                setLastSeen(getLastSeen(scopeId))
+            })
+            .catch(() => {
+                // Bell quietly keeps its last contents if the fetch fails.
+            })
     }
+
+    useEffect(refresh, [scopeId])
 
     const unread = countUnread(notifications, lastSeen)
 
