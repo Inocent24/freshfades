@@ -7,7 +7,7 @@ import { z } from "zod"
 import { validate } from "../../middleware/validate"
 import { requireAuth } from "../../middleware/auth"
 import { ApiError } from "../../middleware/errorHandler"
-import { adjust, create, list, remove, update, uploadImage } from "./inventory.controller"
+import { adjust, catalog, create, list, remove, update, uploadImage } from "./inventory.controller"
 
 const createSchema = z.object({
     branchId: z.string().min(1).optional(),
@@ -70,6 +70,9 @@ function uploadSingle(req: Request, res: Response, next: NextFunction) {
 }
 
 export const inventoryRoutes = Router()
+
+// Public shop catalog — must be registered before the auth gate below.
+inventoryRoutes.get("/catalog", catalog)
 
 inventoryRoutes.use(requireAuth)
 inventoryRoutes.get("/", list)

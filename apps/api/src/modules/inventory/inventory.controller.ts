@@ -6,11 +6,21 @@ import {
     createItem,
     deleteItem,
     findItemById,
+    listCatalog,
     listItems,
     updateItem,
     type InventoryItem,
     type UpdateInventoryItemInput,
 } from "./inventory.service"
+
+/** Public — the shop page's product catalog, deduped across branches. */
+export async function catalog(_req: Request, res: Response, next: NextFunction) {
+    try {
+        res.json({ products: await listCatalog() })
+    } catch (error) {
+        next(error)
+    }
+}
 
 /** True when the error is a Postgres unique-violation (duplicate branch/name). */
 function isUniqueViolation(error: unknown): boolean {

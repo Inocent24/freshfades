@@ -2,7 +2,7 @@ import { Router } from "express"
 import { z } from "zod"
 import { validate } from "../../middleware/validate"
 import { requireAuth } from "../../middleware/auth"
-import { create, list, remove, seat } from "./queue.controller"
+import { create, list, publicSummary, remove, seat } from "./queue.controller"
 
 const createSchema = z.object({
     customer: z.string().optional(),
@@ -12,6 +12,9 @@ const createSchema = z.object({
 })
 
 export const queueRoutes = Router()
+
+// Public waiting-count summary — must be registered before the auth gate below.
+queueRoutes.get("/summary", publicSummary)
 
 queueRoutes.use(requireAuth)
 queueRoutes.get("/", list)

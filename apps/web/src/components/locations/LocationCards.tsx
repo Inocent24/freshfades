@@ -2,13 +2,14 @@ import { cn } from "@/lib/utils"
 import { navigate } from "@/lib/router"
 import { BRANCHES, type Branch } from "@/constants/branches"
 import { LOCATION_CARD_IMAGE } from "@/constants/images"
+import { useQueueSummary, WAIT_PER_CLIENT_MIN } from "@/lib/queue"
 
 function DetailLabel({ children }: { children: React.ReactNode }) {
     return <p className="mb-1.5 text-[10px] tracking-[2px] text-muted-foreground/50">{children}</p>
 }
 
-function LocationCard({ branch }: { branch: Branch }) {
-    const busy = branch.queue.status === "busy"
+function LocationCard({ branch, waitingAhead }: { branch: Branch; waitingAhead: number | null }) {
+    const busy = (waitingAhead ?? 0) >= 4
 
     return (
         <div className="overflow-hidden rounded-xl border border-white/[0.07] bg-white/[0.03]">
@@ -44,17 +45,26 @@ function LocationCard({ branch }: { branch: Branch }) {
                     ))}
                 </p>
 
-                <div
-                    className={cn(
-                        "mb-5 flex items-center gap-2 rounded-lg border px-[13px] py-[9px]",
-                        busy ? "border-amber-500/20 bg-amber-500/5" : "border-green-500/20 bg-green-500/5",
-                    )}
-                >
-                    <div className={cn("h-[7px] w-[7px] shrink-0 rounded-full", busy ? "bg-amber-500" : "bg-green-500")} />
-                    <span className="text-xs text-muted-foreground">Walk-in queue:</span>
-                    <span className="text-xs font-bold text-foreground">{branch.queue.ahead} ahead</span>
-                    <span className="text-[11px] text-muted-foreground/60">· ~{branch.queue.waitMinutes} min</span>
-                </div>
+                {/* Live queue chip — only when the public summary has loaded */}
+                {waitingAhead !== null && (
+                    <div
+                        className={cn(
+                            "mb-5 flex items-center gap-2 rounded-lg border px-[13px] py-[9px]",
+                            busy ? "border-amber-500/20 bg-amber-500/5" : "border-green-500/20 bg-green-500/5",
+                        )}
+                    >
+                        <div className={cn("h-[7px] w-[7px] shrink-0 rounded-full", busy ? "bg-amber-500" : "bg-green-500")} />
+                        <span className="text-xs text-muted-foreground">Walk-in queue:</span>
+                        <span className="text-xs font-bold text-foreground">
+                            {waitingAhead === 0 ? "no wait" : `${waitingAhead} ahead`}
+                        </span>
+                        {waitingAhead > 0 && (
+                            <span className="text-[11px] text-muted-foreground/60">
+                                · ~{waitingAhead * WAIT_PER_CLIENT_MIN} min
+                            </span>
+                        )}
+                    </div>
+                )}
 
                 <button
                     onClick={() => navigate("book")}
@@ -68,11 +78,17 @@ function LocationCard({ branch }: { branch: Branch }) {
 }
 
 export function LocationCards() {
+    const waiting = useQueueSummary()
+
     return (
         <section className="bg-card px-12 py-16 max-md:px-6">
             <div className="mx-auto grid max-w-[1100px] grid-cols-[repeat(auto-fit,minmax(300px,1fr))] items-start gap-5">
                 {BRANCHES.map((branch) => (
-                    <LocationCard key={branch.id} branch={branch} />
+                    <LocationCard
+                        key={branch.id}
+                        branch={branch}
+                        waitingAhead={waiting === null ? null : (waiting[branch.id] ?? 0)}
+                    />
                 ))}
             </div>
         </section>

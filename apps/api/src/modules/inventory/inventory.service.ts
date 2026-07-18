@@ -32,6 +32,51 @@ function toInventoryItem(row: InventoryItemRow): InventoryItem {
     }
 }
 
+export interface CatalogProduct {
+    name: string
+    category: string
+    /** Lowest branch price — branches can price independently. */
+    price: number
+    priceMax: number
+    imageUrl: string | null
+    /** Branches that stock this product (any stock level, including zero). */
+    branchIds: string[]
+    /** True when at least one branch has stock right now. */
+    inStock: boolean
+}
+
+/** Public shop catalog: products deduped across branches. */
+export async function listCatalog(): Promise<CatalogProduct[]> {
+    const result = await pool.query<{
+        name: string
+        category: string
+        price: number
+        price_max: number
+        image_url: string | null
+        branch_ids: string[]
+        in_stock: boolean
+    }>(
+        `SELECT name, category,
+                MIN(price)::int AS price,
+                MAX(price)::int AS price_max,
+                (array_agg(image_url) FILTER (WHERE image_url IS NOT NULL))[1] AS image_url,
+                array_agg(DISTINCT branch_id) AS branch_ids,
+                bool_or(stock > 0) AS in_stock
+         FROM inventory_items
+         GROUP BY name, category
+         ORDER BY category, name`,
+    )
+    return result.rows.map((row) => ({
+        name: row.name,
+        category: row.category,
+        price: row.price,
+        priceMax: row.price_max,
+        imageUrl: row.image_url,
+        branchIds: row.branch_ids,
+        inStock: row.in_stock,
+    }))
+}
+
 export async function listItems(branchId?: string): Promise<InventoryItem[]> {
     const where = branchId ? "WHERE branch_id = $1" : ""
     const result = await pool.query<InventoryItemRow>(

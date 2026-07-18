@@ -1,10 +1,3 @@
-export interface BranchQueue {
-    /** People currently ahead in the walk-in queue (placeholder until live data is wired). */
-    ahead: number
-    waitMinutes: number
-    status: "low" | "busy"
-}
-
 export interface Branch {
     id: string
     name: string
@@ -19,7 +12,6 @@ export interface Branch {
     /** Drop the real photo at apps/web/public/uploads/<file> and it replaces the gradient placeholder. */
     image: string
     imagePlaceholderClass: string
-    queue: BranchQueue
 }
 
 export const BRANCHES: Branch[] = [
@@ -33,7 +25,6 @@ export const BRANCHES: Branch[] = [
         hours: ["Mon – Sun: 08:00 – 20:00"],
         image: "/uploads/FB_IMG_1780762589981.jpg",
         imagePlaceholderClass: "from-amber-900/50 via-stone-900 to-neutral-950",
-        queue: { ahead: 2, waitMinutes: 20, status: "low" },
     },
     {
         id: "salima-kamuzu",
@@ -45,7 +36,6 @@ export const BRANCHES: Branch[] = [
         hours: ["Mon – Sun: 08:00 – 22:00"],
         image: "/uploads/FB_IMG_1780762572060.jpg",
         imagePlaceholderClass: "from-slate-800 via-slate-950 to-neutral-950",
-        queue: { ahead: 5, waitMinutes: 45, status: "busy" },
     },
     {
         id: "salima-town",
@@ -57,6 +47,5 @@ export const BRANCHES: Branch[] = [
         hours: ["Mon – Sun: 08:00 – 22:00"],
         image: "/uploads/facebook_1780762386848_7469058802208782969.jpg",
         imagePlaceholderClass: "from-stone-800 via-stone-950 to-neutral-950",
-        queue: { ahead: 1, waitMinutes: 10, status: "low" },
     },
 ]

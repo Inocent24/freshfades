@@ -1,7 +1,16 @@
 import type { NextFunction, Request, Response } from "express"
 import { ApiError } from "../../middleware/errorHandler"
 import { resolveListBranch, resolveWriteBranch } from "../../lib/scope"
-import { addToQueue, findEntryById, listQueue, resolveEntry } from "./queue.service"
+import { addToQueue, findEntryById, listQueue, resolveEntry, summarizeQueue } from "./queue.service"
+
+/** Public — per-branch waiting counts for the landing page's live queue card. */
+export async function publicSummary(_req: Request, res: Response, next: NextFunction) {
+    try {
+        res.json({ waiting: await summarizeQueue() })
+    } catch (error) {
+        next(error)
+    }
+}
 
 /** Managers see their branch only; owners see all waiting entries (optional ?branchId=). */
 export async function list(req: Request, res: Response, next: NextFunction) {

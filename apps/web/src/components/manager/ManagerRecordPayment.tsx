@@ -2,7 +2,6 @@ import { useEffect, useState } from "react"
 import { cn } from "@/lib/utils"
 import { Badge, Card } from "@/components/dashboard/primitives"
 import { BOOKABLE_OUTDOOR_SERVICES, BOOKABLE_SERVICES } from "@/constants/services"
-import { PRODUCTS, priceToNumber } from "@/constants/products"
 import { formatMk } from "@/components/dashboard/dashboard-data"
 import type { InventoryItem } from "@/lib/inventory"
 import {
@@ -104,8 +103,10 @@ export function ManagerRecordPayment({
     const serviceReady = customerOk && selectedServices.length > 0 && barber !== "" && amountValue > 0 && referenceOk
 
     // Product-mode derived values
-    const unitPrice = product ? priceToNumber(PRODUCTS.find((p) => p.name === product)?.price ?? "") : 0
-    const stock = inventory.find((item) => item.name === product)?.stock ?? 0
+    // Priced from this branch's live inventory — the same source the API validates against.
+    const selectedItem = inventory.find((item) => item.name === product)
+    const unitPrice = selectedItem?.price ?? 0
+    const stock = selectedItem?.stock ?? 0
     const quantityValue = parseInt(quantity, 10) || 0
     const total = quantityValue * unitPrice
     const productReady = customerOk && product !== "" && quantityValue >= 1 && quantityValue <= stock && referenceOk
@@ -350,8 +351,8 @@ export function ManagerRecordPayment({
                                 <FieldLabel>PRODUCT</FieldLabel>
                                 <select value={product} onChange={(event) => selectProduct(event.target.value)} className={`${inputClass} cursor-pointer`}>
                                     <option value="" disabled>Select a product…</option>
-                                    {PRODUCTS.map((option) => (
-                                        <option key={option.name} value={option.name}>{option.name} — {option.price}</option>
+                                    {inventory.map((option) => (
+                                        <option key={option.id} value={option.name}>{option.name} — {formatMk(option.price)}</option>
                                     ))}
                                 </select>
                                 {product && (

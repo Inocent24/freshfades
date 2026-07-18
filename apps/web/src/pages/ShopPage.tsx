@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { motion } from "motion/react"
 import { Navbar } from "@/components/landing/Navbar"
 import { Footer } from "@/components/landing/Footer"
@@ -7,7 +7,9 @@ import { ProductGrid } from "@/components/shop/ProductGrid"
 import { ProductPhotoShowcase } from "@/components/shop/ProductPhotoShowcase"
 import { CartDrawer, type CartItem } from "@/components/shop/CartDrawer"
 import { CheckoutFlow } from "@/components/checkout/CheckoutFlow"
-import { PRODUCTS, type Product } from "@/constants/products"
+import { type Product } from "@/constants/products"
+import { fetchShopProducts } from "@/lib/shop"
+import { ApiRequestError } from "@/lib/api"
 
 export default function ShopPage() {
     const [search, setSearch] = useState("")
@@ -16,13 +18,43 @@ export default function ShopPage() {
     const [cartOpen, setCartOpen] = useState(false)
     const [checkoutOpen, setCheckoutOpen] = useState(false)
 
+    // Live catalog from the API — the same inventory table that prices orders.
+    const [allProducts, setAllProducts] = useState<Product[] | null>(null)
+    const [loadError, setLoadError] = useState<string | null>(null)
+    const [reloadKey, setReloadKey] = useState(0)
+
+    useEffect(() => {
+        let cancelled = false
+        setLoadError(null)
+        fetchShopProducts()
+            .then((products) => {
+                if (!cancelled) setAllProducts(products)
+            })
+            .catch((err: unknown) => {
+                if (!cancelled) {
+                    setLoadError(err instanceof ApiRequestError ? err.message : "Could not load products — please try again.")
+                }
+            })
+        return () => {
+            cancelled = true
+        }
+    }, [reloadKey])
+
     const query = search.trim().toLowerCase()
-    const products = PRODUCTS.filter(
+    const products = (allProducts ?? []).filter(
         (product) =>
             (filter === "all" || product.category === filter) &&
             (!query || `${product.name} ${product.description}`.toLowerCase().includes(query)),
     )
-    const categoryIsEmpty = filter !== "all" && !PRODUCTS.some((product) => product.category === filter)
+    const categoryIsEmpty =
+        filter !== "all" && !(allProducts ?? []).some((product) => product.category === filter)
+
+    const filters = [
+        { value: "all" as ShopFilter, label: "All" },
+        ...[...new Set((allProducts ?? []).map((product) => product.category))]
+            .sort()
+            .map((category) => ({ value: category as ShopFilter, label: category })),
+    ]
 
     const addToCart = (product: Product) => {
         setCart((items) => {
@@ -50,19 +82,43 @@ export default function ShopPage() {
                         onSearchChange={setSearch}
                         filter={filter}
                         onFilterChange={setFilter}
+                        filters={filters}
                         resultCount={products.length}
                         cartCount={cart.reduce((total, item) => total + item.qty, 0)}
                         onOpenCart={() => setCartOpen(true)}
                     />
-                    <ProductGrid
-                        products={products}
-                        onAdd={addToCart}
-                        onClearSearch={() => {
-                            setSearch("")
-                            setFilter("all")
-                        }}
-                        categoryIsEmpty={categoryIsEmpty}
-                    />
+                    {loadError ? (
+                        <section className="bg-background px-12 pb-20 pt-7 max-md:px-6">
+                            <div className="mx-auto max-w-[1100px] rounded-2xl border border-dashed border-white/[0.12] px-6 py-[72px] text-center">
+                                <p className="mb-2.5 font-serif text-2xl text-foreground">Couldn't load products</p>
+                                <p className="mb-6 text-sm text-muted-foreground">{loadError}</p>
+                                <button
+                                    onClick={() => setReloadKey((key) => key + 1)}
+                                    className="cursor-pointer rounded-full border border-primary bg-transparent px-[26px] py-3 font-sans text-xs font-semibold tracking-[1.5px] text-primary hover:brightness-110"
+                                >
+                                    TRY AGAIN
+                                </button>
+                            </div>
+                        </section>
+                    ) : allProducts === null ? (
+                        <section className="bg-background px-12 pb-20 pt-7 max-md:px-6">
+                            <div className="mx-auto grid max-w-[1100px] grid-cols-[repeat(auto-fill,minmax(255px,1fr))] gap-6">
+                                {Array.from({ length: 6 }).map((_, index) => (
+                                    <div key={index} className="h-[340px] animate-pulse rounded-2xl bg-white/[0.05]" />
+                                ))}
+                            </div>
+                        </section>
+                    ) : (
+                        <ProductGrid
+                            products={products}
+                            onAdd={addToCart}
+                            onClearSearch={() => {
+                                setSearch("")
+                                setFilter("all")
+                            }}
+                            categoryIsEmpty={categoryIsEmpty}
+                        />
+                    )}
                     <ProductPhotoShowcase />
                 </motion.div>
             </main>

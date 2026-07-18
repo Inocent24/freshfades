@@ -1,7 +1,6 @@
 import { cn } from "@/lib/utils"
-import { PRODUCT_FILTERS, type ProductCategory } from "@/constants/products"
 
-export type ShopFilter = "all" | ProductCategory
+export type ShopFilter = string
 
 /** Shop hero: title, cart button, search bar and category filters. */
 export function ShopHeader({
@@ -9,6 +8,7 @@ export function ShopHeader({
     onSearchChange,
     filter,
     onFilterChange,
+    filters,
     resultCount,
     cartCount,
     onOpenCart,
@@ -17,6 +17,8 @@ export function ShopHeader({
     onSearchChange: (value: string) => void
     filter: ShopFilter
     onFilterChange: (value: ShopFilter) => void
+    /** Category filters derived from the live catalog ("all" is always first). */
+    filters: { value: ShopFilter; label: string }[]
     resultCount: number
     cartCount: number
     onOpenCart: () => void
@@ -71,7 +73,7 @@ export function ShopHeader({
 
                 <div className="flex flex-wrap items-center justify-between gap-4">
                     <div className="flex flex-wrap gap-2">
-                        {PRODUCT_FILTERS.map((item) => (
+                        {filters.map((item) => (
                             <button
                                 key={item.value}
                                 onClick={() => onFilterChange(item.value)}

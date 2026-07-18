@@ -44,6 +44,14 @@ export async function listQueue(branchId?: string): Promise<QueueEntry[]> {
     return result.rows.map(toQueueEntry)
 }
 
+/** Public: waiting-count per branch for the landing page's live queue card. */
+export async function summarizeQueue(): Promise<Record<string, number>> {
+    const result = await pool.query<{ branch_id: string; waiting: string }>(
+        "SELECT branch_id, COUNT(*) AS waiting FROM walkin_queue WHERE status = 'waiting' GROUP BY branch_id",
+    )
+    return Object.fromEntries(result.rows.map((row) => [row.branch_id, Number(row.waiting)]))
+}
+
 export interface AddToQueueInput {
     branchId: string
     customer?: string

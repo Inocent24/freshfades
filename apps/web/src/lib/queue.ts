@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react"
 import { api } from "@/lib/api"
 
 // Walk-in queue — source of truth is the API's walkin_queue table.
@@ -15,6 +16,35 @@ export interface QueueEntry {
 
 /** Rough per-client service time used for estimated waits. */
 export const WAIT_PER_CLIENT_MIN = 25
+
+/**
+ * Public per-branch waiting counts from GET /api/queue/summary, refreshed
+ * every minute. Null until the first successful load (callers hide the UI).
+ */
+export function useQueueSummary(refreshMs = 60_000): Record<string, number> | null {
+    const [waiting, setWaiting] = useState<Record<string, number> | null>(null)
+
+    useEffect(() => {
+        let cancelled = false
+        const load = () => {
+            api<{ waiting: Record<string, number> }>("/queue/summary")
+                .then((response) => {
+                    if (!cancelled) setWaiting(response.waiting)
+                })
+                .catch(() => {
+                    // Keep the last value; stays hidden if nothing ever loaded.
+                })
+        }
+        load()
+        const timer = setInterval(load, refreshMs)
+        return () => {
+            cancelled = true
+            clearInterval(timer)
+        }
+    }, [refreshMs])
+
+    return waiting
+}
 
 interface ApiQueueEntry {
     id: number
