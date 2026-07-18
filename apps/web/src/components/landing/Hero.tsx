@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import { motion } from "motion/react"
+import freshFadesLogo from "@/assets/freshfades-logo.png"
 import { cn } from "@/lib/utils"
 import { navigate } from "@/lib/router"
 import { BRANCHES } from "@/constants/branches"
@@ -77,11 +78,12 @@ export function Hero() {
                     }}
                     transition={{ duration: 4, ease: "easeInOut", repeat: Infinity }}
                 >
-                    <svg viewBox="0 0 240 240" className="h-[186px] w-[186px] text-primary">
-                        <circle cx="120" cy="120" r="113" fill="none" stroke="currentColor" strokeWidth="1.5" opacity=".65" />
-                        <circle cx="120" cy="120" r="104" fill="none" stroke="currentColor" strokeWidth=".7" opacity=".32" />
-                        <text x="120" y="140" textAnchor="middle" fontFamily="Georgia,serif" fontSize="58" fontStyle="italic" fill="currentColor" opacity=".83">Fade</text>
-                    </svg>
+                    <img
+                        src={freshFadesLogo}
+                        alt="FreshFades"
+                        loading="eager"
+                        className="h-[186px] w-auto object-contain"
+                    />
                 </motion.div>
 
                 <p className="mb-5 text-[11px] font-semibold tracking-[5px] text-primary">FRESHFADES</p>
