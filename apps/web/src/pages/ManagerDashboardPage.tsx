@@ -6,6 +6,7 @@ import { ManagerSidebar } from "@/components/manager/ManagerSidebar"
 import { ManagerOverview } from "@/components/manager/ManagerOverview"
 import { ManagerAppointments } from "@/components/manager/ManagerAppointments"
 import { ManagerStaff } from "@/components/manager/ManagerStaff"
+import { ManagerBarbers } from "@/components/manager/ManagerBarbers"
 import { InventoryPanel } from "@/components/dashboard/InventoryPanel"
 import { GalleryManagementPanel } from "@/components/dashboard/GalleryManagementPanel"
 import { ProductPhotosPanel } from "@/components/dashboard/ProductPhotosPanel"
@@ -40,13 +41,14 @@ import { fetchOrders, setOrderStatusApi, type OrderStatus, type ProductOrder } f
 import { fetchRestockRequests, type RestockRequest } from "@/lib/restock"
 import { fetchBranchSettings } from "@/lib/settings"
 
-export type ManagerView = "overview" | "appts" | "payments" | "staff" | "inventory" | "orders" | "gallery" | "shopPhotos" | "report" | "audit"
+export type ManagerView = "overview" | "appts" | "payments" | "staff" | "barbers" | "inventory" | "orders" | "gallery" | "shopPhotos" | "report" | "audit"
 
 const VIEW_TITLES: Record<ManagerView, string> = {
     overview: "Today's Overview",
     appts: "Appointments",
     payments: "Record Payment",
     staff: "Staff & Clock-In",
+    barbers: "Barbers",
     inventory: "Inventory",
     orders: "Product Orders",
     gallery: "Gallery",
@@ -458,6 +460,7 @@ export default function ManagerDashboardPage() {
                             commissions={commissions}
                         />
                     )}
+                    {view === "barbers" && <ManagerBarbers branch={branch} />}
                     {view === "inventory" && (
                         <>
                             <InventoryPanel

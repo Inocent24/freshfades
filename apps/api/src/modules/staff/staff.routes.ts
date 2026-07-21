@@ -2,7 +2,15 @@ import { Router } from "express"
 import { z } from "zod"
 import { validate } from "../../middleware/validate"
 import { requireAuth } from "../../middleware/auth"
-import { clock, getBarbers, recordClockEvent } from "./staff.controller"
+import {
+    clock,
+    createBarberHandler,
+    deleteBarberHandler,
+    getBarbers,
+    listPublicBarbers,
+    recordClockEvent,
+    updateBarberHandler,
+} from "./staff.controller"
 
 const clockSchema = z.object({
     barberId: z.string().min(1, "barberId is required"),
@@ -10,9 +18,22 @@ const clockSchema = z.object({
     branchId: z.string().min(1).optional(),
 })
 
+const createBarberSchema = z.object({
+    name: z.string().min(1, "name is required").max(120),
+    branchId: z.string().min(1).optional(),
+})
+
+const updateBarberSchema = z.object({
+    name: z.string().min(1).max(120).optional(),
+    branchId: z.string().min(1).optional(),
+})
+
 export const staffRoutes = Router()
 
-staffRoutes.use(requireAuth)
-staffRoutes.get("/clock", clock)
-staffRoutes.post("/clock", validate(clockSchema), recordClockEvent)
-staffRoutes.get("/:branchId", getBarbers)
+staffRoutes.get("/branch/:branchId", listPublicBarbers)
+staffRoutes.get("/clock", requireAuth, clock)
+staffRoutes.post("/clock", requireAuth, validate(clockSchema), recordClockEvent)
+staffRoutes.get("/:branchId", requireAuth, getBarbers)
+staffRoutes.post("/", requireAuth, validate(createBarberSchema), createBarberHandler)
+staffRoutes.patch("/:id", requireAuth, validate(updateBarberSchema), updateBarberHandler)
+staffRoutes.delete("/:id", requireAuth, deleteBarberHandler)

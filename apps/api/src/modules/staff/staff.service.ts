@@ -83,19 +83,101 @@ export interface Barber {
     id: string
     branchId: string
     name: string
+    active: boolean
 }
 
 interface BarberRow {
     id: string
     branch_id: string
     name: string
+    active: boolean
 }
 
 function toBarber(row: BarberRow): Barber {
-    return { id: row.id, branchId: row.branch_id, name: row.name }
+    return { id: row.id, branchId: row.branch_id, name: row.name, active: row.active }
 }
 
-export async function listBarbersByBranch(branchId: string): Promise<Barber[]> {
-    const result = await pool.query<BarberRow>("SELECT * FROM barbers WHERE branch_id = $1 ORDER BY name", [branchId])
+function slugify(name: string): string {
+    return name
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+}
+
+/** Slugifies the name and appends -2, -3, … until the id is free (barbers.id is a plain TEXT PK, not auto-generated). */
+async function generateBarberId(name: string): Promise<string> {
+    const base = slugify(name) || "barber"
+    let candidate = base
+    let suffix = 2
+    while (true) {
+        const existing = await pool.query("SELECT 1 FROM barbers WHERE id = $1", [candidate])
+        if (existing.rowCount === 0) return candidate
+        candidate = `${base}-${suffix}`
+        suffix += 1
+    }
+}
+
+export async function listBarbersByBranch(branchId: string, opts: { activeOnly?: boolean } = {}): Promise<Barber[]> {
+    const activeClause = opts.activeOnly ? "AND active = true" : ""
+    const result = await pool.query<BarberRow>(
+        `SELECT * FROM barbers WHERE branch_id = $1 ${activeClause} ORDER BY name`,
+        [branchId],
+    )
     return result.rows.map(toBarber)
+}
+
+export async function findBarberById(id: string): Promise<Barber | null> {
+    const result = await pool.query<BarberRow>("SELECT * FROM barbers WHERE id = $1", [id])
+    return result.rows[0] ? toBarber(result.rows[0]) : null
+}
+
+export interface CreateBarberInput {
+    name: string
+    branchId: string
+}
+
+export async function createBarber(input: CreateBarberInput): Promise<Barber> {
+    const id = await generateBarberId(input.name)
+    const result = await pool.query<BarberRow>(
+        `INSERT INTO barbers (id, branch_id, name) VALUES ($1, $2, $3) RETURNING *`,
+        [id, input.branchId, input.name],
+    )
+    return toBarber(result.rows[0])
+}
+
+export interface UpdateBarberInput {
+    name?: string
+    branchId?: string
+}
+
+export async function updateBarber(id: string, patch: UpdateBarberInput): Promise<Barber | null> {
+    const fields: string[] = []
+    const params: string[] = []
+
+    if (patch.name !== undefined) {
+        params.push(patch.name)
+        fields.push(`name = $${params.length}`)
+    }
+    if (patch.branchId !== undefined) {
+        params.push(patch.branchId)
+        fields.push(`branch_id = $${params.length}`)
+    }
+    if (fields.length === 0) return findBarberById(id)
+
+    fields.push("updated_at = now()")
+    params.push(id)
+    const result = await pool.query<BarberRow>(
+        `UPDATE barbers SET ${fields.join(", ")} WHERE id = $${params.length} RETURNING *`,
+        params,
+    )
+    return result.rows[0] ? toBarber(result.rows[0]) : null
+}
+
+export async function deactivateBarber(id: string): Promise<string | null> {
+    const result = await pool.query<{ id: string }>(
+        "UPDATE barbers SET active = false, updated_at = now() WHERE id = $1 RETURNING id",
+        [id],
+    )
+    return result.rows[0]?.id ?? null
 }

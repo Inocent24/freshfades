@@ -50,6 +50,15 @@ export async function migrateBarbers() {
 
     await pool.query("ALTER TABLE barbers DROP COLUMN IF EXISTS commission_rate")
 
+    await pool.query("ALTER TABLE barbers ADD COLUMN IF NOT EXISTS active BOOLEAN NOT NULL DEFAULT true")
+
+    // One active barber of a given name per branch (case-insensitive) — a soft-deleted
+    // barber's name frees up immediately since only active=true rows are checked.
+    await pool.query(`
+        CREATE UNIQUE INDEX IF NOT EXISTS barbers_branch_name_active_idx
+        ON barbers (branch_id, lower(name)) WHERE active = true
+    `)
+
     for (const barber of DEFAULT_BARBERS) {
         await pool.query(
             `INSERT INTO barbers (id, branch_id, name)

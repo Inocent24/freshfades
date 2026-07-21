@@ -56,6 +56,17 @@ const NAV_GROUPS: { groupLabel: string; items: NavItem[] }[] = [
                     </svg>
                 ),
             },
+            {
+                view: "barbers",
+                label: "Barbers",
+                icon: (
+                    <svg width="15" height="15" viewBox="0 0 16 16" fill="none" className="shrink-0">
+                        <rect x="1.5" y="3" width="13" height="10" rx="1.5" stroke="currentColor" strokeWidth="1.4" />
+                        <circle cx="5.5" cy="7" r="1.4" stroke="currentColor" strokeWidth="1.2" />
+                        <path d="M3.8 10.5c.3-1.1 1-1.7 1.7-1.7s1.4.6 1.7 1.7M9.5 6.5h3M9.5 9h2" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+                    </svg>
+                ),
+            },
         ],
     },
     {
