@@ -1,10 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import type { DragEvent } from "react"
 import { motion } from "motion/react"
 import { cn } from "@/lib/utils"
 import { Navbar } from "@/components/landing/Navbar"
 import { Footer } from "@/components/landing/Footer"
-import { FaceOverlay, type DetectionStatus } from "@/components/tryOn/FaceOverlay"
 import { StyleSelector } from "@/components/tryOn/StyleSelector"
 import { TRY_ON_STYLES, type TryOnStyle } from "@/components/tryOn/styles"
 import { TRYON_HANDOFF_KEY } from "@/components/landing/tryon-handoff"
@@ -26,21 +25,19 @@ export default function TryOnPage() {
     // Read once, via lazy initial state, so the handoff seeds the very first
     // render instead of being applied a tick later from inside an effect.
     const [handoff] = useState(readHandoff)
-    const [photoSrc, setPhotoSrc] = useState<string | null>(handoff?.photo ?? null)
-    const [status, setStatus] = useState<DetectionStatus | null>(null)
-    const [selected, setSelected] = useState<TryOnStyle>(
+    const [uploadedPhoto, setUploadedPhoto] = useState<string | null>(handoff?.photo ?? null)
+    const [selectedHairstyle, setSelectedHairstyle] = useState<TryOnStyle>(
         () => TRY_ON_STYLES.find((style) => style.id === handoff?.styleId) ?? TRY_ON_STYLES[0],
     )
+    const [results, setResults] = useState<string[]>([])
+    const [loading, setLoading] = useState(false)
     const [error, setError] = useState<string | null>(null)
     const [dragOver, setDragOver] = useState(false)
-    const canvasRef = useRef<HTMLCanvasElement | null>(null)
     const fileInputRef = useRef<HTMLInputElement>(null)
 
     useEffect(() => {
         if (handoff) sessionStorage.removeItem(TRYON_HANDOFF_KEY)
     }, [handoff])
-
-    const onStatus = useCallback((next: DetectionStatus) => setStatus(next), [])
 
     const loadFile = (file: File | undefined | null) => {
         if (!file) return
@@ -55,7 +52,7 @@ export default function TryOnPage() {
         const reader = new FileReader()
         reader.onload = () => {
             setError(null)
-            setPhotoSrc(reader.result as string)
+            setUploadedPhoto(reader.result as string)
         }
         reader.readAsDataURL(file)
     }
@@ -67,18 +64,10 @@ export default function TryOnPage() {
     }
 
     const reset = () => {
-        setPhotoSrc(null)
-        setStatus(null)
+        setUploadedPhoto(null)
+        setResults([])
+        setLoading(false)
         setError(null)
-    }
-
-    const handleDownload = () => {
-        const canvas = canvasRef.current
-        if (!canvas) return
-        const link = document.createElement("a")
-        link.download = "freshfades-try-on.png"
-        link.href = canvas.toDataURL("image/png")
-        link.click()
     }
 
     return (
@@ -104,7 +93,7 @@ export default function TryOnPage() {
                                 </p>
                             </div>
 
-                            {!photoSrc && (
+                            {!uploadedPhoto && (
                                 <label
                                     onDrop={handleDrop}
                                     onDragOver={(event) => { event.preventDefault(); setDragOver(true) }}
@@ -148,34 +137,44 @@ export default function TryOnPage() {
                                 </label>
                             )}
 
-                            {photoSrc && status !== "no-face" && status !== "error" && (
+                            {uploadedPhoto && (
                                 <div className="flex flex-col gap-6 lg:flex-row">
                                     <div className="relative min-w-0 flex-1">
-                                        <FaceOverlay photoSrc={photoSrc} style={selected} canvasRef={canvasRef} onStatus={onStatus} />
-                                        {status === "detecting" && (
-                                            <div className="absolute left-1/2 top-4 flex -translate-x-1/2 items-center gap-2 rounded-[20px] border border-primary/25 bg-neutral-950/85 px-4 py-2 backdrop-blur-sm">
-                                                <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-primary" />
-                                                <span className="text-[11px] tracking-[0.5px] text-primary">Detecting your face…</span>
-                                            </div>
-                                        )}
+                                        <img src={uploadedPhoto} alt="Your upload" className="w-full rounded-[14px]" />
+
+                                        <div className="mt-5">
+                                            <p className="mb-3 text-[9px] font-bold tracking-[2.5px] text-primary">RESULTS</p>
+                                            {loading ? (
+                                                <div className="flex items-center gap-2 rounded-[14px] border border-primary/20 bg-white/[0.025] px-5 py-8 text-center">
+                                                    <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-primary" />
+                                                    <span className="text-[11px] tracking-[0.5px] text-primary">Generating your preview…</span>
+                                                </div>
+                                            ) : results.length === 0 ? (
+                                                <div className="rounded-[14px] border border-dashed border-primary/20 bg-white/[0.02] px-5 py-8 text-center text-[13px] text-muted-foreground">
+                                                    Pick a style and generate a preview.
+                                                </div>
+                                            ) : (
+                                                <div className="grid grid-cols-2 gap-3">
+                                                    {results.map((src, index) => (
+                                                        <img key={index} src={src} alt={`Preview ${index + 1}`} className="w-full rounded-[10px]" />
+                                                    ))}
+                                                </div>
+                                            )}
+                                        </div>
                                     </div>
 
                                     <div className="flex flex-col gap-5 lg:w-[300px]">
                                         <div>
                                             <p className="mb-3 text-[9px] font-bold tracking-[2.5px] text-primary">CHOOSE A STYLE</p>
-                                            <StyleSelector selectedId={selected.id} onSelect={setSelected} />
+                                            <StyleSelector selectedId={selectedHairstyle.id} onSelect={setSelectedHairstyle} />
                                         </div>
                                         <div className="flex flex-col gap-3">
                                             <button
                                                 type="button"
-                                                onClick={handleDownload}
-                                                disabled={status !== "ready"}
-                                                className={cn(
-                                                    "cursor-pointer rounded-[4px] bg-primary p-[15px] text-[11px] font-bold tracking-[2px] text-primary-foreground hover:brightness-110 active:brightness-90",
-                                                    status !== "ready" && "cursor-not-allowed opacity-50",
-                                                )}
+                                                disabled
+                                                className="cursor-not-allowed rounded-[4px] bg-primary p-[15px] text-[11px] font-bold tracking-[2px] text-primary-foreground opacity-50"
                                             >
-                                                DOWNLOAD RESULT
+                                                GENERATE PREVIEW
                                             </button>
                                             <button
                                                 type="button"
@@ -186,23 +185,6 @@ export default function TryOnPage() {
                                             </button>
                                         </div>
                                     </div>
-                                </div>
-                            )}
-
-                            {photoSrc && (status === "no-face" || status === "error") && (
-                                <div className="mx-auto flex max-w-[480px] flex-col items-center gap-6 rounded-2xl border border-primary/20 bg-white/[0.025] px-8 py-14 text-center">
-                                    <p className="max-w-[360px] text-sm leading-[1.7] text-muted-foreground">
-                                        {status === "no-face"
-                                            ? "We couldn't detect a face. Try a clearer front-facing photo."
-                                            : "The try-on engine failed to load. Check your connection and try again."}
-                                    </p>
-                                    <button
-                                        type="button"
-                                        onClick={reset}
-                                        className="cursor-pointer rounded-[4px] bg-primary px-6 py-[13px] text-[11px] font-bold tracking-[2px] text-primary-foreground hover:brightness-110 active:brightness-90"
-                                    >
-                                        Try Another Photo
-                                    </button>
                                 </div>
                             )}
                         </div>
