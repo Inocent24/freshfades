@@ -83,29 +83,19 @@ export interface Barber {
     id: string
     branchId: string
     name: string
-    commissionRate: number
 }
 
 interface BarberRow {
     id: string
     branch_id: string
     name: string
-    commission_rate: number
 }
 
 function toBarber(row: BarberRow): Barber {
-    return { id: row.id, branchId: row.branch_id, name: row.name, commissionRate: row.commission_rate }
+    return { id: row.id, branchId: row.branch_id, name: row.name }
 }
 
 export async function listBarbersByBranch(branchId: string): Promise<Barber[]> {
     const result = await pool.query<BarberRow>("SELECT * FROM barbers WHERE branch_id = $1 ORDER BY name", [branchId])
     return result.rows.map(toBarber)
-}
-
-export async function updateBarberCommission(id: string, commissionRate: number): Promise<Barber | null> {
-    const result = await pool.query<BarberRow>(
-        "UPDATE barbers SET commission_rate = $2, updated_at = now() WHERE id = $1 RETURNING *",
-        [id, commissionRate],
-    )
-    return result.rows[0] ? toBarber(result.rows[0]) : null
 }

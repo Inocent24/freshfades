@@ -9,6 +9,14 @@ export const BRANCH_NAMES: Record<string, string> = {
 
 export const BRANCH_IDS = Object.keys(BRANCH_NAMES)
 
+// Commission is a branch policy, not a per-barber rate — every barber earns
+// the rate of whichever branch a service payment was recorded against.
+export const BRANCH_COMMISSION_RATES: Record<string, number> = {
+    mulanje: 30,
+    "salima-kamuzu": 35,
+    "salima-town": 35,
+}
+
 export const BARBER_NAMES: Record<string, string> = {
     chisomo: "Chisomo Phiri",
     kondwani: "Kondwani Mwale",

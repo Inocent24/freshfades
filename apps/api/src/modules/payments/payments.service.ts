@@ -1,5 +1,6 @@
 import { pool } from "../../config/db"
 import { ApiError } from "../../middleware/errorHandler"
+import { BRANCH_COMMISSION_RATES } from "../../constants/directory"
 
 export type PaymentType = "service" | "product"
 export type PaymentMethod = "mpamba" | "airtel" | "bank" | "cash"
@@ -212,9 +213,10 @@ export async function deletePayment(id: number): Promise<void> {
 
 export interface BarberCommission {
     barberId: string
+    branchId: string
     services: number
     revenue: number
-    /** This barber's individual commission rate (0-100), from the barbers table. */
+    /** The commission rate (0-100) of the branch this row's payments were recorded against. */
     rate: number
     commission: number
 }
@@ -226,31 +228,45 @@ export interface WeeklyCommissions {
 
 interface CommissionRow {
     barber_id: string
+    branch_id: string
     services: number
     revenue: number
     rate: number
     commission: number
 }
 
-/** Per-barber commission on this week's service payments, using each barber's own rate
- *  (payments.branch_id still scopes which branch's payments count — unrelated to which
- *  branch a barber's rate row belongs to; a barber's rate is looked up purely by id). */
+/** Per-barber, per-branch commission on this week's service payments. Commission rate is a
+ *  branch policy (BRANCH_COMMISSION_RATES) applied to wherever the payment was recorded —
+ *  a barber working shifts at more than one branch earns each branch's own rate, not a
+ *  personal rate that follows them. */
 export async function weeklyCommissions(branchId?: string): Promise<WeeklyCommissions> {
-    const branchClause = branchId ? "AND p.branch_id = $1" : ""
+    const params: (string | number)[] = []
+    let branchClause = ""
+    if (branchId) {
+        params.push(branchId)
+        branchClause = `AND p.branch_id = $${params.length}`
+    }
+    const rateValuesSql = Object.entries(BRANCH_COMMISSION_RATES)
+        .map(([id, rate]) => {
+            params.push(id, rate)
+            return `($${params.length - 1}::text, $${params.length}::int)`
+        })
+        .join(", ")
+
     const result = await pool.query<CommissionRow>(
-        `SELECT p.barber_id,
+        `SELECT p.barber_id, p.branch_id,
             COUNT(*)::int AS services,
             SUM(p.total_amount)::int AS revenue,
-            COALESCE(b.commission_rate, 30) AS rate,
-            ROUND(SUM(p.total_amount) * COALESCE(b.commission_rate, 30) / 100.0)::int AS commission
+            rates.rate AS rate,
+            ROUND(SUM(p.total_amount) * rates.rate / 100.0)::int AS commission
          FROM payments p
-         LEFT JOIN barbers b ON b.id = p.barber_id
+         JOIN (VALUES ${rateValuesSql}) AS rates(branch_id, rate) ON rates.branch_id = p.branch_id
          WHERE p.type = 'service' AND p.barber_id IS NOT NULL
             AND p.created_at >= date_trunc('week', now())
             ${branchClause}
-         GROUP BY p.barber_id, b.commission_rate
+         GROUP BY p.barber_id, p.branch_id, rates.rate
          ORDER BY commission DESC`,
-        branchId ? [branchId] : [],
+        params,
     )
     const weekStart = await pool.query<{ week_start: string }>(
         "SELECT to_char(date_trunc('week', now()), 'YYYY-MM-DD') AS week_start",
@@ -259,6 +275,7 @@ export async function weeklyCommissions(branchId?: string): Promise<WeeklyCommis
         weekStart: weekStart.rows[0].week_start,
         commissions: result.rows.map((row) => ({
             barberId: row.barber_id,
+            branchId: row.branch_id,
             services: row.services,
             revenue: row.revenue,
             rate: row.rate,

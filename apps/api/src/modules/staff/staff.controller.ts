@@ -6,7 +6,6 @@ import {
     clockStatuses,
     listBarbersByBranch,
     recordClock,
-    updateBarberCommission,
     type ClockAction,
 } from "./staff.service"
 
@@ -46,19 +45,6 @@ export async function getBarbers(req: Request, res: Response, next: NextFunction
         }
 
         res.json({ barbers: await listBarbersByBranch(branchId) })
-    } catch (error) {
-        next(error)
-    }
-}
-
-/** Owner only — update a barber's commission rate. */
-export async function setCommission(req: Request, res: Response, next: NextFunction) {
-    try {
-        const { id } = req.params as { id: string }
-        const { commissionRate } = req.body as { commissionRate: number }
-        const barber = await updateBarberCommission(id, commissionRate)
-        if (!barber) throw new ApiError(404, "Barber not found")
-        res.json({ barber })
     } catch (error) {
         next(error)
     }
