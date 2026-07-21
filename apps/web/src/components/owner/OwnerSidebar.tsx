@@ -82,6 +82,15 @@ const NAV_GROUPS: { groupLabel: string; items: NavItem[] }[] = [
                 ),
             },
             {
+                view: "analytics",
+                label: "Analytics",
+                icon: (
+                    <svg width="15" height="15" viewBox="0 0 16 16" fill="none" className="shrink-0">
+                        <path d="M2 14V9M6 14V4M10 14V7M14 14V2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                    </svg>
+                ),
+            },
+            {
                 view: "services",
                 label: "Services & Pricing",
                 icon: (

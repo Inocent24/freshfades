@@ -24,3 +24,11 @@ export const publicWriteLimiter = rateLimit({
     legacyHeaders: false,
     message: { error: "Too many requests — try again later" },
 })
+
+export const analyticsLimiter = rateLimit({
+    windowMs: 60 * 1000,
+    limit: 20,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: { error: "Too many analytics events — try again shortly" },
+})

@@ -10,6 +10,7 @@ import { TimeStep } from "@/components/booking/TimeStep"
 import { DetailsStep } from "@/components/booking/DetailsStep"
 import { Confirmation } from "@/components/booking/Confirmation"
 import { useHashQuery } from "@/lib/router"
+import { useAnalytics } from "@/lib/use-analytics"
 import { api, ApiRequestError, type BookingPayload } from "@/lib/api"
 import { todayInBlantyre } from "@/lib/bookings"
 import { fetchServices, formatServicePrice, isAddonName, type BookableService } from "@/lib/services"
@@ -28,6 +29,14 @@ const STEP_LABELS: Record<StepId, string> = {
     details: "YOUR NAME",
 }
 
+const STEP_COMPLETION_EVENT: Record<StepId, string> = {
+    branch: "branch_completed",
+    service: "service_completed",
+    barber: "barber_completed",
+    time: "time_completed",
+    details: "details_completed",
+}
+
 /** Sum of the selected services' amounts, formatted "MK10,000"; "From " prefix when any selected service has no fixed price (amount 0) or is a range ("–" in its price label). Mirrors ServiceStep's own total so the summary and the step's live total always agree. */
 function formatTotal(selected: BookableService[]): string {
     const sum = selected.reduce((total, service) => total + service.amount, 0)
@@ -39,6 +48,7 @@ export default function BookingPage() {
     // "#/book?view=mobile" (Barber-on-the-Go CTAs) books outdoor services only.
     const mobile = useHashQuery().get("view") === "mobile"
     const flow = FLOW
+    const analytics = useAnalytics()
 
     const [stepIndex, setStepIndex] = useState(0)
     const [branch, setBranch] = useState<Branch | null>(null)
@@ -66,20 +76,29 @@ export default function BookingPage() {
             })
     }, [])
 
+    useEffect(() => {
+        analytics.logPageView("booking")
+        analytics.logBookingEvent("started")
+    }, [analytics])
+
     const goTo = (index: number) => {
         setStepIndex(index)
         window.scrollTo(0, 0)
     }
     const back = () => goTo(stepIndex - 1)
-    const next = () => goTo(stepIndex + 1)
+    const next = () => {
+        const finishedStep = flow[stepIndex]
+        if (finishedStep) analytics.logBookingEvent(STEP_COMPLETION_EVENT[finishedStep])
+        goTo(stepIndex + 1)
+    }
 
     // Toggles a service in/out of the selection (click adds; clicking an already-selected service removes it).
     const toggleService = (service: BookableService) => {
-        setServices((current) =>
-            current.some((s) => s.name === service.name)
-                ? current.filter((s) => s.name !== service.name)
-                : [...current, service],
-        )
+        setServices((current) => {
+            const alreadySelected = current.some((s) => s.name === service.name)
+            if (!alreadySelected) analytics.logFeatureUsage(service.name)
+            return alreadySelected ? current.filter((s) => s.name !== service.name) : [...current, service]
+        })
     }
 
     // The previously selected time may no longer be valid once branch, barber, or date changes.
@@ -94,6 +113,7 @@ export default function BookingPage() {
         setBarber((current) => (current && current.branchId !== null && current.branchId !== newBranch.id ? null : current))
     }
     const onBarberSelect = (newBarber: Barber) => {
+        if (newBarber.id !== "any") analytics.logFeatureUsage(undefined, newBarber.name)
         setBarber(newBarber)
         setTime(null)
     }
@@ -118,6 +138,10 @@ export default function BookingPage() {
             // The API writes the booking_created audit entry server-side —
             // public visitors have no token to POST /api/audit with.
             await api("/bookings", { method: "POST", body: payload })
+            analytics.logBookingEvent("completed", {
+                serviceCount: services.length,
+                total: services.reduce((sum, s) => sum + s.amount, 0),
+            })
             next()
         } catch (error) {
             setSubmitError(

@@ -1,4 +1,6 @@
+import { useEffect } from "react"
 import { motion } from "motion/react"
+import { useAnalytics } from "@/lib/use-analytics"
 import { Navbar } from "@/components/landing/Navbar"
 import { Hero } from "@/components/landing/Hero"
 import { LiveTicker } from "@/components/landing/LiveTicker"
@@ -10,6 +12,11 @@ import { TryOn } from "@/components/landing/TryOn"
 import { Footer } from "@/components/landing/Footer"
 
 export default function LandingPage() {
+    const { logPageView } = useAnalytics()
+    useEffect(() => {
+        logPageView("home")
+    }, [logPageView])
+
     return (
         <div className="dark min-h-screen overflow-x-hidden bg-background font-sans text-foreground">
             <Navbar />

@@ -1,6 +1,8 @@
 import { lazy, Suspense } from "react"
 import { useRoute } from "@/lib/router"
 import { Toaster } from "@/components/ui/toast"
+import { ErrorBoundary } from "@/components/ErrorBoundary"
+import { useAnalytics } from "@/lib/use-analytics"
 import LandingPage from "@/pages/LandingPage"
 
 // Every non-landing route is lazy-loaded so the initial bundle stays lean —
@@ -22,6 +24,7 @@ const AboutPage = lazy(() => import("@/views/About"))
 
 function App() {
     const route = useRoute()
+    useAnalytics()
 
     return (
         <>
@@ -31,7 +34,7 @@ function App() {
                 chunks loaded on the dark public routes. Matches the #111111
                 pre-CSS background in index.html. */}
             <Suspense fallback={<div style={{ background: "#111111", minHeight: "100vh" }} />}>
-                {renderRoute(route)}
+                <ErrorBoundary>{renderRoute(route)}</ErrorBoundary>
             </Suspense>
         </>
     )
