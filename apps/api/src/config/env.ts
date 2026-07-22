@@ -9,7 +9,7 @@ const envSchema = z.object({
         .string()
         .default("false")
         .transform((value) => value === "true"),
-    JWT_SECRET: z.string().min(1, "JWT_SECRET is required"),
+    JWT_SECRET: z.string().min(32, "JWT_SECRET must be at least 32 characters (weak HMAC secrets are brute-forceable)"),
     PORT: z.coerce.number().default(4000),
     // 5001 rather than 5000 — macOS AirPlay Receiver squats on 5000 and
     // answers 403 to everything, which used to masquerade as a forecast error.

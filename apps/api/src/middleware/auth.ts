@@ -18,7 +18,9 @@ export async function requireAuth(req: Request, _res: Response, next: NextFuncti
         return
     }
     try {
-        const payload = jwt.verify(header.slice("Bearer ".length), env.JWT_SECRET) as unknown as AuthTokenPayload
+        const payload = jwt.verify(header.slice("Bearer ".length), env.JWT_SECRET, {
+            algorithms: ["HS256"],
+        }) as unknown as AuthTokenPayload
         const result = await pool.query<{ is_active: boolean; role: AuthTokenPayload["role"]; branch_id: string | null }>(
             "SELECT is_active, role, branch_id FROM users WHERE id = $1",
             [payload.sub],
