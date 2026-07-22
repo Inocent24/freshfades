@@ -69,6 +69,14 @@ Model assignments:
 **`cn()` utility:** `src/lib/utils.ts` exports `cn()` (clsx + tailwind-merge) — use it for all className composition.
 
 **shadcn config:** `components.json` sets style `base-nova`, icon library `lucide`, CSS variables enabled, no prefix. New components go to `src/components/ui/`.
+## Skill Management
+
+Skills shared across projects are installed via symlink into each project's
+`.claude/skills/`, not globally. This ensures:
+- Reliable invocation via `Skill(...)` by name
+- No namespace collisions (`centalis-web:verify` vs `freshfades:verify` stay separate)
+- Manual `SKILL.md` reference always works
+
 ## Security Reference
 
 Cybersecurity skills library: ~/Documents/cybersecurity-skills/skills/
