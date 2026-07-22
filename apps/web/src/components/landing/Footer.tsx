@@ -59,7 +59,7 @@ export function Footer() {
                                 <button
                                     key={link.label}
                                     onClick={() => goToTarget(link.target)}
-                                    className="cursor-pointer bg-transparent p-0 text-left text-sm text-muted-foreground transition-colors hover:text-primary"
+                                    className="relative cursor-pointer bg-transparent p-0 text-left text-sm text-muted-foreground transition-colors hover:text-primary before:absolute before:-top-3 before:-bottom-3 before:inset-x-0 before:content-['']"
                                 >
                                     {link.label}
                                 </button>
@@ -97,7 +97,7 @@ export function Footer() {
                                     key={link.label}
                                     onClick={() => navigate(link.route)}
                                     className={cn(
-                                        "cursor-pointer bg-transparent p-0 text-left text-sm transition-colors",
+                                        "relative cursor-pointer bg-transparent p-0 text-left text-sm transition-colors before:absolute before:-top-3 before:-bottom-3 before:inset-x-0 before:content-['']",
                                         link.route === route
                                             ? "text-primary"
                                             : "text-muted-foreground hover:text-primary",
@@ -110,7 +110,7 @@ export function Footer() {
                             <button
                                 onClick={() => navigate("about")}
                                 className={cn(
-                                    "cursor-pointer bg-transparent p-0 text-left text-sm transition-colors",
+                                    "relative cursor-pointer bg-transparent p-0 text-left text-sm transition-colors before:absolute before:-top-3 before:-bottom-3 before:inset-x-0 before:content-['']",
                                     route === "about"
                                         ? "text-primary"
                                         : "text-muted-foreground hover:text-primary",
@@ -124,7 +124,7 @@ export function Footer() {
             </div>
 
             <div className="mx-auto flex max-w-[1100px] flex-wrap items-center justify-between gap-3 border-t border-white/5 pt-6">
-                <p className="text-xs text-muted-foreground/50">© 2026 Fresh Fades v1.00</p>
+                <p className="text-xs text-muted-foreground/50">© 2026 Fresh Fades</p>
                 <p className="text-xs text-muted-foreground/50">Developed by Centalis Systems</p>
             </div>
         </footer>

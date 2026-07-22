@@ -68,7 +68,7 @@ export function Navbar() {
                 <button
                     aria-label="Toggle menu"
                     onClick={() => setMobileMenuOpen((open) => !open)}
-                    className="ml-auto flex cursor-pointer flex-col items-center justify-center gap-[5px] p-1.5 md:hidden"
+                    className="relative ml-auto flex cursor-pointer flex-col items-center justify-center gap-[5px] p-1.5 md:hidden before:absolute before:-inset-x-[5px] before:-inset-y-2 before:content-['']"
                 >
                     <span className="block h-0.5 w-[22px] rounded-[1px] bg-foreground" />
                     <span className="block h-0.5 w-[22px] rounded-[1px] bg-foreground" />
