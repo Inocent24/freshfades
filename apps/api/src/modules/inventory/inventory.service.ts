@@ -45,6 +45,9 @@ export interface CatalogProduct {
     inStock: boolean
 }
 
+/** Categories still tracked in inventory/admin but not offered on the public shop. */
+const SHOP_HIDDEN_CATEGORIES = ["Styling", "Tools"]
+
 /** Public shop catalog: products deduped across branches. */
 export async function listCatalog(): Promise<CatalogProduct[]> {
     const result = await pool.query<{
@@ -63,8 +66,10 @@ export async function listCatalog(): Promise<CatalogProduct[]> {
                 array_agg(DISTINCT branch_id) AS branch_ids,
                 bool_or(stock > 0) AS in_stock
          FROM inventory_items
+         WHERE category != ALL($1)
          GROUP BY name, category
          ORDER BY category, name`,
+        [SHOP_HIDDEN_CATEGORIES],
     )
     return result.rows.map((row) => ({
         name: row.name,
