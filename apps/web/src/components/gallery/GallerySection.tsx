@@ -59,7 +59,9 @@ function Lightbox({ photo, onClose }: { photo: GalleryPhoto; onClose: () => void
                     )}
                 </div>
                 <div className="absolute inset-x-0 -bottom-10 text-center">
-                    <span className="text-[11px] tracking-[2px] text-primary/80">{categoryLabel(photo.category)}</span>
+                    {!(photo.category === "before-after" && photo.afterUrl) && (
+                        <span className="text-[11px] tracking-[2px] text-primary/80">{categoryLabel(photo.category)}</span>
+                    )}
                     <p className="mt-1 font-serif text-lg text-foreground">{photoCaption(photo)}</p>
                 </div>
             </div>
@@ -169,9 +171,11 @@ export function GallerySection() {
                                     )}
                                     <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 to-transparent to-45%" />
                                     <div className="absolute inset-x-4 bottom-4">
-                                        <span className="text-[8px] font-bold tracking-[2.5px] text-primary">
-                                            {categoryLabel(photo.category)}
-                                        </span>
+                                        {!(photo.category === "before-after" && photo.afterUrl) && (
+                                            <span className="text-[8px] font-bold tracking-[2.5px] text-primary">
+                                                {categoryLabel(photo.category)}
+                                            </span>
+                                        )}
                                         <p className="mt-[3px] font-serif text-[15px] text-foreground">{photoCaption(photo)}</p>
                                     </div>
                                     <div className="absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-full border border-white/20 bg-black/40">

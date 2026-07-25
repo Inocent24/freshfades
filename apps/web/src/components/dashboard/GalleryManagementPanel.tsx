@@ -133,9 +133,11 @@ export function GalleryManagementPanel() {
                                     >
                                         ×
                                     </button>
-                                    <div className="mt-2 flex items-center gap-1.5">
-                                        <Badge tone={CATEGORY_TONES[photo.category]}>{CATEGORY_LABELS[photo.category]}</Badge>
-                                    </div>
+                                    {!(photo.category === "before-after" && photo.afterUrl) && (
+                                        <div className="mt-2 flex items-center gap-1.5">
+                                            <Badge tone={CATEGORY_TONES[photo.category]}>{CATEGORY_LABELS[photo.category]}</Badge>
+                                        </div>
+                                    )}
                                     <p className="mt-1.5 text-[11px] text-muted-foreground/70">{uploadedOn}</p>
                                 </div>
                             )
