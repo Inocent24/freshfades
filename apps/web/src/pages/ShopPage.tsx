@@ -7,7 +7,7 @@ import { ProductGrid } from "@/components/shop/ProductGrid"
 import { ProductPhotoShowcase } from "@/components/shop/ProductPhotoShowcase"
 import { CartDrawer, type CartItem } from "@/components/shop/CartDrawer"
 import { CheckoutFlow } from "@/components/checkout/CheckoutFlow"
-import { type Product } from "@/constants/products"
+import { SHOP_CATEGORIES, type Product } from "@/constants/products"
 import { fetchShopProducts } from "@/lib/shop"
 import { ApiRequestError } from "@/lib/api"
 
@@ -51,9 +51,7 @@ export default function ShopPage() {
 
     const filters = [
         { value: "all" as ShopFilter, label: "All" },
-        ...[...new Set((allProducts ?? []).map((product) => product.category))]
-            .sort()
-            .map((category) => ({ value: category as ShopFilter, label: category })),
+        ...SHOP_CATEGORIES.map((category) => ({ value: category as ShopFilter, label: category })),
     ]
 
     const addToCart = (product: Product) => {

@@ -45,10 +45,22 @@ export interface CatalogProduct {
     inStock: boolean
 }
 
-/** Categories still tracked in inventory/admin but not offered on the public shop. */
-const SHOP_HIDDEN_CATEGORIES = ["Styling", "Tools"]
+/**
+ * Maps each admin/inventory category to the public shop's fixed category set.
+ * Admin inventory keeps its own categories (Hair, Beard, Skin, Styling, Tools, ...)
+ * for internal stock tracking; this only controls how the storefront groups and
+ * labels products. Categories with no entry here (e.g. "Tools") aren't sold on
+ * the public shop.
+ */
+const SHOP_CATEGORY_MAP: Record<string, string> = {
+    Hair: "Hair Product",
+    Styling: "Hair Product",
+    Beard: "Haircare",
+    Skin: "Body Care",
+    Fragrance: "Fragrance",
+}
 
-/** Public shop catalog: products deduped across branches. */
+/** Public shop catalog: products deduped across branches, regrouped into the shop's fixed categories. */
 export async function listCatalog(): Promise<CatalogProduct[]> {
     const result = await pool.query<{
         name: string
@@ -66,20 +78,24 @@ export async function listCatalog(): Promise<CatalogProduct[]> {
                 array_agg(DISTINCT branch_id) AS branch_ids,
                 bool_or(stock > 0) AS in_stock
          FROM inventory_items
-         WHERE category != ALL($1)
          GROUP BY name, category
          ORDER BY category, name`,
-        [SHOP_HIDDEN_CATEGORIES],
     )
-    return result.rows.map((row) => ({
-        name: row.name,
-        category: row.category,
-        price: row.price,
-        priceMax: row.price_max,
-        imageUrl: row.image_url,
-        branchIds: row.branch_ids,
-        inStock: row.in_stock,
-    }))
+    return result.rows.flatMap((row) => {
+        const shopCategory = SHOP_CATEGORY_MAP[row.category]
+        if (!shopCategory) return []
+        return [
+            {
+                name: row.name,
+                category: shopCategory,
+                price: row.price,
+                priceMax: row.price_max,
+                imageUrl: row.image_url,
+                branchIds: row.branch_ids,
+                inStock: row.in_stock,
+            },
+        ]
+    })
 }
 
 export async function listItems(branchId?: string): Promise<InventoryItem[]> {

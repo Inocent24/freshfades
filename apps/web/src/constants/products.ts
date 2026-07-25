@@ -4,12 +4,15 @@ export interface Product {
     description: string
     price: string
     badge?: string
-    /** Inventory category ("Hair", "Skin", …) — filters are derived from these. */
+    /** One of SHOP_CATEGORIES — the API maps admin inventory categories into this fixed set. */
     category: string
     imageUrl?: string | null
     /** False when no branch currently has stock. */
     inStock: boolean
 }
+
+/** The shop's fixed category filters, in display order ("All" is added separately). */
+export const SHOP_CATEGORIES = ["Hair Product", "Body Care", "Haircare", "Fragrance"] as const
 
 /** Marketing copy and badges for known products; API products fall back to plain cards. */
 export const PRODUCT_COPY: Record<string, { description: string; badge?: string }> = {
