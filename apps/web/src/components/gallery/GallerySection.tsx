@@ -35,13 +35,21 @@ function Lightbox({ photo, onClose }: { photo: GalleryPhoto; onClose: () => void
                     {photo.category === "before-after" && photo.afterUrl ? (
                         <div className="absolute inset-0 flex overflow-hidden rounded-[10px]">
                             <div
-                                className="h-full w-1/2 bg-contain bg-center bg-no-repeat"
+                                className="relative h-full w-1/2 bg-contain bg-center bg-no-repeat"
                                 style={{ backgroundImage: `url('${assetUrl(photo.url)}')` }}
-                            />
+                            >
+                                <span className="absolute left-2 top-2 rounded bg-black/50 px-2 py-1 text-[10px] font-bold tracking-[1.5px] text-primary">
+                                    BEFORE
+                                </span>
+                            </div>
                             <div
-                                className="h-full w-1/2 bg-contain bg-center bg-no-repeat"
+                                className="relative h-full w-1/2 bg-contain bg-center bg-no-repeat"
                                 style={{ backgroundImage: `url('${assetUrl(photo.afterUrl)}')` }}
-                            />
+                            >
+                                <span className="absolute left-2 top-2 rounded bg-black/50 px-2 py-1 text-[10px] font-bold tracking-[1.5px] text-primary">
+                                    AFTER
+                                </span>
+                            </div>
                         </div>
                     ) : (
                         <div
@@ -54,13 +62,6 @@ function Lightbox({ photo, onClose }: { photo: GalleryPhoto; onClose: () => void
                     <span className="text-[11px] tracking-[2px] text-primary/80">{categoryLabel(photo.category)}</span>
                     <p className="mt-1 font-serif text-lg text-foreground">{photoCaption(photo)}</p>
                 </div>
-                <button
-                    aria-label="Close"
-                    onClick={onClose}
-                    className="absolute -right-4 -top-4 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-primary text-lg font-bold text-primary-foreground"
-                >
-                    ×
-                </button>
             </div>
         </motion.div>
     )
@@ -144,13 +145,21 @@ export function GallerySection() {
                                     {photo.category === "before-after" && photo.afterUrl ? (
                                         <div className="absolute inset-0 flex">
                                             <div
-                                                className="h-full w-1/2 bg-cover bg-center"
+                                                className="relative h-full w-1/2 bg-cover bg-center"
                                                 style={{ backgroundImage: `url('${assetUrl(photo.url)}')` }}
-                                            />
+                                            >
+                                                <span className="absolute left-2 top-2 rounded bg-black/50 px-2 py-1 text-[9px] font-bold tracking-[1.5px] text-primary">
+                                                    BEFORE
+                                                </span>
+                                            </div>
                                             <div
-                                                className="h-full w-1/2 bg-cover bg-center"
+                                                className="relative h-full w-1/2 bg-cover bg-center"
                                                 style={{ backgroundImage: `url('${assetUrl(photo.afterUrl)}')` }}
-                                            />
+                                            >
+                                                <span className="absolute left-2 top-2 rounded bg-black/50 px-2 py-1 text-[9px] font-bold tracking-[1.5px] text-primary">
+                                                    AFTER
+                                                </span>
+                                            </div>
                                         </div>
                                     ) : (
                                         <div
