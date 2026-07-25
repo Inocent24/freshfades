@@ -51,7 +51,7 @@ export function FeaturedServices() {
                         <Reveal key={service.name} index={index} className="bg-card px-7 py-8">
                             <div className="mb-5 h-0.5 w-8 rounded-[1px] bg-primary" />
                             <h3 className="mb-2 font-serif text-xl text-foreground">{service.name}</h3>
-                            <p className="mb-5 text-[13px] leading-[1.65] text-muted-foreground/60">{service.blurb}</p>
+                            <p className="mb-5 text-[13px] leading-[1.65] text-muted-foreground/80">{service.blurb}</p>
                             <p className="text-[22px] font-semibold tabular-nums text-primary">{service.price}</p>
                         </Reveal>
                     ))}

@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils"
 import { navigate } from "@/lib/router"
+import { isOpenNow } from "@/lib/hours"
 import { BRANCHES } from "@/constants/branches"
 import { LOCATION_CARD_IMAGE } from "@/constants/images"
 import { Reveal } from "@/components/Reveal"
@@ -34,8 +35,13 @@ export function BranchesSection() {
                                     }}
                                 />
                                 <div className="absolute inset-0 bg-[rgba(0,0,0,0.55)]" />
-                                <span className="absolute right-3 top-3 rounded-[3px] bg-green-500 px-[9px] py-1 text-[9px] font-bold tracking-[1px] text-white">
-                                    OPEN NOW
+                                <span
+                                    className={cn(
+                                        "absolute right-3 top-3 rounded-[3px] px-[9px] py-1 text-[9px] font-bold tracking-[1px] text-white",
+                                        isOpenNow(branch.hours) ? "bg-green-500" : "bg-neutral-600",
+                                    )}
+                                >
+                                    {isOpenNow(branch.hours) ? "OPEN NOW" : "CLOSED"}
                                 </span>
                                 <span className="absolute bottom-3.5 left-4 font-serif text-[17px] font-bold text-foreground">
                                     {branch.name}

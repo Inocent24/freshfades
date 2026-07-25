@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { motion } from "motion/react"
+import { motion, useReducedMotion } from "motion/react"
 import freshFadesLogo from "@/assets/freshfades-logo.png"
 import { cn } from "@/lib/utils"
 import { navigate } from "@/lib/router"
@@ -17,6 +17,8 @@ const STATS = [
 ]
 
 export function Hero() {
+    const reduceMotion = useReducedMotion()
+
     // `tick` counts every slide change monotonically; `slide` (which cycle
     // position is on screen) is just tick wrapped by slide count.
     const [tick, setTick] = useState(0)
@@ -54,10 +56,10 @@ export function Hero() {
                             className={cn("absolute bg-cover bg-center", active && "ken-burns-carousel")}
                             style={{
                                 backgroundImage: `url('${heroSlide.image}')`,
-                                top: "-2.5%",
-                                left: "-2.5%",
-                                width: "105%",
-                                height: "105%",
+                                top: "-1%",
+                                left: "-1%",
+                                width: "102%",
+                                height: "102%",
                             }}
                         />
                     </motion.div>
@@ -69,13 +71,17 @@ export function Hero() {
             <div className="relative z-[2] flex w-full flex-col items-center">
                 <motion.div
                     className="mb-7"
-                    animate={{
-                        filter: [
-                            "drop-shadow(0 0 10px rgba(201,168,76,.65)) drop-shadow(0 0 28px rgba(201,168,76,.28))",
-                            "drop-shadow(0 0 22px rgba(201,168,76,.95)) drop-shadow(0 0 60px rgba(201,168,76,.48))",
-                            "drop-shadow(0 0 10px rgba(201,168,76,.65)) drop-shadow(0 0 28px rgba(201,168,76,.28))",
-                        ],
-                    }}
+                    animate={
+                        reduceMotion
+                            ? undefined
+                            : {
+                                  filter: [
+                                      "drop-shadow(0 0 10px rgba(201,168,76,.65)) drop-shadow(0 0 28px rgba(201,168,76,.28))",
+                                      "drop-shadow(0 0 22px rgba(201,168,76,.95)) drop-shadow(0 0 60px rgba(201,168,76,.48))",
+                                      "drop-shadow(0 0 10px rgba(201,168,76,.65)) drop-shadow(0 0 28px rgba(201,168,76,.28))",
+                                  ],
+                              }
+                    }
                     transition={{ duration: 4, ease: "easeInOut", repeat: Infinity }}
                 >
                     <img
@@ -101,13 +107,17 @@ export function Hero() {
                 </p>
                 <motion.button
                     onClick={() => navigate("book")}
-                    animate={{
-                        boxShadow: [
-                            "0 0 0 rgba(201,168,76,0)",
-                            "0 0 26px rgba(201,168,76,.30)",
-                            "0 0 0 rgba(201,168,76,0)",
-                        ],
-                    }}
+                    animate={
+                        reduceMotion
+                            ? undefined
+                            : {
+                                  boxShadow: [
+                                      "0 0 0 rgba(201,168,76,0)",
+                                      "0 0 26px rgba(201,168,76,.30)",
+                                      "0 0 0 rgba(201,168,76,0)",
+                                  ],
+                              }
+                    }
                     transition={{ duration: 3.5, ease: "easeInOut", repeat: Infinity }}
                     whileHover={{ y: -2 }}
                     className="cursor-pointer rounded-[4px] bg-primary px-[54px] py-4 text-xs font-bold tracking-[2.5px] text-primary-foreground hover:brightness-110 active:brightness-90"
@@ -122,7 +132,7 @@ export function Hero() {
                         {index > 0 && <div className="h-9 w-px bg-white/[0.08]" />}
                         <div className="text-center">
                             <div className="font-serif text-3xl font-bold text-primary">{stat.value}</div>
-                            <div className="mt-[3px] text-[9px] tracking-[2.5px] text-muted-foreground/50">{stat.label}</div>
+                            <div className="mt-[3px] text-[9px] tracking-[2.5px] text-muted-foreground/80">{stat.label}</div>
                         </div>
                     </div>
                 ))}

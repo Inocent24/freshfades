@@ -16,11 +16,11 @@ export function ContactModal() {
                     <div className="mb-7 flex items-start justify-between gap-4">
                         <div>
                             <Dialog.Title className="font-serif text-[22px] text-foreground">Contact Us</Dialog.Title>
-                            <Dialog.Description className="mt-1 text-xs text-muted-foreground/60">
+                            <Dialog.Description className="mt-1 text-xs text-muted-foreground/80">
                                 Visit or call any of our three branches.
                             </Dialog.Description>
                         </div>
-                        <Dialog.Close className="cursor-pointer rounded-[4px] bg-transparent p-3 text-muted-foreground/60 hover:text-foreground">
+                        <Dialog.Close className="cursor-pointer rounded-[4px] bg-transparent p-3 text-muted-foreground/80 hover:text-foreground">
                             <X className="h-4 w-4" />
                         </Dialog.Close>
                     </div>

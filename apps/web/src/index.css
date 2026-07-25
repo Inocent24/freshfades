@@ -109,7 +109,7 @@ a:focus-visible,
 }
 
 @keyframes kenBurnsCarousel {
-    0%   { transform: scale(1.08) translateZ(0); }
+    0%   { transform: scale(1.03) translateZ(0); }
     100% { transform: scale(1) translateZ(0); }
 }
 
