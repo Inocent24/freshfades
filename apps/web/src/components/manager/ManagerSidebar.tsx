@@ -204,7 +204,7 @@ export function ManagerSidebar({
                             <span className="font-serif italic tracking-widest text-primary">Shaves</span>
                             <span className="text-foreground/40 mx-1">&</span>
                             <span className="font-serif italic tracking-widest text-primary">Cuts</span>
-                            {" "}MANAGER PORTAL
+                            {" "}MANAGER
                         </p>
                     </div>
                 </div>
