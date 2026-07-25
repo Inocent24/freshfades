@@ -25,14 +25,30 @@ export async function list(req: Request, res: Response, next: NextFunction) {
 
 export async function create(req: Request, res: Response, next: NextFunction) {
     try {
-        if (!req.file) throw new ApiError(400, "image file is required")
+        const files = req.files as { image?: Express.Multer.File[]; afterImage?: Express.Multer.File[] } | undefined
+        const image = files?.image?.[0]
+        const afterImage = files?.afterImage?.[0]
+        if (!image) throw new ApiError(400, "image file is required")
 
         const body = req.body as { category: string; caption?: string }
+        const isBeforeAfter = body.category === "before-after"
+
+        if (isBeforeAfter && !afterImage) {
+            throw new ApiError(400, "after image is required for Before & After photos")
+        }
+
+        // A stray afterImage on a non-before-after upload isn't persisted — clean it up, best-effort.
+        if (!isBeforeAfter && afterImage) {
+            fs.unlink(afterImage.path, () => {})
+        }
+
         // Stored relative — the web app prefixes the API origin, so URLs survive host changes.
-        const url = `/uploads/gallery/${req.file.filename}`
+        const url = `/uploads/gallery/${image.filename}`
+        const afterUrl = isBeforeAfter && afterImage ? `/uploads/gallery/${afterImage.filename}` : null
 
         const photo = await createPhoto({
             url,
+            afterUrl,
             category: body.category,
             caption: body.caption?.trim() || null,
             uploadedBy: req.user!.sub,

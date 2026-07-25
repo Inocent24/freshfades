@@ -37,9 +37,12 @@ const upload = multer({
     },
 })
 
-/** Wraps multer's single-file upload so its errors (bad type, too large) surface as clean 400s. */
-function uploadSingle(req: Request, res: Response, next: NextFunction) {
-    upload.single("image")(req, res, (err) => {
+/** Wraps multer's multi-field upload so its errors (bad type, too large) surface as clean 400s. */
+function uploadFields(req: Request, res: Response, next: NextFunction) {
+    upload.fields([
+        { name: "image", maxCount: 1 },
+        { name: "afterImage", maxCount: 1 },
+    ])(req, res, (err) => {
         if (err) {
             next(new ApiError(400, err instanceof Error ? err.message : "Upload failed"))
             return
@@ -56,7 +59,7 @@ const uploadSchema = z.object({
 export const galleryRoutes = Router()
 
 galleryRoutes.get("/", list)
-galleryRoutes.post("/upload", requireAuth, uploadSingle, validate(uploadSchema), create)
+galleryRoutes.post("/upload", requireAuth, uploadFields, validate(uploadSchema), create)
 galleryRoutes.delete("/:id", requireAuth, remove)
 
 /**
@@ -64,8 +67,12 @@ galleryRoutes.delete("/:id", requireAuth, remove)
  * in create()) rejects the request after multer already wrote the file.
  */
 galleryRoutes.use("/upload", (err: unknown, req: Request, _res: Response, next: NextFunction) => {
-    if (req.file?.path) {
-        fs.unlink(req.file.path, () => {})
+    const files = req.files as { image?: Express.Multer.File[]; afterImage?: Express.Multer.File[] } | undefined
+    for (const file of files?.image ?? []) {
+        fs.unlink(file.path, () => {})
+    }
+    for (const file of files?.afterImage ?? []) {
+        fs.unlink(file.path, () => {})
     }
     next(err)
 })

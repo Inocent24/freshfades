@@ -5,6 +5,7 @@ import { api, apiUpload } from "@/lib/api"
 export interface GalleryPhoto {
     id: number
     url: string
+    afterUrl: string | null
     category: "fades" | "designs" | "before-after"
     caption: string | null
     uploadedBy: number | null
@@ -21,11 +22,13 @@ export async function fetchGalleryPhotos(filters?: { category?: string }): Promi
 
 export async function uploadGalleryPhoto(input: {
     image: File
+    afterImage?: File
     category: string
     caption?: string
 }): Promise<GalleryPhoto> {
     const formData = new FormData()
     formData.append("image", input.image)
+    if (input.afterImage) formData.append("afterImage", input.afterImage)
     formData.append("category", input.category)
     if (input.caption) formData.append("caption", input.caption)
     const { photo } = await apiUpload<{ photo: GalleryPhoto }>("/gallery/upload", formData)

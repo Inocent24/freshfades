@@ -56,6 +56,11 @@ export async function migrateGallery() {
     await pool.query("DROP INDEX IF EXISTS gallery_photos_branch_idx")
     await pool.query("ALTER TABLE gallery_photos DROP COLUMN IF EXISTS branch_id")
 
+    // Before & After photos store a second image alongside `url`. Nullable — not all categories
+    // use it, and the existing seed "before-after" row only has one image. Validation of
+    // "before-after requires after_url" lives in the API layer, not a DB constraint.
+    await pool.query("ALTER TABLE gallery_photos ADD COLUMN IF NOT EXISTS after_url TEXT")
+
     for (const photo of SEED_PHOTOS) {
         await pool.query(
             `INSERT INTO gallery_photos (url, category, caption)

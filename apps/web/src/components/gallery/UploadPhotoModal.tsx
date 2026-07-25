@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { motion } from "motion/react"
 import { cn } from "@/lib/utils"
 import { ApiRequestError } from "@/lib/api"
@@ -24,35 +24,79 @@ export function UploadPhotoModal({
     useEscapeClose(onClose)
     const [file, setFile] = useState<File | null>(null)
     const [fileError, setFileError] = useState<string | null>(null)
+    const [afterFile, setAfterFile] = useState<File | null>(null)
+    const [afterFileError, setAfterFileError] = useState<string | null>(null)
     const [category, setCategory] = useState<GalleryCategory | "">("")
     const [caption, setCaption] = useState("")
     const [submitting, setSubmitting] = useState(false)
     const [error, setError] = useState<string | null>(null)
+    const [beforePreviewUrl, setBeforePreviewUrl] = useState<string | null>(null)
+    const [afterPreviewUrl, setAfterPreviewUrl] = useState<string | null>(null)
 
-    const canSubmit = file !== null && category !== "" && !submitting
+    const isBeforeAfter = category === "before-after"
+    const canSubmit = file !== null && category !== "" && !submitting && (!isBeforeAfter || afterFile !== null)
 
-    const onFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-        const selected = event.target.files?.[0] ?? null
-        setFileError(null)
+    // Live side-by-side preview once both images are chosen for a Before & After upload.
+    useEffect(() => {
+        if (!isBeforeAfter || !file || !afterFile) {
+            setBeforePreviewUrl(null)
+            setAfterPreviewUrl(null)
+            return
+        }
+        const beforeUrl = URL.createObjectURL(file)
+        const afterUrl = URL.createObjectURL(afterFile)
+        setBeforePreviewUrl(beforeUrl)
+        setAfterPreviewUrl(afterUrl)
+        return () => {
+            URL.revokeObjectURL(beforeUrl)
+            URL.revokeObjectURL(afterUrl)
+        }
+    }, [isBeforeAfter, file, afterFile])
+
+    const validateAndSetFile = (
+        selected: File | null,
+        setFileValue: React.Dispatch<React.SetStateAction<File | null>>,
+        setFileErrorValue: React.Dispatch<React.SetStateAction<string | null>>,
+    ) => {
+        setFileErrorValue(null)
         if (!selected) {
-            setFile(null)
+            setFileValue(null)
             return
         }
         if (selected.size > MAX_FILE_BYTES) {
-            setFileError("That image is larger than 5MB — please choose a smaller file.")
-            setFile(null)
+            setFileErrorValue("That image is larger than 5MB — please choose a smaller file.")
+            setFileValue(null)
             return
         }
-        setFile(selected)
+        setFileValue(selected)
+    }
+
+    const onFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        validateAndSetFile(event.target.files?.[0] ?? null, setFile, setFileError)
+    }
+
+    const onAfterFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        validateAndSetFile(event.target.files?.[0] ?? null, setAfterFile, setAfterFileError)
+    }
+
+    const onCategoryChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
+        const next = event.target.value as GalleryCategory
+        setCategory(next)
+        if (next !== "before-after") {
+            setAfterFile(null)
+            setAfterFileError(null)
+        }
     }
 
     const submit = async () => {
         if (!file || category === "" || submitting) return
+        if (isBeforeAfter && !afterFile) return
         setSubmitting(true)
         setError(null)
         try {
             await uploadGalleryPhoto({
                 image: file,
+                afterImage: isBeforeAfter ? afterFile ?? undefined : undefined,
                 category,
                 caption: caption.trim() || undefined,
             })
@@ -101,7 +145,9 @@ export function UploadPhotoModal({
                     </div>
                 )}
 
-                <p className="mb-2.5 text-[10px] font-semibold tracking-[2px] text-primary">PHOTO</p>
+                <p className="mb-2.5 text-[10px] font-semibold tracking-[2px] text-primary">
+                    {isBeforeAfter ? "BEFORE PHOTO" : "PHOTO"}
+                </p>
                 <label className="mb-[22px] flex cursor-pointer items-center justify-between gap-3 rounded-[10px] border border-white/[0.13] bg-white/5 px-4 py-[13px] font-sans text-sm text-muted-foreground hover:border-primary">
                     <span className="truncate text-foreground">{file ? file.name : "Choose an image…"}</span>
                     <span className="shrink-0 rounded-full bg-primary/15 px-3 py-1 text-[10px] font-bold tracking-[1px] text-primary">
@@ -116,10 +162,52 @@ export function UploadPhotoModal({
                 </label>
                 {fileError && <p className="-mt-4 mb-[22px] text-xs text-destructive">{fileError}</p>}
 
+                {isBeforeAfter && (
+                    <>
+                        <p className="mb-2.5 text-[10px] font-semibold tracking-[2px] text-primary">AFTER PHOTO</p>
+                        <label className="mb-[22px] flex cursor-pointer items-center justify-between gap-3 rounded-[10px] border border-white/[0.13] bg-white/5 px-4 py-[13px] font-sans text-sm text-muted-foreground hover:border-primary">
+                            <span className="truncate text-foreground">
+                                {afterFile ? afterFile.name : "Choose an image…"}
+                            </span>
+                            <span className="shrink-0 rounded-full bg-primary/15 px-3 py-1 text-[10px] font-bold tracking-[1px] text-primary">
+                                BROWSE
+                            </span>
+                            <input
+                                type="file"
+                                accept="image/jpeg,image/png,image/webp"
+                                onChange={onAfterFileChange}
+                                className="hidden"
+                            />
+                        </label>
+                        {afterFileError && <p className="-mt-4 mb-[22px] text-xs text-destructive">{afterFileError}</p>}
+                    </>
+                )}
+
+                {isBeforeAfter && beforePreviewUrl && afterPreviewUrl && (
+                    <div className="mb-[22px] flex gap-3">
+                        <div className="flex-1">
+                            <p className="mb-1.5 text-[9px] font-bold tracking-[1.5px] text-muted-foreground">BEFORE</p>
+                            <img
+                                src={beforePreviewUrl}
+                                alt="Before preview"
+                                className="aspect-square w-full rounded-[10px] object-cover"
+                            />
+                        </div>
+                        <div className="flex-1">
+                            <p className="mb-1.5 text-[9px] font-bold tracking-[1.5px] text-muted-foreground">AFTER</p>
+                            <img
+                                src={afterPreviewUrl}
+                                alt="After preview"
+                                className="aspect-square w-full rounded-[10px] object-cover"
+                            />
+                        </div>
+                    </div>
+                )}
+
                 <p className="mb-2.5 text-[10px] font-semibold tracking-[2px] text-primary">CATEGORY</p>
                 <select
                     value={category}
-                    onChange={(event) => setCategory(event.target.value as GalleryCategory)}
+                    onChange={onCategoryChange}
                     className="mb-[22px] w-full rounded-[10px] border border-white/[0.13] bg-white/5 px-4 py-[13px] font-sans text-sm text-foreground outline-none focus:border-primary"
                 >
                     <option value="" disabled>

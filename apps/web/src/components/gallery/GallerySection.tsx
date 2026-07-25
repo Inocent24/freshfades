@@ -32,10 +32,23 @@ function Lightbox({ photo, onClose }: { photo: GalleryPhoto; onClose: () => void
             <div className="relative max-h-[90vh] max-w-[90vw]">
                 <div className="relative h-[min(600px,80vh)] w-[min(800px,90vw)] rounded-[10px]">
                     <div className={cn("absolute inset-0 rounded-[10px] bg-gradient-to-br", PLACEHOLDER_GRADIENT)} />
-                    <div
-                        className="absolute inset-0 rounded-[10px] bg-contain bg-center bg-no-repeat"
-                        style={{ backgroundImage: `url('${assetUrl(photo.url)}')` }}
-                    />
+                    {photo.category === "before-after" && photo.afterUrl ? (
+                        <div className="absolute inset-0 flex overflow-hidden rounded-[10px]">
+                            <div
+                                className="h-full w-1/2 bg-contain bg-center bg-no-repeat"
+                                style={{ backgroundImage: `url('${assetUrl(photo.url)}')` }}
+                            />
+                            <div
+                                className="h-full w-1/2 bg-contain bg-center bg-no-repeat"
+                                style={{ backgroundImage: `url('${assetUrl(photo.afterUrl)}')` }}
+                            />
+                        </div>
+                    ) : (
+                        <div
+                            className="absolute inset-0 rounded-[10px] bg-contain bg-center bg-no-repeat"
+                            style={{ backgroundImage: `url('${assetUrl(photo.url)}')` }}
+                        />
+                    )}
                 </div>
                 <div className="absolute inset-x-0 -bottom-10 text-center">
                     <span className="text-[11px] tracking-[2px] text-primary/80">{categoryLabel(photo.category)}</span>
@@ -128,10 +141,23 @@ export function GallerySection() {
                                     className="group relative h-[320px] cursor-pointer overflow-hidden rounded-[10px] transition-all duration-[250ms] hover:-translate-y-1 hover:shadow-[0_16px_40px_rgba(0,0,0,0.5)]"
                                 >
                                     <div className={cn("absolute inset-0 bg-gradient-to-br", PLACEHOLDER_GRADIENT)} />
-                                    <div
-                                        className="absolute inset-0 bg-cover bg-center"
-                                        style={{ backgroundImage: `url('${assetUrl(photo.url)}')` }}
-                                    />
+                                    {photo.category === "before-after" && photo.afterUrl ? (
+                                        <div className="absolute inset-0 flex">
+                                            <div
+                                                className="h-full w-1/2 bg-cover bg-center"
+                                                style={{ backgroundImage: `url('${assetUrl(photo.url)}')` }}
+                                            />
+                                            <div
+                                                className="h-full w-1/2 bg-cover bg-center"
+                                                style={{ backgroundImage: `url('${assetUrl(photo.afterUrl)}')` }}
+                                            />
+                                        </div>
+                                    ) : (
+                                        <div
+                                            className="absolute inset-0 bg-cover bg-center"
+                                            style={{ backgroundImage: `url('${assetUrl(photo.url)}')` }}
+                                        />
+                                    )}
                                     <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 to-transparent to-45%" />
                                     <div className="absolute inset-x-4 bottom-4">
                                         <span className="text-[8px] font-bold tracking-[2.5px] text-primary">

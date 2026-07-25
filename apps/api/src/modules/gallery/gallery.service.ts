@@ -3,6 +3,7 @@ import { pool } from "../../config/db"
 export interface GalleryPhoto {
     id: number
     url: string
+    afterUrl: string | null
     category: string
     caption: string | null
     uploadedBy: number | null
@@ -12,6 +13,7 @@ export interface GalleryPhoto {
 interface GalleryPhotoRow {
     id: number
     url: string
+    after_url: string | null
     category: string
     caption: string | null
     uploaded_by: number | null
@@ -22,6 +24,7 @@ function toGalleryPhoto(row: GalleryPhotoRow): GalleryPhoto {
     return {
         id: row.id,
         url: row.url,
+        afterUrl: row.after_url,
         category: row.category,
         caption: row.caption,
         uploadedBy: row.uploaded_by,
@@ -51,6 +54,7 @@ export async function listPhotos(filters: ListPhotosFilters): Promise<GalleryPho
 
 export interface CreatePhotoInput {
     url: string
+    afterUrl: string | null
     category: string
     caption: string | null
     uploadedBy: number
@@ -58,10 +62,10 @@ export interface CreatePhotoInput {
 
 export async function createPhoto(input: CreatePhotoInput): Promise<GalleryPhoto> {
     const result = await pool.query<GalleryPhotoRow>(
-        `INSERT INTO gallery_photos (url, category, caption, uploaded_by)
-         VALUES ($1, $2, $3, $4)
+        `INSERT INTO gallery_photos (url, category, caption, uploaded_by, after_url)
+         VALUES ($1, $2, $3, $4, $5)
          RETURNING *`,
-        [input.url, input.category, input.caption, input.uploadedBy],
+        [input.url, input.category, input.caption, input.uploadedBy, input.afterUrl],
     )
     return toGalleryPhoto(result.rows[0])
 }

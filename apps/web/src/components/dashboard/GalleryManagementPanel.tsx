@@ -95,11 +95,36 @@ export function GalleryManagementPanel() {
                             })
                             return (
                                 <div key={photo.id} className="group relative">
-                                    <img
-                                        src={assetUrl(photo.url)}
-                                        alt={photo.caption ?? CATEGORY_LABELS[photo.category]}
-                                        className="aspect-square w-full rounded-lg object-cover"
-                                    />
+                                    {photo.category === "before-after" && photo.afterUrl ? (
+                                        <div className="flex aspect-square w-full overflow-hidden rounded-lg">
+                                            <div className="relative h-full w-1/2">
+                                                <img
+                                                    src={assetUrl(photo.url)}
+                                                    alt={photo.caption ? `${photo.caption} — before` : "Before"}
+                                                    className="h-full w-full object-cover"
+                                                />
+                                                <span className="absolute bottom-1 left-1 rounded bg-black/50 px-1.5 py-0.5 text-[9px] font-bold tracking-wide text-white/80">
+                                                    BEFORE
+                                                </span>
+                                            </div>
+                                            <div className="relative h-full w-1/2">
+                                                <img
+                                                    src={assetUrl(photo.afterUrl)}
+                                                    alt={photo.caption ? `${photo.caption} — after` : "After"}
+                                                    className="h-full w-full object-cover"
+                                                />
+                                                <span className="absolute bottom-1 right-1 rounded bg-black/50 px-1.5 py-0.5 text-[9px] font-bold tracking-wide text-white/80">
+                                                    AFTER
+                                                </span>
+                                            </div>
+                                        </div>
+                                    ) : (
+                                        <img
+                                            src={assetUrl(photo.url)}
+                                            alt={photo.caption ?? CATEGORY_LABELS[photo.category]}
+                                            className="aspect-square w-full rounded-lg object-cover"
+                                        />
+                                    )}
                                     <button
                                         onClick={() => setDeleteTarget(photo)}
                                         title="Delete photo"
