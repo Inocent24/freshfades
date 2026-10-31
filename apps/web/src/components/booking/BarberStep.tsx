@@ -80,38 +80,40 @@ export function BarberStep({
                         barbers.map((barber) => {
                             const active = selected?.id === barber.id
                             return (
-                                <div
+                                <button
+                                    type="button"
                                     key={barber.id}
                                     onClick={() => onSelect(barber)}
+                                    aria-pressed={active}
                                     className={cn(
-                                        "cursor-pointer rounded-none px-5 py-[18px]",
+                                        "block w-full cursor-pointer rounded-none px-5 py-[18px] text-left",
                                         active
                                             ? "border-2 border-ff-ink bg-ff-ink text-ff-beige"
                                             : "border-2 border-ff-ink/20 bg-card text-foreground",
                                     )}
                                 >
-                                    <div className="flex items-center gap-[18px]">
-                                        <div
+                                    <span className="flex items-center gap-[18px]">
+                                        <span
                                             className={cn(
                                                 "flex h-[58px] w-[58px] shrink-0 items-center justify-center rounded-none border-2 bg-ff-teal",
                                                 active ? "border-ff-beige" : "border-ff-ink",
                                             )}
                                         >
                                             <span className="font-condensed text-2xl text-ff-ink">{barber.initial}</span>
-                                        </div>
-                                        <div className="min-w-0 flex-1">
-                                            <div className="mb-[3px] flex items-center gap-2">
-                                                <h3 className="font-condensed text-xl uppercase leading-[0.92]">{barber.name}</h3>
+                                        </span>
+                                        <span className="block min-w-0 flex-1">
+                                            <span className="mb-[3px] flex items-center gap-2">
+                                                <span className="block font-condensed text-xl uppercase leading-[0.92]">{barber.name}</span>
                                                 {barber.isSenior && (
                                                     <span className="rounded-none bg-ff-yellow px-[7px] py-[3px] text-[9px] font-bold tracking-[0.5px] text-ff-ink">
                                                         SENIOR
                                                     </span>
                                                 )}
-                                            </div>
-                                            <p className={cn("mb-2 text-xs", active ? "text-ff-beige/80" : "text-muted-foreground")}>{barber.specialty}</p>
-                                            <div className="flex gap-[5px] max-sm:hidden">
+                                            </span>
+                                            <span className={cn("mb-2 block text-xs", active ? "text-ff-beige/80" : "text-muted-foreground")}>{barber.specialty}</span>
+                                            <span className="flex gap-[5px] max-sm:hidden">
                                                 {barber.gallery.map((label, index) => (
-                                                    <div
+                                                    <span
                                                         key={label}
                                                         className={cn(
                                                             "flex h-[52px] w-[68px] shrink-0 items-end justify-start rounded-none border border-ff-beige/15 px-[5px] py-1",
@@ -119,20 +121,20 @@ export function BarberStep({
                                                         )}
                                                     >
                                                         <span className="text-[7px] tracking-[0.5px] text-ff-beige/80">{label}</span>
-                                                    </div>
+                                                    </span>
                                                 ))}
-                                            </div>
-                                        </div>
-                                        <div className="shrink-0 text-right">
-                                            <div className="mb-1 flex justify-end gap-0.5">
+                                            </span>
+                                        </span>
+                                        <span className="block shrink-0 text-right">
+                                            <span className="mb-1 flex justify-end gap-0.5">
                                                 {Array.from({ length: barber.rating }).map((_, index) => (
                                                     <span key={index} className={cn("text-[11px]", active ? "text-ff-beige" : "text-ff-ink")}>★</span>
                                                 ))}
-                                            </div>
-                                            <p className={cn("text-[11px]", active ? "text-ff-beige/80" : "text-muted-foreground")}>{barber.clientCount} clients</p>
-                                        </div>
-                                    </div>
-                                </div>
+                                            </span>
+                                            <span className={cn("block text-[11px]", active ? "text-ff-beige/80" : "text-muted-foreground")}>{barber.clientCount} clients</span>
+                                        </span>
+                                    </span>
+                                </button>
                             )
                         })
                     )}
