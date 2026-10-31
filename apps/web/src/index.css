@@ -43,14 +43,9 @@
     --radius-md: calc(var(--radius) - 2px);
     --radius-lg: var(--radius);
     --radius-xl: calc(var(--radius) + 4px);
-    --animate-ticker: ticker 36s linear infinite;
     --animate-pulse-dot: pulse-dot 2s ease-in-out infinite;
     --animate-carousel: carousel 18s ease-in-out infinite;
 
-    @keyframes ticker {
-        0% { transform: translateX(0); }
-        100% { transform: translateX(-50%); }
-    }
     @keyframes pulse-dot {
         0%, 100% { opacity: 0.2; }
         50% { opacity: 1; }
@@ -103,12 +98,6 @@ a:focus-visible,
     height: 100%;
 }
 
-/* The live-activity ticker runs continuously (36s infinite), unlike the
-   short hover transitions elsewhere, so will-change is actually worth it here. */
-.ticker-track {
-    will-change: transform;
-}
-
 /* Carousel-specific Ken Burns: faster and more noticeable than the base .ken-burns above.
    Starts slightly zoomed in (1.08) so the pull-back reads clearly within one slide's short
    on-screen window; each slide gets a fresh DOM key when it becomes active (see Hero.tsx) so
@@ -145,8 +134,7 @@ a:focus-visible,
 @media (prefers-reduced-motion: reduce) {
     .ken-burns,
     .ken-burns-carousel,
-    .ken-burns-breathe,
-    .ticker-track {
+    .ken-burns-breathe {
         animation: none;
     }
 }
