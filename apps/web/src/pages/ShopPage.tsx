@@ -71,7 +71,7 @@ export default function ShopPage() {
     }
 
     return (
-        <div className="dark min-h-screen overflow-x-hidden bg-background font-sans text-foreground">
+        <div className="ff-landing min-h-screen overflow-x-hidden bg-background font-sans text-foreground">
             <Navbar />
             <main className="pt-[68px]">
                 <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }}>
@@ -87,12 +87,12 @@ export default function ShopPage() {
                     />
                     {loadError ? (
                         <section className="bg-background px-12 pb-20 pt-7 max-md:px-6">
-                            <div className="mx-auto max-w-[1100px] rounded-2xl border border-dashed border-white/[0.12] px-6 py-[72px] text-center">
-                                <p className="mb-2.5 font-serif text-2xl text-foreground">Couldn't load products</p>
+                            <div className="mx-auto max-w-[1100px] rounded-none border-2 border-dashed border-ff-ink/40 px-6 py-[72px] text-center">
+                                <p className="mb-2.5 font-condensed text-3xl uppercase leading-[0.92] text-foreground">Couldn't load products</p>
                                 <p className="mb-6 text-sm text-muted-foreground">{loadError}</p>
                                 <button
                                     onClick={() => setReloadKey((key) => key + 1)}
-                                    className="cursor-pointer rounded-full border border-primary bg-transparent px-[26px] py-3 font-sans text-xs font-semibold tracking-[1.5px] text-primary hover:brightness-110"
+                                    className="min-h-[44px] cursor-pointer rounded-none border-2 border-ff-ink bg-transparent px-[26px] py-3 font-condensed text-base uppercase tracking-[0.06em] text-ff-ink transition-transform duration-150 hover:-translate-y-0.5"
                                 >
                                     TRY AGAIN
                                 </button>
@@ -102,7 +102,7 @@ export default function ShopPage() {
                         <section className="bg-background px-12 pb-20 pt-7 max-md:px-6">
                             <div className="mx-auto grid max-w-[1100px] grid-cols-[repeat(auto-fill,minmax(255px,1fr))] gap-6">
                                 {Array.from({ length: 6 }).map((_, index) => (
-                                    <div key={index} className="h-[340px] animate-pulse rounded-2xl bg-white/[0.05]" />
+                                    <div key={index} className="h-[340px] animate-pulse rounded-none bg-ff-ink/10" />
                                 ))}
                             </div>
                         </section>

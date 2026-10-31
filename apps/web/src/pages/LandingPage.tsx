@@ -19,9 +19,7 @@ export default function LandingPage() {
 
     return (
         <div className="ff-landing min-h-screen overflow-x-hidden bg-background font-sans text-foreground">
-            <div className="dark">
-                <Navbar />
-            </div>
+            <Navbar />
             <main className="pt-[68px]">
                 <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }}>
                     <Hero />
@@ -35,9 +33,7 @@ export default function LandingPage() {
                     </div>
                 </motion.div>
             </main>
-            <div className="dark">
-                <Footer />
-            </div>
+            <Footer />
         </div>
     )
 }

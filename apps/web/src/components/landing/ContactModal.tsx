@@ -6,28 +6,28 @@ import { BRANCHES } from "@/constants/branches"
 export function ContactModal() {
     return (
         <Dialog.Root>
-            <Dialog.Trigger className="relative cursor-pointer bg-transparent p-0 text-left text-sm text-muted-foreground hover:text-foreground before:absolute before:-top-3 before:-bottom-3 before:inset-x-0 before:content-['']">
+            <Dialog.Trigger className="relative cursor-pointer bg-transparent p-0 text-left text-sm text-ff-beige/70 hover:text-ff-beige before:absolute before:-top-3 before:-bottom-3 before:inset-x-0 before:content-['']">
                 Contact Us
             </Dialog.Trigger>
             <Dialog.Portal>
-                <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm animate-in fade-in duration-200" />
-                {/* Portal renders outside the landing page's .dark wrapper, so re-scope the dark theme here. */}
-                <Dialog.Popup className="dark fixed left-1/2 top-1/2 z-50 max-h-[85vh] w-[min(92vw,520px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl border border-white/10 bg-neutral-950 p-8 font-sans text-foreground shadow-2xl animate-in fade-in zoom-in-95 duration-200 max-md:p-6">
+                <Dialog.Backdrop className="fixed inset-0 z-50 bg-ff-ink/60 animate-in fade-in duration-200" />
+                {/* Portal renders outside the .ff-landing wrapper, so re-scope the landing theme here. */}
+                <Dialog.Popup className="ff-landing fixed left-1/2 top-1/2 z-50 max-h-[85vh] w-[min(92vw,520px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-none border-2 border-ff-ink bg-ff-paper p-8 font-sans text-foreground animate-in fade-in zoom-in-95 duration-200 max-md:p-6">
                     <div className="mb-7 flex items-start justify-between gap-4">
                         <div>
-                            <Dialog.Title className="font-serif text-[22px] text-foreground">Contact Us</Dialog.Title>
-                            <Dialog.Description className="mt-1 text-xs text-muted-foreground/80">
+                            <Dialog.Title className="font-condensed text-[28px] uppercase leading-[0.92] text-foreground">Contact Us</Dialog.Title>
+                            <Dialog.Description className="mt-1 text-xs text-muted-foreground">
                                 Visit or call any of our three branches.
                             </Dialog.Description>
                         </div>
-                        <Dialog.Close className="cursor-pointer rounded-[4px] bg-transparent p-3 text-muted-foreground/80 hover:text-foreground">
+                        <Dialog.Close className="cursor-pointer rounded-none bg-transparent p-3 text-muted-foreground hover:text-foreground">
                             <X className="h-4 w-4" />
                         </Dialog.Close>
                     </div>
 
                     <div className="flex flex-col gap-6">
                         {BRANCHES.map((branch) => (
-                            <div key={branch.id} className="border-t border-white/5 pt-5 first:border-t-0 first:pt-0">
+                            <div key={branch.id} className="border-t border-ff-ink/15 pt-5 first:border-t-0 first:pt-0">
                                 <h3 className="mb-2 text-[13px] font-medium text-foreground">{branch.name}</h3>
                                 <p className="mb-2.5 text-xs leading-[1.6] text-muted-foreground">
                                     {branch.address.map((line) => (
@@ -35,10 +35,10 @@ export function ContactModal() {
                                     ))}
                                 </p>
                                 <p className="flex items-baseline gap-2">
-                                    <span className="text-[10px] font-semibold tracking-[1px] text-primary">{branch.phoneLabel}</span>
+                                    <span className="text-[10px] font-semibold tracking-[1px] text-muted-foreground">{branch.phoneLabel}</span>
                                     <a
                                         href={`tel:${branch.phone.replace(/\s/g, "")}`}
-                                        className="text-[15px] font-bold tabular-nums text-foreground hover:text-primary"
+                                        className="text-[15px] font-bold tabular-nums text-foreground underline-offset-4 hover:underline"
                                     >
                                         {branch.phone}
                                     </a>

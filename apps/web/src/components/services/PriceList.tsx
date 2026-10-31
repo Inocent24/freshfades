@@ -5,21 +5,21 @@ import { fetchServices, formatServicePrice, isAddonName, stripAddonSuffix, type 
 
 function PriceRows({ services }: { services: Service[] }) {
     return (
-        <div className="mb-10 rounded-b-[10px] border border-t-0 border-white/5 bg-white/[0.025] px-[26px]">
+        <div className="mb-10 rounded-none border-2 border-t-0 border-ff-ink bg-ff-paper px-[26px]">
             {services.map((service) => (
                 <div
                     key={service.name}
-                    className="flex items-center justify-between gap-5 border-b border-white/[0.045] py-[15px] last:border-b-0"
+                    className="flex items-center justify-between gap-5 border-b border-ff-ink/15 py-[15px] last:border-b-0"
                 >
                     <div className="flex min-w-0 flex-1 items-center gap-2.5">
                         <span className="text-sm font-medium tracking-[0.3px] text-foreground">{service.name}</span>
                         {service.addon && (
-                            <span className="shrink-0 rounded-[3px] border border-white/15 px-[7px] py-0.5 text-[9px] tracking-[0.8px] text-muted-foreground">
+                            <span className="shrink-0 rounded-none border border-ff-ink/40 px-[7px] py-0.5 text-[9px] tracking-[0.8px] text-muted-foreground">
                                 ADD-ON
                             </span>
                         )}
                     </div>
-                    <span className="whitespace-nowrap text-[15px] font-semibold tabular-nums text-primary">
+                    <span className="whitespace-nowrap font-condensed text-xl tabular-nums text-foreground">
                         {service.price}
                     </span>
                 </div>
@@ -30,11 +30,11 @@ function PriceRows({ services }: { services: Service[] }) {
 
 function ApiPriceRows({ services }: { services: ApiService[] }) {
     return (
-        <div className="mb-10 rounded-b-[10px] border border-t-0 border-white/5 bg-white/[0.025] px-[26px]">
+        <div className="mb-10 rounded-none border-2 border-t-0 border-ff-ink bg-ff-paper px-[26px]">
             {services.map((service) => (
                 <div
                     key={service.id}
-                    className="flex items-center justify-between gap-5 border-b border-white/[0.045] py-[15px] last:border-b-0"
+                    className="flex items-center justify-between gap-5 border-b border-ff-ink/15 py-[15px] last:border-b-0"
                 >
                     <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                         <div className="flex items-center gap-2.5">
@@ -42,16 +42,16 @@ function ApiPriceRows({ services }: { services: ApiService[] }) {
                                 {stripAddonSuffix(service.name)}
                             </span>
                             {isAddonName(service.name) && (
-                                <span className="shrink-0 rounded-[3px] border border-white/15 px-[7px] py-0.5 text-[9px] tracking-[0.8px] text-muted-foreground">
+                                <span className="shrink-0 rounded-none border border-ff-ink/40 px-[7px] py-0.5 text-[9px] tracking-[0.8px] text-muted-foreground">
                                     ADD-ON
                                 </span>
                             )}
                         </div>
                         {service.description && (
-                            <span className="text-[11px] text-muted-foreground/60">{service.description}</span>
+                            <span className="text-[11px] text-muted-foreground">{service.description}</span>
                         )}
                     </div>
-                    <span className="whitespace-nowrap text-[15px] font-semibold tabular-nums text-primary">
+                    <span className="whitespace-nowrap font-condensed text-xl tabular-nums text-foreground">
                         {formatServicePrice(service)}
                     </span>
                 </div>
@@ -81,8 +81,8 @@ export function PriceList() {
             <div className="mx-auto max-w-[900px]">
                 {!mobileOnly && (
                     <>
-                        <div className="rounded-t-md bg-primary px-[26px] py-3.5">
-                            <h2 className="font-sans text-[13px] font-bold tracking-[2.5px] text-primary-foreground">
+                        <div className="rounded-none bg-ff-ink px-[26px] py-3.5">
+                            <h2 className="font-condensed text-lg font-normal uppercase tracking-[0.06em] text-ff-beige">
                                 IN-SHOP SERVICES
                             </h2>
                         </div>
@@ -94,10 +94,10 @@ export function PriceList() {
                     </>
                 )}
 
-                <div className="rounded-t-md border border-primary/25 bg-primary/10 px-[26px] py-3.5">
-                    <h2 className="font-sans text-[13px] font-bold tracking-[2.5px] text-primary">
+                <div className="rounded-none bg-ff-yellow px-[26px] py-3.5">
+                    <h2 className="font-condensed text-lg font-normal uppercase tracking-[0.06em] text-ff-ink">
                         OUTDOOR / MOBILE SERVICES{" "}
-                        <span className="text-[11px] font-normal tracking-normal text-muted-foreground/60">
+                        <span className="font-sans text-[11px] font-normal normal-case tracking-normal text-ff-ink">
                             — within 20km radius
                         </span>
                     </h2>

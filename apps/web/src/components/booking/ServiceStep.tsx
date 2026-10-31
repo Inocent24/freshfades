@@ -38,11 +38,11 @@ export function ServiceStep({
     return (
         <section className="min-h-[400px] bg-card px-12 pb-16 pt-[52px] max-md:px-6">
             <div className="mx-auto max-w-[680px]">
-                <h2 className={cn("font-serif text-[26px] text-foreground", mobile ? "mb-2" : "mb-8")}>
+                <h2 className={cn("font-condensed text-[clamp(28px,4vw,44px)] uppercase leading-[0.92] text-foreground", mobile ? "mb-2" : "mb-8")}>
                     {mobile ? "Choose an Outdoor Service" : "Choose Your Services"}
                 </h2>
                 {mobile && (
-                    <p className="mb-9 text-sm text-muted-foreground/60">
+                    <p className="mb-9 text-sm text-muted-foreground">
                         Barber-on-the-Go · Travel fees quoted by distance (within 20km radius)
                     </p>
                 )}
@@ -56,17 +56,17 @@ export function ServiceStep({
                                 role="button"
                                 aria-pressed={active}
                                 className={cn(
-                                    "flex cursor-pointer items-center justify-between gap-4 rounded-xl px-5 py-4",
+                                    "flex cursor-pointer items-center justify-between gap-4 rounded-none px-5 py-4",
                                     active
-                                        ? "border-2 border-primary bg-primary/[0.08]"
-                                        : "border border-white/[0.08] bg-white/[0.025]",
+                                        ? "border-2 border-ff-ink bg-ff-ink text-ff-beige"
+                                        : "border-2 border-ff-ink/20 bg-card text-foreground",
                                 )}
                             >
-                                <p className="flex items-center gap-2.5 text-[15px] font-medium text-foreground">
+                                <p className="flex items-center gap-2.5 text-[15px] font-medium">
                                     <span
                                         className={cn(
-                                            "flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full",
-                                            active ? "bg-primary text-primary-foreground" : "border border-white/[0.18]",
+                                            "flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-none",
+                                            active ? "bg-ff-beige text-ff-ink" : "border-2 border-ff-ink/40",
                                         )}
                                     >
                                         {active && (
@@ -83,7 +83,7 @@ export function ServiceStep({
                                     </span>
                                     {service.name}
                                 </p>
-                                <p className="whitespace-nowrap text-[15px] font-semibold tabular-nums text-primary">
+                                <p className="whitespace-nowrap font-condensed text-lg tabular-nums">
                                     {service.price}
                                 </p>
                             </div>
@@ -91,9 +91,9 @@ export function ServiceStep({
                     })}
                 </div>
                 {selected.length > 0 && (
-                    <div className="mb-10 flex items-center justify-between gap-4 rounded-xl border border-primary/40 bg-primary/[0.06] px-5 py-4">
-                        <p className="text-[11px] font-bold tracking-[2px] text-primary">TOTAL</p>
-                        <p className="whitespace-nowrap text-[17px] font-bold tabular-nums text-primary">{formatTotal(selected)}</p>
+                    <div className="mb-10 flex items-center justify-between gap-4 rounded-none border-2 border-ff-ink bg-ff-yellow px-5 py-4">
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-ff-ink">TOTAL</p>
+                        <p className="whitespace-nowrap font-condensed text-2xl tabular-nums text-ff-ink">{formatTotal(selected)}</p>
                     </div>
                 )}
                 <div className="flex gap-3">

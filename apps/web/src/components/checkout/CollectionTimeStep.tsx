@@ -40,17 +40,17 @@ export function CollectionTimeStep({
     return (
         <section className="min-h-[400px] bg-card px-12 pb-16 pt-[52px] max-md:px-6">
             <div className="mx-auto max-w-[680px]">
-                <h2 className="mb-2 font-serif text-[26px] text-foreground">Choose a Collection Time</h2>
-                <p className="mb-9 text-sm text-muted-foreground/60">{contextLine}</p>
+                <h2 className="mb-2 font-condensed text-[clamp(28px,4vw,44px)] uppercase leading-[0.92] text-foreground">Choose a Collection Time</h2>
+                <p className="mb-9 text-sm text-muted-foreground">{contextLine}</p>
 
                 <div className="mb-7">
-                    <label className="mb-2.5 block text-[10px] tracking-[2px] text-muted-foreground">COLLECTION DATE</label>
+                    <label className="mb-2.5 block text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">COLLECTION DATE</label>
                     <input
                         type="date"
                         min={today}
                         value={date}
                         onChange={(event) => onDateChange(event.target.value)}
-                        className="w-full rounded-md border border-white/[0.12] bg-white/[0.04] px-4 py-3.5 font-sans text-[15px] text-foreground outline-none focus:border-primary"
+                        className="w-full rounded-none border-2 border-ff-ink/70 bg-ff-paper px-4 py-3.5 font-sans text-[15px] text-foreground outline-none focus:border-ff-ink"
                     />
                 </div>
 
@@ -62,10 +62,10 @@ export function CollectionTimeStep({
                                 key={option}
                                 onClick={() => onSlotSelect(option)}
                                 className={cn(
-                                    "cursor-pointer rounded-xl py-3.5 text-center font-sans text-[15px] font-medium tabular-nums",
+                                    "cursor-pointer rounded-none py-3.5 text-center font-sans text-[15px] font-medium tabular-nums",
                                     active
-                                        ? "border-2 border-primary bg-primary/[0.08] text-foreground"
-                                        : "border border-white/[0.08] bg-white/[0.025] text-muted-foreground hover:text-foreground",
+                                        ? "border-2 border-ff-ink bg-ff-ink text-ff-beige"
+                                        : "border-2 border-ff-ink/20 bg-card text-foreground hover:border-ff-ink",
                                 )}
                             >
                                 {option}

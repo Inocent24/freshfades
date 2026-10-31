@@ -66,30 +66,27 @@ const SECTIONS: Section[] = [
 
 export default function TermsPage() {
     return (
-        <div className="dark min-h-screen overflow-x-hidden bg-background font-sans text-foreground">
+        <div className="ff-landing min-h-screen overflow-x-hidden bg-background font-sans text-foreground">
             <Navbar />
             <main className="pt-[68px]">
                 <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }}>
-                    <section className="relative overflow-hidden bg-neutral-950 px-[clamp(20px,5vw,48px)] pb-[104px] pt-24">
-                        <div className="pointer-events-none absolute -top-[140px] -right-[100px] h-[460px] w-[460px] bg-[radial-gradient(circle,rgba(201,168,76,.08)_0%,transparent_68%)]" />
-                        <div className="pointer-events-none absolute -bottom-[160px] -left-[120px] h-[520px] w-[520px] bg-[radial-gradient(circle,rgba(201,168,76,.05)_0%,transparent_68%)]" />
-
+                    <section className="relative overflow-hidden bg-background px-[clamp(20px,5vw,48px)] pb-[104px] pt-24">
                         <div className="relative mx-auto max-w-[760px]">
                             <div className="mb-14 text-center">
-                                <div className="mb-[22px] inline-flex items-center gap-2 rounded-[20px] border border-primary/25 bg-primary/[0.08] px-4 py-[7px]">
-                                    <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-                                    <span className="text-[10px] font-bold tracking-[3px] text-primary">SUPPORT</span>
+                                <div className="mb-[22px] inline-flex items-center gap-2 rounded-none border-2 border-ff-ink bg-transparent px-4 py-[7px]">
+                                    <span className="h-1.5 w-1.5 rounded-full bg-ff-ink" />
+                                    <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-foreground">SUPPORT</span>
                                 </div>
-                                <h1 className="mb-4 font-serif text-[clamp(30px,4.5vw,52px)] leading-[1.12] text-foreground">
+                                <h1 className="mb-4 font-condensed text-[clamp(44px,7vw,104px)] font-normal uppercase leading-[0.92] text-foreground">
                                     Terms of Service
                                 </h1>
-                                <p className="text-xs tracking-[0.5px] text-muted-foreground/50">Last updated: July 2026</p>
+                                <p className="text-xs tracking-[0.5px] text-muted-foreground">Last updated: July 2026</p>
                             </div>
 
                             <div className="flex flex-col gap-10">
                                 {SECTIONS.map((section) => (
                                     <div key={section.heading}>
-                                        <h2 className="mb-2.5 font-serif text-xl text-primary">{section.heading}</h2>
+                                        <h2 className="mb-2.5 font-condensed text-2xl font-normal uppercase leading-[0.92] text-foreground">{section.heading}</h2>
                                         <ul className="list-disc space-y-1.5 pl-5 text-sm leading-[1.75] text-muted-foreground">
                                             {section.items.map((item) => (
                                                 <li key={item}>{item}</li>

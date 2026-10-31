@@ -4,7 +4,7 @@ function SummaryRow({ label, value, gold = false }: { label: string; value: stri
     return (
         <div className="flex justify-between">
             <span className="text-[13px] text-muted-foreground">{label}</span>
-            <span className={gold ? "text-[13px] font-semibold text-primary" : "text-[13px] font-medium text-foreground"}>
+            <span className={gold ? "font-condensed text-lg text-ff-ink" : "text-[13px] font-medium text-foreground"}>
                 {value}
             </span>
         </div>
@@ -26,13 +26,13 @@ function Input({
 }) {
     return (
         <div>
-            <label className="mb-2.5 block text-[10px] tracking-[2px] text-muted-foreground">{label}</label>
+            <label className="mb-2.5 block text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">{label}</label>
             <input
                 type={type}
                 placeholder={placeholder}
                 value={value}
                 onChange={(event) => onChange(event.target.value)}
-                className="w-full rounded-md border border-white/[0.12] bg-white/[0.04] px-4 py-3.5 font-sans text-[15px] text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary"
+                className="w-full rounded-none border-2 border-ff-ink/70 bg-ff-paper px-4 py-3.5 font-sans text-[15px] text-foreground outline-none placeholder:text-muted-foreground focus:border-ff-ink"
             />
         </div>
     )
@@ -67,8 +67,8 @@ export function DetailsStep({
     return (
         <section className="min-h-[400px] bg-card px-12 pb-16 pt-[52px] max-md:px-6">
             <div className="mx-auto max-w-[680px]">
-                <h2 className="mb-2 font-serif text-[26px] text-foreground">Your Details</h2>
-                <p className="mb-9 text-sm text-muted-foreground/60">{contextLine}</p>
+                <h2 className="mb-2 font-condensed text-[clamp(28px,4vw,44px)] uppercase leading-[0.92] text-foreground">Your Details</h2>
+                <p className="mb-9 text-sm text-muted-foreground">{contextLine}</p>
 
                 <div className="mb-5">
                     <Input label="FULL NAME" type="text" placeholder="e.g. Chisomo Banda" value={name} onChange={onNameChange} />
@@ -77,8 +77,8 @@ export function DetailsStep({
                     <Input label="PHONE NUMBER" type="tel" placeholder="e.g. +265 999 123 456" value={phone} onChange={onPhoneChange} />
                 </div>
 
-                <div className="mb-9 rounded-xl border border-primary/20 bg-primary/[0.06] px-[22px] py-5">
-                    <p className="mb-3.5 text-[10px] font-semibold tracking-[2px] text-primary">BOOKING SUMMARY</p>
+                <div className="mb-9 rounded-none border-2 border-ff-ink bg-ff-paper px-[22px] py-5">
+                    <p className="mb-3.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">BOOKING SUMMARY</p>
                     <div className="flex flex-col gap-2.5">
                         <SummaryRow label="Branch" value={summary.branch} />
                         <SummaryRow label="Service" value={summary.service} />
@@ -89,12 +89,12 @@ export function DetailsStep({
                 </div>
 
                 {error && (
-                    <div className="mb-6 flex items-center gap-2.5 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3">
+                    <div className="mb-6 flex items-center gap-2.5 rounded-none border-2 border-destructive bg-ff-paper px-4 py-3">
                         <svg width="14" height="14" viewBox="0 0 16 16" fill="none" className="shrink-0">
-                            <circle cx="8" cy="8" r="7" className="stroke-red-400" strokeWidth="1.5" />
-                            <path d="M8 5v4M8 10.5v.5" className="stroke-red-400" strokeWidth="1.5" strokeLinecap="round" />
+                            <circle cx="8" cy="8" r="7" className="stroke-destructive" strokeWidth="1.5" />
+                            <path d="M8 5v4M8 10.5v.5" className="stroke-destructive" strokeWidth="1.5" strokeLinecap="round" />
                         </svg>
-                        <p className="text-[13px] font-medium text-red-400">{error}</p>
+                        <p className="text-[13px] font-medium text-destructive">{error}</p>
                     </div>
                 )}
 
