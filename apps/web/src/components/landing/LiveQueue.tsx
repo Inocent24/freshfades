@@ -9,7 +9,7 @@ export function LiveQueue() {
     if (waiting === null) return null
 
     return (
-        <div className="bg-ff-yellow px-12 py-[18px] max-md:px-6">
+        <div className="bg-ff-paper px-12 py-[18px] max-md:px-6">
             <div className="mx-auto flex max-w-[1304px] flex-wrap items-center gap-4">
                 <p className="mr-2 shrink-0 text-sm font-semibold text-ff-ink">Live queue</p>
                 {BRANCHES.map((branch) => {
@@ -17,7 +17,7 @@ export function LiveQueue() {
                     return (
                         <div
                             key={branch.id}
-                            className="flex items-center gap-2.5 rounded-none bg-ff-paper px-4 py-2"
+                            className="flex items-center gap-2.5 rounded-none bg-ff-beige px-4 py-2"
                         >
                             <div
                                 className={cn(

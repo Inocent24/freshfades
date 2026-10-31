@@ -72,7 +72,7 @@ export function TryOn() {
     }
 
     return (
-        <section id="tryon" className="relative scroll-mt-[68px] overflow-hidden bg-ff-pink px-[clamp(20px,5vw,48px)] pb-[104px] pt-24">
+        <section id="tryon" className="relative scroll-mt-[68px] overflow-hidden bg-ff-paper px-[clamp(20px,5vw,48px)] pb-[104px] pt-24">
             <div className="relative mx-auto max-w-[1304px]">
                 <div className="mb-14 text-center">
                     <h2 className="mb-4 font-condensed text-[clamp(36px,6vw,84px)] font-normal uppercase leading-[0.92] text-foreground">
@@ -96,7 +96,7 @@ export function TryOn() {
 
                             {photoSrc ? (
                                 <div>
-                                    <div className="relative aspect-[3/4] overflow-hidden rounded-xl bg-card">
+                                    <div className="relative aspect-[3/4] overflow-hidden rounded-xl bg-ff-beige">
                                         <div
                                             className="absolute inset-0 bg-cover bg-top"
                                             style={{ backgroundImage: `url("${photoSrc}")` }}
@@ -142,7 +142,7 @@ export function TryOn() {
                                         "relative flex aspect-[3/4] cursor-pointer flex-col items-center justify-center gap-3.5 overflow-hidden rounded-[14px] transition-all duration-[250ms]",
                                         dragOver
                                             ? "scale-[1.015] border-2 border-solid border-ff-ink bg-ff-orange/20"
-                                            : "border-2 border-dashed border-ff-ink/40 bg-card",
+                                            : "border-2 border-dashed border-ff-ink/40 bg-ff-beige",
                                     )}
                                 >
                                     <div className="pointer-events-none flex h-[54px] w-[54px] items-center justify-center rounded-full bg-ff-orange">
@@ -180,7 +180,7 @@ export function TryOn() {
                                     <div
                                         key={style.name}
                                         className={cn(
-                                            "group relative aspect-[3/4] w-full overflow-hidden rounded-xl border-2 bg-card transition-all duration-[250ms] hover:-translate-y-[5px]",
+                                            "group relative aspect-[3/4] w-full overflow-hidden rounded-xl border-2 bg-ff-beige transition-all duration-[250ms] hover:-translate-y-[5px]",
                                             selectedStyle === style.name ? "border-ff-ink" : "border-transparent hover:border-ff-ink/40",
                                         )}
                                     >

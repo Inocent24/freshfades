@@ -4,10 +4,10 @@ import { BARBER_ON_THE_GO_IMAGE } from "@/constants/images"
 
 export function BarberOnTheGo() {
     return (
-        <section className="overflow-hidden bg-ff-teal text-ff-ink">
+        <section className="overflow-hidden bg-ff-beige text-ff-ink">
             <div className="mx-auto grid max-w-[1600px] grid-cols-1 lg:min-h-screen lg:grid-cols-2">
                 <div className="relative h-[40vh] overflow-hidden lg:h-auto">
-                    <div className="absolute inset-0 bg-ff-ink" />
+                    <div className="absolute inset-0 bg-ff-paper" />
                     <div className="absolute inset-0 overflow-hidden">
                         <img
                             src={BARBER_ON_THE_GO_IMAGE}
@@ -17,7 +17,7 @@ export function BarberOnTheGo() {
                             style={{ top: "-2.5%", left: "-2.5%", width: "105%", height: "105%" }}
                         />
                     </div>
-                    <div className="absolute bottom-8 left-6 max-w-[240px] rounded-none bg-ff-beige px-[18px] py-3">
+                    <div className="absolute bottom-8 left-6 max-w-[240px] rounded-none bg-ff-paper px-[18px] py-3">
                         <p className="text-sm leading-[1.4] text-ff-ink">Fresh cutz just a call away</p>
                     </div>
                 </div>
@@ -30,14 +30,14 @@ export function BarberOnTheGo() {
                     </h2>
 
                     <div className="mb-9 flex flex-wrap gap-3">
-                        <div className="inline-flex flex-col items-center justify-center rounded-none bg-ff-beige px-6 py-3">
+                        <div className="inline-flex flex-col items-center justify-center rounded-none bg-ff-paper px-6 py-3">
                             <span className="text-[13px] font-semibold text-ff-ink">Available at</span>
                             <span className="mt-0.5 text-base font-bold text-ff-ink">All {BRANCHES.length} Branches</span>
                         </div>
                     </div>
 
                     <div className="mb-9 flex items-center gap-3.5">
-                        <div className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-none bg-ff-beige text-ff-ink">
+                        <div className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-none bg-ff-paper text-ff-ink">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="text-ff-ink">
                                 <rect x="1" y="11" width="22" height="10" rx="2" />
                                 <path d="M6 11V7a6 6 0 0 1 12 0v4" />

@@ -24,7 +24,7 @@ export function Footer() {
     const route = useRoute()
 
     return (
-        <footer className="border-t-2 border-ff-ink bg-ff-ink px-12 pb-8 pt-14 max-md:px-6">
+        <footer className="border-t-2 border-ff-ink bg-ff-beige px-12 pb-8 pt-14 max-md:px-6">
             <div className="mx-auto mb-12 grid max-w-[1304px] grid-cols-[repeat(auto-fit,minmax(180px,1fr))] items-stretch gap-6">
                 <div className="flex flex-col">
                     <div
@@ -33,16 +33,16 @@ export function Footer() {
                     >
                         <img src={freshFadesLogo} alt="FreshFades" loading="eager" className="h-[34px] w-auto object-contain shrink-0" />
                         <div>
-                            <span className="font-condensed text-base uppercase tracking-[0.06em] text-ff-beige">FRESHFADES</span>
-                            <p className="mt-0.5 text-[13px] text-ff-beige/70">
-                                <span className="text-ff-beige">Shaves</span>
-                                <span className="text-ff-beige/70 mx-1">&</span>
-                                <span className="text-ff-beige">Cuts</span>
+                            <span className="font-condensed text-base uppercase tracking-[0.06em] text-ff-ink">FRESHFADES</span>
+                            <p className="mt-0.5 text-[13px] text-ff-ink/75">
+                                <span className="text-ff-ink">Shaves</span>
+                                <span className="text-ff-ink/75 mx-1">&</span>
+                                <span className="text-ff-ink">Cuts</span>
                             </p>
                         </div>
                     </div>
-                    <div className="box-border min-h-[200px] flex-1 rounded-none bg-ff-beige/5 p-6">
-                        <p className="mb-2.5 font-condensed text-base uppercase leading-[1.1] tracking-[0.04em] text-ff-beige">
+                    <div className="box-border min-h-[200px] flex-1 rounded-none bg-ff-paper p-6">
+                        <p className="mb-2.5 font-condensed text-base uppercase leading-[1.1] tracking-[0.04em] text-ff-ink">
                             Barbers in Mulanje<br />and Salima
                         </p>
                         <div className="flex flex-col gap-2">
@@ -52,14 +52,14 @@ export function Footer() {
                 </div>
 
                 <div className="flex flex-col">
-                    <h4 className="mb-3 pl-1 font-condensed text-base text-ff-beige">Navigate</h4>
-                    <div className="box-border min-h-[200px] flex-1 rounded-none bg-ff-beige/5 p-6">
+                    <h4 className="mb-3 pl-1 font-condensed text-base text-ff-ink">Navigate</h4>
+                    <div className="box-border min-h-[200px] flex-1 rounded-none bg-ff-paper p-6">
                         <div className="flex flex-col gap-3">
                             {FOOTER_LINKS.map((link) => (
                                 <button
                                     key={link.label}
                                     onClick={() => goToTarget(link.target)}
-                                    className="relative cursor-pointer bg-transparent p-0 text-left text-sm text-ff-beige/70 transition-colors hover:text-ff-beige before:absolute before:-top-3 before:-bottom-3 before:inset-x-0 before:content-['']"
+                                    className="relative cursor-pointer bg-transparent p-0 text-left text-sm text-ff-ink/75 transition-colors hover:text-ff-ink before:absolute before:-top-3 before:-bottom-3 before:inset-x-0 before:content-['']"
                                 >
                                     {link.label}
                                 </button>
@@ -69,16 +69,16 @@ export function Footer() {
                 </div>
 
                 <div className="flex flex-col">
-                    <h4 className="mb-3 pl-1 font-condensed text-base text-ff-beige">Our branches</h4>
-                    <div className="box-border min-h-[200px] flex-1 rounded-none bg-ff-beige/5 p-6">
+                    <h4 className="mb-3 pl-1 font-condensed text-base text-ff-ink">Our branches</h4>
+                    <div className="box-border min-h-[200px] flex-1 rounded-none bg-ff-paper p-6">
                         <div className="flex flex-col">
                             {BRANCHES.map((branch, index) => (
                                 <div
                                     key={branch.id}
                                     className={index === 0 ? "" : "mt-5"}
                                 >
-                                    <p className="mb-[3px] text-sm font-medium text-ff-beige">{branch.name}</p>
-                                    <p className="text-sm leading-[1.55] text-ff-beige/70">
+                                    <p className="mb-[3px] text-sm font-medium text-ff-ink">{branch.name}</p>
+                                    <p className="text-sm leading-[1.55] text-ff-ink/75">
                                         {branch.teaserAddress[0]}
                                         {branch.id === "mulanje" && <><br />{branch.teaserAddress[1]}</>}
                                     </p>
@@ -89,8 +89,8 @@ export function Footer() {
                 </div>
 
                 <div className="flex flex-col">
-                    <h4 className="mb-3 pl-1 font-condensed text-base text-ff-beige">Support</h4>
-                    <div className="box-border min-h-[200px] flex-1 rounded-none bg-ff-beige/5 p-6">
+                    <h4 className="mb-3 pl-1 font-condensed text-base text-ff-ink">Support</h4>
+                    <div className="box-border min-h-[200px] flex-1 rounded-none bg-ff-paper p-6">
                         <div className="flex flex-col gap-3">
                             {LEGAL_LINKS.map((link) => (
                                 <button
@@ -99,8 +99,8 @@ export function Footer() {
                                     className={cn(
                                         "relative cursor-pointer bg-transparent p-0 text-left text-sm transition-colors before:absolute before:-top-3 before:-bottom-3 before:inset-x-0 before:content-['']",
                                         link.route === route
-                                            ? "text-ff-beige underline underline-offset-4"
-                                            : "text-ff-beige/70 hover:text-ff-beige",
+                                            ? "text-ff-ink underline underline-offset-4"
+                                            : "text-ff-ink/75 hover:text-ff-ink",
                                     )}
                                 >
                                     {link.label}
@@ -112,8 +112,8 @@ export function Footer() {
                                 className={cn(
                                     "relative cursor-pointer bg-transparent p-0 text-left text-sm transition-colors before:absolute before:-top-3 before:-bottom-3 before:inset-x-0 before:content-['']",
                                     route === "about"
-                                        ? "text-ff-beige underline underline-offset-4"
-                                        : "text-ff-beige/70 hover:text-ff-beige",
+                                        ? "text-ff-ink underline underline-offset-4"
+                                        : "text-ff-ink/75 hover:text-ff-ink",
                                 )}
                             >
                                 About Us
@@ -124,8 +124,8 @@ export function Footer() {
             </div>
 
             <div className="mx-auto flex max-w-[1304px] flex-wrap items-center justify-between gap-3 pt-6">
-                <p className="text-[13px] text-ff-beige/70">© 2026 FreshFades. All rights reserved.</p>
-                <p className="text-[13px] text-ff-beige/70">Developed by Centalis Systems</p>
+                <p className="text-[13px] text-ff-ink/75">© 2026 FreshFades. All rights reserved.</p>
+                <p className="text-[13px] text-ff-ink/75">Developed by Centalis Systems</p>
             </div>
         </footer>
     )
