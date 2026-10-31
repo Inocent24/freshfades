@@ -26,6 +26,8 @@ export interface HeroPanel {
     image?: { src: string; alt: string }
 }
 
+// To show a real work photo on a panel, import the image and set `image: { src, alt }` on it;
+// any panel with `image` renders as a photo, whatever its `variant`.
 export const HERO_PANELS: HeroPanel[] = [
     { id: "fade", tone: "orange", variant: "type", word: "FADE" },
     {
@@ -68,7 +70,7 @@ export const HERO_TIMING = {
     breatheDeg: 6,
     breathePeriodMs: 7000,
     spineGap: 0.36,
-    visibleRange: 2.4,
+    visibleRange: 1.9,
     spineGapNarrow: 0.36,
     visibleRangeNarrow: 2.0,
     fadeRange: 0.8,

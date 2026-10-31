@@ -62,7 +62,8 @@ const STATIC = frame(0)
 export function HeroPanels({ className }: { className?: string }) {
     const stageRef = useRef<HTMLDivElement>(null)
     const itemRefs = useRef<(HTMLLIElement | null)[]>([])
-    const wordRefs = useRef<(HTMLSpanElement | null)[]>([])
+    // The text layer (kicker + word) of each type panel; only the front panel shows it.
+    const wordRefs = useRef<(HTMLDivElement | null)[]>([])
 
     useEffect(() => {
         const stage = stageRef.current
@@ -90,7 +91,9 @@ export function HeroPanels({ className }: { className?: string }) {
                 const word = wordRefs.current[i]
                 if (word) {
                     word.hidden = still && Math.abs(o) > 1.05
-                    word.style.opacity = still ? "1" : String(l.wordOpacity)
+                    // Opacity goes on each line (not the wrapper) so every text node reports its own fade.
+                    const textOpacity = still ? "1" : String(l.wordOpacity)
+                    for (const line of word.children) (line as HTMLElement).style.opacity = textOpacity
                 }
             })
         }
@@ -165,7 +168,7 @@ export function HeroPanels({ className }: { className?: string }) {
                             )}
                             style={{ transform: l.transform, opacity: l.opacity }}
                         >
-                            {panel.variant === "photo" && panel.image ? (
+                            {panel.image ? (
                                 <img
                                     src={panel.image.src}
                                     alt={panel.image.alt}
@@ -173,20 +176,22 @@ export function HeroPanels({ className }: { className?: string }) {
                                     height={900}
                                     loading={i === 1 ? "eager" : "lazy"}
                                     decoding="async"
-                                    className="h-full w-full object-cover grayscale contrast-125 mix-blend-multiply"
+                                    className="h-full w-full object-cover object-center grayscale contrast-125 mix-blend-multiply"
                                 />
                             ) : (
-                                <div className="flex h-full flex-col justify-between p-[calc(var(--pw)*0.07)]">
-                                    <span className="hp-kicker !text-[length:max(13px,calc(var(--pw)*0.075))] font-semibold leading-tight">
-                                        {panel.kicker ?? ""}
-                                    </span>
+                                <div
+                                    ref={(el) => {
+                                        wordRefs.current[i] = el
+                                    }}
+                                    className="flex h-full flex-col justify-between p-[calc(var(--pw)*0.07)]"
+                                >
                                     <span
-                                        ref={(el) => {
-                                            wordRefs.current[i] = el
-                                        }}
-                                        className="hp-word font-condensed uppercase leading-[0.85]"
+                                        className="hp-kicker !text-[length:max(13px,calc(var(--pw)*0.075))] font-semibold leading-tight"
                                         style={{ opacity: l.wordOpacity }}
                                     >
+                                        {panel.kicker ?? ""}
+                                    </span>
+                                    <span className="hp-word font-condensed uppercase leading-[0.85]" style={{ opacity: l.wordOpacity }}>
                                         {panel.word}
                                     </span>
                                 </div>

@@ -1,4 +1,3 @@
-import freshFadesLogo from "@/assets/freshfades-logo.png"
 import { navigate } from "@/lib/router"
 import { BRANCHES } from "@/constants/branches"
 import { HeroPanels } from "./HeroPanels"
@@ -14,12 +13,6 @@ export function Hero() {
         <section className="relative min-h-[calc(100svh-68px)] overflow-hidden bg-background">
             <div className="mx-auto grid min-h-[calc(100svh-68px)] max-w-[1400px] items-center gap-10 px-6 py-12 md:px-12 lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)]">
                 <div className="flex flex-col items-start text-left">
-                    <img
-                        src={freshFadesLogo}
-                        alt="FreshFades"
-                        loading="eager"
-                        className="mb-6 h-16 w-auto object-contain"
-                    />
                     <h1 className="mb-9 font-condensed text-[clamp(56px,8.4vw,128px)] font-normal uppercase leading-[0.88] tracking-[-0.02em] text-foreground">
                         {HERO_COPY.headline[0]}
                         <br />
@@ -46,7 +39,7 @@ export function Hero() {
                     </div>
                 </div>
 
-                <HeroPanels className="h-[max(46svh,calc(var(--pw)*2))] lg:h-[calc(var(--pw)*2.4)] lg:translate-x-[calc(var(--pw)*0.5)]" />
+                <HeroPanels className="h-[max(46svh,calc(var(--pw)*2))] lg:h-[calc(var(--pw)*1.9)] lg:translate-x-[calc(var(--pw)*0.5)]" />
             </div>
         </section>
     )
