@@ -78,14 +78,10 @@ export default function TryOnPage() {
                     <section className="relative overflow-hidden bg-background px-[clamp(20px,5vw,48px)] pb-[104px] pt-24">
                         <div className="relative mx-auto max-w-[1100px]">
                             <div className="mb-14 text-center">
-                                <div className="mb-[22px] inline-flex items-center gap-2 rounded-none bg-ff-yellow px-4 py-[7px]">
-                                    <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-ff-ink" />
-                                    <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-ff-ink">VIRTUAL TRY-ON</span>
-                                </div>
                                 <h1 className="mb-4 font-condensed text-[clamp(44px,7vw,104px)] font-normal uppercase leading-[0.92] text-foreground">
                                     Try a Style On<br />Your Own Photo
                                 </h1>
-                                <p className="mx-auto max-w-[470px] text-[15px] leading-[1.75] text-muted-foreground">
+                                <p className="mx-auto max-w-[60ch] text-base leading-[1.75] text-foreground">
                                     Upload a clear front-facing photo and preview a style instantly. Your photo never leaves your browser — nothing is uploaded anywhere.
                                 </p>
                             </div>
@@ -111,7 +107,7 @@ export default function TryOnPage() {
                                         <p className="mb-1.5 font-condensed text-2xl uppercase leading-[0.92] text-foreground">
                                             {dragOver ? "Release to upload" : "Drop your photo here"}
                                         </p>
-                                        <p className="text-xs text-muted-foreground">or click to browse</p>
+                                        <p className="text-sm text-muted-foreground">or click to browse</p>
                                     </div>
                                     <button
                                         type="button"
@@ -120,8 +116,8 @@ export default function TryOnPage() {
                                     >
                                         UPLOAD YOUR PHOTO
                                     </button>
-                                    <p className="pointer-events-none text-[9px] tracking-[1.5px] text-muted-foreground">
-                                        FRONT-FACING · JPG OR PNG · MAX 5MB
+                                    <p className="pointer-events-none px-5 text-center text-[13px] text-muted-foreground">
+                                        Front-facing · JPG or PNG · max 5MB
                                     </p>
                                     <input
                                         ref={fileInputRef}
@@ -130,7 +126,7 @@ export default function TryOnPage() {
                                         onChange={(event) => loadFile(event.target.files?.[0])}
                                         className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
                                     />
-                                    {error && <p className="pointer-events-none absolute bottom-3 px-5 text-center text-[11px] text-destructive">{error}</p>}
+                                    {error && <p className="pointer-events-none absolute bottom-3 px-5 text-center text-sm text-destructive">{error}</p>}
                                 </label>
                             )}
 
@@ -140,14 +136,14 @@ export default function TryOnPage() {
                                         <img src={uploadedPhoto} alt="Your upload" className="w-full rounded-none" />
 
                                         <div className="mt-5">
-                                            <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">RESULTS</p>
+                                            <p className="mb-3 text-base font-semibold text-foreground">Results</p>
                                             {loading ? (
-                                                <div className="flex items-center gap-2 rounded-none border-2 border-ff-ink bg-card px-5 py-8 text-center">
+                                                <div className="flex items-center gap-2 rounded-none bg-card px-5 py-8 text-center">
                                                     <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-ff-ink" />
-                                                    <span className="text-[11px] tracking-[0.5px] text-foreground">Generating your preview…</span>
+                                                    <span className="text-sm text-foreground">Generating your preview…</span>
                                                 </div>
                                             ) : results.length === 0 ? (
-                                                <div className="rounded-none border-2 border-dashed border-ff-ink/70 bg-card px-5 py-8 text-center text-[13px] text-muted-foreground">
+                                                <div className="rounded-none bg-card px-5 py-8 text-center text-sm text-muted-foreground">
                                                     Pick a style and generate a preview.
                                                 </div>
                                             ) : (
@@ -162,7 +158,7 @@ export default function TryOnPage() {
 
                                     <div className="flex flex-col gap-5 lg:w-[300px]">
                                         <div>
-                                            <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">CHOOSE A STYLE</p>
+                                            <p className="mb-3 text-base font-semibold text-foreground">Choose a style</p>
                                             <StyleSelector selectedId={selectedHairstyle.id} onSelect={setSelectedHairstyle} />
                                         </div>
                                         <div className="flex flex-col gap-3">

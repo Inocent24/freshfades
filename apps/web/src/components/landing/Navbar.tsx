@@ -13,7 +13,7 @@ interface NavLink {
 }
 
 const NAV_LINKS: NavLink[] = [
-    { label: "Experience", target: { section: "top" }, activeOn: "home" },
+    { label: "Home", target: { section: "top" }, activeOn: "home" },
     { label: "Services", target: { route: "services" }, activeOn: "services" },
     { label: "Gallery", target: { route: "gallery" }, activeOn: "gallery" },
     { label: "Locations", target: { route: "locations" }, activeOn: "locations" },
@@ -32,7 +32,8 @@ export function Navbar() {
 
     return (
         <>
-            <nav className="fixed inset-x-0 top-0 z-[1000] flex h-[68px] items-center gap-5 border-b-2 border-ff-ink bg-background/95 px-8">
+            <nav className="fixed inset-x-0 top-0 z-[1000] h-[68px] border-b-2 border-ff-ink bg-background">
+                <div className="mx-auto flex h-full w-full max-w-[1400px] items-center gap-5 px-6 lg:px-12">
                 <div
                     className="flex shrink-0 cursor-pointer items-center gap-[11px]"
                     onClick={() => navigate({ section: "top" })}
@@ -40,21 +41,21 @@ export function Navbar() {
                     <img src={freshFadesLogo} alt="FreshFades" loading="eager" className="h-10 w-auto object-contain shrink-0" />
                     <div>
                         <span className="font-condensed text-lg uppercase tracking-[0.06em] text-foreground">FRESHFADES</span>
-                        <p className="mt-0.5 text-[8px] tracking-[2px] text-muted-foreground">
-                            <span className="font-serif italic tracking-widest text-foreground">Shaves</span>
+                        <p className="mt-0.5 text-[13px] leading-none text-muted-foreground">
+                            <span className="text-foreground">Shaves</span>
                             <span className="text-muted-foreground mx-1">&</span>
-                            <span className="font-serif italic tracking-widest text-foreground">Cuts</span>
+                            <span className="text-foreground">Cuts</span>
                         </p>
                     </div>
                 </div>
 
-                <div className="hidden flex-1 items-center justify-center gap-6 md:flex">
+                <div className="hidden flex-1 items-center justify-center gap-4 md:flex lg:gap-6">
                     {NAV_LINKS.map((link) => (
                         <button
                             key={link.label}
                             onClick={() => navigate(link.target)}
                             className={cn(
-                                "cursor-pointer whitespace-nowrap border-b-2 py-1 text-sm tracking-[0.4px] transition-colors",
+                                "cursor-pointer whitespace-nowrap border-b-2 py-1 text-sm transition-colors",
                                 link.activeOn === route
                                     ? "border-ff-ink text-foreground"
                                     : "border-transparent text-muted-foreground hover:text-foreground",
@@ -81,6 +82,7 @@ export function Navbar() {
                 >
                     BOOK NOW
                 </button>
+                </div>
             </nav>
 
             <AnimatePresence>
@@ -96,7 +98,7 @@ export function Navbar() {
                             <button
                                 key={link.label}
                                 onClick={() => navigate(link.target)}
-                                className="cursor-pointer border-b border-ff-ink/15 py-3 text-left font-condensed text-xl uppercase tracking-[0.04em] text-foreground"
+                                className="cursor-pointer py-3 text-left font-condensed text-xl uppercase tracking-[0.04em] text-foreground"
                             >
                                 {link.label}
                             </button>

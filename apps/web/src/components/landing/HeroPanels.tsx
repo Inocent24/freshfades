@@ -11,7 +11,7 @@ const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2
 const wrap = (v: number) => ((((v + N / 2) % N) + N) % N) - N / 2
 
 /** CSS transform + opacity for a panel at float offset `o` from the centre, fold angle in degrees. */
-function layout(o: number, angleDeg: number) {
+function layout(o: number, angleDeg: number, spineGap: number = T.spineGap, visibleRange: number = T.visibleRange) {
     const a = Math.abs(o)
     const s = Math.sign(o)
     const theta = ((angleDeg * Math.min(a, 1)) * Math.PI) / 180
@@ -23,11 +23,11 @@ function layout(o: number, angleDeg: number) {
         x = s * a * 0.5 * (1 + cos)
         z = -a * 0.5 * sin
     } else {
-        x = s * (0.5 * (1 + cos) + (a - 1) * T.spineGap)
+        x = s * (0.5 * (1 + cos) + (a - 1) * spineGap)
         z = -0.5 * sin - (a - 1) * 0.06
     }
     const rotY = -s * ((theta * 180) / Math.PI)
-    const opacity = a <= T.visibleRange ? 1 : clamp01(1 - (a - T.visibleRange) / T.fadeRange)
+    const opacity = a <= visibleRange ? 1 : clamp01(1 - (a - visibleRange) / T.fadeRange)
     return {
         transform: `translate3d(calc(var(--pw) * ${x}), 0, calc(var(--pw) * ${z})) rotateY(${rotY}deg)`,
         opacity,
@@ -63,12 +63,21 @@ export function HeroPanels({ className }: { className?: string }) {
         const stage = stageRef.current
         if (!stage) return
 
+        const narrowMq = window.matchMedia("(max-width: 1023px)")
+        let spineGap: number = T.spineGap
+        let visibleRange: number = T.visibleRange
+        const readNarrow = () => {
+            spineGap = narrowMq.matches ? T.spineGapNarrow : T.spineGap
+            visibleRange = narrowMq.matches ? T.visibleRangeNarrow : T.visibleRange
+        }
+        readNarrow()
+
         const apply = (elapsed: number) => {
             const { offsets, angle } = frame(elapsed)
             offsets.forEach((o, i) => {
                 const el = itemRefs.current[i]
                 if (!el) return
-                const l = layout(o, angle)
+                const l = layout(o, angle, spineGap, visibleRange)
                 el.style.transform = l.transform
                 el.style.opacity = String(l.opacity)
             })
@@ -109,13 +118,19 @@ export function HeroPanels({ className }: { className?: string }) {
             sync()
         })
         io.observe(stage)
+        const onNarrowChange = () => {
+            readNarrow()
+            sync()
+        }
         mq.addEventListener("change", sync)
+        narrowMq.addEventListener("change", onNarrowChange)
         sync()
 
         return () => {
             stop()
             io.disconnect()
             mq.removeEventListener("change", sync)
+            narrowMq.removeEventListener("change", onNarrowChange)
         }
     }, [])
 
@@ -135,7 +150,6 @@ export function HeroPanels({ className }: { className?: string }) {
                                 "hero-panel absolute left-1/2 top-1/2 overflow-hidden rounded-[4px]",
                                 tone.bg,
                                 tone.fg,
-                                panel.variant === "dark" && "ring-1 ring-ff-beige/15",
                             )}
                             style={{ transform: l.transform, opacity: l.opacity }}
                         >
@@ -151,7 +165,7 @@ export function HeroPanels({ className }: { className?: string }) {
                                 />
                             ) : (
                                 <div className="flex h-full flex-col justify-between p-[calc(var(--pw)*0.07)]">
-                                    <span className="hp-kicker font-semibold uppercase tracking-[0.18em]">
+                                    <span className="hp-kicker !text-[length:max(13px,calc(var(--pw)*0.075))] font-semibold leading-tight">
                                         {panel.kicker ?? ""}
                                     </span>
                                     <span className="hp-word font-condensed uppercase leading-[0.85]">{panel.word}</span>

@@ -30,7 +30,7 @@ export const HERO_PANELS: HeroPanel[] = [
     { id: "fade", tone: "orange", variant: "type", word: "FADE" },
     {
         id: "photo-low-tape",
-        tone: "teal",
+        tone: "lime",
         variant: "photo",
         image: { src: hairstyleLowTape, alt: "Low tape fade hairstyle" },
     },
@@ -43,7 +43,7 @@ export const HERO_PANELS: HeroPanel[] = [
         variant: "photo",
         image: { src: heroChairs, alt: "FreshFades barber chairs and styling stations" },
     },
-    { id: "mobile", tone: "purple", variant: "type", word: "MOBILE" },
+    { id: "mobile", tone: "teal", variant: "type", word: "MOBILE" },
     { id: "tryon", tone: "lime", variant: "type", word: "TRY-ON" },
     {
         id: "photo-curly",
@@ -54,7 +54,7 @@ export const HERO_PANELS: HeroPanel[] = [
 ]
 
 export const HERO_COPY = {
-    headline: ["Fresh Fades.", "Sharp Every Time."],
+    headline: ["Sharp fades.", "Every time."],
     subhead: "Crafting confidence, one cut at a time. Book your chair today.",
     cta: "BOOK YOUR CHAIR",
 }
@@ -68,5 +68,7 @@ export const HERO_TIMING = {
     breathePeriodMs: 7000,
     spineGap: 0.16,
     visibleRange: 3.4,
+    spineGapNarrow: 0.24,
+    visibleRangeNarrow: 2.4,
     fadeRange: 0.8,
 }

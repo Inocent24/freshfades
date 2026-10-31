@@ -37,7 +37,6 @@ export function FeaturedServices() {
     return (
         <section id="services" className="scroll-mt-[68px] bg-background px-12 py-24 max-md:px-6 lg:py-32">
             <div className="mx-auto max-w-[1100px]">
-                <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-foreground">IN-SHOP SERVICES</p>
                 <div className="mb-12 flex flex-wrap items-end justify-between gap-4">
                     <h2 className="font-condensed text-[clamp(36px,6vw,84px)] font-normal uppercase leading-[0.92] text-foreground">
                         <span>Sharp Fades.</span><br />Sharper Confidence.
@@ -49,12 +48,12 @@ export function FeaturedServices() {
                         VIEW FULL PRICE LIST
                     </button>
                 </div>
-                <div className="grid grid-cols-[repeat(auto-fit,minmax(230px,1fr))] gap-4">
+                <div className="grid grid-cols-[repeat(auto-fit,minmax(230px,1fr))] gap-4 lg:grid-cols-5">
                     {FEATURED_SERVICES.map((service, index) => (
-                        <Reveal key={service.name} index={index} className={cn("rounded-none px-7 py-8 text-ff-ink", CARD_TONES[index % CARD_TONES.length])}>
+                        <Reveal key={service.name} index={index} className={cn("rounded-none px-7 py-8 text-ff-ink", CARD_TONES[index % CARD_TONES.length], index === 0 && "lg:col-span-2")}>
                             <h3 className="mb-2 font-condensed text-2xl font-normal uppercase leading-[0.92] text-ff-ink">{service.name}</h3>
-                            <p className="mb-5 text-[13px] leading-[1.65] text-ff-ink">{service.blurb}</p>
-                            <p className="font-condensed text-[32px] tabular-nums text-ff-ink">{service.price}</p>
+                            <p className="mb-5 max-w-[60ch] text-base leading-[1.65] text-ff-ink">{service.blurb}</p>
+                            <p className={cn("font-condensed text-[32px] tabular-nums text-ff-ink", index === 0 && "lg:text-[56px]")}>{service.price}</p>
                         </Reveal>
                     ))}
                 </div>

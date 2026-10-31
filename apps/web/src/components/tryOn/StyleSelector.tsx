@@ -10,7 +10,7 @@ export function StyleSelector({ selectedId, onSelect }: { selectedId: string; on
                     onClick={() => onSelect(style)}
                     className={cn(
                         "relative aspect-[3/4] cursor-pointer overflow-hidden rounded-none border-2",
-                        selectedId === style.id ? "border-ff-ink" : "border-ff-ink/20",
+                        selectedId === style.id ? "border-ff-ink" : "border-transparent",
                     )}
                 >
                     <img
@@ -20,7 +20,7 @@ export function StyleSelector({ selectedId, onSelect }: { selectedId: string; on
                         className="block h-full w-full object-cover object-top"
                     />
                     <div className="absolute inset-x-0 bottom-0 bg-ff-ink/70 px-2 py-2">
-                        <p className="text-center text-[0.7rem] font-semibold text-white">{style.name}</p>
+                        <p className="text-center text-[13px] font-semibold text-white">{style.name}</p>
                     </div>
                 </div>
             ))}

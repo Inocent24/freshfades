@@ -1,5 +1,4 @@
 import { useEffect } from "react"
-import { motion } from "motion/react"
 import { useAnalytics } from "@/lib/use-analytics"
 import { Navbar } from "@/components/landing/Navbar"
 import { Hero } from "@/components/landing/Hero"
@@ -21,17 +20,13 @@ export default function LandingPage() {
         <div className="ff-landing min-h-screen overflow-x-hidden bg-background font-sans text-foreground">
             <Navbar />
             <main className="pt-[68px]">
-                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }}>
-                    <Hero />
-                    <LiveTicker />
-                    <FeaturedServices />
-                    <BranchesSection />
-                    <LiveQueue />
-                    <BarberOnTheGo />
-                    <div className="dark">
-                        <TryOn />
-                    </div>
-                </motion.div>
+                <Hero />
+                <LiveTicker />
+                <FeaturedServices />
+                <BranchesSection />
+                <LiveQueue />
+                <BarberOnTheGo />
+                <TryOn />
             </main>
             <Footer />
         </div>

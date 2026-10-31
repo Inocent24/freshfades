@@ -11,13 +11,13 @@ export function LiveQueue() {
     return (
         <div className="bg-ff-yellow px-12 py-[18px] max-md:px-6">
             <div className="mx-auto flex max-w-[1100px] flex-wrap items-center gap-4">
-                <p className="mr-2 shrink-0 text-[11px] font-semibold uppercase tracking-[0.22em] text-ff-ink/80">LIVE QUEUE</p>
+                <p className="mr-2 shrink-0 text-sm font-semibold text-ff-ink">Live queue</p>
                 {BRANCHES.map((branch) => {
                     const ahead = waiting[branch.id] ?? 0
                     return (
                         <div
                             key={branch.id}
-                            className="flex items-center gap-2.5 rounded-none border border-ff-ink/20 bg-ff-paper px-4 py-2"
+                            className="flex items-center gap-2.5 rounded-none bg-ff-paper px-4 py-2"
                         >
                             <div
                                 className={cn(
@@ -25,20 +25,20 @@ export function LiveQueue() {
                                     ahead >= 4 ? "bg-ff-orange" : "bg-ff-teal",
                                 )}
                             />
-                            <span className="text-xs font-medium text-ff-ink">{branch.name}</span>
-                            <span className="text-xs text-ff-ink/80">·</span>
-                            <span className="text-xs font-semibold text-ff-ink">
+                            <span className="text-sm font-medium text-ff-ink">{branch.name}</span>
+                            <span className="text-sm text-ff-ink">·</span>
+                            <span className="text-sm font-semibold text-ff-ink">
                                 {ahead === 0 ? "no wait" : `${ahead} ahead`}
                             </span>
                             {ahead > 0 && (
-                                <span className="text-[11px] text-ff-ink/80">
+                                <span className="text-[13px] text-ff-ink">
                                     ~{ahead * WAIT_PER_CLIENT_MIN} min wait
                                 </span>
                             )}
                         </div>
                     )
                 })}
-                <span className="ml-auto text-[10px] text-ff-ink/80">Updates every minute</span>
+                <span className="ml-auto text-[13px] text-ff-ink">Updates every minute</span>
             </div>
         </div>
     )
