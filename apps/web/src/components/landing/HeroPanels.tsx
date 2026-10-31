@@ -18,8 +18,6 @@ const wrap = (v: number) => ((((v + N / 2) % N) + N) % N) - N / 2
 // instead of stopping dead at it.
 const foldEase = (o: number) => Math.sin((Math.PI / 2) * Math.min(Math.abs(o), 1))
 const foldRad = (o: number, angleDeg: number) => (angleDeg * foldEase(o) * Math.PI) / 180
-// Panels further out than this are off-stage: they are hidden so the browser doesn't animate them.
-const HIDE_BEYOND = 3.5
 // Photos travel from positive offsets (waiting on the right) to negative (leaving on the left).
 // The photo on show arrives already larger, keeps growing the whole time it is at the front,
 // peaks just before it leaves (offset `frontPeakAt`), then eases back to normal size as it
@@ -69,8 +67,10 @@ function layout(offsets: number[], angleDeg: number) {
         // neighbouring panel can slide over it. Same rule in the still (reduced-motion) layout.
         const wordOpacity = clamp01(1 - (a - 0.55) / 0.45)
         return {
-            transform: `translate3d(calc(var(--pw) * ${x[i]}), 0, calc(var(--pw) * ${z})) rotateY(${rotY}deg) scale(${scaleAt(o)})`,
-            hidden: a > HIDE_BEYOND,
+            x: x[i],
+            z,
+            rotY,
+            scale: scaleAt(o),
             wordOpacity,
         }
     })
@@ -79,13 +79,21 @@ function layout(offsets: number[], angleDeg: number) {
 /** Panel offsets and fold angle at a given elapsed time: a continuous turn with no pauses. */
 function frame(elapsed: number) {
     const angle = T.sideAngleDeg
-    // The turn never stops, but it slows while a photo is at the front and speeds through the
-    // hand-over, so one photo is clearly at the front most of the time. Speed varies between
-    // (1 - frontLinger) and (1 + frontLinger) times the average.
-    const t = elapsed / T.panelMs
-    const travelled = t - (T.frontLinger / (2 * Math.PI)) * Math.sin(2 * Math.PI * t)
+    // One constant speed: the turn never slows, speeds up or stops.
+    const travelled = elapsed / T.panelMs
     const offsets = PANELS.map((_, i) => wrap(i - travelled))
     return { offsets, angle }
+}
+
+type PanelLayout = ReturnType<typeof layout>[number]
+
+/** Transform for a panel. With `pw` (panel width in px) the values are plain pixels, which the
+ * browser applies without re-resolving CSS variables every frame; without it (first render,
+ * before the panel is measured) they scale with `--pw`. */
+function toTransform(l: PanelLayout, pw?: number) {
+    const x = pw ? `${(l.x * pw).toFixed(2)}px` : `calc(var(--pw) * ${l.x})`
+    const z = pw ? `${(l.z * pw).toFixed(2)}px` : `calc(var(--pw) * ${l.z})`
+    return `translate3d(${x}, 0, ${z}) rotateY(${l.rotY.toFixed(3)}deg) scale(${l.scale.toFixed(4)})`
 }
 
 const STATIC = frame(0)
@@ -104,6 +112,13 @@ export function HeroPanels({ className }: { className?: string }) {
 
         // `still` = reduced-motion layout: words show on the front panel and its two hinged
         // neighbours (nothing covers them) and are not rendered on the panels further out.
+        // Panel width in px, kept current as the stage resizes.
+        let pw = 0
+        const measure = () => {
+            pw = itemRefs.current[0]?.offsetWidth ?? 0
+        }
+        measure()
+
         const apply = (elapsed: number, still = false) => {
             const { offsets, angle } = frame(elapsed)
             const layouts = layout(offsets, angle)
@@ -111,8 +126,7 @@ export function HeroPanels({ className }: { className?: string }) {
                 const el = itemRefs.current[i]
                 if (!el) return
                 const l = layouts[i]
-                el.style.transform = l.transform
-                el.style.visibility = l.hidden ? "hidden" : ""
+                el.style.transform = toTransform(l, pw || undefined)
                 const word = wordRefs.current[i]
                 if (word) {
                     word.hidden = still && Math.abs(o) > 1.05
@@ -128,6 +142,10 @@ export function HeroPanels({ className }: { className?: string }) {
         let raf = 0
         let last = 0
         let onScreen = false
+        // Start turning only once every photo is decoded, so no photo is decoded mid-turn (which
+        // makes the motion hitch).
+        let ready = false
+        let cancelled = false
 
         const tick = (now: number) => {
             const dt = Math.min(50, now - last)
@@ -147,7 +165,7 @@ export function HeroPanels({ className }: { className?: string }) {
                 apply(0, true)
                 return
             }
-            if (onScreen) {
+            if (onScreen && ready) {
                 last = performance.now()
                 raf = requestAnimationFrame(tick)
             }
@@ -159,11 +177,24 @@ export function HeroPanels({ className }: { className?: string }) {
         })
         io.observe(stage)
         mq.addEventListener("change", sync)
-        sync()
+        const ro = new ResizeObserver(() => {
+            measure()
+            if (!raf) apply(elapsed, mq.matches)
+        })
+        ro.observe(stage)
+        apply(0, mq.matches)
+        const imgs = [...stage.querySelectorAll("img")]
+        void Promise.all(imgs.map((img) => img.decode().catch(() => undefined))).then(() => {
+            if (cancelled) return
+            ready = true
+            sync()
+        })
 
         return () => {
+            cancelled = true
             stop()
             io.disconnect()
+            ro.disconnect()
             mq.removeEventListener("change", sync)
         }
     }, [])
@@ -190,7 +221,7 @@ export function HeroPanels({ className }: { className?: string }) {
                                 // Photo panels show the image in its own colours: no tone fill behind it.
                                 panel.image ? "bg-ff-ink" : [tone.bg, tone.fg],
                             )}
-                            style={{ transform: l.transform, visibility: l.hidden ? "hidden" : undefined }}
+                            style={{ transform: toTransform(l) }}
                         >
                             {panel.image ? (
                                 <img
@@ -198,7 +229,7 @@ export function HeroPanels({ className }: { className?: string }) {
                                     alt={panel.copy > 0 ? "" : panel.image.alt}
                                     width={600}
                                     height={900}
-                                    loading={Math.abs(STATIC.offsets[i]) <= 1 ? "eager" : "lazy"}
+                                    loading="eager"
                                     decoding="async"
                                     className="h-full w-full object-cover object-center"
                                 />

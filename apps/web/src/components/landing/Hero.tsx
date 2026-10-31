@@ -23,7 +23,7 @@ export function Hero() {
                     </p>
                 </div>
 
-                <HeroPanels className="h-[max(46svh,calc(var(--pw)*2.1))] lg:h-[calc(var(--pw)*2.05)] lg:translate-x-[calc(var(--pw)*0.5)]" />
+                <HeroPanels className="h-[max(46svh,calc(var(--pw)*2.1))] lg:h-[calc(var(--pw)*2.15)] lg:translate-x-[calc(var(--pw)*0.5)]" />
 
                 <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-6 lg:col-span-2">
                     <button
