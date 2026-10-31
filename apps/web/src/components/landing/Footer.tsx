@@ -25,7 +25,7 @@ export function Footer() {
 
     return (
         <footer className="border-t-2 border-ff-ink bg-ff-ink px-12 pb-8 pt-14 max-md:px-6">
-            <div className="mx-auto mb-12 grid max-w-[1100px] grid-cols-[repeat(auto-fit,minmax(180px,1fr))] items-stretch gap-6">
+            <div className="mx-auto mb-12 grid max-w-[1304px] grid-cols-[repeat(auto-fit,minmax(180px,1fr))] items-stretch gap-6">
                 <div className="flex flex-col">
                     <div
                         className="mb-3 flex cursor-pointer items-center gap-2.5 pl-1"
@@ -123,7 +123,7 @@ export function Footer() {
                 </div>
             </div>
 
-            <div className="mx-auto flex max-w-[1100px] flex-wrap items-center justify-between gap-3 pt-6">
+            <div className="mx-auto flex max-w-[1304px] flex-wrap items-center justify-between gap-3 pt-6">
                 <p className="text-[13px] text-ff-beige/70">© 2026 FreshFades. All rights reserved.</p>
                 <p className="text-[13px] text-ff-beige/70">Developed by Centalis Systems</p>
             </div>

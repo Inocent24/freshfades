@@ -87,7 +87,7 @@ export function TryOn() {
 
     return (
         <section id="tryon" className="relative scroll-mt-[68px] overflow-hidden bg-background px-[clamp(20px,5vw,48px)] pb-[104px] pt-24">
-            <div className="relative mx-auto max-w-[1100px]">
+            <div className="relative mx-auto max-w-[1304px]">
                 <div className="mb-14 text-center">
                     <h2 className="mb-4 font-condensed text-[clamp(36px,6vw,84px)] font-normal uppercase leading-[0.92] text-foreground">
                         See It First.<br />Then Own The Look.

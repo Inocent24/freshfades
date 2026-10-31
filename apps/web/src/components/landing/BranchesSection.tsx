@@ -8,7 +8,7 @@ import { Reveal } from "@/components/Reveal"
 export function BranchesSection() {
     return (
         <section id="branches" className="scroll-mt-[68px] bg-background px-12 py-24 max-md:px-6 lg:py-32">
-            <div className="mx-auto max-w-[1100px]">
+            <div className="mx-auto max-w-[1304px]">
                 <div className="mb-12 flex flex-wrap items-end justify-between gap-4">
                     <h2 className="font-condensed text-[clamp(36px,6vw,84px)] font-normal uppercase leading-[0.92] text-foreground">Find Us</h2>
                     <button

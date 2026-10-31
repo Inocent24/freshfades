@@ -33,7 +33,7 @@ export function Navbar() {
     return (
         <>
             <nav className="fixed inset-x-0 top-0 z-[1000] h-[68px] border-b-2 border-ff-ink bg-background">
-                <div className="mx-auto flex h-full w-full max-w-[1400px] items-center gap-5 px-6 lg:px-12">
+                <div className="mx-auto flex h-full w-full max-w-[1400px] items-center gap-5 px-6 md:px-12">
                 <div
                     className="flex shrink-0 cursor-pointer items-center gap-[11px]"
                     onClick={() => navigate({ section: "top" })}

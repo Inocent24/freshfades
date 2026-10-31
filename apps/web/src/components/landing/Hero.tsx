@@ -13,7 +13,7 @@ const STATS = [
 export function Hero() {
     return (
         <section className="relative min-h-[calc(100svh-68px)] overflow-hidden bg-background">
-            <div className="mx-auto grid min-h-[calc(100svh-68px)] max-w-[1400px] items-center gap-10 px-6 py-12 lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] lg:px-12">
+            <div className="mx-auto grid min-h-[calc(100svh-68px)] max-w-[1400px] items-center gap-10 px-6 py-12 md:px-12 lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)]">
                 <div className="flex flex-col items-start text-left">
                     <img
                         src={freshFadesLogo}

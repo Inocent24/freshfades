@@ -25,8 +25,10 @@ export function BarberOnTheGo() {
                 <div className="relative flex flex-col justify-center px-12 py-24 max-md:px-6 lg:py-32">
                     <div className="mb-7 h-[3px] w-12 rounded-none bg-ff-yellow" />
 
-                    <h2 className="mb-1.5 font-condensed text-[clamp(36px,6vw,84px)] font-normal uppercase leading-[0.92] text-ff-ink">Fresh Fades</h2>
-                    <h2 className="mb-9 font-condensed text-[clamp(36px,6vw,84px)] font-normal uppercase leading-[0.92] text-ff-ink">Barber-on-the-Go</h2>
+                    <h2 className="mb-9 font-condensed text-[clamp(36px,6vw,84px)] font-normal uppercase leading-[0.92] text-ff-ink">
+                        <span className="mb-1.5 block">Fresh Fades</span>
+                        <span className="block">Barber-on-the-Go</span>
+                    </h2>
 
                     <div className="mb-9 flex flex-wrap gap-3">
                         <div className="inline-flex flex-col items-center justify-center rounded-none bg-ff-beige px-6 py-3">
