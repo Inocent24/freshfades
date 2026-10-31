@@ -235,7 +235,7 @@ export function UploadPhotoModal({
                 <div className="flex gap-3">
                     <button
                         onClick={onClose}
-                        className="min-h-[44px] flex-1 cursor-pointer rounded-none border-2 border-ff-ink bg-transparent p-4 font-condensed text-base uppercase tracking-[0.06em] text-ff-ink transition-transform duration-150 hover:-translate-y-0.5"
+                        className="min-h-[44px] flex-1 cursor-pointer rounded-none border-2 border-ff-ink bg-ff-teal p-4 font-condensed text-base uppercase tracking-[0.06em] text-ff-ink transition-transform duration-150 hover:-translate-y-0.5"
                     >
                         CANCEL
                     </button>
@@ -245,8 +245,8 @@ export function UploadPhotoModal({
                         className={cn(
                             "min-h-[44px] flex-1 rounded-none border-none p-4 font-condensed text-base uppercase tracking-[0.06em] transition-transform duration-200",
                             canSubmit
-                                ? "cursor-pointer bg-ff-ink text-ff-beige hover:-translate-y-0.5"
-                                : "cursor-not-allowed bg-ff-ink text-ff-beige opacity-40",
+                                ? "cursor-pointer bg-ff-teal text-ff-ink hover:-translate-y-0.5"
+                                : "cursor-not-allowed bg-ff-teal text-ff-ink opacity-40",
                         )}
                     >
                         {submitting ? "UPLOADING…" : "UPLOAD"}

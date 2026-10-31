@@ -66,7 +66,7 @@ export function ShopHeader({
                         placeholder="Search pomade, beard oil, clippers…"
                         className="min-w-0 flex-1 border-none bg-transparent py-2.5 font-sans text-[15px] text-foreground outline-none placeholder:text-muted-foreground"
                     />
-                    <button className="min-h-[44px] shrink-0 cursor-pointer rounded-none bg-ff-ink px-7 py-[13px] font-condensed text-base uppercase tracking-[0.06em] text-ff-beige transition-transform duration-150 hover:-translate-y-0.5">
+                    <button className="min-h-[44px] shrink-0 cursor-pointer rounded-none bg-ff-teal px-7 py-[13px] font-condensed text-base uppercase tracking-[0.06em] text-ff-ink transition-transform duration-150 hover:-translate-y-0.5">
                         SEARCH
                     </button>
                 </div>

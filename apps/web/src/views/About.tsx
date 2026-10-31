@@ -83,7 +83,7 @@ export default function AboutPage() {
                         <h2 className="mb-7 font-condensed text-4xl font-normal uppercase leading-[0.92] text-foreground">Ready for your next cut?</h2>
                         <button
                             onClick={() => navigate("book")}
-                            className="min-h-[44px] cursor-pointer rounded-none bg-ff-orange px-[54px] py-4 font-condensed text-base uppercase tracking-[0.06em] text-ff-ink transition-transform duration-150 hover:-translate-y-0.5"
+                            className="min-h-[44px] cursor-pointer rounded-none bg-ff-teal px-[54px] py-4 font-condensed text-base uppercase tracking-[0.06em] text-ff-ink transition-transform duration-150 hover:-translate-y-0.5"
                         >
                             BOOK NOW
                         </button>

@@ -41,11 +41,11 @@ function ProductCard({ product, onAdd }: { product: Product; onAdd: () => void }
                         aria-label={product.inStock ? "Add to cart" : "Out of stock"}
                         onClick={onAdd}
                         disabled={!product.inStock}
-                        className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-none border-none bg-ff-ink transition-transform duration-150 hover:-translate-y-0.5 disabled:cursor-default disabled:opacity-40 disabled:hover:translate-y-0"
+                        className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-none border-none bg-ff-teal transition-transform duration-150 hover:-translate-y-0.5 disabled:cursor-default disabled:opacity-40 disabled:hover:translate-y-0"
                     >
                         <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                            <line x1="8" y1="2" x2="8" y2="14" className="stroke-ff-beige" strokeWidth="2" strokeLinecap="round" />
-                            <line x1="2" y1="8" x2="14" y2="8" className="stroke-ff-beige" strokeWidth="2" strokeLinecap="round" />
+                            <line x1="8" y1="2" x2="8" y2="14" className="stroke-ff-ink" strokeWidth="2" strokeLinecap="round" />
+                            <line x1="2" y1="8" x2="14" y2="8" className="stroke-ff-ink" strokeWidth="2" strokeLinecap="round" />
                         </svg>
                     </button>
                 </div>
@@ -84,7 +84,7 @@ export function ProductGrid({
                     <p className="mb-6 text-sm text-muted-foreground">Try a different keyword or browse all categories.</p>
                     <button
                         onClick={onClearSearch}
-                        className="min-h-[44px] cursor-pointer rounded-none border-2 border-ff-ink bg-transparent px-[26px] py-3 font-condensed text-base uppercase tracking-[0.06em] text-ff-ink transition-transform duration-150 hover:-translate-y-0.5"
+                        className="min-h-[44px] cursor-pointer rounded-none border-2 border-ff-ink bg-ff-teal px-[26px] py-3 font-condensed text-base uppercase tracking-[0.06em] text-ff-ink transition-transform duration-150 hover:-translate-y-0.5"
                     >
                         CLEAR SEARCH
                     </button>

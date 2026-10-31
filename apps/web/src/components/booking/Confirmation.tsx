@@ -98,7 +98,7 @@ export function Confirmation({
                 </p>
                 <button
                     onClick={() => navigate("home")}
-                    className="min-h-[44px] cursor-pointer rounded-none bg-ff-ink px-11 py-3.5 font-condensed text-base uppercase tracking-[0.06em] text-ff-beige transition-transform duration-150 hover:-translate-y-0.5"
+                    className="min-h-[44px] cursor-pointer rounded-none bg-ff-teal px-11 py-3.5 font-condensed text-base uppercase tracking-[0.06em] text-ff-ink transition-transform duration-150 hover:-translate-y-0.5"
                 >
                     BACK TO HOME
                 </button>

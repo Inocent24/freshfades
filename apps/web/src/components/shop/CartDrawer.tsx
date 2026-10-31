@@ -101,7 +101,7 @@ export function CartDrawer({
                                 </div>
                                 <button
                                     onClick={onCheckout}
-                                    className="min-h-[44px] w-full cursor-pointer rounded-none border-none bg-ff-orange p-4 font-condensed text-lg uppercase tracking-[0.06em] text-ff-ink transition-transform duration-150 hover:-translate-y-0.5"
+                                    className="min-h-[44px] w-full cursor-pointer rounded-none border-none bg-ff-teal p-4 font-condensed text-lg uppercase tracking-[0.06em] text-ff-ink transition-transform duration-150 hover:-translate-y-0.5"
                                 >
                                     RESERVE & COLLECT
                                 </button>

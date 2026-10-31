@@ -83,7 +83,7 @@ export function TryOn() {
                     </p>
                     <button
                         onClick={() => navigate("try-on")}
-                        className="mt-7 min-h-[48px] cursor-pointer rounded-none bg-ff-orange px-10 py-4 font-condensed text-lg uppercase tracking-[0.06em] text-ff-ink transition-[transform,background-color] duration-150 hover:-translate-y-0.5 hover:bg-ff-yellow active:translate-y-0"
+                        className="mt-7 min-h-[48px] cursor-pointer rounded-none bg-ff-teal px-10 py-4 font-condensed text-lg uppercase tracking-[0.06em] text-ff-ink transition-[transform,background-color] duration-150 hover:-translate-y-0.5 active:translate-y-0 hover:brightness-95"
                     >
                         TRY ON A STYLE →
                     </button>
@@ -125,7 +125,7 @@ export function TryOn() {
                                         onClick={goToRealTryOn}
                                         disabled={!selectedStyle}
                                         className={cn(
-                                            "mt-3 min-h-[48px] w-full cursor-pointer rounded-none bg-ff-orange p-[15px] font-condensed text-lg uppercase tracking-[0.06em] text-ff-ink transition-colors duration-150 hover:bg-ff-yellow",
+                                            "mt-3 min-h-[48px] w-full cursor-pointer rounded-none bg-ff-teal p-[15px] font-condensed text-lg uppercase tracking-[0.06em] text-ff-ink transition-colors duration-150 hover:brightness-95",
                                             !selectedStyle && "cursor-not-allowed opacity-50",
                                         )}
                                     >
@@ -204,7 +204,7 @@ export function TryOn() {
                                             onClick={() => { setSelectedStyle(style.name); if (!photoSrc) fileInputRef.current?.click() }}
                                             className="absolute inset-0 flex cursor-pointer items-center justify-center bg-ff-ink/55 opacity-0 transition-opacity duration-[250ms] group-hover:opacity-100"
                                         >
-                                            <span className="-translate-y-3.5 rounded-none bg-ff-orange px-4 py-2.5 font-condensed text-base uppercase tracking-[0.06em] text-ff-ink">
+                                            <span className="-translate-y-3.5 rounded-none bg-ff-teal px-4 py-2.5 font-condensed text-base uppercase tracking-[0.06em] text-ff-ink">
                                                 TRY THIS STYLE →
                                             </span>
                                         </div>
