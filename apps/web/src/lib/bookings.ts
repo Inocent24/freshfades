@@ -68,7 +68,7 @@ export interface CreateBookingInput {
     service: string
     barber: string
     customerName: string
-    customerPhone?: string
+    customerPhone: string
     timeSlot: string
     notes?: string
 }

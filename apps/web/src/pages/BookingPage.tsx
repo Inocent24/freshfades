@@ -13,6 +13,7 @@ import { useHashQuery } from "@/lib/router"
 import { useAnalytics } from "@/lib/use-analytics"
 import { api, ApiRequestError, type BookingPayload } from "@/lib/api"
 import { todayInBlantyre } from "@/lib/bookings"
+import { MALAWI_PHONE_ERROR, normalizeMalawiPhone } from "@/lib/phone"
 import { fetchServices, formatServicePrice, isAddonName, type BookableService } from "@/lib/services"
 import type { Branch } from "@/constants/branches"
 import type { Barber } from "@/constants/barbers"
@@ -121,6 +122,11 @@ export default function BookingPage() {
     // POST the booking to the API; only advance to the confirmation screen on success.
     const confirmBooking = async () => {
         if (submitting) return
+        const normalised = normalizeMalawiPhone(phone)
+        if (normalised === null) {
+            setSubmitError(MALAWI_PHONE_ERROR)
+            return
+        }
         setSubmitting(true)
         setSubmitError(null)
         const serviceNames = services.map((s) => s.name)
@@ -130,7 +136,7 @@ export default function BookingPage() {
             barber: barber?.name ?? "",
             timeSlot: time ?? "",
             customerName: name.trim(),
-            customerPhone: phone.trim() || undefined,
+            customerPhone: normalised,
             price: formatTotal(services),
             bookingDate: date,
         }
@@ -146,7 +152,9 @@ export default function BookingPage() {
         } catch (error) {
             setSubmitError(
                 error instanceof ApiRequestError
-                    ? error.message
+                    ? error.message.includes(MALAWI_PHONE_ERROR)
+                        ? MALAWI_PHONE_ERROR
+                        : error.message
                     : "Something went wrong while confirming your booking — please try again.",
             )
         } finally {

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { Modal } from "@/components/dashboard/primitives"
 import { ApiRequestError } from "@/lib/api"
+import { MALAWI_PHONE_ERROR, normalizeMalawiPhone } from "@/lib/phone"
 import { createBookingApi, fetchAvailableSlots, todayInBlantyre, type Booking } from "@/lib/bookings"
 import { BOOKABLE_SERVICES } from "@/constants/services"
 import { barbersForBranch } from "@/constants/barbers"
@@ -22,6 +23,7 @@ export function NewBookingModal({
     const [service, setService] = useState("")
     const [barber, setBarber] = useState("")
     const [timeSlot, setTimeSlot] = useState("")
+    const [phoneTouched, setPhoneTouched] = useState(false)
     const [notes, setNotes] = useState("")
     const [submitting, setSubmitting] = useState(false)
     const [error, setError] = useState<string | null>(null)
@@ -56,10 +58,17 @@ export function NewBookingModal({
         }
     }, [branchId, barber])
 
-    const ready = customerName.trim().length > 0 && service !== "" && barber !== "" && timeSlot !== ""
+    const normalisedPhone = normalizeMalawiPhone(customerPhone)
+    const phoneError = normalisedPhone === null && phoneTouched ? MALAWI_PHONE_ERROR : null
+    const ready = customerName.trim().length > 0 && normalisedPhone !== null && service !== "" && barber !== "" && timeSlot !== ""
 
     const submit = async () => {
-        if (!ready || submitting) return
+        if (submitting) return
+        if (normalisedPhone === null) {
+            setPhoneTouched(true)
+            return
+        }
+        if (!ready) return
         setSubmitting(true)
         setError(null)
         try {
@@ -68,14 +77,18 @@ export function NewBookingModal({
                 service,
                 barber,
                 customerName: customerName.trim(),
-                customerPhone: customerPhone.trim() || undefined,
+                customerPhone: normalisedPhone,
                 timeSlot,
                 notes: notes.trim() || undefined,
             })
             onCreated(booking)
             onClose()
         } catch (err) {
-            setError(err instanceof ApiRequestError ? err.message : "Could not create the booking.")
+            setError(err instanceof ApiRequestError
+                    ? err.message.includes(MALAWI_PHONE_ERROR)
+                        ? MALAWI_PHONE_ERROR
+                        : err.message
+                    : "Could not create the booking.")
         } finally {
             setSubmitting(false)
         }
@@ -94,13 +107,18 @@ export function NewBookingModal({
                     />
                 </div>
                 <div>
-                    <p className="mb-[5px] text-[10px] font-semibold tracking-[1px] text-muted-foreground">CUSTOMER PHONE (OPTIONAL)</p>
+                    <p className="mb-[5px] text-[10px] font-semibold tracking-[1px] text-muted-foreground">CUSTOMER PHONE</p>
                     <input
                         value={customerPhone}
                         onChange={(e) => setCustomerPhone(e.target.value)}
-                        placeholder="e.g. 0991 234 567"
+                        onBlur={() => setPhoneTouched(true)}
+                        placeholder="e.g. +265 999 123 456"
+                        aria-invalid={phoneError ? true : undefined}
                         className={inputClass}
                     />
+                    {phoneError && (
+                        <p role="alert" className="mt-1.5 text-[12px] font-medium text-red-600">{phoneError}</p>
+                    )}
                 </div>
                 <div>
                     <p className="mb-[5px] text-[10px] font-semibold tracking-[1px] text-muted-foreground">SERVICE</p>

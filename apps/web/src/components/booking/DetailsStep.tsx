@@ -1,3 +1,5 @@
+import { useId, useState } from "react"
+import { MALAWI_PHONE_ERROR, normalizeMalawiPhone } from "@/lib/phone"
 import { BackButton, CancelButton, ContinueButton } from "@/components/booking/StepControls"
 
 function SummaryRow({ label, value, gold = false }: { label: string; value: string; gold?: boolean }) {
@@ -17,13 +19,18 @@ function Input({
     placeholder,
     value,
     onChange,
+    onBlur,
+    error,
 }: {
     label: string
     type: string
     placeholder: string
     value: string
     onChange: (value: string) => void
+    onBlur?: () => void
+    error?: string
 }) {
+    const errorId = useId()
     return (
         <div>
             <label className="mb-2.5 block text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">{label}</label>
@@ -32,8 +39,16 @@ function Input({
                 placeholder={placeholder}
                 value={value}
                 onChange={(event) => onChange(event.target.value)}
+                onBlur={onBlur}
+                aria-invalid={error ? true : undefined}
+                aria-describedby={error ? errorId : undefined}
                 className="w-full rounded-none border-2 border-ff-ink/70 bg-ff-paper px-4 py-3.5 font-sans text-[15px] text-foreground outline-none placeholder:text-muted-foreground focus:border-ff-ink"
             />
+            {error && (
+                <p id={errorId} role="alert" className="mt-2 text-[13px] font-medium text-destructive">
+                    {error}
+                </p>
+            )}
         </div>
     )
 }
@@ -64,6 +79,16 @@ export function DetailsStep({
     /** API failure message; selections stay intact so the customer can retry. */
     error?: string | null
 }) {
+    const [phoneTouched, setPhoneTouched] = useState(false)
+    const [confirmAttempted, setConfirmAttempted] = useState(false)
+    const phoneValid = normalizeMalawiPhone(phone) !== null
+    const phoneError = !phoneValid && (phoneTouched || confirmAttempted) ? MALAWI_PHONE_ERROR : undefined
+
+    const handleConfirm = () => {
+        setConfirmAttempted(true)
+        if (phoneValid) onConfirm()
+    }
+
     return (
         <section className="min-h-[400px] bg-card px-12 pb-16 pt-[52px] max-md:px-6">
             <div className="mx-auto max-w-[680px]">
@@ -74,7 +99,15 @@ export function DetailsStep({
                     <Input label="FULL NAME" type="text" placeholder="e.g. Chisomo Banda" value={name} onChange={onNameChange} />
                 </div>
                 <div className="mb-9">
-                    <Input label="PHONE NUMBER" type="tel" placeholder="e.g. +265 999 123 456" value={phone} onChange={onPhoneChange} />
+                    <Input
+                        label="PHONE NUMBER"
+                        type="tel"
+                        placeholder="e.g. +265 999 123 456"
+                        value={phone}
+                        onChange={onPhoneChange}
+                        onBlur={() => setPhoneTouched(true)}
+                        error={phoneError}
+                    />
                 </div>
 
                 <div className="mb-9 rounded-none border-2 border-ff-ink bg-ff-paper px-[22px] py-5">
@@ -100,7 +133,7 @@ export function DetailsStep({
 
                 <div className="flex gap-3">
                     <BackButton onClick={onBack} />
-                    <ContinueButton enabled={name.trim().length > 1 && !submitting} onClick={onConfirm}>
+                    <ContinueButton enabled={name.trim().length > 1 && phoneValid && !submitting} onClick={handleConfirm}>
                         {submitting ? "BOOKING…" : "CONFIRM BOOKING"}
                     </ContinueButton>
                     <CancelButton />

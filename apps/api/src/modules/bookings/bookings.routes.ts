@@ -3,6 +3,7 @@ import { z } from "zod"
 import { validate } from "../../middleware/validate"
 import { requireAuth } from "../../middleware/auth"
 import { publicWriteLimiter } from "../../middleware/rateLimiters"
+import { MALAWI_PHONE_ERROR, normalizeMalawiPhone } from "../../lib/phone"
 import { BRANCH_IDS } from "../../constants/directory"
 import { availableSlots, create, list, setStatus } from "./bookings.controller"
 
@@ -16,7 +17,14 @@ const createSchema = z
         services: z.array(z.string().min(1)).min(1).optional(),
         barber: z.string().min(1, "barber is required"),
         customerName: z.string().min(1, "customerName is required"),
-        customerPhone: z.string().optional(),
+        customerPhone: z.string({ error: MALAWI_PHONE_ERROR }).transform((value, ctx) => {
+            const normalised = normalizeMalawiPhone(value)
+            if (!normalised) {
+                ctx.addIssue({ code: "custom", message: MALAWI_PHONE_ERROR })
+                return z.NEVER
+            }
+            return normalised
+        }),
         bookingDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "bookingDate must be YYYY-MM-DD").optional(),
         timeSlot: z.string().min(1, "timeSlot is required"),
         price: z.string().optional(),
