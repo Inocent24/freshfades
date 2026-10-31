@@ -20,14 +20,11 @@ export function Hero() {
                         loading="eager"
                         className="mb-6 h-16 w-auto object-contain"
                     />
-                    <h1 className="mb-6 font-condensed text-[clamp(56px,8.4vw,128px)] font-normal uppercase leading-[0.88] tracking-[-0.02em] text-foreground">
+                    <h1 className="mb-9 font-condensed text-[clamp(56px,8.4vw,128px)] font-normal uppercase leading-[0.88] tracking-[-0.02em] text-foreground">
                         {HERO_COPY.headline[0]}
                         <br />
                         {HERO_COPY.headline[1]}
                     </h1>
-                    <p className="mb-9 max-w-[60ch] text-base leading-relaxed text-foreground">
-                        {HERO_COPY.subhead}
-                    </p>
                     <button
                         onClick={() => navigate("book")}
                         className="min-h-[48px] cursor-pointer rounded-none bg-ff-orange px-10 py-4 font-condensed text-lg uppercase tracking-[0.06em] text-ff-ink transition-[transform,background-color] duration-150 hover:-translate-y-0.5 hover:bg-ff-yellow active:translate-y-0"

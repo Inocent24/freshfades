@@ -55,7 +55,6 @@ export const HERO_PANELS: HeroPanel[] = [
 
 export const HERO_COPY = {
     headline: ["Sharp fades.", "Every time."],
-    subhead: "Fades, shaves and beard work in Mulanje and Salima. Book your chair today.",
     cta: "BOOK YOUR CHAIR",
 }
 
