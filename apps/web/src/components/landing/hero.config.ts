@@ -52,6 +52,8 @@ export const HERO_COPY = {
 export const HERO_TIMING = {
     // Time for the carousel to turn by one panel; it turns continuously, never pausing.
     panelMs: 2500,
+    // Size of the photo at the front relative to the others (1 = same size).
+    frontScale: 1.25,
     // Spread so each side panel's word clears the panel in front of it (its projected width
     // at ~60–72° is about a third of a panel); fewer panels per side keep the cluster's width.
     sideAngleDeg: 66,

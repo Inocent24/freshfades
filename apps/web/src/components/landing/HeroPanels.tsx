@@ -15,16 +15,18 @@ const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
 const wrap = (v: number) => ((((v + N / 2) % N) + N) % N) - N / 2
 
 const foldRad = (o: number, angleDeg: number) => (angleDeg * Math.min(Math.abs(o), 1) * Math.PI) / 180
+// The photo at the front is shown larger; it eases back to normal size as it turns away.
+const scaleAt = (o: number) => 1 + (T.frontScale - 1) * 0.5 * (1 + Math.cos(Math.PI * Math.min(Math.abs(o), 1)))
 
 /**
  * CSS transform + opacity for every panel, given each panel's float offset from the centre and
  * the fold angle in degrees. Panels are laid edge to edge: each panel's on-screen width is
- * cos(its fold angle), and its centre sits half a width past its neighbour's edge, so no gap
+ * cos(its fold angle) times its scale, and its centre sits half a width past its neighbour's edge, so no gap
  * opens between panels at any point of the turn.
  */
 function layout(offsets: number[], angleDeg: number) {
     const order = offsets.map((_, i) => i).sort((p, q) => offsets[p] - offsets[q])
-    const width = offsets.map((o) => Math.cos(foldRad(o, angleDeg)))
+    const width = offsets.map((o) => Math.cos(foldRad(o, angleDeg)) * scaleAt(o))
     const x = new Array<number>(offsets.length)
     // Anchor the panel nearest the centre: the strip's midpoint (offset 0) lies on it at x = 0.
     let c = 0
@@ -51,7 +53,7 @@ function layout(offsets: number[], angleDeg: number) {
         // neighbouring panel can slide over it. Same rule in the still (reduced-motion) layout.
         const wordOpacity = clamp01(1 - (a - 0.55) / 0.45)
         return {
-            transform: `translate3d(calc(var(--pw) * ${x[i]}), 0, calc(var(--pw) * ${z})) rotateY(${rotY}deg)`,
+            transform: `translate3d(calc(var(--pw) * ${x[i]}), 0, calc(var(--pw) * ${z})) rotateY(${rotY}deg) scale(${scaleAt(o)})`,
             wordOpacity,
         }
     })
