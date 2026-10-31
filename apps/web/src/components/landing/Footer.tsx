@@ -1,4 +1,3 @@
-import { BRANCHES } from "@/constants/branches"
 import { ContactModal } from "@/components/landing/ContactModal"
 import { goToTarget, type NavTarget } from "@/components/landing/nav-targets"
 import { navigate, useRoute, type Route } from "@/lib/router"
@@ -36,26 +35,6 @@ export function Footer() {
                                 >
                                     {link.label}
                                 </button>
-                            ))}
-                        </div>
-                    </div>
-                </div>
-
-                <div className="flex flex-col">
-                    <h4 className="mb-3 pl-1 font-condensed text-base text-ff-ink">Our branches</h4>
-                    <div className="box-border min-h-[200px] flex-1 rounded-none bg-ff-paper p-6">
-                        <div className="flex flex-col">
-                            {BRANCHES.map((branch, index) => (
-                                <div
-                                    key={branch.id}
-                                    className={index === 0 ? "" : "mt-5"}
-                                >
-                                    <p className="mb-[3px] text-sm font-medium text-ff-ink">{branch.name}</p>
-                                    <p className="text-sm leading-[1.55] text-ff-ink/75">
-                                        {branch.teaserAddress[0]}
-                                        {branch.id === "mulanje" && <><br />{branch.teaserAddress[1]}</>}
-                                    </p>
-                                </div>
                             ))}
                         </div>
                     </div>
