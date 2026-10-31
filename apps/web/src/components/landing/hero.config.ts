@@ -57,10 +57,8 @@ export const HERO_TIMING = {
     // Offset where the front photo is largest: just past centre, so it grows while on show.
     frontPeakAt: -0.35,
     // 0 = constant speed; closer to 1 = the turn slows more while a photo is at the front.
-    frontLinger: 0.75,
+    frontLinger: 0.5,
     // Spread so each side panel's word clears the panel in front of it (its projected width
     // at ~60–72° is about a third of a panel); fewer panels per side keep the cluster's width.
     sideAngleDeg: 66,
-    breatheDeg: 6,
-    breathePeriodMs: 7000,
 }

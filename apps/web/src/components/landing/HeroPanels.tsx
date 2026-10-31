@@ -14,7 +14,12 @@ const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
 // Wrap a float offset into [-N/2, N/2).
 const wrap = (v: number) => ((((v + N / 2) % N) + N) % N) - N / 2
 
-const foldRad = (o: number, angleDeg: number) => (angleDeg * Math.min(Math.abs(o), 1) * Math.PI) / 180
+// 0 at the front, 1 once a panel is a full step away; eased so panels settle into their fold
+// instead of stopping dead at it.
+const foldEase = (o: number) => Math.sin((Math.PI / 2) * Math.min(Math.abs(o), 1))
+const foldRad = (o: number, angleDeg: number) => (angleDeg * foldEase(o) * Math.PI) / 180
+// Panels further out than this are off-stage: they are hidden so the browser doesn't animate them.
+const HIDE_BEYOND = 3.5
 // Photos travel from positive offsets (waiting on the right) to negative (leaving on the left).
 // The photo on show arrives already larger, keeps growing the whole time it is at the front,
 // peaks just before it leaves (offset `frontPeakAt`), then eases back to normal size as it
@@ -56,13 +61,16 @@ function layout(offsets: number[], angleDeg: number) {
         const a = Math.abs(o)
         const s = Math.sign(o)
         const theta = foldRad(o, angleDeg)
-        const z = a <= 1 ? -a * 0.5 * Math.sin(theta) : -0.5 * Math.sin(theta) - (a - 1) * 0.06
+        // Depth eases in and out (no sudden change of direction at the front or at the fold).
+        const depthEase = (1 - Math.cos(Math.PI * Math.min(a, 1))) / 2
+        const z = -0.5 * Math.sin((angleDeg * Math.PI) / 180) * depthEase - Math.max(0, a - 1) * 0.06
         const rotY = -s * ((theta * 180) / Math.PI)
         // Only the front panel carries its word: it fades out as the panel turns away, before the
         // neighbouring panel can slide over it. Same rule in the still (reduced-motion) layout.
         const wordOpacity = clamp01(1 - (a - 0.55) / 0.45)
         return {
             transform: `translate3d(calc(var(--pw) * ${x[i]}), 0, calc(var(--pw) * ${z})) rotateY(${rotY}deg) scale(${scaleAt(o)})`,
+            hidden: a > HIDE_BEYOND,
             wordOpacity,
         }
     })
@@ -70,7 +78,7 @@ function layout(offsets: number[], angleDeg: number) {
 
 /** Panel offsets and fold angle at a given elapsed time: a continuous turn with no pauses. */
 function frame(elapsed: number) {
-    const angle = T.sideAngleDeg + T.breatheDeg * Math.sin((2 * Math.PI * elapsed) / T.breathePeriodMs)
+    const angle = T.sideAngleDeg
     // The turn never stops, but it slows while a photo is at the front and speeds through the
     // hand-over, so one photo is clearly at the front most of the time. Speed varies between
     // (1 - frontLinger) and (1 + frontLinger) times the average.
@@ -104,6 +112,7 @@ export function HeroPanels({ className }: { className?: string }) {
                 if (!el) return
                 const l = layouts[i]
                 el.style.transform = l.transform
+                el.style.visibility = l.hidden ? "hidden" : ""
                 const word = wordRefs.current[i]
                 if (word) {
                     word.hidden = still && Math.abs(o) > 1.05
@@ -181,7 +190,7 @@ export function HeroPanels({ className }: { className?: string }) {
                                 // Photo panels show the image in its own colours: no tone fill behind it.
                                 panel.image ? "bg-ff-ink" : [tone.bg, tone.fg],
                             )}
-                            style={{ transform: l.transform }}
+                            style={{ transform: l.transform, visibility: l.hidden ? "hidden" : undefined }}
                         >
                             {panel.image ? (
                                 <img
