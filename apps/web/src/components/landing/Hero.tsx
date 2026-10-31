@@ -11,7 +11,7 @@ const STATS = [
 export function Hero() {
     return (
         <section className="relative min-h-[calc(100svh-68px)] overflow-hidden bg-background">
-            <div className="mx-auto grid min-h-[calc(100svh-68px)] max-w-[1400px] items-center gap-10 px-6 py-12 md:px-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+            <div className="mx-auto grid min-h-[calc(100svh-68px)] max-w-[1400px] content-center items-center gap-10 px-6 py-12 md:px-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
                 <div className="flex flex-col items-start text-left">
                     <h1 className="mb-0 font-condensed text-[calc((100vw-48px)/5)] font-normal uppercase leading-[0.88] tracking-[-0.02em] text-foreground md:text-[calc((100vw-96px)/5)] lg:text-[calc((min(100vw,1400px)-136px)/12)]">
                         {HERO_COPY.headline[0]}
@@ -20,7 +20,7 @@ export function Hero() {
                     </h1>
                 </div>
 
-                <HeroPanels className="h-[max(46svh,calc(var(--pw)*2))] lg:h-[calc(var(--pw)*1.9)] lg:translate-x-[calc(var(--pw)*0.5)]" />
+                <HeroPanels className="h-[calc(var(--pw)*1.5)] lg:translate-x-[calc(var(--pw)*0.35)]" />
 
                 <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-6 lg:col-span-2">
                     <button

@@ -214,13 +214,13 @@ a:focus-visible,
 /* Hero panel stage. --pw (panel width) is in viewport units so the cluster scales
    with the screen, never fixed pixels; HeroPanels writes transforms as multiples of it. */
 .hero-stage {
-    --pw: min(46vw, 34svh);
+    --pw: min(56vw, 38svh);
     perspective: calc(var(--pw) * 5.5);
     perspective-origin: 50% 45%;
 }
 @media (min-width: 1024px) {
     .hero-stage {
-        --pw: min(21vw, 40svh, 23rem);
+        --pw: min(25vw, 50svh, 26rem);
     }
 }
 .hero-panel {
