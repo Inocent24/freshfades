@@ -7,10 +7,10 @@ import { Reveal } from "@/components/Reveal"
 
 export function BranchesSection() {
     return (
-        <section id="branches" className="scroll-mt-[68px] bg-background px-12 py-24 max-md:px-6 lg:py-32">
+        <section id="branches" className="scroll-mt-[68px] bg-ff-purple px-12 py-24 max-md:px-6 lg:py-32">
             <div className="mx-auto max-w-[1304px]">
                 <div className="mb-12 flex flex-wrap items-end justify-between gap-4">
-                    <h2 className="font-condensed text-[clamp(36px,6vw,84px)] font-normal uppercase leading-[0.92] text-foreground">Find Us</h2>
+                    <h2 className="font-condensed text-[clamp(36px,6vw,84px)] font-normal uppercase leading-[0.92] text-ff-beige">Find Us</h2>
                     <button
                         onClick={() => navigate("locations")}
                         className="cursor-pointer rounded-none border-2 border-ff-ink bg-ff-teal px-6 py-3 min-h-[44px] font-condensed text-base uppercase tracking-[0.06em] text-ff-ink transition-colors duration-150 hover:brightness-95"

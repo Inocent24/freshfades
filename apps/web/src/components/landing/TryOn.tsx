@@ -72,7 +72,7 @@ export function TryOn() {
     }
 
     return (
-        <section id="tryon" className="relative scroll-mt-[68px] overflow-hidden bg-background px-[clamp(20px,5vw,48px)] pb-[104px] pt-24">
+        <section id="tryon" className="relative scroll-mt-[68px] overflow-hidden bg-ff-pink px-[clamp(20px,5vw,48px)] pb-[104px] pt-24">
             <div className="relative mx-auto max-w-[1304px]">
                 <div className="mb-14 text-center">
                     <h2 className="mb-4 font-condensed text-[clamp(36px,6vw,84px)] font-normal uppercase leading-[0.92] text-foreground">
@@ -211,7 +211,7 @@ export function TryOn() {
                                     </div>
                                 ))}
                             </div>
-                            <p className="mt-3.5 max-w-[60ch] text-[13px] leading-[1.65] text-muted-foreground">
+                            <p className="mt-3.5 max-w-[60ch] text-[13px] leading-[1.65] text-ff-ink">
                                 The people in these sample photos are AI-generated.
                             </p>
                         </div>
