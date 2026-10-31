@@ -89,7 +89,7 @@ export function OwnerRevenue({ monthLabel }: { monthLabel: string }) {
                 {cards.map((item) => (
                     <Card key={item.label} className="p-5">
                         <p className="mb-2.5 text-[11px] font-semibold tracking-[0.5px] text-muted-foreground">{item.label}</p>
-                        <p className="font-serif text-[26px] font-bold tabular-nums text-foreground">{item.value}</p>
+                        <p className="font-sans text-[26px] font-semibold tabular-nums tracking-[-0.02em] text-foreground">{item.value}</p>
                         <p className="mt-1.5 text-[11px] text-muted-foreground">{item.note}</p>
                     </Card>
                 ))}

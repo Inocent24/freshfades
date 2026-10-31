@@ -49,7 +49,7 @@ export function OwnerOrdersSummary() {
                 {cards.map((item) => (
                     <div key={item.label} className="rounded-lg border border-border bg-muted/40 px-4 py-3.5">
                         <p className="mb-1.5 text-[10px] font-semibold tracking-[0.5px] text-muted-foreground">{item.label}</p>
-                        <p className="font-serif text-xl font-bold text-foreground">{item.value}</p>
+                        <p className="font-sans text-xl font-bold text-foreground">{item.value}</p>
                     </div>
                 ))}
             </div>

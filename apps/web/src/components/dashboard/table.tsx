@@ -12,7 +12,7 @@ export function TableRow({
     return (
         <div
             className={cn(
-                "border-b border-border/70 px-5 py-3 transition-colors hover:bg-primary/[0.04]",
+                "border-b border-border/70 px-5 py-3 transition-colors hover:bg-[rgb(255_255_255/0.35)]",
                 className,
             )}
         >

@@ -49,7 +49,7 @@ export function OwnerAnalytics() {
         <div>
             <div className="mb-[18px] flex items-center justify-between">
                 <div>
-                    <h2 className="font-serif text-base font-bold text-foreground">Analytics</h2>
+                    <h2 className="font-sans text-base font-bold text-foreground">Analytics</h2>
                     <p className="mt-0.5 text-[13px] text-muted-foreground">Where visitors go, and where they get stuck</p>
                 </div>
                 <div className="flex shrink-0 rounded-md bg-muted p-1">
@@ -85,12 +85,12 @@ export function OwnerAnalytics() {
                     <div className="mb-[18px] grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3.5">
                         <Card className="p-5">
                             <p className="mb-2.5 text-[11px] font-semibold tracking-[0.5px] text-muted-foreground">PAGE VIEWS</p>
-                            <p className="font-serif text-[26px] font-bold tabular-nums text-foreground">{current.summary.pageViews.totalViews}</p>
+                            <p className="font-sans text-[26px] font-semibold tabular-nums tracking-[-0.02em] text-foreground">{current.summary.pageViews.totalViews}</p>
                             <p className="mt-1.5 text-[11px] text-muted-foreground">{current.summary.pageViews.uniqueUsers} unique visitors</p>
                         </Card>
                         <Card className="p-5">
                             <p className="mb-2.5 text-[11px] font-semibold tracking-[0.5px] text-muted-foreground">BOOKING COMPLETION</p>
-                            <p className="font-serif text-[26px] font-bold tabular-nums text-foreground">{current.funnel.completionRate}%</p>
+                            <p className="font-sans text-[26px] font-semibold tabular-nums tracking-[-0.02em] text-foreground">{current.funnel.completionRate}%</p>
                             <p className="mt-1.5 text-[11px] text-muted-foreground">
                                 {current.funnel.stages[current.funnel.stages.length - 1].users} of {current.funnel.stages[0].users} starters finished
                             </p>
@@ -100,7 +100,7 @@ export function OwnerAnalytics() {
                                 ERROR RATE
                                 {current.errors.errorRate > 5 && <span className="text-destructive">⚠</span>}
                             </p>
-                            <p className={cn("font-serif text-[26px] font-bold tabular-nums", current.errors.errorRate > 5 ? "text-destructive" : "text-foreground")}>
+                            <p className={cn("font-sans text-[26px] font-semibold tabular-nums tracking-[-0.02em]", current.errors.errorRate > 5 ? "text-destructive" : "text-foreground")}>
                                 {current.errors.errorRate}%
                             </p>
                             <p className="mt-1.5 text-[11px] text-muted-foreground">
@@ -109,7 +109,7 @@ export function OwnerAnalytics() {
                         </Card>
                         <Card className="p-5">
                             <p className="mb-2.5 text-[11px] font-semibold tracking-[0.5px] text-muted-foreground">TOTAL EVENTS</p>
-                            <p className="font-serif text-[26px] font-bold tabular-nums text-foreground">{current.summary.totalEvents}</p>
+                            <p className="font-sans text-[26px] font-semibold tabular-nums tracking-[-0.02em] text-foreground">{current.summary.totalEvents}</p>
                             <p className="mt-1.5 text-[11px] text-muted-foreground">across {current.summary.byType.length} event types</p>
                         </Card>
                     </div>

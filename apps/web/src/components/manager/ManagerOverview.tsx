@@ -99,7 +99,7 @@ export function ManagerOverview({
                     <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-transparent to-primary/10" />
                     <div className="relative">
                         <p className="mb-1 text-[9px] font-bold tracking-[2px] text-primary">TODAY'S TARGET</p>
-                        <p className="font-serif text-[26px] font-bold tabular-nums text-foreground">
+                        <p className="font-sans text-[26px] font-semibold tabular-nums tracking-[-0.02em] text-foreground">
                             MK {dailyTarget.toLocaleString()}
                         </p>
                     </div>
@@ -135,7 +135,7 @@ export function ManagerOverview({
                                 {kpi.icon}
                             </div>
                         </div>
-                        <p className="font-serif text-[26px] font-bold tabular-nums tracking-[-0.5px] text-foreground">{kpi.value}</p>
+                        <p className="font-sans text-[26px] font-semibold tabular-nums tracking-[-0.02em] text-foreground">{kpi.value}</p>
                         <div className="mt-[5px] flex items-center gap-[5px]">
                             <span className={cn("text-[11px]", kpi.noteUp ? "font-semibold text-green-600" : "text-muted-foreground")}>
                                 {kpi.note}

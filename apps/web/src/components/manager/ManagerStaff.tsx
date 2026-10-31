@@ -8,7 +8,7 @@ function StatBlock({ label, value }: { label: string; value: string }) {
     return (
         <div>
             <p className="mb-0.5 text-[10px] font-semibold tracking-[1.5px] text-muted-foreground">{label}</p>
-            <p className="font-serif text-[22px] font-bold tabular-nums text-foreground">{value}</p>
+            <p className="font-sans text-[22px] font-semibold tabular-nums tracking-[-0.02em] text-foreground">{value}</p>
         </div>
     )
 }

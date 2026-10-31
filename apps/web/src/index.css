@@ -40,6 +40,9 @@
     --color-ff-purple: #6a48d6;
     --color-ff-lime: #bde53a;
     --color-ff-night-violet: #1e1033;
+    --color-ff-emerald-ink: #0e3b2e;
+    --color-ff-porcelain: #f8f7ff;
+    --color-ff-signal-blue: #0057ff;
     --radius-sm: calc(var(--radius) - 4px);
     --radius-md: calc(var(--radius) - 2px);
     --radius-lg: var(--radius);
@@ -187,79 +190,108 @@ a:focus-visible,
     --ring: #c9a84c;
 }
 
-/* Staff dashboards — porcelain soft-UI. Scoped so other pages keep :root / .dark / .ff-landing. */
+/* Staff dashboards — real neumorphism on a mid-tone ground. Scoped so other pages keep :root / .dark / .ff-landing. */
 .ff-dash {
-    --background: #f8f7ff;
-    --foreground: #1b1a2e;
-    --card: #f8f7ff;
-    --card-foreground: #1b1a2e;
-    --popover: #f8f7ff;
-    --popover-foreground: #1b1a2e;
+    --background: #e3e9e6;
+    --foreground: #0e3b2e;
+    --card: #e3e9e6;
+    --card-foreground: #0e3b2e;
+    --popover: #e3e9e6;
+    --popover-foreground: #0e3b2e;
     --primary: #0057ff;
     --primary-foreground: #ffffff;
-    --secondary: #eeedf8;
-    --secondary-foreground: #1b1a2e;
-    --muted: #eeedf8;
-    --muted-foreground: #5e5c75;
-    --accent: #e8eeff;
-    --accent-foreground: #0057ff;
-    --destructive: #d92d20;
+    --secondary: #d9e0dc;
+    --secondary-foreground: #0e3b2e;
+    --muted: #d9e0dc;
+    --muted-foreground: #4b5d55;
+    --accent: #d6e2ff;
+    --accent-foreground: #0040bd;
+    --destructive: #c4321f;
     --destructive-foreground: #ffffff;
-    --border: #e4e2f0;
-    --input: #e4e2f0;
+    --border: #cdd6d1;
+    --input: #cdd6d1;
     --ring: #0057ff;
-    /* Soft-UI light sources: one light (top-left), one shade (bottom-right). */
+    /* Light sources: one light (top-left), one shade (bottom-right). */
     --neu-light: #ffffff;
-    --neu-shade: rgb(166 162 204 / 0.42);
+    --neu-shade: #b8c2bd;
     --neu-ease: cubic-bezier(0.23, 1, 0.32, 1);
     background-color: var(--background);
     color: var(--foreground);
+}
+
+/* The left side (dashboard sidebar, login brand panel): one solid Emerald Ink, porcelain type, flat. */
+.ff-side {
+    --background: #0e3b2e;
+    --card: #0e3b2e;
+    --foreground: #f8f7ff;
+    --card-foreground: #f8f7ff;
+    --muted: rgb(248 247 255 / 0.08);
+    --muted-foreground: #a9b9b2;
+    --primary: #f8f7ff;
+    --primary-foreground: #0e3b2e;
+    --accent: rgb(248 247 255 / 0.12);
+    --accent-foreground: #f8f7ff;
+    --border: rgb(248 247 255 / 0.1);
+    --ring: #f8f7ff;
+    background-color: #0e3b2e;
+    color: #f8f7ff;
 }
 
 /* In the components layer so a button's own Tailwind text/bg utilities (e.g. a red hover on a
    "Decline" button) still win over these defaults. */
 @layer components {
     .neu-raised {
-        box-shadow: 8px 8px 18px var(--neu-shade), -8px -8px 18px var(--neu-light);
+        box-shadow: 10px 10px 22px var(--neu-shade), -10px -10px 22px var(--neu-light);
     }
     .neu-raised-sm {
-        box-shadow: 4px 4px 10px var(--neu-shade), -4px -4px 10px var(--neu-light);
+        box-shadow: 5px 5px 11px var(--neu-shade), -5px -5px 11px var(--neu-light);
     }
     .neu-inset {
-        box-shadow: inset 3px 3px 7px var(--neu-shade), inset -3px -3px 7px var(--neu-light);
+        box-shadow: inset 5px 5px 10px var(--neu-shade), inset -5px -5px 10px var(--neu-light);
     }
-    /* Neutral soft button: raised at rest, pressed (inset) while held. */
+    /* Neutral soft button: raised at rest, deeper on hover, pressed (inset) while held. */
     .neu-btn {
         background: var(--background);
         color: var(--foreground);
-        box-shadow: 4px 4px 10px var(--neu-shade), -4px -4px 10px var(--neu-light);
-        transition: box-shadow 160ms var(--neu-ease), transform 160ms var(--neu-ease), color 160ms var(--neu-ease);
+        box-shadow: 5px 5px 11px var(--neu-shade), -5px -5px 11px var(--neu-light);
+        transition: box-shadow 180ms var(--neu-ease), transform 180ms var(--neu-ease), color 180ms var(--neu-ease);
     }
     @media (hover: hover) {
-        .neu-btn:hover { color: var(--primary); }
+        .neu-btn:hover { box-shadow: 7px 7px 14px var(--neu-shade), -7px -7px 14px var(--neu-light); }
     }
     .neu-btn:active {
-        box-shadow: inset 3px 3px 7px var(--neu-shade), inset -3px -3px 7px var(--neu-light);
-        transform: scale(0.98);
+        box-shadow: inset 4px 4px 8px var(--neu-shade), inset -4px -4px 8px var(--neu-light);
+        transform: scale(0.985);
     }
-    /* Primary action: Signal Blue fill, blue-tinted drop, presses in the same way. */
+    /* Primary action: Signal Blue fill, presses in the same way. */
     .neu-btn-primary {
         background: var(--primary);
         color: var(--primary-foreground);
-        box-shadow: 5px 5px 12px rgb(0 87 255 / 0.28), -5px -5px 12px var(--neu-light);
-        transition: box-shadow 160ms var(--neu-ease), transform 160ms var(--neu-ease), filter 160ms var(--neu-ease);
+        box-shadow: 6px 6px 14px var(--neu-shade), -6px -6px 14px var(--neu-light),
+            inset 1px 1px 0 rgb(255 255 255 / 0.25);
+        transition: box-shadow 180ms var(--neu-ease), transform 180ms var(--neu-ease), filter 180ms var(--neu-ease);
     }
     @media (hover: hover) {
-        .neu-btn-primary:hover { filter: brightness(1.06); }
+        .neu-btn-primary:hover { filter: brightness(1.07); }
     }
     .neu-btn-primary:active {
-        box-shadow: inset 3px 3px 8px rgb(0 0 0 / 0.25), inset -2px -2px 6px rgb(255 255 255 / 0.18);
-        transform: scale(0.98);
+        box-shadow: inset 4px 4px 9px rgb(0 0 0 / 0.28), inset -3px -3px 7px rgb(255 255 255 / 0.15);
+        transform: scale(0.985);
     }
     .neu-btn:focus-visible, .neu-btn-primary:focus-visible {
         outline: 2px solid var(--ring);
         outline-offset: 3px;
     }
+}
+
+/* Signal Blue stays #0057FF for fills (buttons, chips, active states). Small blue *text* uses a
+   slightly deeper shade of the same blue so it passes contrast (5:1+) on every dashboard surface.
+   The emerald side keeps its own porcelain "primary". */
+.ff-dash .text-primary {
+    color: #004de0;
+}
+.ff-dash .ff-side .text-primary {
+    color: var(--primary);
 }
 
 /* Form fields inside the dashboards are wells: inset, no border, blue focus ring. */
@@ -268,7 +300,7 @@ a:focus-visible,
 .ff-dash textarea {
     background-color: var(--background);
     border-color: transparent;
-    box-shadow: inset 3px 3px 7px var(--neu-shade), inset -3px -3px 7px var(--neu-light);
+    box-shadow: inset 5px 5px 10px var(--neu-shade), inset -5px -5px 10px var(--neu-light);
 }
 .ff-dash input:focus-visible, .ff-dash select:focus-visible, .ff-dash textarea:focus-visible {
     outline: 2px solid var(--ring);
@@ -276,12 +308,12 @@ a:focus-visible,
 }
 /* shadcn <Button> inside the dashboards takes the soft-UI treatment too. */
 .ff-dash [data-slot="button"] {
-    box-shadow: 4px 4px 10px var(--neu-shade), -4px -4px 10px var(--neu-light);
-    transition: box-shadow 160ms var(--neu-ease), transform 160ms var(--neu-ease);
+    box-shadow: 5px 5px 11px var(--neu-shade), -5px -5px 11px var(--neu-light);
+    transition: box-shadow 180ms var(--neu-ease), transform 180ms var(--neu-ease);
 }
 .ff-dash [data-slot="button"]:active {
-    box-shadow: inset 3px 3px 7px var(--neu-shade), inset -3px -3px 7px var(--neu-light);
-    transform: scale(0.98);
+    box-shadow: inset 5px 5px 10px var(--neu-shade), inset -5px -5px 10px var(--neu-light);
+    transform: scale(0.985);
 }
 @media (prefers-reduced-motion: reduce) {
     .neu-btn, .neu-btn-primary, .ff-dash [data-slot="button"] { transition: none; }

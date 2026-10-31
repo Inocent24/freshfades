@@ -45,8 +45,8 @@ export default function ChangePasswordPage() {
     }
 
     return (
-        <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-secondary to-border p-6 font-sans">
-            <div className="w-full max-w-[380px] rounded-xl border border-border bg-card p-9 shadow-sm">
+        <div className="ff-dash flex min-h-screen items-center justify-center bg-background p-6 font-sans">
+            <div className="w-full max-w-[420px] rounded-[28px] bg-card p-9 neu-raised">
                 <div className="mb-5 h-0.5 w-7 bg-primary" />
                 <h2 className="mb-1.5 font-sans text-[22px] font-bold text-foreground">
                     {forced ? "Set a new password" : "Change password"}
@@ -58,7 +58,7 @@ export default function ChangePasswordPage() {
                 </p>
 
                 {error && (
-                    <div className="mb-5 flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-3.5 py-3">
+                    <div className="mb-5 flex items-center gap-2 rounded-xl neu-inset px-3.5 py-3">
                         <p className="text-[13px] font-medium text-destructive">{error}</p>
                     </div>
                 )}
@@ -92,10 +92,10 @@ export default function ChangePasswordPage() {
                     onClick={() => void submit()}
                     disabled={loading}
                     className={cn(
-                        "w-full rounded-lg border-none p-3.5 text-[13px] font-bold tracking-[2px] transition-all duration-200",
+                        "w-full p-3.5 text-[13px] font-bold tracking-[2px]",
                         loading
-                            ? "cursor-default bg-border text-muted-foreground"
-                            : "cursor-pointer bg-foreground text-primary hover:brightness-110 active:brightness-90",
+                            ? "cursor-default rounded-xl neu-inset text-muted-foreground"
+                            : "neu-btn-primary cursor-pointer rounded-xl",
                     )}
                 >
                     {loading ? "UPDATING…" : "UPDATE PASSWORD"}

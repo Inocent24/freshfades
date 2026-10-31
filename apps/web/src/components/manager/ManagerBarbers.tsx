@@ -56,7 +56,7 @@ export function ManagerBarbers({ branch }: { branch: Branch }) {
         <div>
             <div className="mb-[18px] flex items-center justify-between">
                 <div>
-                    <h2 className="font-serif text-base font-bold text-foreground">Barbers</h2>
+                    <h2 className="font-sans text-base font-bold text-foreground">Barbers</h2>
                     <p className="mt-0.5 text-[13px] text-muted-foreground">Manage barbers at {branch.name}</p>
                 </div>
                 <Button variant="default" onClick={() => setShowForm(true)}>

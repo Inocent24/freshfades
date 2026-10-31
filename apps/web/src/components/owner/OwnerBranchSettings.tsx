@@ -75,7 +75,7 @@ export function OwnerBranchSettings({ branchId, branchName }: { branchId: string
                         <>
                             <div className="mb-4">
                                 <p className="mb-[5px] text-[10px] font-semibold text-muted-foreground">CURRENT TARGET</p>
-                                <p className="font-serif text-xl font-bold tabular-nums text-foreground">
+                                <p className="font-sans text-xl font-semibold tabular-nums tracking-[-0.02em] text-foreground">
                                     {settings?.dailyRevenueTarget !== null && settings?.dailyRevenueTarget !== undefined
                                         ? formatMk(settings.dailyRevenueTarget)
                                         : "No target set"}

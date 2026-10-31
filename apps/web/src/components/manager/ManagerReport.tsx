@@ -74,7 +74,7 @@ export function ManagerReport({
                 {kpis.map((kpi) => (
                     <Card key={kpi.label} className="px-5 py-[18px]">
                         <p className="mb-2.5 text-[10px] font-semibold tracking-[0.5px] text-muted-foreground">{kpi.label}</p>
-                        <p className="font-serif text-2xl font-bold tabular-nums text-foreground">{kpi.value}</p>
+                        <p className="font-sans text-2xl font-semibold tabular-nums tracking-[-0.02em] text-foreground">{kpi.value}</p>
                         {kpi.note && <p className="mt-1.5 text-[11px] text-muted-foreground">{kpi.note}</p>}
                     </Card>
                 ))}
@@ -101,21 +101,20 @@ export function ManagerReport({
                     </div>
                 </Card>
 
-                {/* Auto-generated summary (dark) */}
-                <div className="dark relative overflow-hidden rounded-xl bg-background p-6">
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-transparent to-primary/10" />
+                {/* Auto-generated summary: an emerald-ink tile, same family as the sidebar */}
+                <div className="ff-side relative overflow-hidden rounded-[22px] bg-background p-6 neu-raised">
                     <div className="relative">
                         <div className="mb-5 flex items-center justify-between">
                             <div>
                                 <p className="mb-1 text-[9px] font-bold tracking-[2px] text-primary">AUTO-GENERATED</p>
                                 <h3 className="font-sans text-sm font-bold text-foreground">Daily Summary</h3>
                             </div>
-                            <span className="text-[10px] text-muted-foreground/60">{branchName}</span>
+                            <span className="text-[10px] text-muted-foreground">{branchName}</span>
                         </div>
                         <div className="flex flex-col gap-3">
                             {summaryLines.map((line) => (
                                 <div key={line.label} className="flex items-center justify-between border-b border-border/70 pb-3">
-                                    <span className="text-xs text-muted-foreground/60">{line.label}</span>
+                                    <span className="text-xs text-muted-foreground">{line.label}</span>
                                     <span className={line.className}>{line.value}</span>
                                 </div>
                             ))}

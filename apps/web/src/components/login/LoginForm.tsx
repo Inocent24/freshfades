@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { motion } from "motion/react"
 import { cn } from "@/lib/utils"
 import { navigate } from "@/lib/router"
 import { api, ApiRequestError, type LoginResponse } from "@/lib/api"
@@ -84,10 +85,15 @@ export function LoginForm() {
 
     if (mode === "forgot") {
         return (
-            <div className="flex flex-1 items-center justify-center bg-gradient-to-br from-secondary to-border p-12 max-md:p-6">
-                <div className="w-full max-w-[380px]">
-                    <div className="mb-5 h-0.5 w-7 bg-primary" />
-                    <h2 className="mb-1.5 font-sans text-[22px] font-bold text-foreground">Forgot password</h2>
+            <div className="flex flex-1 items-center justify-center bg-background p-12 max-md:p-6">
+                <motion.div
+                    key="forgot"
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.32, ease: [0.23, 1, 0.32, 1] }}
+                    className="w-full max-w-[420px] rounded-[28px] bg-card p-10 neu-raised max-md:p-7"
+                >
+                    <h2 className="mb-1.5 font-sans text-[24px] font-semibold tracking-[-0.01em] text-foreground">Forgot password</h2>
                     <p className="mb-8 text-[13px] text-muted-foreground">
                         Enter your account email and we'll send you a reset link
                     </p>
@@ -95,10 +101,7 @@ export function LoginForm() {
                     {forgotMessage && (
                         <div
                             className={cn(
-                                "mb-5 flex items-center gap-2 rounded-lg border px-3.5 py-3",
-                                forgotMessage.isError
-                                    ? "border-destructive/30 bg-destructive/5"
-                                    : "border-green-500/30 bg-green-50",
+                                "mb-5 flex items-center gap-2 rounded-xl neu-inset px-3.5 py-3",
                             )}
                         >
                             <p
@@ -127,10 +130,10 @@ export function LoginForm() {
                         onClick={() => void sendResetLink()}
                         disabled={forgotEmail.trim().length === 0 || forgotLoading}
                         className={cn(
-                            "w-full rounded-lg border-none p-3.5 text-[13px] font-bold tracking-[2px] transition-all duration-200",
+                            "w-full p-3.5 text-[13px] font-bold tracking-[2px]",
                             forgotEmail.trim().length > 0 && !forgotLoading
-                                ? "cursor-pointer bg-foreground text-primary hover:brightness-110 active:brightness-90"
-                                : "cursor-default bg-border text-muted-foreground",
+                                ? "neu-btn-primary cursor-pointer rounded-xl"
+                                : "cursor-default rounded-xl neu-inset text-muted-foreground",
                         )}
                     >
                         {forgotLoading ? "SENDING…" : "SEND RESET LINK"}
@@ -138,26 +141,31 @@ export function LoginForm() {
 
                     <button
                         onClick={switchToSignIn}
-                        className="mt-5 cursor-pointer bg-transparent text-[12px] text-muted-foreground hover:text-primary"
+                        className="mt-5 cursor-pointer bg-transparent text-[12px] text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
                     >
                         ← Back to sign in
                     </button>
-                </div>
+                </motion.div>
             </div>
         )
     }
 
     return (
-        <div className="flex flex-1 items-center justify-center bg-gradient-to-br from-secondary to-border p-12 max-md:p-6">
-            <div className="w-full max-w-[380px]">
-                <div className="mb-5 h-0.5 w-7 bg-primary" />
-                <h2 className="mb-1.5 font-sans text-[22px] font-bold text-foreground">Sign in</h2>
+        <div className="flex flex-1 items-center justify-center bg-background p-12 max-md:p-6">
+            <motion.div
+                key="signin"
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.32, ease: [0.23, 1, 0.32, 1] }}
+                className="w-full max-w-[420px] rounded-[28px] bg-card p-10 neu-raised max-md:p-7"
+            >
+                <h2 className="mb-1.5 font-sans text-[24px] font-semibold tracking-[-0.01em] text-foreground">Sign in</h2>
                 <p className="mb-8 text-[13px] text-muted-foreground">
                     Enter your credentials to access the dashboard
                 </p>
 
                 {error && (
-                    <div className="mb-5 flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-3.5 py-3">
+                    <div className="mb-5 flex items-center gap-2 rounded-xl neu-inset px-3.5 py-3">
                         <svg width="14" height="14" viewBox="0 0 16 16" fill="none" className="shrink-0">
                             <circle cx="8" cy="8" r="7" className="stroke-destructive" strokeWidth="1.5" />
                             <path d="M8 5v4M8 10.5v.5" className="stroke-destructive" strokeWidth="1.5" strokeLinecap="round" />
@@ -185,7 +193,7 @@ export function LoginForm() {
                         <div className="mt-2 flex justify-end">
                             <button
                                 onClick={switchToForgot}
-                                className="cursor-pointer bg-transparent text-[12px] text-muted-foreground hover:text-primary"
+                                className="cursor-pointer bg-transparent text-[12px] text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
                             >
                                 Forgot password?
                             </button>
@@ -197,16 +205,16 @@ export function LoginForm() {
                     onClick={() => void signIn()}
                     disabled={!ready}
                     className={cn(
-                        "mt-3.5 w-full rounded-lg border-none p-3.5 text-[13px] font-bold tracking-[2px] transition-all duration-200",
+                        "mt-3.5 w-full p-3.5 text-[13px] font-bold tracking-[2px]",
                         ready
-                            ? "cursor-pointer bg-foreground text-primary hover:brightness-110 active:brightness-90"
-                            : "cursor-default bg-border text-muted-foreground",
+                            ? "neu-btn-primary cursor-pointer rounded-xl"
+                            : "cursor-default rounded-xl neu-inset text-muted-foreground",
                     )}
                 >
                     {loading ? "SIGNING IN…" : "SIGN IN →"}
                 </button>
 
-                <div className="mt-8 border-t border-border pt-6">
+                <div className="mt-8 border-t border-border/80 pt-6">
                     <p className="mb-3.5 text-[10px] font-bold tracking-[1.5px] text-muted-foreground">
                         DEMO CREDENTIALS
                     </p>
@@ -216,7 +224,7 @@ export function LoginForm() {
                                 key={account.user}
                                 disabled={loading}
                                 onClick={() => signInAs(account)}
-                                className="flex w-full cursor-pointer items-center justify-between rounded-lg border border-border bg-muted px-3.5 py-2.5 text-left hover:brightness-[0.98]"
+                                className="neu-btn flex w-full cursor-pointer items-center justify-between rounded-xl px-4 py-3 text-left"
                             >
                                 <div>
                                     <p className="text-xs font-semibold text-foreground">{account.label}</p>
@@ -226,10 +234,10 @@ export function LoginForm() {
                                 </div>
                                 <span
                                     className={cn(
-                                        "rounded-[3px] px-2 py-[3px] text-[9px] font-bold",
+                                        "rounded-md px-2 py-[3px] text-[9px] font-bold",
                                         account.role === "OWNER"
-                                            ? "bg-primary/10 text-primary"
-                                            : "bg-blue-50 text-blue-700",
+                                            ? "bg-primary text-primary-foreground"
+                                            : "bg-accent text-accent-foreground",
                                     )}
                                 >
                                     {account.role}
@@ -238,7 +246,7 @@ export function LoginForm() {
                         ))}
                     </div>
                 </div>
-            </div>
+            </motion.div>
         </div>
     )
 }

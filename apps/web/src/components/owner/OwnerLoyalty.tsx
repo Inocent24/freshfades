@@ -19,7 +19,7 @@ export function OwnerLoyalty() {
                 {LOYALTY_SUMMARY.map((item) => (
                     <Card key={item.label} className="p-5">
                         <p className="mb-2.5 text-[10px] font-semibold tracking-[0.5px] text-muted-foreground">{item.label}</p>
-                        <p className={cn("font-serif text-[28px] font-bold tabular-nums", item.gold ? "text-primary" : "text-foreground")}>
+                        <p className={cn("font-sans text-[28px] font-semibold tabular-nums tracking-[-0.02em]", item.gold ? "text-primary" : "text-foreground")}>
                             {item.value}
                         </p>
                         <p className={cn("mt-1.5 text-[11px]", item.noteClass)}>{item.note}</p>

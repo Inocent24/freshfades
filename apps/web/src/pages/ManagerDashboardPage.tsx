@@ -388,7 +388,7 @@ export default function ManagerDashboardPage() {
                             </svg>
                         </Button>
                         <div>
-                            <h1 className="font-serif text-base font-bold text-foreground">{VIEW_TITLES[view]}</h1>
+                            <h1 className="font-sans text-[17px] font-semibold tracking-[-0.01em] text-foreground">{VIEW_TITLES[view]}</h1>
                             <p className="mt-px text-[11px] text-muted-foreground">{branch.name} · {today}</p>
                         </div>
                     </div>
@@ -403,9 +403,9 @@ export default function ManagerDashboardPage() {
                     </div>
                 </div>
 
-                <div className="px-7 py-6 max-md:px-4">
+                <div className="px-8 py-7 max-md:px-4">
                     {apiError && (
-                        <div className="mb-[18px] flex items-center gap-3 neu-raised rounded-2xl px-5 py-4">
+                        <div className="mb-[18px] flex items-center gap-3 rounded-2xl neu-inset px-5 py-4">
                             <p className="text-[13px] font-medium text-red-700">{apiError}</p>
                             <button
                                 onClick={() => setApiError(null)}

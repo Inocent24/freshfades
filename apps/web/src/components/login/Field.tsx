@@ -23,7 +23,7 @@ export function Field({
                 placeholder={placeholder}
                 onChange={(event) => onChange(event.target.value)}
                 onKeyDown={(event) => event.key === "Enter" && onEnter?.()}
-                className="w-full rounded-lg border border-input bg-card px-3.5 py-[11px] text-sm text-foreground outline-none transition-[border,box-shadow] duration-150 placeholder:text-muted-foreground/60 focus:border-primary focus:shadow-[0_0_0_3px_rgba(201,168,76,0.12)]"
+                className="w-full rounded-xl border-none bg-background px-4 py-3 text-sm text-foreground outline-none neu-inset placeholder:text-muted-foreground/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
             />
         </div>
     )

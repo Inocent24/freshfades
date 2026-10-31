@@ -458,7 +458,7 @@ export function ManagerRecordPayment({
                     <h3 className="font-sans text-sm font-bold text-foreground">Today's Payments</h3>
                     <div className="flex items-baseline gap-2">
                         <span className="text-[10px] font-semibold tracking-[1.5px] text-muted-foreground">DAILY TOTAL</span>
-                        <span className="font-serif text-xl font-bold tabular-nums text-primary">{formatMk(sumAmount(todays))}</span>
+                        <span className="font-sans text-xl font-semibold tabular-nums tracking-[-0.02em] text-primary">{formatMk(sumAmount(todays))}</span>
                     </div>
                 </div>
                 <div className={`${TABLE_GRID} border-b border-border bg-muted px-5 py-3`}>

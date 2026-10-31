@@ -180,7 +180,7 @@ export function OwnerOverview({
                         {kpi.value === null ? (
                             <Skeleton className="h-9 w-24" />
                         ) : (
-                            <p className="font-serif text-[28px] font-bold tabular-nums tracking-[-0.5px] text-foreground">{kpi.value}</p>
+                            <p className="font-sans text-[28px] font-semibold tabular-nums tracking-[-0.02em] text-foreground">{kpi.value}</p>
                         )}
                         <div className="mt-1.5 flex items-center gap-[5px]">
                             <span className="text-[11px] text-muted-foreground">{kpi.note}</span>

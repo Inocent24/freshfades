@@ -5,12 +5,12 @@ import { cn } from "@/lib/utils"
 /** Small status chip used across the staff dashboards. */
 const BADGE_TONES = {
     green: "bg-green-50 text-green-700",
-    blue: "bg-blue-50 text-blue-700",
+    blue: "bg-accent text-accent-foreground",
     amber: "bg-amber-50 text-amber-600",
     red: "bg-red-50 text-red-500",
     redSolid: "bg-red-500 text-white",
     neutral: "bg-muted text-muted-foreground",
-    gold: "bg-accent text-primary",
+    gold: "bg-primary text-primary-foreground",
 } as const
 
 export type BadgeTone = keyof typeof BADGE_TONES
@@ -38,7 +38,7 @@ export function Badge({
 }
 
 export function Card({ className, children }: { className?: string; children: React.ReactNode }) {
-    return <div className={cn("rounded-2xl bg-card neu-raised", className)}>{children}</div>
+    return <div className={cn("rounded-[22px] bg-card neu-raised", className)}>{children}</div>
 }
 
 /** Fixed-inset overlay modal — no dialog dependency, matches the project's dependency-free UI patterns. */
@@ -70,13 +70,13 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
                 role="dialog"
                 aria-modal="true"
                 aria-label={title}
-                className="w-full max-w-[420px] rounded-2xl bg-card p-6 neu-raised"
+                className="w-full max-w-[420px] rounded-[26px] bg-card p-7 neu-raised"
             >
                 <div className="mb-5 flex items-center justify-between">
                     <h3 className="font-sans text-sm font-bold text-foreground">{title}</h3>
                     <button
                         onClick={onClose}
-                        className="neu-btn flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-lg leading-none text-muted-foreground/60"
+                        className="neu-btn flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl text-lg leading-none text-muted-foreground/60"
                     >
                         ✕
                     </button>
@@ -99,7 +99,7 @@ export function InitialAvatar({ initial, size = 34 }: { initial: string; size?: 
             className="flex shrink-0 items-center justify-center rounded-full bg-background neu-raised-sm"
             style={{ width: size, height: size }}
         >
-            <span className="font-sans font-semibold text-primary" style={{ fontSize: size * 0.38 }}>
+            <span className="font-sans font-semibold text-foreground" style={{ fontSize: size * 0.38 }}>
                 {initial}
             </span>
         </div>

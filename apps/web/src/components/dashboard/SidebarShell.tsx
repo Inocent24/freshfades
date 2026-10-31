@@ -17,7 +17,7 @@ export function SidebarShell({
     return (
         <>
             {/* Desktop — fixed sidebar */}
-            <aside className="sticky top-0 z-10 flex h-screen w-60 shrink-0 flex-col overflow-y-auto bg-background shadow-[6px_0_18px_var(--neu-shade)] max-lg:hidden">
+            <aside className="sticky top-0 z-10 flex h-screen w-60 shrink-0 flex-col overflow-y-auto ff-side bg-background max-lg:hidden">
                 {children}
             </aside>
 
@@ -40,7 +40,7 @@ export function SidebarShell({
                         animate={{ x: 0 }}
                         exit={{ x: "-100%" }}
                         transition={{ duration: 0.24, ease: [0.23, 1, 0.32, 1] }}
-                        className="fixed inset-y-0 left-0 z-[71] flex w-72 flex-col overflow-y-auto bg-background neu-raised lg:hidden"
+                        className="fixed inset-y-0 left-0 z-[71] flex w-72 flex-col overflow-y-auto ff-side bg-background lg:hidden"
                     >
                         {children}
                     </motion.aside>
