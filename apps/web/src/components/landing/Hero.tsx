@@ -18,6 +18,9 @@ export function Hero() {
                         <br />
                         {HERO_COPY.headline[1]}
                     </h1>
+                    <p className="mt-6 max-w-[34ch] text-lg leading-[1.55] text-foreground md:text-xl lg:mt-8 lg:text-[clamp(18px,1.5vw,22px)]">
+                        {HERO_COPY.subheading}
+                    </p>
                 </div>
 
                 <HeroPanels className="h-[max(46svh,calc(var(--pw)*2))] lg:h-[calc(var(--pw)*1.9)] lg:translate-x-[calc(var(--pw)*0.5)]" />
