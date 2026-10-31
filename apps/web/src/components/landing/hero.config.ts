@@ -63,12 +63,14 @@ export const HERO_TIMING = {
     holdMs: 1500,
     moveMs: 950,
     staggerMs: 70,
-    sideAngleDeg: 70,
-    breatheDeg: 10,
+    // Spread so each side panel's word clears the panel in front of it (its projected width
+    // at ~60–72° is about a third of a panel); fewer panels per side keep the cluster's width.
+    sideAngleDeg: 66,
+    breatheDeg: 6,
     breathePeriodMs: 7000,
-    spineGap: 0.16,
-    visibleRange: 3.4,
-    spineGapNarrow: 0.24,
-    visibleRangeNarrow: 2.4,
+    spineGap: 0.36,
+    visibleRange: 2.4,
+    spineGapNarrow: 0.36,
+    visibleRangeNarrow: 2.0,
     fadeRange: 0.8,
 }
