@@ -11,7 +11,7 @@ const FOOTER_LINKS: { label: string; target: NavTarget }[] = [
     { label: "Services & Prices", target: { route: "services" } },
     { label: "Locations", target: { route: "locations" } },
     { label: "Gallery", target: { route: "gallery" } },
-    { label: "AI Try-On", target: { section: "tryon" } },
+    { label: "Try-On", target: { section: "tryon" } },
     { label: "Shop", target: { route: "shop" } },
 ]
 
@@ -43,7 +43,7 @@ export function Footer() {
                     </div>
                     <div className="box-border min-h-[200px] flex-1 rounded-none bg-ff-beige/5 p-6">
                         <p className="mb-2.5 font-condensed text-base uppercase leading-[1.1] tracking-[0.04em] text-ff-beige">
-                            Crafting Confidence,<br />One Cut at a Time
+                            Barbers in Mulanje<br />and Salima
                         </p>
                         <div className="flex flex-col gap-2">
                             <SocialLinks />

@@ -46,7 +46,7 @@ export function BarberOnTheGo() {
                             </svg>
                         </div>
                         <p className="text-base leading-normal text-ff-ink">
-                            We come to your <span className="font-semibold text-ff-ink">event, place of business or residence</span>
+                            We come to your <span className="font-semibold text-ff-ink">event, workplace or home</span>
                         </p>
                     </div>
 

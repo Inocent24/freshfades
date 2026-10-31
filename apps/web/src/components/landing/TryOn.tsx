@@ -30,20 +30,6 @@ const TRY_STYLES: TryOnStyle[] = [
 
 const MAX_PHOTO_BYTES = 10 * 1024 * 1024
 
-const TRUST_ITEMS = [
-    {
-        label: "AI-generated previews for visualization only",
-        icon: <path d="M12 3l2.1 5.4L20 9l-4.3 3.9L17 19l-5-3.2L7 19l1.3-6.1L4 9l5.9-.6L12 3z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />,
-    },
-    {
-        label: "Trusted by modern barbers & grooming studios",
-        icon: <path d="M12 3l7 3v5c0 4.4-3 8.4-7 9.5C8 19.4 5 15.4 5 11V6l7-3z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />,
-    },
-    {
-        label: "Instant style simulation before your haircut",
-        icon: <path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />,
-    },
-]
 
 export function TryOn() {
     const [photoSrc, setPhotoSrc] = useState<string | null>(null)
@@ -90,10 +76,10 @@ export function TryOn() {
             <div className="relative mx-auto max-w-[1304px]">
                 <div className="mb-14 text-center">
                     <h2 className="mb-4 font-condensed text-[clamp(36px,6vw,84px)] font-normal uppercase leading-[0.92] text-foreground">
-                        See It First.<br />Then Own The Look.
+                        Try a style<br />before the cut.
                     </h2>
                     <p className="mx-auto max-w-[60ch] text-base leading-[1.75] text-foreground">
-                        Upload one clear front-facing photo. Our AI keeps your face exactly as it is — and previews all five signature styles.
+                        Upload a clear, front-facing photo, then pick one of the six styles below to see it on you.
                     </p>
                     <button
                         onClick={() => navigate("try-on")}
@@ -133,7 +119,7 @@ export function TryOn() {
                                                 <path d="M2 6.5L4.8 9L10 3.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-ff-ink" />
                                             </svg>
                                         </span>
-                                        <span className="text-sm text-foreground">Photo ready — AI can read your features</span>
+                                        <span className="text-sm text-foreground">Photo ready</span>
                                     </div>
                                     <button
                                         onClick={goToRealTryOn}
@@ -187,8 +173,7 @@ export function TryOn() {
 
                         <div className="min-w-[300px] flex-[1.8_1_400px]">
                             <div className="mb-3 flex flex-wrap items-baseline justify-between gap-3">
-                                <p className="text-base font-semibold text-foreground">Step 2: AI hairstyle samples</p>
-                                <p className="text-[13px] text-muted-foreground">AI-generated samples — for visualization only</p>
+                                <p className="text-base font-semibold text-foreground">Step 2: Pick a style</p>
                             </div>
                             <div className="grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-4">
                                 {TRY_STYLES.map((style, index) => (
@@ -227,22 +212,12 @@ export function TryOn() {
                                 ))}
                             </div>
                             <p className="mt-3.5 max-w-[60ch] text-[13px] leading-[1.65] text-muted-foreground">
-                                Fictional AI models shown for style reference. Your skin tone, face shape and facial hair stay exactly as they are — only the hairstyle changes.
+                                The people in these sample photos are AI-generated.
                             </p>
                         </div>
                     </div>
                 </motion.div>
 
-                <div className="mt-14 flex flex-wrap items-center justify-center gap-x-10 gap-y-3.5 rounded-[14px] bg-card px-7 py-[18px]">
-                    {TRUST_ITEMS.map((item) => (
-                        <div key={item.label} className="flex items-center gap-x-10">
-                            <div className="flex items-center gap-2.5">
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" className="text-ff-ink">{item.icon}</svg>
-                                <span className="text-sm text-foreground">{item.label}</span>
-                            </div>
-                        </div>
-                    ))}
-                </div>
             </div>
         </section>
     )

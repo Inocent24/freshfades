@@ -7,7 +7,6 @@ import { HERO_COPY } from "./hero.config"
 const STATS = [
     { value: String(BRANCHES.length), label: "Branches" },
     { value: "14+", label: "Services" },
-    { value: "Premium", label: "Experience" },
 ]
 
 export function Hero() {

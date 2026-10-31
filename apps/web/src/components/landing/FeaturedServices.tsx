@@ -13,22 +13,22 @@ const CARD_TONES = ["bg-ff-yellow", "bg-ff-teal", "bg-ff-pink", "bg-ff-lime"]
 const FEATURED_SERVICES: FeaturedService[] = [
     {
         name: "Haircut & Shave",
-        blurb: "Our signature service. Sharp fade with a clean, close shave.",
+        blurb: "A fade or cut, finished with a clean, close shave.",
         price: "MK10,000",
     },
     {
         name: "Magic Powder Shave",
-        blurb: "Ultra-smooth finish with a premium powder formula.",
+        blurb: "A razor-free shave done with shaving powder instead of a blade.",
         price: "MK12,000",
     },
     {
         name: "Facial Steaming",
-        blurb: "Open pores with a therapeutic steam treatment.",
+        blurb: "Warm steam that cleans and softens the skin on your face.",
         price: "MK15,000",
     },
     {
         name: "Hair Designs",
-        blurb: "Custom artistic patterns by our master barbers.",
+        blurb: "Lines, parts and patterns cut into your hair to your design.",
         price: "From MK10,000",
     },
 ]
@@ -39,7 +39,7 @@ export function FeaturedServices() {
             <div className="mx-auto max-w-[1304px]">
                 <div className="mb-12 flex flex-wrap items-end justify-between gap-4">
                     <h2 className="font-condensed text-[clamp(36px,6vw,84px)] font-normal uppercase leading-[0.92] text-foreground">
-                        <span>Sharp Fades.</span><br />Sharper Confidence.
+                        <span>Services</span><br />and prices
                     </h2>
                     <button
                         onClick={() => navigate("services")}
