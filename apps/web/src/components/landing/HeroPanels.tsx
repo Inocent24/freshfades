@@ -2,8 +2,13 @@ import { useEffect, useRef } from "react"
 import { cn } from "@/lib/utils"
 import { HERO_PANELS, HERO_TIMING, TONE_CLASS } from "./hero.config"
 
-const N = HERO_PANELS.length
 const T = HERO_TIMING
+// The photos repeat round the strip so it always reaches past the edges of the stage: the
+// ends of the strip (where a panel wraps from one side to the other) are never on screen.
+const MIN_PANELS = 16
+const COPIES = Math.ceil(MIN_PANELS / HERO_PANELS.length)
+const PANELS = Array.from({ length: COPIES }, (_, copy) => HERO_PANELS.map((panel) => ({ ...panel, copy }))).flat()
+const N = PANELS.length
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
 // Wrap a float offset into [-N/2, N/2).
@@ -17,7 +22,7 @@ const foldRad = (o: number, angleDeg: number) => (angleDeg * Math.min(Math.abs(o
  * cos(its fold angle), and its centre sits half a width past its neighbour's edge, so no gap
  * opens between panels at any point of the turn.
  */
-function layout(offsets: number[], angleDeg: number, visibleRange: number = T.visibleRange) {
+function layout(offsets: number[], angleDeg: number) {
     const order = offsets.map((_, i) => i).sort((p, q) => offsets[p] - offsets[q])
     const width = offsets.map((o) => Math.cos(foldRad(o, angleDeg)))
     const x = new Array<number>(offsets.length)
@@ -42,13 +47,11 @@ function layout(offsets: number[], angleDeg: number, visibleRange: number = T.vi
         const theta = foldRad(o, angleDeg)
         const z = a <= 1 ? -a * 0.5 * Math.sin(theta) : -0.5 * Math.sin(theta) - (a - 1) * 0.06
         const rotY = -s * ((theta * 180) / Math.PI)
-        const opacity = a <= visibleRange ? 1 : clamp01(1 - (a - visibleRange) / T.fadeRange)
         // Only the front panel carries its word: it fades out as the panel turns away, before the
         // neighbouring panel can slide over it. Same rule in the still (reduced-motion) layout.
         const wordOpacity = clamp01(1 - (a - 0.55) / 0.45)
         return {
             transform: `translate3d(calc(var(--pw) * ${x[i]}), 0, calc(var(--pw) * ${z})) rotateY(${rotY}deg)`,
-            opacity,
             wordOpacity,
         }
     })
@@ -58,7 +61,7 @@ function layout(offsets: number[], angleDeg: number, visibleRange: number = T.vi
 function frame(elapsed: number) {
     const angle = T.sideAngleDeg + T.breatheDeg * Math.sin((2 * Math.PI * elapsed) / T.breathePeriodMs)
     const travelled = elapsed / T.panelMs
-    const offsets = HERO_PANELS.map((_, i) => wrap(i - travelled))
+    const offsets = PANELS.map((_, i) => wrap(i - travelled))
     return { offsets, angle }
 }
 
@@ -76,24 +79,16 @@ export function HeroPanels({ className }: { className?: string }) {
         const stage = stageRef.current
         if (!stage) return
 
-        const narrowMq = window.matchMedia("(max-width: 1023px)")
-        let visibleRange: number = T.visibleRange
-        const readNarrow = () => {
-            visibleRange = narrowMq.matches ? T.visibleRangeNarrow : T.visibleRange
-        }
-        readNarrow()
-
         // `still` = reduced-motion layout: words show on the front panel and its two hinged
         // neighbours (nothing covers them) and are not rendered on the panels further out.
         const apply = (elapsed: number, still = false) => {
             const { offsets, angle } = frame(elapsed)
-            const layouts = layout(offsets, angle, visibleRange)
+            const layouts = layout(offsets, angle)
             offsets.forEach((o, i) => {
                 const el = itemRefs.current[i]
                 if (!el) return
                 const l = layouts[i]
                 el.style.transform = l.transform
-                el.style.opacity = String(l.opacity)
                 const word = wordRefs.current[i]
                 if (word) {
                     word.hidden = still && Math.abs(o) > 1.05
@@ -139,31 +134,29 @@ export function HeroPanels({ className }: { className?: string }) {
             sync()
         })
         io.observe(stage)
-        const onNarrowChange = () => {
-            readNarrow()
-            sync()
-        }
         mq.addEventListener("change", sync)
-        narrowMq.addEventListener("change", onNarrowChange)
         sync()
 
         return () => {
             stop()
             io.disconnect()
             mq.removeEventListener("change", sync)
-            narrowMq.removeEventListener("change", onNarrowChange)
         }
     }, [])
 
     return (
-        <div ref={stageRef} className={cn("hero-stage relative w-full", className)}>
+        // On desktop the stage clips the strip to a fixed edge beside the headline; on phones the
+        // strip runs to the screen edges.
+        <div ref={stageRef} className={cn("hero-stage relative w-full lg:overflow-hidden", className)}>
             <ul aria-label="FreshFades styles and services" className="absolute inset-0 [transform-style:preserve-3d]">
-                {HERO_PANELS.map((panel, i) => {
+                {PANELS.map((panel, i) => {
                     const tone = TONE_CLASS[panel.tone]
                     const l = STATIC_LAYOUT[i]
                     return (
                         <li
-                            key={panel.id}
+                            key={`${panel.id}-${panel.copy}`}
+                            // Repeats of a photo are decoration; screen readers hear each photo once.
+                            aria-hidden={panel.copy > 0 || undefined}
                             ref={(el) => {
                                 itemRefs.current[i] = el
                             }}
@@ -172,12 +165,12 @@ export function HeroPanels({ className }: { className?: string }) {
                                 // Photo panels show the image in its own colours: no tone fill behind it.
                                 panel.image ? "bg-ff-ink" : [tone.bg, tone.fg],
                             )}
-                            style={{ transform: l.transform, opacity: l.opacity }}
+                            style={{ transform: l.transform }}
                         >
                             {panel.image ? (
                                 <img
                                     src={panel.image.src}
-                                    alt={panel.image.alt}
+                                    alt={panel.copy > 0 ? "" : panel.image.alt}
                                     width={600}
                                     height={900}
                                     loading={Math.abs(STATIC.offsets[i]) <= 1 ? "eager" : "lazy"}

@@ -56,7 +56,4 @@ export const HERO_TIMING = {
     sideAngleDeg: 66,
     breatheDeg: 6,
     breathePeriodMs: 7000,
-    visibleRange: 1.9,
-    visibleRangeNarrow: 2.0,
-    fadeRange: 0.8,
 }
