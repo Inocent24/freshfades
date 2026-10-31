@@ -131,10 +131,10 @@ export function OwnerExports() {
                             key={option.value}
                             onClick={() => setRange(option.value)}
                             className={cn(
-                                "cursor-pointer rounded-md px-3.5 py-2 text-xs font-semibold",
+                                "cursor-pointer rounded-xl px-3.5 py-2 text-xs font-semibold",
                                 range === option.value
-                                    ? "border-none bg-primary text-primary-foreground"
-                                    : "border border-border bg-card text-muted-foreground hover:text-foreground",
+                                    ? "neu-btn-primary"
+                                    : "neu-btn text-muted-foreground",
                             )}
                         >
                             {option.label}
@@ -167,10 +167,10 @@ export function OwnerExports() {
                             onClick={item.run}
                             disabled={item.disabled}
                             className={cn(
-                                "mt-auto w-full rounded-md border-none py-2.5 text-[11px] font-bold tracking-[1.5px]",
+                                "mt-auto w-full rounded-xl border-none py-2.5 text-[11px] font-bold tracking-[1.5px]",
                                 item.disabled
                                     ? "cursor-not-allowed bg-border text-muted-foreground"
-                                    : "cursor-pointer bg-foreground text-primary hover:brightness-110",
+                                    : "neu-btn-primary cursor-pointer",
                             )}
                         >
                             EXPORT CSV ↓

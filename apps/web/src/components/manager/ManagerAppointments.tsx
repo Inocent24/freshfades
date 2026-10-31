@@ -94,7 +94,7 @@ export function ManagerAppointments({ branchId }: { branchId: string }) {
                 <div className="flex-1" />
                 <button
                     onClick={() => setShowModal(true)}
-                    className="cursor-pointer rounded-md border-none bg-primary px-5 py-2 text-xs font-bold tracking-[1px] text-primary-foreground"
+                    className="neu-btn-primary cursor-pointer rounded-xl px-5 py-2 text-xs font-bold tracking-[1px]"
                 >
                     + NEW BOOKING
                 </button>
@@ -126,7 +126,7 @@ export function ManagerAppointments({ branchId }: { branchId: string }) {
                         <button
                             onClick={() => void markDone(booking)}
                             disabled={booking.status === "completed" || booking.status === "cancelled"}
-                            className="cursor-pointer rounded-[5px] border border-border bg-transparent px-2.5 py-[5px] text-[11px] font-medium text-muted-foreground hover:text-foreground disabled:cursor-default disabled:opacity-40"
+                            className="neu-btn cursor-pointer rounded-xl px-2.5 py-[5px] text-[11px] font-medium text-muted-foreground hover:text-foreground disabled:cursor-default disabled:opacity-40"
                         >
                             Mark done
                         </button>

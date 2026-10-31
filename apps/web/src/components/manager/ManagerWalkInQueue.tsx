@@ -73,9 +73,9 @@ export function ManagerWalkInQueue({
                     onClick={add}
                     disabled={!ready}
                     className={cn(
-                        "rounded-md border-none px-5 py-[9px] text-[11px] font-bold tracking-[1px]",
+                        "rounded-xl border-none px-5 py-[9px] text-[11px] font-bold tracking-[1px]",
                         ready
-                            ? "cursor-pointer bg-primary text-primary-foreground hover:brightness-110"
+                            ? "neu-btn-primary cursor-pointer"
                             : "cursor-not-allowed bg-border text-muted-foreground",
                     )}
                 >
@@ -111,7 +111,7 @@ export function ManagerWalkInQueue({
                             </div>
                             <button
                                 onClick={() => onSeat(entry)}
-                                className="shrink-0 cursor-pointer rounded-[5px] border-none bg-primary px-3.5 py-[7px] text-[10px] font-bold tracking-[1px] text-primary-foreground hover:brightness-110"
+                                className="neu-btn-primary shrink-0 cursor-pointer rounded-xl px-3.5 py-[7px] text-[10px] font-bold tracking-[1px]"
                             >
                                 SEAT
                             </button>
@@ -128,7 +128,7 @@ export function ManagerWalkInQueue({
                                     </button>
                                     <button
                                         onClick={() => setConfirmingRemove(null)}
-                                        className="cursor-pointer rounded-[4px] border border-border bg-transparent px-2 py-1 text-[10px] text-muted-foreground"
+                                        className="neu-btn cursor-pointer rounded-xl px-2 py-1 text-[10px] text-muted-foreground"
                                     >
                                         NO
                                     </button>

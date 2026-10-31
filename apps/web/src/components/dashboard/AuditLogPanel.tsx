@@ -77,7 +77,7 @@ export function AuditLogPanel({
                     <button
                         onClick={exportCsv}
                         disabled={filtered.length === 0}
-                        className="cursor-pointer rounded-md border-none bg-foreground px-4 py-2 text-[11px] font-bold tracking-[1px] text-primary disabled:cursor-default disabled:opacity-40"
+                        className="neu-btn-primary cursor-pointer rounded-xl px-4 py-2 text-[11px] font-bold tracking-[1px] disabled:cursor-default disabled:opacity-40"
                     >
                         EXPORT CSV ↓
                     </button>

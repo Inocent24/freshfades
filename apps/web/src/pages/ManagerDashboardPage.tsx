@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react"
+import { motion } from "motion/react"
 import { navigate } from "@/lib/router"
 import { BRANCHES } from "@/constants/branches"
 import { Button } from "@/components/ui/button"
@@ -359,7 +360,7 @@ export default function ManagerDashboardPage() {
     const pendingOrdersCount = orders.filter((o) => o.status === "pending").length
 
     return (
-        <div className="flex min-h-screen bg-background font-sans text-foreground">
+        <div className="ff-dash flex min-h-screen bg-background font-sans text-foreground">
             <ManagerSidebar
                 branchName={branch.name}
                 view={view}
@@ -373,7 +374,7 @@ export default function ManagerDashboardPage() {
 
             <main className="min-h-screen flex-1 overflow-y-auto">
                 {/* Top bar */}
-                <div className="sticky top-0 z-40 flex h-[60px] items-center justify-between border-b border-border bg-card px-7">
+                <div className="sticky top-0 z-40 flex h-[60px] items-center justify-between bg-background/85 px-7 backdrop-blur-md">
                     <div className="flex items-center gap-3">
                         <Button
                             variant="ghost"
@@ -395,7 +396,7 @@ export default function ManagerDashboardPage() {
                         <NotificationBell branchId={branch.id} />
                         <button
                             onClick={() => nav("report")}
-                            className="cursor-pointer whitespace-nowrap rounded-[4px] border-none bg-foreground px-4 py-2 text-[11px] font-semibold tracking-[1px] text-primary"
+                            className="neu-btn-primary cursor-pointer whitespace-nowrap rounded-xl px-4 py-2 text-[11px] font-semibold tracking-[1px]"
                         >
                             + END-OF-DAY REPORT
                         </button>
@@ -404,7 +405,7 @@ export default function ManagerDashboardPage() {
 
                 <div className="px-7 py-6 max-md:px-4">
                     {apiError && (
-                        <div className="mb-[18px] flex items-center gap-3 rounded-xl border border-red-500/30 bg-red-50 px-5 py-4">
+                        <div className="mb-[18px] flex items-center gap-3 neu-raised rounded-2xl px-5 py-4">
                             <p className="text-[13px] font-medium text-red-700">{apiError}</p>
                             <button
                                 onClick={() => setApiError(null)}
@@ -414,88 +415,96 @@ export default function ManagerDashboardPage() {
                             </button>
                         </div>
                     )}
-                    {view === "overview" && (
-                        <ManagerOverview
-                            staff={staff}
-                            clockedIn={clockedIn}
-                            onNav={nav}
-                            revenueToday={revenueToday}
-                            servicesToday={servicesToday}
-                            paymentsToday={todaysPayments.length}
-                            dailyTarget={dailyTarget}
-                            appointments={todaysBookings}
-                            walkInsWaiting={queue.length}
-                            noShowsToday={noShowsToday}
-                            walkInQueue={
-                                <ManagerWalkInQueue
-                                    queue={queue}
-                                    staff={staff}
-                                    onAdd={(customer, service, barber) => void addWalkIn(customer, service, barber)}
-                                    onSeat={(entry) => void seatWalkIn(entry)}
-                                    onRemove={(entry) => void removeWalkIn(entry)}
-                                />
-                            }
-                        />
-                    )}
-                    {view === "appts" && <ManagerAppointments branchId={branch.id} />}
-                    {view === "payments" && (
-                        <ManagerRecordPayment
-                            key={paymentPrefill?.id ?? "blank"}
-                            branchId={branch.id}
-                            staff={staff}
-                            payments={payments}
-                            onChange={setPayments}
-                            inventory={inventory}
-                            onInventoryRefresh={refreshInventory}
-                            initial={paymentPrefill ?? undefined}
-                        />
-                    )}
-                    {view === "staff" && (
-                        <ManagerStaff
-                            staff={staff}
-                            clockedIn={clockedIn}
-                            clockInTimes={clockInTimes}
-                            onToggleClock={(index) => void toggleClock(index)}
-                            revenueToday={formatMk(revenueToday)}
-                            commissions={commissions}
-                        />
-                    )}
-                    {view === "barbers" && <ManagerBarbers branch={branch} />}
-                    {view === "inventory" && (
-                        <>
-                            <InventoryPanel
-                                inventory={inventory}
-                                onAdjust={(item, delta) => void adjustInventory(item, delta)}
-                                onAddItem={(input) => void addInventoryItem(input)}
-                                onRemove={(item) => removeInventoryItem(item)}
-                                onEdit={(item) => editInventoryItem(item)}
-                                canRequestRestock
-                                onRequestRestock={(item) => setRestockModalItem(item)}
+                    <motion.div
+                        key={view}
+                        // No blur/filter here: a leftover filter would trap the fixed-position modals inside this box.
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+                    >
+                        {view === "overview" && (
+                            <ManagerOverview
+                                staff={staff}
+                                clockedIn={clockedIn}
+                                onNav={nav}
+                                revenueToday={revenueToday}
+                                servicesToday={servicesToday}
+                                paymentsToday={todaysPayments.length}
+                                dailyTarget={dailyTarget}
+                                appointments={todaysBookings}
+                                walkInsWaiting={queue.length}
+                                noShowsToday={noShowsToday}
+                                walkInQueue={
+                                    <ManagerWalkInQueue
+                                        queue={queue}
+                                        staff={staff}
+                                        onAdd={(customer, service, barber) => void addWalkIn(customer, service, barber)}
+                                        onSeat={(entry) => void seatWalkIn(entry)}
+                                        onRemove={(entry) => void removeWalkIn(entry)}
+                                    />
+                                }
                             />
-                            <div className="mt-5">
-                                <ManagerRestockRequests requests={restockRequests} />
-                            </div>
-                        </>
-                    )}
-                    {view === "orders" && (
-                        <ManagerOrders orders={orders} onSetStatus={(order, status) => setOrderStatus(order, status)} />
-                    )}
-                    {view === "gallery" && <GalleryManagementPanel />}
-                    {view === "shopPhotos" && <ProductPhotosPanel />}
-                    {view === "report" && (
-                        <ManagerReport
-                            branchName={branch.name}
-                            today={today}
-                            shiftOpen={shiftOpen}
-                            staff={staff}
-                            clockedIn={clockedIn}
-                            commissions={commissions}
-                            revenueToday={revenueToday}
-                            clientsToday={todaysPayments.length}
-                            noShowsToday={noShowsToday}
-                        />
-                    )}
-                    {view === "audit" && <AuditLogPanel entries={auditEntries} />}
+                        )}
+                        {view === "appts" && <ManagerAppointments branchId={branch.id} />}
+                        {view === "payments" && (
+                            <ManagerRecordPayment
+                                key={paymentPrefill?.id ?? "blank"}
+                                branchId={branch.id}
+                                staff={staff}
+                                payments={payments}
+                                onChange={setPayments}
+                                inventory={inventory}
+                                onInventoryRefresh={refreshInventory}
+                                initial={paymentPrefill ?? undefined}
+                            />
+                        )}
+                        {view === "staff" && (
+                            <ManagerStaff
+                                staff={staff}
+                                clockedIn={clockedIn}
+                                clockInTimes={clockInTimes}
+                                onToggleClock={(index) => void toggleClock(index)}
+                                revenueToday={formatMk(revenueToday)}
+                                commissions={commissions}
+                            />
+                        )}
+                        {view === "barbers" && <ManagerBarbers branch={branch} />}
+                        {view === "inventory" && (
+                            <>
+                                <InventoryPanel
+                                    inventory={inventory}
+                                    onAdjust={(item, delta) => void adjustInventory(item, delta)}
+                                    onAddItem={(input) => void addInventoryItem(input)}
+                                    onRemove={(item) => removeInventoryItem(item)}
+                                    onEdit={(item) => editInventoryItem(item)}
+                                    canRequestRestock
+                                    onRequestRestock={(item) => setRestockModalItem(item)}
+                                />
+                                <div className="mt-5">
+                                    <ManagerRestockRequests requests={restockRequests} />
+                                </div>
+                            </>
+                        )}
+                        {view === "orders" && (
+                            <ManagerOrders orders={orders} onSetStatus={(order, status) => setOrderStatus(order, status)} />
+                        )}
+                        {view === "gallery" && <GalleryManagementPanel />}
+                        {view === "shopPhotos" && <ProductPhotosPanel />}
+                        {view === "report" && (
+                            <ManagerReport
+                                branchName={branch.name}
+                                today={today}
+                                shiftOpen={shiftOpen}
+                                staff={staff}
+                                clockedIn={clockedIn}
+                                commissions={commissions}
+                                revenueToday={revenueToday}
+                                clientsToday={todaysPayments.length}
+                                noShowsToday={noShowsToday}
+                            />
+                        )}
+                        {view === "audit" && <AuditLogPanel entries={auditEntries} />}
+                    </motion.div>
                 </div>
             </main>
 

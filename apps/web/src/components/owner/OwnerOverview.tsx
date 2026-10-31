@@ -170,7 +170,7 @@ export function OwnerOverview({
             {/* KPI cards */}
             <div className="mb-6 grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3.5">
                 {kpis.map((kpi) => (
-                    <Card key={kpi.label} className="px-[22px] py-5 shadow-sm">
+                    <Card key={kpi.label} className="px-[22px] py-5">
                         <div className="mb-3.5 flex items-start justify-between">
                             <p className="text-[11px] font-semibold tracking-[0.5px] text-muted-foreground">{kpi.label}</p>
                             <div className={cn("flex h-7 w-7 items-center justify-center rounded-md text-[13px] font-bold", kpi.iconClass)}>

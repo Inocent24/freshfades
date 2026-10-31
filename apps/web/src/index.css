@@ -187,6 +187,107 @@ a:focus-visible,
     --ring: #c9a84c;
 }
 
+/* Staff dashboards — porcelain soft-UI. Scoped so other pages keep :root / .dark / .ff-landing. */
+.ff-dash {
+    --background: #f8f7ff;
+    --foreground: #1b1a2e;
+    --card: #f8f7ff;
+    --card-foreground: #1b1a2e;
+    --popover: #f8f7ff;
+    --popover-foreground: #1b1a2e;
+    --primary: #0057ff;
+    --primary-foreground: #ffffff;
+    --secondary: #eeedf8;
+    --secondary-foreground: #1b1a2e;
+    --muted: #eeedf8;
+    --muted-foreground: #5e5c75;
+    --accent: #e8eeff;
+    --accent-foreground: #0057ff;
+    --destructive: #d92d20;
+    --destructive-foreground: #ffffff;
+    --border: #e4e2f0;
+    --input: #e4e2f0;
+    --ring: #0057ff;
+    /* Soft-UI light sources: one light (top-left), one shade (bottom-right). */
+    --neu-light: #ffffff;
+    --neu-shade: rgb(166 162 204 / 0.42);
+    --neu-ease: cubic-bezier(0.23, 1, 0.32, 1);
+    background-color: var(--background);
+    color: var(--foreground);
+}
+
+/* In the components layer so a button's own Tailwind text/bg utilities (e.g. a red hover on a
+   "Decline" button) still win over these defaults. */
+@layer components {
+    .neu-raised {
+        box-shadow: 8px 8px 18px var(--neu-shade), -8px -8px 18px var(--neu-light);
+    }
+    .neu-raised-sm {
+        box-shadow: 4px 4px 10px var(--neu-shade), -4px -4px 10px var(--neu-light);
+    }
+    .neu-inset {
+        box-shadow: inset 3px 3px 7px var(--neu-shade), inset -3px -3px 7px var(--neu-light);
+    }
+    /* Neutral soft button: raised at rest, pressed (inset) while held. */
+    .neu-btn {
+        background: var(--background);
+        color: var(--foreground);
+        box-shadow: 4px 4px 10px var(--neu-shade), -4px -4px 10px var(--neu-light);
+        transition: box-shadow 160ms var(--neu-ease), transform 160ms var(--neu-ease), color 160ms var(--neu-ease);
+    }
+    @media (hover: hover) {
+        .neu-btn:hover { color: var(--primary); }
+    }
+    .neu-btn:active {
+        box-shadow: inset 3px 3px 7px var(--neu-shade), inset -3px -3px 7px var(--neu-light);
+        transform: scale(0.98);
+    }
+    /* Primary action: Signal Blue fill, blue-tinted drop, presses in the same way. */
+    .neu-btn-primary {
+        background: var(--primary);
+        color: var(--primary-foreground);
+        box-shadow: 5px 5px 12px rgb(0 87 255 / 0.28), -5px -5px 12px var(--neu-light);
+        transition: box-shadow 160ms var(--neu-ease), transform 160ms var(--neu-ease), filter 160ms var(--neu-ease);
+    }
+    @media (hover: hover) {
+        .neu-btn-primary:hover { filter: brightness(1.06); }
+    }
+    .neu-btn-primary:active {
+        box-shadow: inset 3px 3px 8px rgb(0 0 0 / 0.25), inset -2px -2px 6px rgb(255 255 255 / 0.18);
+        transform: scale(0.98);
+    }
+    .neu-btn:focus-visible, .neu-btn-primary:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 3px;
+    }
+}
+
+/* Form fields inside the dashboards are wells: inset, no border, blue focus ring. */
+.ff-dash input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
+.ff-dash select,
+.ff-dash textarea {
+    background-color: var(--background);
+    border-color: transparent;
+    box-shadow: inset 3px 3px 7px var(--neu-shade), inset -3px -3px 7px var(--neu-light);
+}
+.ff-dash input:focus-visible, .ff-dash select:focus-visible, .ff-dash textarea:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+}
+/* shadcn <Button> inside the dashboards takes the soft-UI treatment too. */
+.ff-dash [data-slot="button"] {
+    box-shadow: 4px 4px 10px var(--neu-shade), -4px -4px 10px var(--neu-light);
+    transition: box-shadow 160ms var(--neu-ease), transform 160ms var(--neu-ease);
+}
+.ff-dash [data-slot="button"]:active {
+    box-shadow: inset 3px 3px 7px var(--neu-shade), inset -3px -3px 7px var(--neu-light);
+    transform: scale(0.98);
+}
+@media (prefers-reduced-motion: reduce) {
+    .neu-btn, .neu-btn-primary, .ff-dash [data-slot="button"] { transition: none; }
+    .neu-btn:active, .neu-btn-primary:active, .ff-dash [data-slot="button"]:active { transform: none; }
+}
+
 /* Landing page — warm beige ground, ink type, flat colour blocks. Scoped so the
    shared Navbar re-themes on the home page only; other public pages stay `.dark`.
    Wrap any block that must keep the dark/gold look in `.dark` (Footer, Try-On). */

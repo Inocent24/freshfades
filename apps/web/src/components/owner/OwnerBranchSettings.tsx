@@ -100,7 +100,7 @@ export function OwnerBranchSettings({ branchId, branchName }: { branchId: string
                                 <button
                                     onClick={handleSave}
                                     disabled={saving}
-                                    className="cursor-pointer whitespace-nowrap rounded-md border-none bg-foreground px-[18px] py-[9px] text-[11px] font-bold text-primary disabled:opacity-50"
+                                    className="neu-btn-primary cursor-pointer whitespace-nowrap rounded-xl px-[18px] py-[9px] text-[11px] font-bold disabled:opacity-50"
                                 >
                                     {saving ? "SAVING…" : "SAVE"}
                                 </button>
@@ -108,7 +108,7 @@ export function OwnerBranchSettings({ branchId, branchName }: { branchId: string
                                     <button
                                         onClick={() => setConfirmRemove(true)}
                                         disabled={saving}
-                                        className="cursor-pointer whitespace-nowrap rounded-md border border-border bg-transparent px-[18px] py-[9px] text-[11px] font-semibold text-muted-foreground disabled:opacity-50"
+                                        className="neu-btn cursor-pointer whitespace-nowrap rounded-xl px-[18px] py-[9px] text-[11px] font-semibold text-muted-foreground disabled:opacity-50"
                                     >
                                         REMOVE TARGET
                                     </button>

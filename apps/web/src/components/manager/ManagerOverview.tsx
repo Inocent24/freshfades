@@ -108,7 +108,7 @@ export function ManagerOverview({
                             <span className="text-[11px] text-muted-foreground">Progress</span>
                             <span className="text-[11px] font-bold text-primary">{targetPct}%</span>
                         </div>
-                        <div className="h-2 overflow-hidden rounded-[4px] bg-white/[0.08]">
+                        <div className="h-2 overflow-hidden rounded-[4px] bg-muted">
                             <div
                                 className="h-full rounded-[4px] bg-gradient-to-r from-primary to-primary/60 transition-[width] duration-500"
                                 style={{ width: `${targetPct}%` }}
@@ -128,7 +128,7 @@ export function ManagerOverview({
             {/* KPI row */}
             <div className="mb-5 grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3.5">
                 {kpis.map((kpi) => (
-                    <Card key={kpi.label} className="px-5 py-[18px] shadow-sm">
+                    <Card key={kpi.label} className="px-5 py-[18px]">
                         <div className="mb-3 flex items-start justify-between">
                             <p className="text-[10px] font-semibold tracking-[0.5px] text-muted-foreground">{kpi.label}</p>
                             <div className={cn("flex h-7 w-7 items-center justify-center rounded-md text-[13px] font-bold", kpi.iconClass)}>

@@ -92,8 +92,8 @@ export function ManagerReport({
                         <button
                             onClick={() => setSent(true)}
                             className={cn(
-                                "w-full cursor-pointer rounded-md border-none p-[13px] text-xs font-bold tracking-[1.5px]",
-                                sent ? "bg-green-500/10 text-green-600" : "bg-foreground text-primary",
+                                "w-full cursor-pointer rounded-xl border-none p-[13px] text-xs font-bold tracking-[1.5px]",
+                                sent ? "bg-green-500/10 text-green-600" : "neu-btn-primary",
                             )}
                         >
                             {sent ? "REPORT SENT TO OWNER ✓" : "SEND REPORT TO OWNER ↗"}
@@ -114,7 +114,7 @@ export function ManagerReport({
                         </div>
                         <div className="flex flex-col gap-3">
                             {summaryLines.map((line) => (
-                                <div key={line.label} className="flex items-center justify-between border-b border-white/5 pb-3">
+                                <div key={line.label} className="flex items-center justify-between border-b border-border/70 pb-3">
                                     <span className="text-xs text-muted-foreground/60">{line.label}</span>
                                     <span className={line.className}>{line.value}</span>
                                 </div>

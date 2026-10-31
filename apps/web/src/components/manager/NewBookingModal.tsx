@@ -156,13 +156,13 @@ export function NewBookingModal({
                     <button
                         onClick={() => void submit()}
                         disabled={!ready || submitting}
-                        className="flex-1 cursor-pointer rounded-md border-none bg-foreground p-3 text-[12px] font-bold tracking-[1px] text-primary disabled:opacity-60"
+                        className="neu-btn-primary flex-1 cursor-pointer rounded-xl p-3 text-[12px] font-bold tracking-[1px] disabled:opacity-60"
                     >
                         {submitting ? "CREATING…" : "CREATE BOOKING"}
                     </button>
                     <button
                         onClick={onClose}
-                        className="flex-1 cursor-pointer rounded-md border border-border bg-transparent p-3 text-[12px] font-semibold text-muted-foreground"
+                        className="neu-btn flex-1 cursor-pointer rounded-xl p-3 text-[12px] font-semibold text-muted-foreground"
                     >
                         CANCEL
                     </button>

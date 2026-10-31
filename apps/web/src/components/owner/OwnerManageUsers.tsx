@@ -53,7 +53,7 @@ function TempPasswordPanel({ result, onDone }: { result: CreateUserResult; onDon
                 </code>
                 <button
                     onClick={copy}
-                    className="cursor-pointer whitespace-nowrap rounded-[4px] border border-border bg-card px-2.5 py-1 text-[11px] font-semibold text-foreground"
+                    className="neu-btn cursor-pointer whitespace-nowrap rounded-xl px-2.5 py-1 text-[11px] font-semibold text-foreground"
                 >
                     {copied ? "Copied ✓" : "Copy"}
                 </button>
@@ -68,7 +68,7 @@ function TempPasswordPanel({ result, onDone }: { result: CreateUserResult; onDon
             </p>
             <button
                 onClick={onDone}
-                className="w-full cursor-pointer rounded-md border-none bg-foreground p-3 text-[12px] font-bold tracking-[1px] text-primary"
+                className="neu-btn-primary w-full cursor-pointer rounded-xl p-3 text-[12px] font-bold tracking-[1px]"
             >
                 DONE
             </button>
@@ -195,7 +195,7 @@ export function OwnerManageUsers() {
                 <h3 className="font-sans text-sm font-bold text-foreground">Manage Users</h3>
                 <button
                     onClick={openAdd}
-                    className="cursor-pointer rounded-md border-none bg-primary px-4 py-[7px] text-[11px] font-bold tracking-[1px] text-primary-foreground"
+                    className="neu-btn-primary cursor-pointer rounded-xl px-4 py-[7px] text-[11px] font-bold tracking-[1px]"
                 >
                     + ADD USER
                 </button>
@@ -234,13 +234,13 @@ export function OwnerManageUsers() {
                                         <>
                                             <button
                                                 onClick={() => openEdit(user)}
-                                                className="cursor-pointer rounded-[4px] border border-border bg-card px-2 py-1 text-[11px] font-semibold text-foreground"
+                                                className="neu-btn cursor-pointer rounded-xl px-2 py-1 text-[11px] font-semibold text-foreground"
                                             >
                                                 Edit
                                             </button>
                                             <button
                                                 onClick={() => setResetTarget(user)}
-                                                className="cursor-pointer rounded-[4px] border border-border bg-card px-2 py-1 text-[11px] font-semibold text-foreground"
+                                                className="neu-btn cursor-pointer rounded-xl px-2 py-1 text-[11px] font-semibold text-foreground"
                                             >
                                                 Reset password
                                             </button>
@@ -321,7 +321,7 @@ export function OwnerManageUsers() {
                         <button
                             onClick={() => void submitForm()}
                             disabled={saving}
-                            className="mt-1.5 w-full cursor-pointer rounded-md border-none bg-foreground p-3 text-[12px] font-bold tracking-[1px] text-primary disabled:opacity-60"
+                            className="neu-btn-primary mt-1.5 w-full cursor-pointer rounded-xl p-3 text-[12px] font-bold tracking-[1px] disabled:opacity-60"
                         >
                             {saving ? "SAVING…" : modal === "add" ? "CREATE USER" : "SAVE CHANGES"}
                         </button>
@@ -339,13 +339,13 @@ export function OwnerManageUsers() {
                         <button
                             onClick={() => void confirmReset()}
                             disabled={resetting}
-                            className="flex-1 cursor-pointer rounded-md border-none bg-foreground p-3 text-[12px] font-bold tracking-[1px] text-primary disabled:opacity-60"
+                            className="neu-btn-primary flex-1 cursor-pointer rounded-xl p-3 text-[12px] font-bold tracking-[1px] disabled:opacity-60"
                         >
                             {resetting ? "GENERATING…" : "GENERATE"}
                         </button>
                         <button
                             onClick={() => setResetTarget(null)}
-                            className="flex-1 cursor-pointer rounded-md border border-border bg-transparent p-3 text-[12px] font-semibold text-muted-foreground"
+                            className="neu-btn flex-1 cursor-pointer rounded-xl p-3 text-[12px] font-semibold text-muted-foreground"
                         >
                             CANCEL
                         </button>

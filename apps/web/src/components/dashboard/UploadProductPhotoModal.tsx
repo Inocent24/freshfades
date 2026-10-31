@@ -73,14 +73,14 @@ export function UploadProductPhotoModal({
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.2 }}
                 onClick={onClose}
-                className="fixed inset-0 z-[1100] bg-black/70"
+                className="fixed inset-0 z-[1100] bg-[rgb(27_26_46/0.35)] backdrop-blur-[2px]"
             />
             <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.25 }}
-                className="fixed left-1/2 top-1/2 z-[1101] w-[min(480px,92vw)] -translate-x-1/2 -translate-y-1/2 rounded-[18px] border border-primary/25 bg-popover p-8 shadow-[0_32px_80px_rgba(0,0,0,0.6)]"
+                className="fixed left-1/2 top-1/2 z-[1101] w-[min(480px,92vw)] -translate-x-1/2 -translate-y-1/2 rounded-2xl bg-popover p-8 neu-raised"
             >
                 <div className="mb-1.5 flex items-center justify-between">
                     <h3 className="font-serif text-2xl text-foreground">Upload Photo</h3>
@@ -88,7 +88,7 @@ export function UploadProductPhotoModal({
                         title="Close"
                         aria-label="Close"
                         onClick={onClose}
-                        className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/[0.12] bg-white/5 text-[15px] leading-none text-muted-foreground hover:text-foreground"
+                        className="neu-btn flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl text-[15px] leading-none text-muted-foreground hover:text-foreground"
                     >
                         ✕
                     </button>
@@ -102,7 +102,7 @@ export function UploadProductPhotoModal({
                 )}
 
                 <p className="mb-2.5 text-[10px] font-semibold tracking-[2px] text-primary">PHOTO</p>
-                <label className="mb-[22px] flex cursor-pointer items-center justify-between gap-3 rounded-[10px] border border-white/[0.13] bg-white/5 px-4 py-[13px] font-sans text-sm text-muted-foreground hover:border-primary">
+                <label className="neu-btn mb-[22px] flex cursor-pointer items-center justify-between gap-3 rounded-xl px-4 py-[13px] font-sans text-sm text-muted-foreground">
                     <span className="truncate text-foreground">{file ? file.name : "Choose an image…"}</span>
                     <span className="shrink-0 rounded-full bg-primary/15 px-3 py-1 text-[10px] font-bold tracking-[1px] text-primary">
                         BROWSE
@@ -134,7 +134,7 @@ export function UploadProductPhotoModal({
 
                 <p className="mb-2.5 text-[10px] font-semibold tracking-[2px] text-primary">BRANCH</p>
                 {role === "MANAGER" ? (
-                    <div className="mb-6 w-full cursor-not-allowed rounded-[10px] border border-white/[0.13] bg-white/[0.03] px-4 py-[13px] font-sans text-sm text-muted-foreground">
+                    <div className="mb-6 w-full cursor-not-allowed rounded-xl neu-inset px-4 py-[13px] font-sans text-sm text-muted-foreground">
                         {managerBranch?.name ?? "Your branch"}
                     </div>
                 ) : (
@@ -155,7 +155,7 @@ export function UploadProductPhotoModal({
                 <div className="flex gap-3">
                     <button
                         onClick={onClose}
-                        className="flex-1 cursor-pointer rounded-full border border-white/[0.13] bg-white/[0.04] p-4 font-sans text-[13px] font-bold tracking-[2px] text-muted-foreground hover:text-foreground"
+                        className="neu-btn flex-1 cursor-pointer rounded-xl p-4 font-sans text-[13px] font-bold tracking-[2px] text-muted-foreground hover:text-foreground"
                     >
                         CANCEL
                     </button>
@@ -163,10 +163,10 @@ export function UploadProductPhotoModal({
                         disabled={!canSubmit}
                         onClick={() => void submit()}
                         className={cn(
-                            "flex-1 rounded-full border-none p-4 font-sans text-[13px] font-bold tracking-[2px] transition-all duration-200",
+                            "flex-1 rounded-xl border-none p-4 font-sans text-[13px] font-bold tracking-[2px] transition-all duration-200",
                             canSubmit
-                                ? "cursor-pointer bg-primary text-primary-foreground hover:brightness-110 active:brightness-90"
-                                : "cursor-not-allowed bg-white/[0.07] text-muted-foreground/60",
+                                ? "neu-btn-primary cursor-pointer"
+                                : "cursor-not-allowed bg-muted text-muted-foreground/60",
                         )}
                     >
                         {submitting ? "UPLOADING…" : "UPLOAD"}

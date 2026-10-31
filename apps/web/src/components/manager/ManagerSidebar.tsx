@@ -1,3 +1,4 @@
+import { motion } from "motion/react"
 import { cn } from "@/lib/utils"
 import { navigate } from "@/lib/router"
 import { Badge } from "@/components/dashboard/primitives"
@@ -192,11 +193,11 @@ export function ManagerSidebar({
 }) {
     return (
         <SidebarShell mobileOpen={mobileOpen} onCloseMobile={onCloseMobile}>
-            <div className="border-b border-border px-5 pb-[18px] pt-[22px]">
+            <div className="border-b border-border/70 px-5 pb-[18px] pt-[22px]">
                 <div className="flex items-center gap-2.5">
                     <ShieldLogo />
                     <div>
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
                             <p className="font-display text-[13px] font-bold tracking-[1px] text-foreground">FRESHFADES</p>
                             <Badge tone="blue">MANAGER</Badge>
                         </div>
@@ -209,21 +210,21 @@ export function ManagerSidebar({
                 </div>
             </div>
 
-            <div className="border-b border-border px-3.5 pb-3 pt-3.5">
+            <div className="border-b border-border/70 px-3.5 pb-3 pt-3.5">
                 <p className="mb-2 text-[9px] font-semibold tracking-[2px] text-muted-foreground/60">YOUR BRANCH</p>
-                <div className="flex items-center gap-2 rounded-[7px] border border-primary/20 bg-primary/10 px-2.5 py-2">
+                <div className="flex items-center gap-2 rounded-[7px] neu-inset bg-background px-2.5 py-2">
                     <div className="h-[7px] w-[7px] shrink-0 rounded-full bg-primary" />
                     <span className="text-xs font-semibold text-primary">{branchName}</span>
                 </div>
             </div>
 
-            <div className="border-b border-border px-3.5 py-3">
+            <div className="border-b border-border/70 px-3.5 py-3">
                 <div className="mb-2 flex items-center justify-between">
                     <p className="text-[9px] font-semibold tracking-[2px] text-muted-foreground/60">SHIFT</p>
                     <span
                         className={cn(
                             "rounded-[3px] px-2 py-[3px] text-[9px] font-bold",
-                            shiftOpen ? "bg-green-500/10 text-green-500" : "bg-white/5 text-muted-foreground",
+                            shiftOpen ? "bg-green-500/10 text-green-500" : "bg-muted text-muted-foreground",
                         )}
                     >
                         {shiftOpen ? "OPEN" : "CLOSED"}
@@ -258,19 +259,28 @@ export function ManagerSidebar({
                                         key={item.view}
                                         onClick={() => onNav(item.view)}
                                         className={cn(
-                                            "flex w-full cursor-pointer items-center gap-[9px] rounded-[7px] border-l-2 px-[11px] py-[9px] text-left text-[13px]",
+                                            "relative flex w-full cursor-pointer items-center gap-[9px] rounded-xl bg-transparent px-[11px] py-[9px] text-left text-[13px]",
                                             active
-                                                ? "border-primary bg-primary/[0.12] font-semibold text-primary"
-                                                : "border-transparent bg-transparent text-muted-foreground hover:text-foreground",
+                                                ? "font-semibold text-primary"
+                                                : "text-muted-foreground hover:text-foreground",
                                         )}
                                     >
-                                        {item.icon}
-                                        {item.label}
-                                        {badgeCount > 0 && (
-                                            <span className="ml-auto flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
-                                                {badgeCount}
-                                            </span>
+                                        {active && (
+                                            <motion.span
+                                                layoutId="manager-nav-active"
+                                                className="absolute inset-0 -z-0 rounded-xl neu-inset bg-background"
+                                                transition={{ type: "spring", duration: 0.3, bounce: 0 }}
+                                            />
                                         )}
+                                        <span className="relative z-10 flex w-full items-center gap-[9px]">
+                                            {item.icon}
+                                            {item.label}
+                                            {badgeCount > 0 && (
+                                                <span className="ml-auto flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
+                                                    {badgeCount}
+                                                </span>
+                                            )}
+                                        </span>
                                     </button>
                                 )
                             })}
@@ -279,7 +289,7 @@ export function ManagerSidebar({
                 ))}
             </nav>
 
-            <div className="border-t border-border p-3.5">
+            <div className="border-t border-border/70 p-3.5">
                 <div className="flex items-center gap-2.5">
                     <div className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full bg-sky-500">
                         <span className="text-xs font-bold text-white">M</span>
@@ -292,7 +302,7 @@ export function ManagerSidebar({
                         <button
                             onClick={() => navigate("change-password")}
                             title="Change password"
-                            className="flex h-[30px] w-[30px] shrink-0 cursor-pointer items-center justify-center rounded-md border border-white/10 bg-white/5"
+                            className="flex h-[30px] w-[30px] shrink-0 cursor-pointer items-center justify-center neu-btn rounded-lg"
                         >
                             <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
                                 <circle cx="6" cy="10" r="3" stroke="currentColor" strokeWidth="1.5" className="text-muted-foreground" />
@@ -302,7 +312,7 @@ export function ManagerSidebar({
                         <button
                             onClick={logout}
                             title="Sign out"
-                            className="flex h-[30px] w-[30px] shrink-0 cursor-pointer items-center justify-center rounded-md border border-white/10 bg-white/5"
+                            className="flex h-[30px] w-[30px] shrink-0 cursor-pointer items-center justify-center neu-btn rounded-lg"
                         >
                             <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
                                 <path d="M10 2l4 4-4 4M14 6H6a4 4 0 0 0 0 8h1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-muted-foreground" />

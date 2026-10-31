@@ -243,7 +243,7 @@ export function ManagerRecordPayment({
                                 className={cn(
                                     "cursor-pointer rounded-md border-none px-4 py-2 text-xs font-semibold",
                                     mode === option
-                                        ? "bg-card text-foreground shadow-sm"
+                                        ? "bg-card text-foreground neu-raised-sm"
                                         : "bg-transparent text-muted-foreground hover:text-foreground",
                                 )}
                             >
@@ -280,7 +280,7 @@ export function ManagerRecordPayment({
                         <>
                             <div>
                                 <FieldLabel>SERVICES RENDERED</FieldLabel>
-                                <div className="max-h-[220px] overflow-y-auto rounded-md border border-border bg-card">
+                                <div className="max-h-[220px] overflow-y-auto rounded-xl neu-inset bg-card">
                                     <p className="border-b border-border bg-muted px-3 py-1.5 text-[10px] font-bold tracking-[1px] text-muted-foreground">
                                         IN-SHOP
                                     </p>
@@ -400,10 +400,10 @@ export function ManagerRecordPayment({
                                     key={option}
                                     onClick={() => setMethod(option)}
                                     className={cn(
-                                        "cursor-pointer rounded-md px-3.5 py-2 text-xs font-semibold",
+                                        "cursor-pointer rounded-xl px-3.5 py-2 text-xs font-semibold",
                                         method === option
-                                            ? "border-none bg-primary text-primary-foreground"
-                                            : "border border-border bg-card text-muted-foreground hover:text-foreground",
+                                            ? "neu-btn-primary"
+                                            : "neu-btn text-muted-foreground",
                                     )}
                                 >
                                     {option}
@@ -442,9 +442,9 @@ export function ManagerRecordPayment({
                     onClick={() => void record()}
                     disabled={!ready || saving}
                     className={cn(
-                        "mt-5 rounded-md border-none px-8 py-3 text-xs font-bold tracking-[1.5px]",
+                        "mt-5 rounded-xl border-none px-8 py-3 text-xs font-bold tracking-[1.5px]",
                         ready && !saving
-                            ? "cursor-pointer bg-primary text-primary-foreground hover:brightness-110 active:brightness-90"
+                            ? "neu-btn-primary cursor-pointer"
                             : "cursor-not-allowed bg-border text-muted-foreground",
                     )}
                 >
@@ -499,7 +499,7 @@ export function ManagerRecordPayment({
                                 </button>
                                 <button
                                     onClick={() => setConfirmingDelete(null)}
-                                    className="cursor-pointer rounded-[4px] border border-border bg-transparent px-2 py-1 text-[10px] text-muted-foreground"
+                                    className="neu-btn cursor-pointer rounded-xl px-2 py-1 text-[10px] text-muted-foreground"
                                 >
                                     NO
                                 </button>

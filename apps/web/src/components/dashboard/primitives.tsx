@@ -1,4 +1,5 @@
 import { useEffect } from "react"
+import { motion } from "motion/react"
 import { cn } from "@/lib/utils"
 
 /** Small status chip used across the staff dashboards. */
@@ -9,7 +10,7 @@ const BADGE_TONES = {
     red: "bg-red-50 text-red-500",
     redSolid: "bg-red-500 text-white",
     neutral: "bg-muted text-muted-foreground",
-    gold: "bg-orange-50 text-primary",
+    gold: "bg-accent text-primary",
 } as const
 
 export type BadgeTone = keyof typeof BADGE_TONES
@@ -26,7 +27,7 @@ export function Badge({
     return (
         <span
             className={cn(
-                "whitespace-nowrap rounded-[3px] px-2 py-[3px] text-[9px] font-bold tracking-[0.5px]",
+                "whitespace-nowrap rounded-md px-2 py-[3px] text-[9px] font-bold tracking-[0.5px]",
                 BADGE_TONES[tone],
                 className,
             )}
@@ -37,7 +38,7 @@ export function Badge({
 }
 
 export function Card({ className, children }: { className?: string; children: React.ReactNode }) {
-    return <div className={cn("rounded-xl border border-border bg-card", className)}>{children}</div>
+    return <div className={cn("rounded-2xl bg-card neu-raised", className)}>{children}</div>
 }
 
 /** Fixed-inset overlay modal — no dialog dependency, matches the project's dependency-free UI patterns. */
@@ -52,47 +53,53 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
     }, [onClose])
 
     return (
-        <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+        <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.15 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[rgb(27_26_46/0.35)] p-4 backdrop-blur-[2px]"
             onClick={(event) => {
                 // Backdrop click closes; clicks inside the panel don't bubble here.
                 if (event.target === event.currentTarget) onClose()
             }}
         >
-            <div
+            <motion.div
+                initial={{ opacity: 0, scale: 0.96, y: 6 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
                 role="dialog"
                 aria-modal="true"
                 aria-label={title}
-                className="w-full max-w-[420px] rounded-xl border border-border bg-card p-6 shadow-2xl"
+                className="w-full max-w-[420px] rounded-2xl bg-card p-6 neu-raised"
             >
                 <div className="mb-5 flex items-center justify-between">
                     <h3 className="font-sans text-sm font-bold text-foreground">{title}</h3>
                     <button
                         onClick={onClose}
-                        className="cursor-pointer rounded-[4px] bg-transparent p-1 text-lg leading-none text-muted-foreground/60 hover:text-foreground"
+                        className="neu-btn flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-lg leading-none text-muted-foreground/60"
                     >
                         ✕
                     </button>
                 </div>
                 {children}
-            </div>
-        </div>
+            </motion.div>
+        </motion.div>
     )
 }
 
 /** Simple pulsing placeholder block used while data is loading. */
 export function Skeleton({ className, style }: { className?: string; style?: React.CSSProperties }) {
-    return <div className={cn("animate-pulse rounded-md bg-muted", className)} style={style} />
+    return <div className={cn("motion-safe:animate-pulse rounded-lg neu-inset bg-background", className)} style={style} />
 }
 
 /** Gold-ringed avatar circle with an initial, as used in staff lists. */
 export function InitialAvatar({ initial, size = 34 }: { initial: string; size?: number }) {
     return (
         <div
-            className="flex shrink-0 items-center justify-center rounded-full border-2 border-primary bg-gradient-to-br from-primary/15 to-primary/30"
+            className="flex shrink-0 items-center justify-center rounded-full bg-background neu-raised-sm"
             style={{ width: size, height: size }}
         >
-            <span className="font-serif font-bold text-primary" style={{ fontSize: size * 0.38 }}>
+            <span className="font-sans font-semibold text-primary" style={{ fontSize: size * 0.38 }}>
                 {initial}
             </span>
         </div>

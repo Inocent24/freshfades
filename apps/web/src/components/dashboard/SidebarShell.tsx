@@ -1,4 +1,4 @@
-import { cn } from "@/lib/utils"
+import { AnimatePresence, motion } from "motion/react"
 
 /**
  * Responsive shell for the owner/manager sidebars: the existing fixed desktop
@@ -16,25 +16,36 @@ export function SidebarShell({
 }) {
     return (
         <>
-            {/* Desktop — unchanged fixed sidebar */}
-            <aside className="dark sticky top-0 flex h-screen w-60 shrink-0 flex-col overflow-y-auto border-r border-border bg-background max-lg:hidden">
+            {/* Desktop — fixed sidebar */}
+            <aside className="sticky top-0 z-10 flex h-screen w-60 shrink-0 flex-col overflow-y-auto bg-background shadow-[6px_0_18px_var(--neu-shade)] max-lg:hidden">
                 {children}
             </aside>
 
             {/* Mobile — backdrop + slide-in drawer */}
-            {mobileOpen && (
-                <div className="lg:hidden">
-                    <div className="fixed inset-0 z-[70] bg-black/50" onClick={onCloseMobile} />
-                    <aside
-                        className={cn(
-                            "dark fixed inset-y-0 left-0 z-[71] flex w-72 flex-col overflow-y-auto bg-background transition-transform duration-200",
-                            mobileOpen ? "translate-x-0" : "-translate-x-full",
-                        )}
+            <AnimatePresence>
+                {mobileOpen && (
+                    <motion.div
+                        key="backdrop"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1, transition: { duration: 0.18 } }}
+                        exit={{ opacity: 0, transition: { duration: 0.14 } }}
+                        className="fixed inset-0 z-[70] bg-[rgb(27_26_46/0.35)] lg:hidden"
+                        onClick={onCloseMobile}
+                    />
+                )}
+                {mobileOpen && (
+                    <motion.aside
+                        key="drawer"
+                        initial={{ x: "-100%" }}
+                        animate={{ x: 0 }}
+                        exit={{ x: "-100%" }}
+                        transition={{ duration: 0.24, ease: [0.23, 1, 0.32, 1] }}
+                        className="fixed inset-y-0 left-0 z-[71] flex w-72 flex-col overflow-y-auto bg-background neu-raised lg:hidden"
                     >
                         {children}
-                    </aside>
-                </div>
-            )}
+                    </motion.aside>
+                )}
+            </AnimatePresence>
         </>
     )
 }

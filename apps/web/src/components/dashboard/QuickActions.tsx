@@ -95,12 +95,16 @@ export interface QuickAction {
 /** Grid of navigation-shortcut cards, mounted near the top of the overview pages. */
 export function QuickActions({ actions }: { actions: QuickAction[] }) {
     return (
-        <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        // On desktop every action sits in one row (up to six), so no card is left alone on a second row.
+        <div
+            className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-[repeat(var(--qa-cols),minmax(0,1fr))]"
+            style={{ "--qa-cols": Math.min(actions.length, 6) } as React.CSSProperties}
+        >
             {actions.map((action) => (
                 <button
                     key={action.label}
                     onClick={action.onClick}
-                    className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-border bg-card px-4 py-5 text-center transition-colors hover:border-primary hover:bg-primary/5"
+                    className="flex cursor-pointer flex-col items-center gap-2 neu-btn rounded-2xl px-4 py-5 text-center"
                 >
                     <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted text-muted-foreground">
                         {action.icon}

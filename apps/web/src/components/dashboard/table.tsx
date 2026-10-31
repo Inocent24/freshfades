@@ -1,8 +1,7 @@
 import { cn } from "@/lib/utils"
 
-/** Zebra-striped, hover-highlighted row for the grid-based "table" layouts used across the dashboard. */
+/** Hover-highlighted row for the grid-based "table" layouts used across the dashboard. */
 export function TableRow({
-    index,
     children,
     className,
 }: {
@@ -13,8 +12,7 @@ export function TableRow({
     return (
         <div
             className={cn(
-                "border-b border-muted px-5 py-3 transition-colors hover:bg-muted/70",
-                index % 2 === 0 && "bg-muted/40",
+                "border-b border-border/70 px-5 py-3 transition-colors hover:bg-primary/[0.04]",
                 className,
             )}
         >
@@ -41,7 +39,7 @@ function DefaultEmptyIcon() {
 export function EmptyState({ icon, message }: { icon?: React.ReactNode; message: string }) {
     return (
         <div className="flex flex-col items-center justify-center gap-3 px-5 py-10">
-            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-muted">
+            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-background neu-inset">
                 {icon ?? <DefaultEmptyIcon />}
             </div>
             <p className="text-center text-[13px] text-muted-foreground">{message}</p>

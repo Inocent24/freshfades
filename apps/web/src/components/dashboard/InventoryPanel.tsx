@@ -18,7 +18,7 @@ function StepperButton({ label, onClick }: { label: string; onClick: () => void 
     return (
         <button
             onClick={onClick}
-            className="flex h-[22px] w-[22px] cursor-pointer items-center justify-center rounded-[4px] border border-border bg-card text-sm leading-none text-muted-foreground hover:text-foreground"
+            className="neu-btn flex h-[22px] w-[22px] cursor-pointer items-center justify-center rounded-xl text-sm leading-none text-muted-foreground hover:text-foreground"
         >
             {label}
         </button>
@@ -243,7 +243,7 @@ export function InventoryPanel({
                     <h3 className="font-sans text-sm font-bold text-foreground">Stock Items</h3>
                     <button
                         onClick={toggleAdd}
-                        className="cursor-pointer rounded-md border-none bg-primary px-4 py-[7px] text-[11px] font-bold tracking-[1px] text-primary-foreground"
+                        className="neu-btn-primary cursor-pointer rounded-xl px-4 py-[7px] text-[11px] font-bold tracking-[1px]"
                     >
                         + ADD ITEM
                     </button>
@@ -322,7 +322,7 @@ export function InventoryPanel({
                             ) : (
                                 <ProductPlaceholder className="h-12 w-12" />
                             )}
-                            <label className="cursor-pointer rounded-md border border-border bg-card px-3 py-[7px] text-[11px] font-semibold text-muted-foreground hover:text-foreground">
+                            <label className="neu-btn cursor-pointer rounded-xl px-3 py-[7px] text-[11px] font-semibold text-muted-foreground hover:text-foreground">
                                 Choose image…
                                 <input
                                     type="file"
@@ -358,13 +358,13 @@ export function InventoryPanel({
                                 <button
                                     onClick={() => void addItem()}
                                     disabled={addSaving}
-                                    className="cursor-pointer whitespace-nowrap rounded-md border-none bg-foreground px-[18px] py-[9px] text-[11px] font-bold text-primary disabled:cursor-not-allowed disabled:opacity-60"
+                                    className="neu-btn-primary cursor-pointer whitespace-nowrap rounded-xl px-[18px] py-[9px] text-[11px] font-bold disabled:cursor-not-allowed disabled:opacity-60"
                                 >
                                     {addSaving ? "UPLOADING…" : "SAVE"}
                                 </button>
                                 <button
                                     onClick={toggleAdd}
-                                    className="cursor-pointer rounded-md border border-border bg-transparent px-3 py-[9px] text-[13px] text-muted-foreground"
+                                    className="neu-btn cursor-pointer rounded-xl px-3 py-[9px] text-[13px] text-muted-foreground"
                                 >
                                     ✕
                                 </button>
@@ -387,7 +387,7 @@ export function InventoryPanel({
                                 ) : (
                                     <ProductPlaceholder className="h-14 w-14" />
                                 )}
-                                <label className="cursor-pointer rounded-md border border-border bg-card px-3 py-[7px] text-[11px] font-semibold text-muted-foreground hover:text-foreground">
+                                <label className="neu-btn cursor-pointer rounded-xl px-3 py-[7px] text-[11px] font-semibold text-muted-foreground hover:text-foreground">
                                     Choose image…
                                     <input
                                         type="file"

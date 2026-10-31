@@ -112,7 +112,7 @@ export function OwnerRestockRequests({
                                     </button>
                                     <button
                                         onClick={() => setRejectingId(null)}
-                                        className="cursor-pointer whitespace-nowrap rounded-[5px] border border-border bg-transparent px-3 py-1.5 text-[11px] text-muted-foreground"
+                                        className="neu-btn cursor-pointer whitespace-nowrap rounded-xl px-3 py-1.5 text-[11px] text-muted-foreground"
                                     >
                                         CANCEL
                                     </button>
@@ -121,13 +121,13 @@ export function OwnerRestockRequests({
                                 <div className="flex gap-2">
                                     <button
                                         onClick={() => setApproveTarget(request)}
-                                        className="cursor-pointer rounded-[5px] border-none bg-primary px-3.5 py-[7px] text-[10px] font-bold tracking-[1px] text-primary-foreground hover:brightness-110"
+                                        className="neu-btn-primary cursor-pointer rounded-xl px-3.5 py-[7px] text-[10px] font-bold tracking-[1px]"
                                     >
                                         APPROVE
                                     </button>
                                     <button
                                         onClick={() => startReject(request.id)}
-                                        className="cursor-pointer rounded-[5px] border border-border bg-transparent px-3.5 py-[7px] text-[10px] font-bold tracking-[1px] text-muted-foreground hover:text-red-500"
+                                        className="neu-btn cursor-pointer rounded-xl px-3.5 py-[7px] text-[10px] font-bold tracking-[1px] text-muted-foreground hover:text-red-500"
                                     >
                                         REJECT
                                     </button>

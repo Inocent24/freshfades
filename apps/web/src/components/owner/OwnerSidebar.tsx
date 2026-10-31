@@ -1,3 +1,4 @@
+import { motion } from "motion/react"
 import { cn } from "@/lib/utils"
 import { navigate } from "@/lib/router"
 import { BRANCHES } from "@/constants/branches"
@@ -232,7 +233,7 @@ export function OwnerSidebar({
 }) {
     return (
         <SidebarShell mobileOpen={mobileOpen} onCloseMobile={onCloseMobile}>
-            <div className="border-b border-border px-5 pb-[18px] pt-[22px]">
+            <div className="border-b border-border/70 px-5 pb-[18px] pt-[22px]">
                 <div className="flex items-center gap-2.5">
                     <ShieldLogo />
                     <div>
@@ -250,7 +251,7 @@ export function OwnerSidebar({
             </div>
 
             {/* Branch switcher */}
-            <div className="border-b border-border px-3.5 pb-3 pt-3.5">
+            <div className="border-b border-border/70 px-3.5 pb-3 pt-3.5">
                 <p className="mb-2 text-[9px] font-semibold tracking-[2px] text-muted-foreground/60">ACTIVE BRANCH</p>
                 {BRANCHES.map((branch) => {
                     const active = branch.id === activeBranch
@@ -260,10 +261,10 @@ export function OwnerSidebar({
                             onClick={() => onSelectBranch(branch.id)}
                             className={cn(
                                 "mb-0.5 flex w-full cursor-pointer items-center gap-2 rounded-[7px] border-none px-2.5 py-2 text-left",
-                                active ? "bg-primary/10" : "bg-transparent",
+                                active ? "neu-inset bg-background" : "bg-transparent hover:bg-primary/[0.04]",
                             )}
                         >
-                            <div className={cn("h-[7px] w-[7px] shrink-0 rounded-full", active ? "bg-primary" : "bg-white/20")} />
+                            <div className={cn("h-[7px] w-[7px] shrink-0 rounded-full", active ? "bg-primary" : "bg-foreground/20")} />
                             <span className={cn("text-xs font-medium", active ? "text-primary" : "text-muted-foreground")}>
                                 {branch.name}
                             </span>
@@ -287,19 +288,28 @@ export function OwnerSidebar({
                                         key={item.view}
                                         onClick={() => onNav(item.view)}
                                         className={cn(
-                                            "flex w-full cursor-pointer items-center gap-[9px] rounded-[7px] border-l-2 px-[11px] py-[9px] text-left text-[13px]",
+                                            "relative flex w-full cursor-pointer items-center gap-[9px] rounded-xl bg-transparent px-[11px] py-[9px] text-left text-[13px]",
                                             active
-                                                ? "border-primary bg-primary/[0.12] font-semibold text-primary"
-                                                : "border-transparent bg-transparent text-muted-foreground hover:text-foreground",
+                                                ? "font-semibold text-primary"
+                                                : "text-muted-foreground hover:text-foreground",
                                         )}
                                     >
-                                        {item.icon}
-                                        {item.label}
-                                        {badgeCount > 0 && (
-                                            <span className="ml-auto flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
-                                                {badgeCount}
-                                            </span>
+                                        {active && (
+                                            <motion.span
+                                                layoutId="owner-nav-active"
+                                                className="absolute inset-0 -z-0 rounded-xl neu-inset bg-background"
+                                                transition={{ type: "spring", duration: 0.3, bounce: 0 }}
+                                            />
                                         )}
+                                        <span className="relative z-10 flex w-full items-center gap-[9px]">
+                                            {item.icon}
+                                            {item.label}
+                                            {badgeCount > 0 && (
+                                                <span className="ml-auto flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
+                                                    {badgeCount}
+                                                </span>
+                                            )}
+                                        </span>
                                     </button>
                                 )
                             })}
@@ -308,7 +318,7 @@ export function OwnerSidebar({
                 ))}
             </nav>
 
-            <div className="border-t border-border p-3.5">
+            <div className="border-t border-border/70 p-3.5">
                 <div className="flex items-center gap-2.5">
                     <div className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full bg-primary">
                         <span className="text-xs font-bold text-primary-foreground">O</span>
@@ -321,7 +331,7 @@ export function OwnerSidebar({
                         <button
                             onClick={() => navigate("change-password")}
                             title="Change password"
-                            className="flex h-[30px] w-[30px] shrink-0 cursor-pointer items-center justify-center rounded-md border border-white/10 bg-white/5"
+                            className="flex h-[30px] w-[30px] shrink-0 cursor-pointer items-center justify-center neu-btn rounded-lg"
                         >
                             <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
                                 <circle cx="6" cy="10" r="3" stroke="currentColor" strokeWidth="1.5" className="text-muted-foreground" />
@@ -331,7 +341,7 @@ export function OwnerSidebar({
                         <button
                             onClick={logout}
                             title="Sign out"
-                            className="flex h-[30px] w-[30px] shrink-0 cursor-pointer items-center justify-center rounded-md border border-white/10 bg-white/5"
+                            className="flex h-[30px] w-[30px] shrink-0 cursor-pointer items-center justify-center neu-btn rounded-lg"
                         >
                             <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
                                 <path d="M10 2l4 4-4 4M14 6H6a4 4 0 0 0 0 8h1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-muted-foreground" />
