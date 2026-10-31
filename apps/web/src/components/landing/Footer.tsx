@@ -21,17 +21,17 @@ export function Footer() {
     const route = useRoute()
 
     return (
-        <footer className="border-t-2 border-ff-ink bg-ff-night-violet px-12 pb-8 pt-14 max-md:px-6">
+        <footer className="border-t-4 border-ff-dragon-fruit bg-ff-night-violet px-12 pb-8 pt-14 max-md:px-6">
             <div className="mx-auto mb-12 grid max-w-[1304px] grid-cols-[repeat(auto-fit,minmax(180px,1fr))] items-stretch gap-6">
                 <div className="flex flex-col">
-                    <h4 className="mb-3 pl-1 font-condensed text-base text-ff-beige">Navigate</h4>
-                    <div className="box-border min-h-[200px] flex-1 rounded-none bg-ff-paper p-6">
+                    <h4 className="mb-3 pl-1 font-condensed text-base text-ff-dragon-fruit">Navigate</h4>
+                    <div className="box-border min-h-[200px] flex-1 rounded-none bg-ff-beige/[0.06] p-6">
                         <div className="flex flex-col gap-3">
                             {FOOTER_LINKS.map((link) => (
                                 <button
                                     key={link.label}
                                     onClick={() => goToTarget(link.target)}
-                                    className="relative cursor-pointer bg-transparent p-0 text-left text-sm text-ff-ink/75 transition-colors hover:text-ff-ink before:absolute before:-top-3 before:-bottom-3 before:inset-x-0 before:content-['']"
+                                    className="relative cursor-pointer bg-transparent p-0 text-left text-sm text-ff-beige/80 transition-colors hover:text-ff-dragon-fruit before:absolute before:-top-3 before:-bottom-3 before:inset-x-0 before:content-['']"
                                 >
                                     {link.label}
                                 </button>
@@ -41,8 +41,8 @@ export function Footer() {
                 </div>
 
                 <div className="flex flex-col">
-                    <h4 className="mb-3 pl-1 font-condensed text-base text-ff-beige">Support</h4>
-                    <div className="box-border min-h-[200px] flex-1 rounded-none bg-ff-paper p-6">
+                    <h4 className="mb-3 pl-1 font-condensed text-base text-ff-dragon-fruit">Support</h4>
+                    <div className="box-border min-h-[200px] flex-1 rounded-none bg-ff-beige/[0.06] p-6">
                         <div className="flex flex-col gap-3">
                             {LEGAL_LINKS.map((link) => (
                                 <button
@@ -51,8 +51,8 @@ export function Footer() {
                                     className={cn(
                                         "relative cursor-pointer bg-transparent p-0 text-left text-sm transition-colors before:absolute before:-top-3 before:-bottom-3 before:inset-x-0 before:content-['']",
                                         link.route === route
-                                            ? "text-ff-ink underline underline-offset-4"
-                                            : "text-ff-ink/75 hover:text-ff-ink",
+                                            ? "text-ff-beige underline decoration-ff-dragon-fruit underline-offset-4"
+                                            : "text-ff-beige/80 hover:text-ff-dragon-fruit",
                                     )}
                                 >
                                     {link.label}
@@ -64,8 +64,8 @@ export function Footer() {
                                 className={cn(
                                     "relative cursor-pointer bg-transparent p-0 text-left text-sm transition-colors before:absolute before:-top-3 before:-bottom-3 before:inset-x-0 before:content-['']",
                                     route === "about"
-                                        ? "text-ff-ink underline underline-offset-4"
-                                        : "text-ff-ink/75 hover:text-ff-ink",
+                                        ? "text-ff-beige underline decoration-ff-dragon-fruit underline-offset-4"
+                                        : "text-ff-beige/80 hover:text-ff-dragon-fruit",
                                 )}
                             >
                                 About Us
