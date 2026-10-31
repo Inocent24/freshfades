@@ -88,8 +88,6 @@ export function HeroPanels({ className }: { className?: string }) {
                 const l = layout(o, angle, spineGap, visibleRange)
                 el.style.transform = l.transform
                 el.style.opacity = String(l.opacity)
-                // A fully faded panel can still sit over the headline; hide it so it can't catch clicks or selection.
-                el.style.visibility = l.opacity < 0.01 ? "hidden" : ""
                 const word = wordRefs.current[i]
                 if (word) {
                     word.hidden = still && Math.abs(o) > 1.05
@@ -168,7 +166,7 @@ export function HeroPanels({ className }: { className?: string }) {
                                 tone.bg,
                                 tone.fg,
                             )}
-                            style={{ transform: l.transform, opacity: l.opacity, visibility: l.opacity < 0.01 ? "hidden" : undefined }}
+                            style={{ transform: l.transform, opacity: l.opacity }}
                         >
                             {panel.image ? (
                                 <img
@@ -178,12 +176,7 @@ export function HeroPanels({ className }: { className?: string }) {
                                     height={900}
                                     loading={i === 1 ? "eager" : "lazy"}
                                     decoding="async"
-                                    className="h-full w-full object-cover grayscale contrast-125 mix-blend-multiply"
-                                    style={{
-                                        objectPosition: panel.image.focus ?? "50% 50%",
-                                        scale: String(panel.image.zoom ?? 1),
-                                        transformOrigin: panel.image.focus ?? "50% 50%",
-                                    }}
+                                    className="h-full w-full object-cover object-center grayscale contrast-125 mix-blend-multiply"
                                 />
                             ) : (
                                 <div
