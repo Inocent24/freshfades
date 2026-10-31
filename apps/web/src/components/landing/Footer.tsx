@@ -1,10 +1,8 @@
 import { BRANCHES } from "@/constants/branches"
 import { ContactModal } from "@/components/landing/ContactModal"
-import { SocialLinks } from "@/components/landing/SocialLinks"
 import { goToTarget, type NavTarget } from "@/components/landing/nav-targets"
 import { navigate, useRoute, type Route } from "@/lib/router"
 import { cn } from "@/lib/utils"
-import freshFadesLogo from "@/assets/freshfades-logo.png"
 
 const FOOTER_LINKS: { label: string; target: NavTarget }[] = [
     { label: "Home", target: { section: "top" } },
@@ -26,31 +24,6 @@ export function Footer() {
     return (
         <footer className="border-t-2 border-ff-ink bg-ff-beige px-12 pb-8 pt-14 max-md:px-6">
             <div className="mx-auto mb-12 grid max-w-[1304px] grid-cols-[repeat(auto-fit,minmax(180px,1fr))] items-stretch gap-6">
-                <div className="flex flex-col">
-                    <div
-                        className="mb-3 flex cursor-pointer items-center gap-2.5 pl-1"
-                        onClick={() => goToTarget({ section: "top" })}
-                    >
-                        <img src={freshFadesLogo} alt="FreshFades" loading="eager" className="h-[34px] w-auto object-contain shrink-0" />
-                        <div>
-                            <span className="font-condensed text-base uppercase tracking-[0.06em] text-ff-ink">FRESHFADES</span>
-                            <p className="mt-0.5 text-[13px] text-ff-ink/75">
-                                <span className="text-ff-ink">Shaves</span>
-                                <span className="text-ff-ink/75 mx-1">&</span>
-                                <span className="text-ff-ink">Cuts</span>
-                            </p>
-                        </div>
-                    </div>
-                    <div className="box-border min-h-[200px] flex-1 rounded-none bg-ff-paper p-6">
-                        <p className="mb-2.5 font-condensed text-base uppercase leading-[1.1] tracking-[0.04em] text-ff-ink">
-                            Barbers in Mulanje<br />and Salima
-                        </p>
-                        <div className="flex flex-col gap-2">
-                            <SocialLinks />
-                        </div>
-                    </div>
-                </div>
-
                 <div className="flex flex-col">
                     <h4 className="mb-3 pl-1 font-condensed text-base text-ff-ink">Navigate</h4>
                     <div className="box-border min-h-[200px] flex-1 rounded-none bg-ff-paper p-6">
