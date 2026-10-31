@@ -1,6 +1,7 @@
 import { useId, useState } from "react"
 import { MALAWI_PHONE_ERROR, normalizeMalawiPhone } from "@/lib/phone"
 import { BackButton, CancelButton, ContinueButton } from "@/components/booking/StepControls"
+import { MalawiPhoneInput } from "@/components/MalawiPhoneInput"
 
 function SummaryRow({ label, value, gold = false }: { label: string; value: string; gold?: boolean }) {
     return (
@@ -80,6 +81,8 @@ export function DetailsStep({
     error?: string | null
 }) {
     const [phoneTouched, setPhoneTouched] = useState(false)
+    const phoneId = useId()
+    const phoneErrorId = useId()
     const [confirmAttempted, setConfirmAttempted] = useState(false)
     const phoneValid = normalizeMalawiPhone(phone) !== null
     const phoneError = !phoneValid && (phoneTouched || confirmAttempted) ? MALAWI_PHONE_ERROR : undefined
@@ -99,15 +102,25 @@ export function DetailsStep({
                     <Input label="FULL NAME" type="text" placeholder="e.g. Chisomo Banda" value={name} onChange={onNameChange} />
                 </div>
                 <div className="mb-9">
-                    <Input
-                        label="PHONE NUMBER"
-                        type="tel"
-                        placeholder="e.g. +265 999 123 456"
+                    <label htmlFor={phoneId} className="mb-2.5 block text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+                        PHONE NUMBER
+                    </label>
+                    <MalawiPhoneInput
+                        id={phoneId}
                         value={phone}
                         onChange={onPhoneChange}
                         onBlur={() => setPhoneTouched(true)}
-                        error={phoneError}
+                        invalid={!!phoneError}
+                        describedBy={phoneError ? phoneErrorId : undefined}
+                        className="w-full rounded-none border-2 border-ff-ink/70 bg-ff-paper focus-within:border-ff-ink"
+                        prefixClassName="border-r-2 border-ff-ink/20 font-sans text-[15px] text-foreground"
+                        inputClassName="py-3.5 pl-3 pr-4 font-sans text-[15px] text-foreground placeholder:text-muted-foreground"
                     />
+                    {phoneError && (
+                        <p id={phoneErrorId} role="alert" className="mt-2 text-[13px] font-medium text-destructive">
+                            {phoneError}
+                        </p>
+                    )}
                 </div>
 
                 <div className="mb-9 rounded-none border-2 border-ff-ink bg-ff-paper px-[22px] py-5">

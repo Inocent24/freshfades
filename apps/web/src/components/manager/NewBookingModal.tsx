@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { Modal } from "@/components/dashboard/primitives"
 import { ApiRequestError } from "@/lib/api"
 import { MALAWI_PHONE_ERROR, normalizeMalawiPhone } from "@/lib/phone"
+import { MalawiPhoneInput } from "@/components/MalawiPhoneInput"
 import { createBookingApi, fetchAvailableSlots, todayInBlantyre, type Booking } from "@/lib/bookings"
 import { BOOKABLE_SERVICES } from "@/constants/services"
 import { barbersForBranch } from "@/constants/barbers"
@@ -108,13 +109,14 @@ export function NewBookingModal({
                 </div>
                 <div>
                     <p className="mb-[5px] text-[10px] font-semibold tracking-[1px] text-muted-foreground">CUSTOMER PHONE</p>
-                    <input
+                    <MalawiPhoneInput
                         value={customerPhone}
-                        onChange={(e) => setCustomerPhone(e.target.value)}
+                        onChange={setCustomerPhone}
                         onBlur={() => setPhoneTouched(true)}
-                        placeholder="e.g. +265 999 123 456"
-                        aria-invalid={phoneError ? true : undefined}
-                        className={inputClass}
+                        invalid={!!phoneError}
+                        className="w-full rounded-md bg-background neu-inset focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--ring)]"
+                        prefixClassName="border-r border-border pl-3 pr-2.5 text-[13px] text-foreground"
+                        inputClassName="!bg-transparent !shadow-none py-2 pl-2.5 pr-3 text-[13px] text-foreground placeholder:text-muted-foreground/50 focus-visible:!outline-none"
                     />
                     {phoneError && (
                         <p role="alert" className="mt-1.5 text-[12px] font-medium text-red-600">{phoneError}</p>
