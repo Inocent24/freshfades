@@ -21,10 +21,10 @@ export function Footer() {
     const route = useRoute()
 
     return (
-        <footer className="border-t-2 border-ff-ink bg-ff-beige px-12 pb-8 pt-14 max-md:px-6">
+        <footer className="border-t-2 border-ff-ink bg-ff-night-violet px-12 pb-8 pt-14 max-md:px-6">
             <div className="mx-auto mb-12 grid max-w-[1304px] grid-cols-[repeat(auto-fit,minmax(180px,1fr))] items-stretch gap-6">
                 <div className="flex flex-col">
-                    <h4 className="mb-3 pl-1 font-condensed text-base text-ff-ink">Navigate</h4>
+                    <h4 className="mb-3 pl-1 font-condensed text-base text-ff-beige">Navigate</h4>
                     <div className="box-border min-h-[200px] flex-1 rounded-none bg-ff-paper p-6">
                         <div className="flex flex-col gap-3">
                             {FOOTER_LINKS.map((link) => (
@@ -41,7 +41,7 @@ export function Footer() {
                 </div>
 
                 <div className="flex flex-col">
-                    <h4 className="mb-3 pl-1 font-condensed text-base text-ff-ink">Support</h4>
+                    <h4 className="mb-3 pl-1 font-condensed text-base text-ff-beige">Support</h4>
                     <div className="box-border min-h-[200px] flex-1 rounded-none bg-ff-paper p-6">
                         <div className="flex flex-col gap-3">
                             {LEGAL_LINKS.map((link) => (
@@ -76,8 +76,8 @@ export function Footer() {
             </div>
 
             <div className="mx-auto flex max-w-[1304px] flex-wrap items-center justify-between gap-3 pt-6">
-                <p className="text-[13px] text-ff-ink/75">© 2026 FreshFades. All rights reserved.</p>
-                <p className="text-[13px] text-ff-ink/75">Developed by Centalis Systems</p>
+                <p className="text-[13px] text-ff-beige/75">© 2026 FreshFades. All rights reserved.</p>
+                <p className="text-[13px] text-ff-beige/75">Developed by Centalis Systems</p>
             </div>
         </footer>
     )

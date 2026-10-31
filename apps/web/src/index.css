@@ -39,6 +39,7 @@
     --color-ff-pink: #ff4f9a;
     --color-ff-purple: #6a48d6;
     --color-ff-lime: #bde53a;
+    --color-ff-night-violet: #1e1033;
     --radius-sm: calc(var(--radius) - 4px);
     --radius-md: calc(var(--radius) - 2px);
     --radius-lg: var(--radius);
