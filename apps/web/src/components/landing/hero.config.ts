@@ -49,17 +49,14 @@ export const HERO_COPY = {
 }
 
 export const HERO_TIMING = {
-    holdMs: 1500,
-    moveMs: 950,
-    staggerMs: 70,
+    // Time for the carousel to turn by one panel; it turns continuously, never pausing.
+    panelMs: 2500,
     // Spread so each side panel's word clears the panel in front of it (its projected width
     // at ~60–72° is about a third of a panel); fewer panels per side keep the cluster's width.
     sideAngleDeg: 66,
     breatheDeg: 6,
     breathePeriodMs: 7000,
-    spineGap: 0.36,
     visibleRange: 1.9,
-    spineGapNarrow: 0.36,
     visibleRangeNarrow: 2.0,
     fadeRange: 0.8,
 }

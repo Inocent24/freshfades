@@ -6,57 +6,64 @@ const N = HERO_PANELS.length
 const T = HERO_TIMING
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
-const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
 // Wrap a float offset into [-N/2, N/2).
 const wrap = (v: number) => ((((v + N / 2) % N) + N) % N) - N / 2
 
-/** CSS transform + opacity for a panel at float offset `o` from the centre, fold angle in degrees. */
-function layout(o: number, angleDeg: number, spineGap: number = T.spineGap, visibleRange: number = T.visibleRange) {
-    const a = Math.abs(o)
-    const s = Math.sign(o)
-    const theta = ((angleDeg * Math.min(a, 1)) * Math.PI) / 180
-    const cos = Math.cos(theta)
-    const sin = Math.sin(theta)
-    let x: number
-    let z: number
-    if (a <= 1) {
-        x = s * a * 0.5 * (1 + cos)
-        z = -a * 0.5 * sin
-    } else {
-        x = s * (0.5 * (1 + cos) + (a - 1) * spineGap)
-        z = -0.5 * sin - (a - 1) * 0.06
+const foldRad = (o: number, angleDeg: number) => (angleDeg * Math.min(Math.abs(o), 1) * Math.PI) / 180
+
+/**
+ * CSS transform + opacity for every panel, given each panel's float offset from the centre and
+ * the fold angle in degrees. Panels are laid edge to edge: each panel's on-screen width is
+ * cos(its fold angle), and its centre sits half a width past its neighbour's edge, so no gap
+ * opens between panels at any point of the turn.
+ */
+function layout(offsets: number[], angleDeg: number, visibleRange: number = T.visibleRange) {
+    const order = offsets.map((_, i) => i).sort((p, q) => offsets[p] - offsets[q])
+    const width = offsets.map((o) => Math.cos(foldRad(o, angleDeg)))
+    const x = new Array<number>(offsets.length)
+    // Anchor the panel nearest the centre: the strip's midpoint (offset 0) lies on it at x = 0.
+    let c = 0
+    order.forEach((idx, k) => {
+        if (Math.abs(offsets[idx]) < Math.abs(offsets[order[c]])) c = k
+    })
+    x[order[c]] = offsets[order[c]] * width[order[c]]
+    for (let k = c + 1; k < order.length; k++) {
+        const prev = order[k - 1]
+        x[order[k]] = x[prev] + (width[prev] + width[order[k]]) / 2
     }
-    const rotY = -s * ((theta * 180) / Math.PI)
-    const opacity = a <= visibleRange ? 1 : clamp01(1 - (a - visibleRange) / T.fadeRange)
-    // Only the front panel carries its word: it fades out as the panel turns away, before the
-    // neighbouring panel can slide over it. Same rule in the still (reduced-motion) layout.
-    const wordOpacity = clamp01(1 - (a - 0.55) / 0.45)
-    return {
-        transform: `translate3d(calc(var(--pw) * ${x}), 0, calc(var(--pw) * ${z})) rotateY(${rotY}deg)`,
-        opacity,
-        wordOpacity,
+    for (let k = c - 1; k >= 0; k--) {
+        const next = order[k + 1]
+        x[order[k]] = x[next] - (width[next] + width[order[k]]) / 2
     }
+
+    return offsets.map((o, i) => {
+        const a = Math.abs(o)
+        const s = Math.sign(o)
+        const theta = foldRad(o, angleDeg)
+        const z = a <= 1 ? -a * 0.5 * Math.sin(theta) : -0.5 * Math.sin(theta) - (a - 1) * 0.06
+        const rotY = -s * ((theta * 180) / Math.PI)
+        const opacity = a <= visibleRange ? 1 : clamp01(1 - (a - visibleRange) / T.fadeRange)
+        // Only the front panel carries its word: it fades out as the panel turns away, before the
+        // neighbouring panel can slide over it. Same rule in the still (reduced-motion) layout.
+        const wordOpacity = clamp01(1 - (a - 0.55) / 0.45)
+        return {
+            transform: `translate3d(calc(var(--pw) * ${x[i]}), 0, calc(var(--pw) * ${z})) rotateY(${rotY}deg)`,
+            opacity,
+            wordOpacity,
+        }
+    })
 }
 
-/** Panel offsets and fold angle at a given elapsed time. */
+/** Panel offsets and fold angle at a given elapsed time: a steady, continuous turn with no pauses. */
 function frame(elapsed: number) {
-    const cycle = T.holdMs + T.moveMs
-    const step = Math.floor(elapsed / cycle)
-    const within = elapsed % cycle
     const angle = T.sideAngleDeg + T.breatheDeg * Math.sin((2 * Math.PI * elapsed) / T.breathePeriodMs)
-    // Every panel's staggered start plus its travel must fit inside moveMs, or panels far from
-    // the centre would still be mid-flight at the next step and snap.
-    const maxDelay = (N / 2) * T.staggerMs
-    const travel = Math.max(1, T.moveMs - maxDelay)
-    const offsets = HERO_PANELS.map((_, i) => {
-        const base = wrap(i - step)
-        const p = easeInOutCubic(clamp01((within - T.holdMs - Math.abs(base) * T.staggerMs) / travel))
-        return wrap(base - p)
-    })
+    const travelled = elapsed / T.panelMs
+    const offsets = HERO_PANELS.map((_, i) => wrap(i - travelled))
     return { offsets, angle }
 }
 
 const STATIC = frame(0)
+const STATIC_LAYOUT = layout(STATIC.offsets, STATIC.angle)
 
 /** `className` sets the stage height; it must live on this element because `--pw` is defined by `.hero-stage`. */
 export function HeroPanels({ className }: { className?: string }) {
@@ -70,10 +77,8 @@ export function HeroPanels({ className }: { className?: string }) {
         if (!stage) return
 
         const narrowMq = window.matchMedia("(max-width: 1023px)")
-        let spineGap: number = T.spineGap
         let visibleRange: number = T.visibleRange
         const readNarrow = () => {
-            spineGap = narrowMq.matches ? T.spineGapNarrow : T.spineGap
             visibleRange = narrowMq.matches ? T.visibleRangeNarrow : T.visibleRange
         }
         readNarrow()
@@ -82,10 +87,11 @@ export function HeroPanels({ className }: { className?: string }) {
         // neighbours (nothing covers them) and are not rendered on the panels further out.
         const apply = (elapsed: number, still = false) => {
             const { offsets, angle } = frame(elapsed)
+            const layouts = layout(offsets, angle, visibleRange)
             offsets.forEach((o, i) => {
                 const el = itemRefs.current[i]
                 if (!el) return
-                const l = layout(o, angle, spineGap, visibleRange)
+                const l = layouts[i]
                 el.style.transform = l.transform
                 el.style.opacity = String(l.opacity)
                 const word = wordRefs.current[i]
@@ -154,7 +160,7 @@ export function HeroPanels({ className }: { className?: string }) {
             <ul aria-label="FreshFades styles and services" className="absolute inset-0 [transform-style:preserve-3d]">
                 {HERO_PANELS.map((panel, i) => {
                     const tone = TONE_CLASS[panel.tone]
-                    const l = layout(STATIC.offsets[i], STATIC.angle)
+                    const l = STATIC_LAYOUT[i]
                     return (
                         <li
                             key={panel.id}
