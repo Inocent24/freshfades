@@ -15,8 +15,17 @@ const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
 const wrap = (v: number) => ((((v + N / 2) % N) + N) % N) - N / 2
 
 const foldRad = (o: number, angleDeg: number) => (angleDeg * Math.min(Math.abs(o), 1) * Math.PI) / 180
-// The photo at the front is shown larger; it eases back to normal size as it turns away.
-const scaleAt = (o: number) => 1 + (T.frontScale - 1) * 0.5 * (1 + Math.cos(Math.PI * Math.min(Math.abs(o), 1)))
+// Photos travel from positive offsets (waiting on the right) to negative (leaving on the left).
+// The photo on show arrives already larger, keeps growing the whole time it is at the front,
+// peaks just before it leaves (offset `frontPeakAt`), then eases back to normal size as it
+// turns away and rejoins the rotation.
+function scaleAt(o: number) {
+    const peak = T.frontPeakAt
+    let w = 0
+    if (o >= peak && o < 1) w = 0.5 * (1 + Math.cos((Math.PI * (o - peak)) / (1 - peak)))
+    else if (o < peak && o > -1) w = 0.5 * (1 + Math.cos((Math.PI * (peak - o)) / (1 + peak)))
+    return 1 + (T.frontScale - 1) * w
+}
 
 /**
  * CSS transform + opacity for every panel, given each panel's float offset from the centre and
@@ -151,9 +160,10 @@ export function HeroPanels({ className }: { className?: string }) {
     }, [])
 
     return (
-        // On desktop the stage clips the strip to a fixed edge beside the headline; on phones the
-        // strip runs to the screen edges.
-        <div ref={stageRef} className={cn("hero-stage relative w-full lg:overflow-hidden", className)}>
+        // On desktop the stage clips the strip's sides to a fixed edge beside the headline (top and
+        // bottom stay open so the growing front photo is never trimmed); on phones the strip runs
+        // to the screen edges.
+        <div ref={stageRef} className={cn("hero-stage relative w-full lg:overflow-x-clip", className)}>
             <ul aria-label="FreshFades styles and services" className="absolute inset-0 [transform-style:preserve-3d]">
                 {PANELS.map((panel, i) => {
                     const tone = TONE_CLASS[panel.tone]

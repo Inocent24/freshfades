@@ -52,8 +52,10 @@ export const HERO_COPY = {
 export const HERO_TIMING = {
     // Time for the carousel to turn by one panel; it turns continuously, never pausing.
     panelMs: 2500,
-    // Size of the photo at the front relative to the others (1 = same size).
-    frontScale: 1.4,
+    // Peak size of the photo on show relative to the waiting ones (1 = same size).
+    frontScale: 1.5,
+    // Offset where the front photo is largest: just past centre, so it grows while on show.
+    frontPeakAt: -0.35,
     // 0 = constant speed; closer to 1 = the turn slows more while a photo is at the front.
     frontLinger: 0.75,
     // Spread so each side panel's word clears the panel in front of it (its projected width
