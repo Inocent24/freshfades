@@ -1,4 +1,4 @@
-export const MALAWI_PHONE_ERROR = "Please enter a valid Malawi number starting with +265 or 00265 (e.g. +265 999 123 456)."
+export const MALAWI_PHONE_ERROR = "Please enter a valid Malawi number starting with +265 (e.g. +265 999 123 456)."
 
 /** "+265 999-123 456" / "00265999123456" -> "+265999123456"; null when not a valid Malawi number. */
 export function normalizeMalawiPhone(raw: string): string | null {
