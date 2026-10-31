@@ -1,8 +1,10 @@
-// Placeholder hero content: the words and photos below stand in until real
-// brand assets are ready. Swap them here (and only here) to change the hero panels.
-import hairstyleLowTape from "@/assets/hairstyles/hairstyle-4-low-tape.webp"
-import hairstyleCurlyFade from "@/assets/hairstyles/hairstyle-3-curly-fade.webp"
-import heroChairs from "@/assets/landing/hero-1.jpg"
+// Hero panel content: the words and the work photos (src/assets/hero). Swap them here
+// (and only here) to change the hero panels.
+import heroModernBarbershop from "@/assets/hero/hero-modern-barbershop.webp"
+import heroBrightSmile from "@/assets/hero/hero-bright-smile.webp"
+import heroProfile from "@/assets/hero/hero-profile.webp"
+import heroDreadlocks from "@/assets/hero/hero-dreadlocks.webp"
+import heroFadeCloseup from "@/assets/hero/hero-fade-closeup.webp"
 
 export type PanelTone = "orange" | "teal" | "yellow" | "pink" | "purple" | "lime" | "ink"
 
@@ -31,28 +33,40 @@ export interface HeroPanel {
 export const HERO_PANELS: HeroPanel[] = [
     { id: "fade", tone: "orange", variant: "type", word: "FADE" },
     {
-        id: "photo-low-tape",
-        tone: "lime",
+        id: "photo-modern-barbershop",
+        tone: "ink",
         variant: "photo",
-        image: { src: hairstyleLowTape, alt: "Low tape fade hairstyle" },
+        image: { src: heroModernBarbershop, alt: "Fresh fade in a modern barbershop" },
     },
     { id: "sharp", tone: "yellow", variant: "title", word: "SHARP", kicker: "FreshFades · Shaves & Cuts" },
+    {
+        id: "photo-bright-smile",
+        tone: "ink",
+        variant: "photo",
+        image: { src: heroBrightSmile, alt: "Client smiling with a fresh fade" },
+    },
     { id: "fresh", tone: "ink", variant: "dark", word: "FRESH", kicker: "Mulanje · Salima" },
+    {
+        id: "photo-profile",
+        tone: "ink",
+        variant: "photo",
+        image: { src: heroProfile, alt: "Side profile of a fresh fade haircut" },
+    },
     { id: "shave", tone: "pink", variant: "type", word: "SHAVE" },
     {
-        id: "photo-chairs",
-        tone: "orange",
+        id: "photo-dreadlocks",
+        tone: "ink",
         variant: "photo",
-        image: { src: heroChairs, alt: "FreshFades barber chairs and styling stations" },
+        image: { src: heroDreadlocks, alt: "Barbershop portrait of a client with dreadlocks" },
     },
     { id: "mobile", tone: "teal", variant: "type", word: "MOBILE" },
-    { id: "tryon", tone: "lime", variant: "type", word: "TRY-ON" },
     {
-        id: "photo-curly",
-        tone: "pink",
+        id: "photo-fade-closeup",
+        tone: "ink",
         variant: "photo",
-        image: { src: hairstyleCurlyFade, alt: "Curly fade hairstyle" },
+        image: { src: heroFadeCloseup, alt: "Close-up of a skin fade" },
     },
+    { id: "tryon", tone: "lime", variant: "type", word: "TRY-ON" },
 ]
 
 export const HERO_COPY = {

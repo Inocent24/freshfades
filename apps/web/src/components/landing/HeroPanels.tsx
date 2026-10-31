@@ -163,8 +163,8 @@ export function HeroPanels({ className }: { className?: string }) {
                             }}
                             className={cn(
                                 "hero-panel absolute left-1/2 top-1/2 overflow-hidden rounded-[4px]",
-                                tone.bg,
-                                tone.fg,
+                                // Photo panels show the image in its own colours: no tone fill behind it.
+                                panel.image ? "bg-ff-ink" : [tone.bg, tone.fg],
                             )}
                             style={{ transform: l.transform, opacity: l.opacity }}
                         >
@@ -174,9 +174,9 @@ export function HeroPanels({ className }: { className?: string }) {
                                     alt={panel.image.alt}
                                     width={600}
                                     height={900}
-                                    loading={i === 1 ? "eager" : "lazy"}
+                                    loading={Math.abs(STATIC.offsets[i]) <= 1 ? "eager" : "lazy"}
                                     decoding="async"
-                                    className="h-full w-full object-cover object-center grayscale contrast-125 mix-blend-multiply"
+                                    className="h-full w-full object-cover object-center"
                                 />
                             ) : (
                                 <div
