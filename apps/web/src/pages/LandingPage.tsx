@@ -18,8 +18,10 @@ export default function LandingPage() {
     }, [logPageView])
 
     return (
-        <div className="dark min-h-screen overflow-x-hidden bg-background font-sans text-foreground">
-            <Navbar />
+        <div className="ff-landing min-h-screen overflow-x-hidden bg-background font-sans text-foreground">
+            <div className="dark">
+                <Navbar />
+            </div>
             <main className="pt-[68px]">
                 <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }}>
                     <Hero />
@@ -28,10 +30,14 @@ export default function LandingPage() {
                     <BranchesSection />
                     <LiveQueue />
                     <BarberOnTheGo />
-                    <TryOn />
+                    <div className="dark">
+                        <TryOn />
+                    </div>
                 </motion.div>
             </main>
-            <Footer />
+            <div className="dark">
+                <Footer />
+            </div>
         </div>
     )
 }

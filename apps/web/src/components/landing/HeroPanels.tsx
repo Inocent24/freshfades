@@ -1,0 +1,166 @@
+import { useEffect, useRef } from "react"
+import { cn } from "@/lib/utils"
+import { HERO_PANELS, HERO_TIMING, TONE_CLASS } from "./hero.config"
+
+const N = HERO_PANELS.length
+const T = HERO_TIMING
+
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
+const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
+// Wrap a float offset into [-N/2, N/2).
+const wrap = (v: number) => ((((v + N / 2) % N) + N) % N) - N / 2
+
+/** CSS transform + opacity for a panel at float offset `o` from the centre, fold angle in degrees. */
+function layout(o: number, angleDeg: number) {
+    const a = Math.abs(o)
+    const s = Math.sign(o)
+    const theta = ((angleDeg * Math.min(a, 1)) * Math.PI) / 180
+    const cos = Math.cos(theta)
+    const sin = Math.sin(theta)
+    let x: number
+    let z: number
+    if (a <= 1) {
+        x = s * a * 0.5 * (1 + cos)
+        z = -a * 0.5 * sin
+    } else {
+        x = s * (0.5 * (1 + cos) + (a - 1) * T.spineGap)
+        z = -0.5 * sin - (a - 1) * 0.06
+    }
+    const rotY = -s * ((theta * 180) / Math.PI)
+    const opacity = a <= T.visibleRange ? 1 : clamp01(1 - (a - T.visibleRange) / T.fadeRange)
+    return {
+        transform: `translate3d(calc(var(--pw) * ${x}), 0, calc(var(--pw) * ${z})) rotateY(${rotY}deg)`,
+        opacity,
+    }
+}
+
+/** Panel offsets and fold angle at a given elapsed time. */
+function frame(elapsed: number) {
+    const cycle = T.holdMs + T.moveMs
+    const step = Math.floor(elapsed / cycle)
+    const within = elapsed % cycle
+    const angle = T.sideAngleDeg + T.breatheDeg * Math.sin((2 * Math.PI * elapsed) / T.breathePeriodMs)
+    // Every panel's staggered start plus its travel must fit inside moveMs, or panels far from
+    // the centre would still be mid-flight at the next step and snap.
+    const maxDelay = (N / 2) * T.staggerMs
+    const travel = Math.max(1, T.moveMs - maxDelay)
+    const offsets = HERO_PANELS.map((_, i) => {
+        const base = wrap(i - step)
+        const p = easeInOutCubic(clamp01((within - T.holdMs - Math.abs(base) * T.staggerMs) / travel))
+        return wrap(base - p)
+    })
+    return { offsets, angle }
+}
+
+const STATIC = frame(0)
+
+/** `className` sets the stage height; it must live on this element because `--pw` is defined by `.hero-stage`. */
+export function HeroPanels({ className }: { className?: string }) {
+    const stageRef = useRef<HTMLDivElement>(null)
+    const itemRefs = useRef<(HTMLLIElement | null)[]>([])
+
+    useEffect(() => {
+        const stage = stageRef.current
+        if (!stage) return
+
+        const apply = (elapsed: number) => {
+            const { offsets, angle } = frame(elapsed)
+            offsets.forEach((o, i) => {
+                const el = itemRefs.current[i]
+                if (!el) return
+                const l = layout(o, angle)
+                el.style.transform = l.transform
+                el.style.opacity = String(l.opacity)
+            })
+        }
+
+        const mq = window.matchMedia("(prefers-reduced-motion: reduce)")
+        let elapsed = 0
+        let raf = 0
+        let last = 0
+        let onScreen = false
+
+        const tick = (now: number) => {
+            const dt = Math.min(50, now - last)
+            last = now
+            elapsed += dt
+            apply(elapsed)
+            raf = requestAnimationFrame(tick)
+        }
+        const stop = () => {
+            if (raf) cancelAnimationFrame(raf)
+            raf = 0
+        }
+        const sync = () => {
+            stop()
+            if (mq.matches) {
+                elapsed = 0
+                apply(0)
+                return
+            }
+            if (onScreen) {
+                last = performance.now()
+                raf = requestAnimationFrame(tick)
+            }
+        }
+
+        const io = new IntersectionObserver((entries) => {
+            onScreen = entries.some((e) => e.isIntersecting)
+            sync()
+        })
+        io.observe(stage)
+        mq.addEventListener("change", sync)
+        sync()
+
+        return () => {
+            stop()
+            io.disconnect()
+            mq.removeEventListener("change", sync)
+        }
+    }, [])
+
+    return (
+        <div ref={stageRef} className={cn("hero-stage relative w-full", className)}>
+            <ul aria-label="FreshFades styles and services" className="absolute inset-0 [transform-style:preserve-3d]">
+                {HERO_PANELS.map((panel, i) => {
+                    const tone = TONE_CLASS[panel.tone]
+                    const l = layout(STATIC.offsets[i], STATIC.angle)
+                    return (
+                        <li
+                            key={panel.id}
+                            ref={(el) => {
+                                itemRefs.current[i] = el
+                            }}
+                            className={cn(
+                                "hero-panel absolute left-1/2 top-1/2 overflow-hidden rounded-[4px]",
+                                tone.bg,
+                                tone.fg,
+                                panel.variant === "dark" && "ring-1 ring-ff-beige/15",
+                            )}
+                            style={{ transform: l.transform, opacity: l.opacity }}
+                        >
+                            {panel.variant === "photo" && panel.image ? (
+                                <img
+                                    src={panel.image.src}
+                                    alt={panel.image.alt}
+                                    width={600}
+                                    height={900}
+                                    loading={i === 1 ? "eager" : "lazy"}
+                                    decoding="async"
+                                    className="h-full w-full object-cover grayscale contrast-125 mix-blend-multiply"
+                                />
+                            ) : (
+                                <div className="flex h-full flex-col justify-between p-[calc(var(--pw)*0.07)]">
+                                    <span className="hp-kicker font-semibold uppercase tracking-[0.18em]">
+                                        {panel.kicker ?? ""}
+                                    </span>
+                                    <span className="hp-word font-condensed uppercase leading-[0.85]">{panel.word}</span>
+                                </div>
+                            )}
+                        </li>
+                    )
+                })}
+            </ul>
+        </div>
+    )
+}

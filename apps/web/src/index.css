@@ -26,6 +26,19 @@
     --font-serif: Georgia, "Times New Roman", serif;
     --font-sans: Inter, system-ui, -apple-system, sans-serif;
     --font-display: "Cinzel", Georgia, serif;
+    --font-condensed: "Anton", "Arial Narrow", Impact, sans-serif;
+
+    /* Landing-page flat colour system (see hero.config.ts). Text pairing for AA:
+       ink text on orange/teal/yellow/pink/lime/beige; beige text on purple/ink. */
+    --color-ff-beige: #ede6d8;
+    --color-ff-paper: #f6f1e7;
+    --color-ff-ink: #16130f;
+    --color-ff-orange: #ff5b1f;
+    --color-ff-teal: #13a39b;
+    --color-ff-yellow: #ffd023;
+    --color-ff-pink: #ff4f9a;
+    --color-ff-purple: #6a48d6;
+    --color-ff-lime: #bde53a;
     --radius-sm: calc(var(--radius) - 4px);
     --radius-md: calc(var(--radius) - 2px);
     --radius-lg: var(--radius);
@@ -183,6 +196,59 @@ a:focus-visible,
     --border: #2a2a2a;
     --input: #2a2a2a;
     --ring: #c9a84c;
+}
+
+/* Landing page — warm beige ground, ink type, flat colour blocks. Scoped so the
+   shared Navbar re-themes on the home page only; other public pages stay `.dark`.
+   Wrap any block that must keep the dark/gold look in `.dark` (Footer, Try-On). */
+.ff-landing {
+    --background: #ede6d8;
+    --foreground: #16130f;
+    --card: #f6f1e7;
+    --card-foreground: #16130f;
+    --popover: #f6f1e7;
+    --popover-foreground: #16130f;
+    --primary: #16130f;
+    --primary-foreground: #ede6d8;
+    --secondary: #e3dac8;
+    --secondary-foreground: #16130f;
+    --muted: #e3dac8;
+    --muted-foreground: #5b5448;
+    --accent: #ff5b1f;
+    --accent-foreground: #16130f;
+    --destructive: #b42318;
+    --destructive-foreground: #ffffff;
+    --border: #d6ccb8;
+    --input: #d6ccb8;
+    --ring: #16130f;
+}
+
+/* Hero panel stage. --pw (panel width) is in viewport units so the cluster scales
+   with the screen, never fixed pixels; HeroPanels writes transforms as multiples of it. */
+.hero-stage {
+    --pw: min(36vw, 26svh);
+    perspective: calc(var(--pw) * 5.5);
+    perspective-origin: 50% 45%;
+}
+@media (min-width: 1024px) {
+    .hero-stage {
+        --pw: min(15vw, 31svh);
+    }
+}
+.hero-panel {
+    width: var(--pw);
+    height: calc(var(--pw) * 1.5);
+    margin-left: calc(var(--pw) * -0.5);
+    margin-top: calc(var(--pw) * -0.75);
+    will-change: transform, opacity;
+    backface-visibility: hidden;
+}
+/* Panel type scales with the panel itself. */
+.hero-panel .hp-word {
+    font-size: calc(var(--pw) * 0.3);
+}
+.hero-panel .hp-kicker {
+    font-size: max(9px, calc(var(--pw) * 0.055));
 }
 
 @layer base {

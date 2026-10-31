@@ -25,12 +25,12 @@ function TickerRun({ ariaHidden = false }: { ariaHidden?: boolean }) {
             {TICKER_ITEMS.map((item) => (
                 <div
                     key={`${item.name}-${item.ago}`}
-                    className="flex shrink-0 items-center gap-2 border-r border-white/5 px-9"
+                    className="flex shrink-0 items-center gap-2 border-r border-ff-beige/10 px-9"
                 >
-                    <div className="h-[7px] w-[7px] shrink-0 rounded-full bg-primary" />
-                    <span className="whitespace-nowrap text-xs text-muted-foreground">
-                        <span className="font-medium text-foreground">{item.name}</span> just got a{" "}
-                        <span className="text-primary">{item.style}</span> at {item.branch} · {item.ago}
+                    <div className="h-[7px] w-[7px] shrink-0 rounded-full bg-ff-orange" />
+                    <span className="whitespace-nowrap text-xs text-ff-beige/80">
+                        <span className="font-medium text-ff-beige">{item.name}</span> just got a{" "}
+                        <span className="text-ff-orange">{item.style}</span> at {item.branch} · {item.ago}
                     </span>
                 </div>
             ))}
@@ -40,7 +40,7 @@ function TickerRun({ ariaHidden = false }: { ariaHidden?: boolean }) {
 
 export function LiveTicker() {
     return (
-        <div className="overflow-hidden border-b border-white/5 bg-neutral-950 py-[11px]">
+        <div className="overflow-hidden border-b border-ff-beige/10 bg-ff-ink py-[11px]">
             <div className="ticker-track flex w-max animate-ticker">
                 <TickerRun />
                 <TickerRun ariaHidden />

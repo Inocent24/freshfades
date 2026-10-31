@@ -1,0 +1,72 @@
+// Placeholder hero content: the words and photos below stand in until real
+// brand assets are ready. Swap them here (and only here) to change the hero panels.
+import hairstyleLowTape from "@/assets/hairstyles/hairstyle-4-low-tape.webp"
+import hairstyleCurlyFade from "@/assets/hairstyles/hairstyle-3-curly-fade.webp"
+import heroChairs from "@/assets/landing/hero-1.jpg"
+
+export type PanelTone = "orange" | "teal" | "yellow" | "pink" | "purple" | "lime" | "ink"
+
+// AA pairing: ink text on orange/teal/yellow/pink/lime, beige text on purple/ink.
+export const TONE_CLASS: Record<PanelTone, { bg: string; fg: string }> = {
+    orange: { bg: "bg-ff-orange", fg: "text-ff-ink" },
+    teal: { bg: "bg-ff-teal", fg: "text-ff-ink" },
+    yellow: { bg: "bg-ff-yellow", fg: "text-ff-ink" },
+    pink: { bg: "bg-ff-pink", fg: "text-ff-ink" },
+    purple: { bg: "bg-ff-purple", fg: "text-ff-beige" },
+    lime: { bg: "bg-ff-lime", fg: "text-ff-ink" },
+    ink: { bg: "bg-ff-ink", fg: "text-ff-beige" },
+}
+
+export interface HeroPanel {
+    id: string
+    tone: PanelTone
+    variant: "type" | "title" | "dark" | "photo"
+    kicker?: string
+    word?: string
+    image?: { src: string; alt: string }
+}
+
+export const HERO_PANELS: HeroPanel[] = [
+    { id: "fade", tone: "orange", variant: "type", word: "FADE" },
+    {
+        id: "photo-low-tape",
+        tone: "teal",
+        variant: "photo",
+        image: { src: hairstyleLowTape, alt: "Low tape fade hairstyle" },
+    },
+    { id: "sharp", tone: "yellow", variant: "title", word: "SHARP", kicker: "FreshFades · Shaves & Cuts" },
+    { id: "fresh", tone: "ink", variant: "dark", word: "FRESH", kicker: "Mulanje · Salima" },
+    { id: "shave", tone: "pink", variant: "type", word: "SHAVE" },
+    {
+        id: "photo-chairs",
+        tone: "orange",
+        variant: "photo",
+        image: { src: heroChairs, alt: "FreshFades barber chairs and styling stations" },
+    },
+    { id: "mobile", tone: "purple", variant: "type", word: "MOBILE" },
+    { id: "tryon", tone: "lime", variant: "type", word: "TRY-ON" },
+    {
+        id: "photo-curly",
+        tone: "pink",
+        variant: "photo",
+        image: { src: hairstyleCurlyFade, alt: "Curly fade hairstyle" },
+    },
+]
+
+export const HERO_COPY = {
+    headline: ["Fresh Fades.", "Sharp Every Time."],
+    subhead: "Crafting confidence, one cut at a time. Book your chair today.",
+    cta: "BOOK YOUR CHAIR",
+}
+
+export const HERO_TIMING = {
+    holdMs: 1500,
+    moveMs: 950,
+    staggerMs: 70,
+    sideAngleDeg: 70,
+    breatheDeg: 10,
+    breathePeriodMs: 7000,
+    spineGap: 0.16,
+    visibleRange: 3.4,
+    fadeRange: 0.8,
+}

@@ -86,10 +86,7 @@ export function TryOn() {
     }
 
     return (
-        <section id="tryon" className="relative scroll-mt-[68px] overflow-hidden bg-neutral-950 px-[clamp(20px,5vw,48px)] pb-[104px] pt-24">
-            <div className="pointer-events-none absolute -top-[140px] -right-[100px] h-[460px] w-[460px] bg-[radial-gradient(circle,rgba(201,168,76,.08)_0%,transparent_68%)]" />
-            <div className="pointer-events-none absolute -bottom-[160px] -left-[120px] h-[520px] w-[520px] bg-[radial-gradient(circle,rgba(201,168,76,.05)_0%,transparent_68%)]" />
-
+        <section id="tryon" className="relative scroll-mt-[68px] overflow-hidden bg-ff-ink px-[clamp(20px,5vw,48px)] pb-[104px] pt-24">
             <div className="relative mx-auto max-w-[1100px]">
                 <div className="mb-14 text-center">
                     <div className="mb-[22px] inline-flex items-center gap-2 rounded-[20px] border border-primary/25 bg-primary/[0.08] px-4 py-[7px]">
@@ -101,7 +98,7 @@ export function TryOn() {
                             {" "}AI · VIRTUAL TRY-ON
                         </span>
                     </div>
-                    <h2 className="mb-4 font-serif text-[clamp(30px,4.5vw,52px)] leading-[1.12] text-foreground">
+                    <h2 className="mb-4 font-condensed text-[clamp(36px,6vw,84px)] font-normal uppercase leading-[0.92] text-foreground">
                         <span className="text-primary">See It First.</span><br />Then Own The Look.
                     </h2>
                     <p className="mx-auto max-w-[470px] text-[15px] leading-[1.75] text-muted-foreground">
@@ -186,7 +183,7 @@ export function TryOn() {
                                         </svg>
                                     </div>
                                     <div className="pointer-events-none px-5 text-center">
-                                        <p className="mb-1.5 font-serif text-[17px] text-foreground">
+                                        <p className="mb-1.5 font-condensed text-[17px] uppercase text-foreground">
                                             {dragOver ? "Release to upload" : "Drop your photo here"}
                                         </p>
                                         <p className="text-xs text-muted-foreground">or click to browse</p>
