@@ -59,10 +59,14 @@ function layout(offsets: number[], angleDeg: number) {
     })
 }
 
-/** Panel offsets and fold angle at a given elapsed time: a steady, continuous turn with no pauses. */
+/** Panel offsets and fold angle at a given elapsed time: a continuous turn with no pauses. */
 function frame(elapsed: number) {
     const angle = T.sideAngleDeg + T.breatheDeg * Math.sin((2 * Math.PI * elapsed) / T.breathePeriodMs)
-    const travelled = elapsed / T.panelMs
+    // The turn never stops, but it slows while a photo is at the front and speeds through the
+    // hand-over, so one photo is clearly at the front most of the time. Speed varies between
+    // (1 - frontLinger) and (1 + frontLinger) times the average.
+    const t = elapsed / T.panelMs
+    const travelled = t - (T.frontLinger / (2 * Math.PI)) * Math.sin(2 * Math.PI * t)
     const offsets = PANELS.map((_, i) => wrap(i - travelled))
     return { offsets, angle }
 }
