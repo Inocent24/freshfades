@@ -97,8 +97,8 @@ export function PriceList() {
                 <div className="rounded-none bg-ff-yellow px-[26px] py-3.5">
                     <h2 className="font-condensed text-lg font-normal uppercase tracking-[0.06em] text-ff-ink">
                         OUTDOOR / MOBILE SERVICES{" "}
-                        <span className="font-sans text-[11px] font-normal normal-case tracking-normal text-ff-ink">
-                            — within 20km radius
+                        <span className="font-sans text-[13px] font-normal normal-case tracking-normal text-ff-ink">
+                            (within 20km)
                         </span>
                     </h2>
                 </div>
