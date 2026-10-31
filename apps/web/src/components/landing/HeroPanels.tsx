@@ -28,9 +28,13 @@ function layout(o: number, angleDeg: number, spineGap: number = T.spineGap, visi
     }
     const rotY = -s * ((theta * 180) / Math.PI)
     const opacity = a <= visibleRange ? 1 : clamp01(1 - (a - visibleRange) / T.fadeRange)
+    // Only the front panel carries its word: it fades out as the panel turns away, before the
+    // neighbouring panel can slide over it. Same rule in the still (reduced-motion) layout.
+    const wordOpacity = clamp01(1 - (a - 0.55) / 0.45)
     return {
         transform: `translate3d(calc(var(--pw) * ${x}), 0, calc(var(--pw) * ${z})) rotateY(${rotY}deg)`,
         opacity,
+        wordOpacity,
     }
 }
 
@@ -58,6 +62,7 @@ const STATIC = frame(0)
 export function HeroPanels({ className }: { className?: string }) {
     const stageRef = useRef<HTMLDivElement>(null)
     const itemRefs = useRef<(HTMLLIElement | null)[]>([])
+    const wordRefs = useRef<(HTMLSpanElement | null)[]>([])
 
     useEffect(() => {
         const stage = stageRef.current
@@ -72,7 +77,9 @@ export function HeroPanels({ className }: { className?: string }) {
         }
         readNarrow()
 
-        const apply = (elapsed: number) => {
+        // `still` = reduced-motion layout: words show on the front panel and its two hinged
+        // neighbours (nothing covers them) and are not rendered on the panels further out.
+        const apply = (elapsed: number, still = false) => {
             const { offsets, angle } = frame(elapsed)
             offsets.forEach((o, i) => {
                 const el = itemRefs.current[i]
@@ -80,6 +87,11 @@ export function HeroPanels({ className }: { className?: string }) {
                 const l = layout(o, angle, spineGap, visibleRange)
                 el.style.transform = l.transform
                 el.style.opacity = String(l.opacity)
+                const word = wordRefs.current[i]
+                if (word) {
+                    word.hidden = still && Math.abs(o) > 1.05
+                    word.style.opacity = still ? "1" : String(l.wordOpacity)
+                }
             })
         }
 
@@ -104,7 +116,7 @@ export function HeroPanels({ className }: { className?: string }) {
             stop()
             if (mq.matches) {
                 elapsed = 0
-                apply(0)
+                apply(0, true)
                 return
             }
             if (onScreen) {
@@ -168,7 +180,15 @@ export function HeroPanels({ className }: { className?: string }) {
                                     <span className="hp-kicker !text-[length:max(13px,calc(var(--pw)*0.075))] font-semibold leading-tight">
                                         {panel.kicker ?? ""}
                                     </span>
-                                    <span className="hp-word font-condensed uppercase leading-[0.85]">{panel.word}</span>
+                                    <span
+                                        ref={(el) => {
+                                            wordRefs.current[i] = el
+                                        }}
+                                        className="hp-word font-condensed uppercase leading-[0.85]"
+                                        style={{ opacity: l.wordOpacity }}
+                                    >
+                                        {panel.word}
+                                    </span>
                                 </div>
                             )}
                         </li>
