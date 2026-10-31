@@ -30,32 +30,42 @@ function scaleAt(o: number) {
     return 1 + (T.frontScale - 1) * w
 }
 
+// Horizontal position of a panel as a fixed, smooth function of its own offset: the running sum
+// of panel widths (cos of the fold) from the centre out. Each photo follows its own path at an
+// even pace, so the motion of one panel never ripples into the others (which made the side
+// photos surge and slow every step). SPACING < 1 tucks each panel slightly behind its inner
+// neighbour; 0.78 is the largest value that never opens a gap anywhere along the path.
+const SPACING = 0.78
+const PATH_STEPS = 1000
+const PATH = (() => {
+    const w = (u: number) => Math.cos(foldRad(u, T.sideAngleDeg))
+    const table = [0]
+    for (let j = 1; j <= PATH_STEPS; j++) {
+        const u0 = (j - 1) / PATH_STEPS
+        const u1 = j / PATH_STEPS
+        table.push(table[j - 1] + ((w(u0) + w(u1)) / 2) * (u1 - u0))
+    }
+    return table
+})()
+function pathX(o: number) {
+    const a = Math.abs(o)
+    let d: number
+    if (a >= 1) {
+        d = PATH[PATH_STEPS] + (a - 1) * Math.cos(foldRad(1, T.sideAngleDeg))
+    } else {
+        const f = a * PATH_STEPS
+        const j = Math.floor(f)
+        d = PATH[j] + (PATH[Math.min(j + 1, PATH_STEPS)] - PATH[j]) * (f - j)
+    }
+    return Math.sign(o) * SPACING * d
+}
+
 /**
- * CSS transform + opacity for every panel, given each panel's float offset from the centre and
- * the fold angle in degrees. Panels are laid edge to edge: each panel's on-screen width is
- * cos(its fold angle) times its scale, and its centre sits half a width past its neighbour's edge, so no gap
- * opens between panels at any point of the turn.
+ * Transform values for every panel, given each panel's float offset from the centre and the
+ * fold angle in degrees.
  */
 function layout(offsets: number[], angleDeg: number) {
-    const order = offsets.map((_, i) => i).sort((p, q) => offsets[p] - offsets[q])
-    const width = offsets.map((o) => Math.cos(foldRad(o, angleDeg)) * scaleAt(o))
-    const x = new Array<number>(offsets.length)
-    // Anchor the panel nearest the centre: the strip's midpoint (offset 0) lies on it at x = 0.
-    let c = 0
-    order.forEach((idx, k) => {
-        if (Math.abs(offsets[idx]) < Math.abs(offsets[order[c]])) c = k
-    })
-    x[order[c]] = offsets[order[c]] * width[order[c]]
-    for (let k = c + 1; k < order.length; k++) {
-        const prev = order[k - 1]
-        x[order[k]] = x[prev] + (width[prev] + width[order[k]]) / 2
-    }
-    for (let k = c - 1; k >= 0; k--) {
-        const next = order[k + 1]
-        x[order[k]] = x[next] - (width[next] + width[order[k]]) / 2
-    }
-
-    return offsets.map((o, i) => {
+    return offsets.map((o) => {
         const a = Math.abs(o)
         const s = Math.sign(o)
         const theta = foldRad(o, angleDeg)
@@ -67,7 +77,7 @@ function layout(offsets: number[], angleDeg: number) {
         // neighbouring panel can slide over it. Same rule in the still (reduced-motion) layout.
         const wordOpacity = clamp01(1 - (a - 0.55) / 0.45)
         return {
-            x: x[i],
+            x: pathX(o),
             z,
             rotY,
             scale: scaleAt(o),
@@ -202,59 +212,61 @@ export function HeroPanels({ className }: { className?: string }) {
     return (
         // On desktop the stage clips the strip's sides to a fixed edge beside the headline (top and
         // bottom stay open so the growing front photo is never trimmed); on phones the strip runs
-        // to the screen edges.
+        // to the screen edges. The perspective lives on the inner .hero-3d layer, apart from the clip.
         <div ref={stageRef} className={cn("hero-stage relative w-full lg:overflow-x-clip", className)}>
-            <ul aria-label="FreshFades styles and services" className="absolute inset-0 [transform-style:preserve-3d]">
-                {PANELS.map((panel, i) => {
-                    const tone = TONE_CLASS[panel.tone]
-                    const l = STATIC_LAYOUT[i]
-                    return (
-                        <li
-                            key={`${panel.id}-${panel.copy}`}
-                            // Repeats of a photo are decoration; screen readers hear each photo once.
-                            aria-hidden={panel.copy > 0 || undefined}
-                            ref={(el) => {
-                                itemRefs.current[i] = el
-                            }}
-                            className={cn(
-                                "hero-panel absolute left-1/2 top-1/2 overflow-hidden rounded-[4px]",
-                                // Photo panels show the image in its own colours: no tone fill behind it.
-                                panel.image ? "bg-ff-ink" : [tone.bg, tone.fg],
-                            )}
-                            style={{ transform: toTransform(l) }}
-                        >
-                            {panel.image ? (
-                                <img
-                                    src={panel.image.src}
-                                    alt={panel.copy > 0 ? "" : panel.image.alt}
-                                    width={600}
-                                    height={900}
-                                    loading="eager"
-                                    decoding="async"
-                                    className="h-full w-full object-cover object-center"
-                                />
-                            ) : (
-                                <div
-                                    ref={(el) => {
-                                        wordRefs.current[i] = el
-                                    }}
-                                    className="flex h-full flex-col justify-between p-[calc(var(--pw)*0.07)]"
-                                >
-                                    <span
-                                        className="hp-kicker !text-[length:max(13px,calc(var(--pw)*0.075))] font-semibold leading-tight"
-                                        style={{ opacity: l.wordOpacity }}
+            <div className="hero-3d absolute inset-0">
+                <ul aria-label="FreshFades styles and services" className="absolute inset-0 [transform-style:preserve-3d]">
+                    {PANELS.map((panel, i) => {
+                        const tone = TONE_CLASS[panel.tone]
+                        const l = STATIC_LAYOUT[i]
+                        return (
+                            <li
+                                key={`${panel.id}-${panel.copy}`}
+                                // Repeats of a photo are decoration; screen readers hear each photo once.
+                                aria-hidden={panel.copy > 0 || undefined}
+                                ref={(el) => {
+                                    itemRefs.current[i] = el
+                                }}
+                                className={cn(
+                                    "hero-panel absolute left-1/2 top-1/2 overflow-hidden rounded-[4px]",
+                                    // Photo panels show the image in its own colours: no tone fill behind it.
+                                    panel.image ? "bg-ff-ink" : [tone.bg, tone.fg],
+                                )}
+                                style={{ transform: toTransform(l) }}
+                            >
+                                {panel.image ? (
+                                    <img
+                                        src={panel.image.src}
+                                        alt={panel.copy > 0 ? "" : panel.image.alt}
+                                        width={600}
+                                        height={900}
+                                        loading="eager"
+                                        decoding="async"
+                                        className="h-full w-full object-cover object-center"
+                                    />
+                                ) : (
+                                    <div
+                                        ref={(el) => {
+                                            wordRefs.current[i] = el
+                                        }}
+                                        className="flex h-full flex-col justify-between p-[calc(var(--pw)*0.07)]"
                                     >
-                                        {panel.kicker ?? ""}
-                                    </span>
-                                    <span className="hp-word font-condensed uppercase leading-[0.85]" style={{ opacity: l.wordOpacity }}>
-                                        {panel.word}
-                                    </span>
-                                </div>
-                            )}
-                        </li>
-                    )
-                })}
-            </ul>
+                                        <span
+                                            className="hp-kicker !text-[length:max(13px,calc(var(--pw)*0.075))] font-semibold leading-tight"
+                                            style={{ opacity: l.wordOpacity }}
+                                        >
+                                            {panel.kicker ?? ""}
+                                        </span>
+                                        <span className="hp-word font-condensed uppercase leading-[0.85]" style={{ opacity: l.wordOpacity }}>
+                                            {panel.word}
+                                        </span>
+                                    </div>
+                                )}
+                            </li>
+                        )
+                    })}
+                </ul>
+            </div>
         </div>
     )
 }

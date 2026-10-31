@@ -215,6 +215,10 @@ a:focus-visible,
    with the screen, never fixed pixels; HeroPanels writes transforms as multiples of it. */
 .hero-stage {
     --pw: min(40vw, 30svh);
+}
+/* The 3D layer sits inside the stage: the stage may clip and be positioned, but the element that
+   sets the perspective is never clipped or transformed itself, which keeps the 3D motion steady. */
+.hero-3d {
     perspective: calc(var(--pw) * 5.5);
     perspective-origin: 50% 45%;
 }
