@@ -2,23 +2,11 @@ import type { NextFunction, Request, Response } from "express"
 import { ApiError } from "../../middleware/errorHandler"
 import { resolveListBranch } from "../../lib/scope"
 import {
-    createOrder,
     findOrderById,
     listOrders,
     updateOrderStatus,
-    type CreateOrderInput,
     type OrderStatus,
 } from "./orders.service"
-
-/** Public — the shop checkout wizard posts here. */
-export async function create(req: Request, res: Response, next: NextFunction) {
-    try {
-        const order = await createOrder(req.body as CreateOrderInput)
-        res.status(201).json({ order })
-    } catch (error) {
-        next(error)
-    }
-}
 
 /** Staff — managers see their branch only; owners see all (optional ?branchId=, ?status=). */
 export async function list(req: Request, res: Response, next: NextFunction) {

@@ -51,58 +51,6 @@ function toOrder(row: OrderRow): ProductOrder {
     }
 }
 
-export interface CreateOrderInput {
-    branchId: string
-    customerName: string
-    customerPhone: string
-    items: { name: string; quantity: number }[]
-    collectionTime: string
-    notes?: string
-}
-
-/**
- * Resolves each requested product's authoritative price from that branch's live
- * inventory_items row — never trusts client-supplied prices (mirrors how
- * payments.service.ts prices product sales). Does NOT reserve/decrement stock;
- * that only happens when the order is later marked "collected".
- */
-export async function createOrder(input: CreateOrderInput): Promise<ProductOrder> {
-    const resolvedItems: OrderLineItem[] = []
-    let totalAmount = 0
-
-    for (const requested of input.items) {
-        const itemResult = await pool.query<{ id: number; price: number }>(
-            "SELECT id, price FROM inventory_items WHERE branch_id = $1 AND name = $2",
-            [input.branchId, requested.name],
-        )
-        const row = itemResult.rows[0]
-        if (!row) throw new ApiError(400, `"${requested.name}" is not available at this branch`)
-        resolvedItems.push({
-            productId: row.id,
-            name: requested.name,
-            quantity: requested.quantity,
-            unitPrice: row.price,
-        })
-        totalAmount += row.price * requested.quantity
-    }
-
-    const result = await pool.query<OrderRow>(
-        `INSERT INTO product_orders (branch_id, customer_name, customer_phone, items, total_amount, collection_time, notes)
-         VALUES ($1, $2, $3, $4, $5, $6, $7)
-         RETURNING *`,
-        [
-            input.branchId,
-            input.customerName,
-            input.customerPhone,
-            JSON.stringify(resolvedItems),
-            totalAmount,
-            input.collectionTime,
-            input.notes ?? null,
-        ],
-    )
-    return toOrder(result.rows[0])
-}
-
 export async function listOrders(filter: { branchId?: string; status?: OrderStatus }): Promise<ProductOrder[]> {
     const clauses: string[] = []
     const params: string[] = []
