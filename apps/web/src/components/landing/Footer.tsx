@@ -21,17 +21,17 @@ export function Footer() {
     const route = useRoute()
 
     return (
-        <footer className="border-t-4 border-ff-yellow bg-ff-ink px-12 pb-8 pt-14 max-md:px-6">
+        <footer className="border-t-4 border-ff-porcelain bg-ff-ink px-12 pb-8 pt-14 max-md:px-6">
             <div className="mx-auto mb-12 grid max-w-[1304px] grid-cols-[repeat(auto-fit,minmax(180px,1fr))] items-stretch gap-6">
                 <div className="flex flex-col">
-                    <h4 className="mb-3 pl-1 font-condensed text-base text-ff-yellow">Navigate</h4>
+                    <h4 className="mb-3 pl-1 font-condensed text-base text-ff-porcelain">Navigate</h4>
                     <div className="box-border min-h-[200px] flex-1 rounded-[20px] bg-ff-beige/[0.06] p-6">
                         <div className="flex flex-col gap-3">
                             {FOOTER_LINKS.map((link) => (
                                 <button
                                     key={link.label}
                                     onClick={() => goToTarget(link.target)}
-                                    className="relative cursor-pointer bg-transparent p-0 text-left text-sm text-ff-beige/80 transition-colors hover:text-ff-yellow before:absolute before:-top-3 before:-bottom-3 before:inset-x-0 before:content-['']"
+                                    className="relative cursor-pointer bg-transparent p-0 text-left text-sm text-ff-beige/80 transition-colors hover:text-ff-porcelain before:absolute before:-top-3 before:-bottom-3 before:inset-x-0 before:content-['']"
                                 >
                                     {link.label}
                                 </button>
@@ -41,7 +41,7 @@ export function Footer() {
                 </div>
 
                 <div className="flex flex-col">
-                    <h4 className="mb-3 pl-1 font-condensed text-base text-ff-yellow">Support</h4>
+                    <h4 className="mb-3 pl-1 font-condensed text-base text-ff-porcelain">Support</h4>
                     <div className="box-border min-h-[200px] flex-1 rounded-[20px] bg-ff-beige/[0.06] p-6">
                         <div className="flex flex-col gap-3">
                             {LEGAL_LINKS.map((link) => (
@@ -51,8 +51,8 @@ export function Footer() {
                                     className={cn(
                                         "relative cursor-pointer bg-transparent p-0 text-left text-sm transition-colors before:absolute before:-top-3 before:-bottom-3 before:inset-x-0 before:content-['']",
                                         link.route === route
-                                            ? "text-ff-beige underline decoration-ff-yellow underline-offset-4"
-                                            : "text-ff-beige/80 hover:text-ff-yellow",
+                                            ? "text-ff-beige underline decoration-ff-porcelain underline-offset-4"
+                                            : "text-ff-beige/80 hover:text-ff-porcelain",
                                     )}
                                 >
                                     {link.label}
@@ -64,8 +64,8 @@ export function Footer() {
                                 className={cn(
                                     "relative cursor-pointer bg-transparent p-0 text-left text-sm transition-colors before:absolute before:-top-3 before:-bottom-3 before:inset-x-0 before:content-['']",
                                     route === "about"
-                                        ? "text-ff-beige underline decoration-ff-yellow underline-offset-4"
-                                        : "text-ff-beige/80 hover:text-ff-yellow",
+                                        ? "text-ff-beige underline decoration-ff-porcelain underline-offset-4"
+                                        : "text-ff-beige/80 hover:text-ff-porcelain",
                                 )}
                             >
                                 About Us

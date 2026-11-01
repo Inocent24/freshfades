@@ -6,7 +6,7 @@ import { BRANCHES } from "@/constants/branches"
 export function ContactModal() {
     return (
         <Dialog.Root>
-            <Dialog.Trigger className="relative cursor-pointer bg-transparent p-0 text-left text-sm text-ff-beige/80 hover:text-ff-yellow before:absolute before:-top-3 before:-bottom-3 before:inset-x-0 before:content-['']">
+            <Dialog.Trigger className="relative cursor-pointer bg-transparent p-0 text-left text-sm text-ff-beige/80 hover:text-ff-porcelain before:absolute before:-top-3 before:-bottom-3 before:inset-x-0 before:content-['']">
                 Contact Us
             </Dialog.Trigger>
             <Dialog.Portal>
