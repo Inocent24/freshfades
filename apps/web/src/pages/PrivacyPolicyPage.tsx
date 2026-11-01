@@ -10,7 +10,7 @@ interface Section {
 const SECTIONS: Section[] = [
     {
         heading: "Introduction",
-        body: "FreshFades Shaves & Cutz is operated by Centalis Systems. This policy explains what information we collect, how we use it, and the choices you have.",
+        body: "FreshFades Shaves & Cuts is operated by Centalis. This policy explains what information we collect, how we use it, and the choices you have.",
     },
     {
         heading: "Information We Collect",
