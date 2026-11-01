@@ -17,8 +17,8 @@ export function BrandPanel() {
             </div>
 
             <div className="relative z-[1]">
-                <p className="font-sans text-[28px] font-semibold leading-[1.15] tracking-[-0.02em] text-foreground">
-                    Management<br />Portal
+                <p className="whitespace-nowrap font-sans text-[28px] font-semibold leading-[1.15] tracking-[-0.02em] text-foreground">
+                    Management Portal
                 </p>
             </div>
 
