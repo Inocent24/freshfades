@@ -77,7 +77,7 @@ export function Footer() {
 
             <div className="mx-auto flex max-w-[1304px] flex-wrap items-center justify-between gap-3 pt-6">
                 <p className="text-[13px] text-ff-beige/75">© 2026 FreshFades. All rights reserved.</p>
-                <p className="text-[13px] text-ff-beige/75">Developed by Centalis Systems</p>
+                <p className="text-[13px] text-ff-beige/75">Developed by Centalis</p>
             </div>
         </footer>
     )
