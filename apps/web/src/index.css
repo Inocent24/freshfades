@@ -195,9 +195,9 @@ a:focus-visible,
 .ff-dash {
     --background: #e3e9e6;
     --foreground: #0e3b2e;
-    --card: #e3e9e6;
+    --card: #f8f7ff;
     --card-foreground: #0e3b2e;
-    --popover: #e3e9e6;
+    --popover: #f8f7ff;
     --popover-foreground: #0e3b2e;
     --primary: #0057ff;
     --primary-foreground: #ffffff;
@@ -253,11 +253,12 @@ a:focus-visible,
         box-shadow: 6px 6px 12px var(--neu-shade), -6px -6px 12px var(--neu-light);
     }
     .neu-inset {
+        background-color: #edf1ef;
         box-shadow: inset 6px 6px 12px var(--neu-shade), inset -6px -6px 12px var(--neu-light);
     }
     /* Neutral soft button: raised at rest, deeper on hover, pressed (inset) while held. */
     .neu-btn {
-        background: var(--background);
+        background: var(--card);
         color: var(--foreground);
         box-shadow: 5px 5px 11px var(--neu-shade), -5px -5px 11px var(--neu-light);
         transition: box-shadow 180ms var(--neu-ease), transform 180ms var(--neu-ease), color 180ms var(--neu-ease);
@@ -304,7 +305,7 @@ a:focus-visible,
 .ff-dash input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
 .ff-dash select,
 .ff-dash textarea {
-    background-color: var(--background);
+    background-color: #ffffff;
     border-color: transparent;
     box-shadow: inset 5px 5px 10px var(--neu-shade), inset -5px -5px 10px var(--neu-light);
 }
