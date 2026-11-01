@@ -49,7 +49,7 @@ export function Navbar() {
                     </div>
                 </div>
 
-                <div className="hidden flex-1 items-center justify-center gap-4 md:flex lg:gap-6">
+                <div className="hidden flex-1 items-center justify-end gap-4 md:flex lg:gap-6">
                     {NAV_LINKS.map((link) => (
                         <button
                             key={link.label}
