@@ -1,6 +1,8 @@
 import type { NextFunction, Request, Response } from "express"
 import { ApiError } from "../../middleware/errorHandler"
 import { resolveListBranch } from "../../lib/scope"
+import { bookingDateError } from "../../lib/booking-date"
+import { nowInBlantyre } from "./bookings.slots"
 import { createAuditEntry } from "../audit/audit.service"
 import {
     BarberBranchMismatchError,
@@ -89,9 +91,9 @@ export async function availableSlots(req: Request, res: Response, next: NextFunc
         if (!branchId || !barber || !date) {
             throw new ApiError(400, "branchId, barber, and date are required")
         }
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-            throw new ApiError(400, "date must be YYYY-MM-DD")
-        }
+        // Same rules as creating a booking: a real date, today or up to 90 days ahead.
+        const dateError = bookingDateError(date, nowInBlantyre().date)
+        if (dateError) throw new ApiError(400, dateError)
         res.json({ slots: await getAvailableSlots({ branchId, barber, date }) })
     } catch (error) {
         next(error)

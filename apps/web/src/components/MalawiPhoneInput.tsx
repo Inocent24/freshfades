@@ -59,7 +59,18 @@ export function MalawiPhoneInput({
             .replace(/^\s*(?:\+?265|00265)/, "")
             .replace(/[^\d\s-]/g, "")
             .replace(/^\s*0/, "")
-        onChange(local.trim() ? `+265 ${local.trimStart()}` : "")
+        // A Malawi number is exactly 9 digits after +265: stop accepting digits after the ninth
+        // (spaces and dashes the person types between them are kept).
+        let digits = 0
+        let capped = ""
+        for (const char of local) {
+            if (/\d/.test(char)) {
+                if (digits === 9) break
+                digits++
+            }
+            capped += char
+        }
+        onChange(capped.trim() ? `+265 ${capped.trimStart()}` : "")
     }
 
     return (

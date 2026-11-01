@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils"
 import { BackButton, CancelButton, ContinueButton } from "@/components/booking/StepControls"
 import { ApiRequestError } from "@/lib/api"
 import { fetchAvailableSlots, todayInBlantyre } from "@/lib/bookings"
+import { MAX_BOOKING_DAYS_AHEAD, addDays, bookingDateError } from "@/lib/booking-date"
 
 export function TimeStep({
     contextLine,
@@ -29,9 +30,12 @@ export function TimeStep({
     const [slots, setSlots] = useState<string[]>([])
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState<string | null>(null)
+    const today = todayInBlantyre()
+    // A typed date can be unreal (31 Feb), past, or years away; only a valid one loads times.
+    const dateError = date ? bookingDateError(date, today) : "Please choose a date."
 
     useEffect(() => {
-        if (!branchId || !barberName || !date) return
+        if (!branchId || !barberName || !date || dateError) return
         let cancelled = false
         setLoading(true)
         setError(null)
@@ -51,7 +55,7 @@ export function TimeStep({
         return () => {
             cancelled = true
         }
-    }, [branchId, barberName, date])
+    }, [branchId, barberName, date, dateError])
 
     return (
         <section className="min-h-[400px] bg-card px-12 pb-16 pt-[52px] max-md:px-6">
@@ -63,14 +67,22 @@ export function TimeStep({
                     <label className="mb-2.5 block text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">DATE</label>
                     <input
                         type="date"
-                        min={todayInBlantyre()}
+                        min={today}
+                        max={addDays(today, MAX_BOOKING_DAYS_AHEAD)}
+                        aria-invalid={!!dateError}
+                        aria-describedby={dateError ? "booking-date-error" : undefined}
                         value={date}
                         onChange={(event) => onDateChange(event.target.value)}
                         className="w-full rounded-[14px] border-2 border-ff-ink/70 bg-ff-paper px-4 py-3.5 font-sans text-[15px] text-foreground outline-none focus:border-ff-ink"
                     />
+                    {dateError && (
+                        <p id="booking-date-error" role="alert" className="mt-2 text-[13px] font-medium text-destructive">
+                            {dateError}
+                        </p>
+                    )}
                 </div>
 
-                {loading ? (
+                {dateError ? null : loading ? (
                     <div className="mb-10 py-10 text-center text-sm text-muted-foreground">Loading available times…</div>
                 ) : error ? (
                     <div className="mb-10 flex items-center gap-2 rounded-[20px] border-2 border-destructive bg-ff-paper px-3.5 py-3">
@@ -104,7 +116,7 @@ export function TimeStep({
 
                 <div className="flex gap-3">
                     <BackButton onClick={onBack} />
-                    <ContinueButton enabled={selected !== null} onClick={onContinue}>
+                    <ContinueButton enabled={selected !== null && !dateError} onClick={onContinue}>
                         CONTINUE →
                     </ContinueButton>
                     <CancelButton />
