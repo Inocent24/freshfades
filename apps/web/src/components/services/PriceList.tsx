@@ -5,7 +5,7 @@ import { fetchServices, formatServicePrice, isAddonName, stripAddonSuffix, type 
 
 function PriceRows({ services }: { services: Service[] }) {
     return (
-        <div className="mb-10 rounded-none border-2 border-t-0 border-ff-ink bg-ff-paper px-[26px]">
+        <div className="mb-10 overflow-hidden rounded-[20px] border-2 border-t-0 border-ff-ink bg-ff-paper px-[26px]">
             {services.map((service) => (
                 <div
                     key={service.name}
@@ -14,7 +14,7 @@ function PriceRows({ services }: { services: Service[] }) {
                     <div className="flex min-w-0 flex-1 items-center gap-2.5">
                         <span className="text-sm font-medium tracking-[0.3px] text-foreground">{service.name}</span>
                         {service.addon && (
-                            <span className="shrink-0 rounded-none border border-ff-ink/40 px-[7px] py-0.5 text-[11px] tracking-[0.8px] text-muted-foreground">
+                            <span className="shrink-0 rounded-full border border-ff-ink/40 px-[7px] py-0.5 text-[11px] tracking-[0.8px] text-muted-foreground">
                                 ADD-ON
                             </span>
                         )}
@@ -30,7 +30,7 @@ function PriceRows({ services }: { services: Service[] }) {
 
 function ApiPriceRows({ services }: { services: ApiService[] }) {
     return (
-        <div className="mb-10 rounded-none border-2 border-t-0 border-ff-ink bg-ff-paper px-[26px]">
+        <div className="mb-10 overflow-hidden rounded-[20px] border-2 border-t-0 border-ff-ink bg-ff-paper px-[26px]">
             {services.map((service) => (
                 <div
                     key={service.id}
@@ -42,7 +42,7 @@ function ApiPriceRows({ services }: { services: ApiService[] }) {
                                 {stripAddonSuffix(service.name)}
                             </span>
                             {isAddonName(service.name) && (
-                                <span className="shrink-0 rounded-none border border-ff-ink/40 px-[7px] py-0.5 text-[11px] tracking-[0.8px] text-muted-foreground">
+                                <span className="shrink-0 rounded-full border border-ff-ink/40 px-[7px] py-0.5 text-[11px] tracking-[0.8px] text-muted-foreground">
                                     ADD-ON
                                 </span>
                             )}
@@ -81,7 +81,7 @@ export function PriceList() {
             <div className="mx-auto max-w-[900px]">
                 {!mobileOnly && (
                     <>
-                        <div className="rounded-none bg-ff-ink px-[26px] py-3.5">
+                        <div className="rounded-[20px] bg-ff-ink px-[26px] py-3.5">
                             <h2 className="font-condensed text-lg font-normal uppercase tracking-[0.06em] text-ff-beige">
                                 IN-SHOP SERVICES
                             </h2>
@@ -94,7 +94,7 @@ export function PriceList() {
                     </>
                 )}
 
-                <div className="rounded-none bg-ff-yellow px-[26px] py-3.5">
+                <div className="rounded-[20px] bg-ff-yellow px-[26px] py-3.5">
                     <h2 className="font-condensed text-lg font-normal uppercase tracking-[0.06em] text-ff-ink">
                         OUTDOOR / MOBILE SERVICES{" "}
                         <span className="font-sans text-[13px] font-normal normal-case tracking-normal text-ff-ink">

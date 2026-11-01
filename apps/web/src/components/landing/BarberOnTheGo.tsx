@@ -17,7 +17,7 @@ export function BarberOnTheGo() {
                             style={{ top: "-2.5%", left: "-2.5%", width: "105%", height: "105%" }}
                         />
                     </div>
-                    <div className="absolute bottom-8 left-6 max-w-[240px] rounded-none bg-ff-paper px-[18px] py-3">
+                    <div className="absolute bottom-8 left-6 max-w-[240px] rounded-[20px] bg-ff-paper px-[18px] py-3">
                         <p className="text-sm leading-[1.4] text-ff-ink">Fresh cutz just a call away</p>
                     </div>
                 </div>
@@ -30,14 +30,14 @@ export function BarberOnTheGo() {
                     </h2>
 
                     <div className="mb-9 flex flex-wrap gap-3">
-                        <div className="inline-flex flex-col items-center justify-center rounded-none bg-ff-paper px-6 py-3">
+                        <div className="inline-flex flex-col items-center justify-center rounded-[20px] bg-ff-paper px-6 py-3">
                             <span className="text-[13px] font-semibold text-ff-ink">Available at</span>
                             <span className="mt-0.5 text-base font-bold text-ff-ink">All {BRANCHES.length} Branches</span>
                         </div>
                     </div>
 
                     <div className="mb-9 flex items-center gap-3.5">
-                        <div className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-none bg-ff-paper text-ff-ink">
+                        <div className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-[10px] bg-ff-paper text-ff-ink">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="text-ff-ink">
                                 <rect x="1" y="11" width="22" height="10" rx="2" />
                                 <path d="M6 11V7a6 6 0 0 1 12 0v4" />
@@ -52,7 +52,7 @@ export function BarberOnTheGo() {
                     <div>
                         <button
                             onClick={() => navigate("services", "view=mobile")}
-                            className="min-h-[44px] cursor-pointer rounded-none bg-ff-teal px-9 py-3.5 font-condensed text-lg uppercase tracking-[0.06em] text-ff-ink transition-[transform,background-color] duration-150 hover:-translate-y-0.5 active:translate-y-0 hover:brightness-95 ring-2 ring-inset ring-ff-ink"
+                            className="min-h-[44px] cursor-pointer rounded-[14px] bg-ff-teal px-9 py-3.5 font-condensed text-lg uppercase tracking-[0.06em] text-ff-ink transition-[transform,background-color] duration-150 hover:-translate-y-0.5 active:translate-y-0 hover:brightness-95 ring-2 ring-inset ring-ff-ink"
                         >
                             BOOK MOBILE SERVICE
                         </button>

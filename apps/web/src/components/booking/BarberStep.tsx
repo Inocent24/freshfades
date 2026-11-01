@@ -86,7 +86,7 @@ export function BarberStep({
                                     onClick={() => onSelect(barber)}
                                     aria-pressed={active}
                                     className={cn(
-                                        "block w-full cursor-pointer rounded-none px-5 py-[18px] text-left",
+                                        "block w-full cursor-pointer rounded-[20px] px-5 py-[18px] text-left",
                                         active
                                             ? "border-2 border-ff-ink bg-ff-ink text-ff-beige"
                                             : "border-2 border-ff-ink/20 bg-card text-foreground",
@@ -95,7 +95,7 @@ export function BarberStep({
                                     <span className="flex items-center gap-[18px]">
                                         <span
                                             className={cn(
-                                                "flex h-[58px] w-[58px] shrink-0 items-center justify-center rounded-none border-2 bg-ff-teal",
+                                                "flex h-[58px] w-[58px] shrink-0 items-center justify-center rounded-[10px] border-2 bg-ff-teal",
                                                 active ? "border-ff-beige" : "border-ff-ink",
                                             )}
                                         >
@@ -105,7 +105,7 @@ export function BarberStep({
                                             <span className="mb-[3px] flex items-center gap-2">
                                                 <span className="block font-condensed text-xl uppercase leading-[0.92]">{barber.name}</span>
                                                 {barber.isSenior && (
-                                                    <span className="rounded-none bg-ff-yellow px-[7px] py-[3px] text-[11px] font-bold tracking-[0.5px] text-ff-ink">
+                                                    <span className="rounded-full bg-ff-yellow px-[7px] py-[3px] text-[11px] font-bold tracking-[0.5px] text-ff-ink">
                                                         SENIOR
                                                     </span>
                                                 )}
@@ -116,7 +116,7 @@ export function BarberStep({
                                                     <span
                                                         key={label}
                                                         className={cn(
-                                                            "flex h-[52px] w-[68px] shrink-0 items-end justify-start rounded-none border border-ff-beige/15 px-[5px] py-1",
+                                                            "flex h-[52px] w-[68px] shrink-0 items-end justify-start rounded-[10px] border border-ff-beige/15 px-[5px] py-1",
                                                             THUMB_CLASSES[index % THUMB_CLASSES.length],
                                                         )}
                                                     >

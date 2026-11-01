@@ -40,7 +40,7 @@ export function ShopHeader({
                         title="Open cart"
                         aria-label="Open cart"
                         onClick={onOpenCart}
-                        className="relative flex h-[54px] w-[54px] shrink-0 cursor-pointer items-center justify-center rounded-none border-2 border-ff-ink bg-ff-paper transition-transform duration-150 hover:-translate-y-0.5"
+                        className="relative flex h-[54px] w-[54px] shrink-0 cursor-pointer items-center justify-center rounded-[14px] border-2 border-ff-ink bg-ff-paper transition-transform duration-150 hover:-translate-y-0.5"
                     >
                         <svg width="21" height="21" viewBox="0 0 20 20" fill="none">
                             <path d="M3 4h2l2 9h8l2-6H6" className="stroke-ff-ink" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
@@ -48,14 +48,14 @@ export function ShopHeader({
                             <circle cx="14" cy="16.5" r="1.4" className="fill-ff-ink" />
                         </svg>
                         {cartCount > 0 && (
-                            <span className="absolute -right-[5px] -top-[5px] flex h-[21px] min-w-[21px] items-center justify-center rounded-none bg-ff-orange px-[5px] text-[11px] font-bold text-ff-ink">
+                            <span className="absolute -right-[5px] -top-[5px] flex h-[21px] min-w-[21px] items-center justify-center rounded-full bg-ff-orange px-[5px] text-[11px] font-bold text-ff-ink">
                                 {cartCount}
                             </span>
                         )}
                     </button>
                 </div>
 
-                <div className="mb-7 flex max-w-[620px] items-center gap-3 rounded-none border-2 border-ff-ink/70 bg-ff-paper py-1.5 pl-6 pr-1.5 focus-within:border-ff-ink">
+                <div className="mb-7 flex max-w-[620px] items-center gap-3 rounded-[14px] border-2 border-ff-ink/70 bg-ff-paper py-1.5 pl-6 pr-1.5 focus-within:border-ff-ink">
                     <svg width="18" height="18" viewBox="0 0 18 18" fill="none" className="shrink-0">
                         <circle cx="8" cy="8" r="6" className="stroke-ff-ink" strokeWidth="1.6" />
                         <line x1="12.5" y1="12.5" x2="16.5" y2="16.5" className="stroke-ff-ink" strokeWidth="1.6" strokeLinecap="round" />
@@ -66,7 +66,7 @@ export function ShopHeader({
                         placeholder="Search pomade, beard oil, clippers…"
                         className="min-w-0 flex-1 border-none bg-transparent py-2.5 font-sans text-[15px] text-foreground outline-none placeholder:text-muted-foreground"
                     />
-                    <button className="min-h-[44px] shrink-0 cursor-pointer rounded-none bg-ff-teal px-7 py-[13px] font-condensed text-base uppercase tracking-[0.06em] text-ff-ink transition-transform duration-150 hover:-translate-y-0.5">
+                    <button className="min-h-[44px] shrink-0 cursor-pointer rounded-[14px] bg-ff-teal px-7 py-[13px] font-condensed text-base uppercase tracking-[0.06em] text-ff-ink transition-transform duration-150 hover:-translate-y-0.5">
                         SEARCH
                     </button>
                 </div>
@@ -78,7 +78,7 @@ export function ShopHeader({
                                 key={item.value}
                                 onClick={() => onFilterChange(item.value)}
                                 className={cn(
-                                    "min-h-[44px] cursor-pointer rounded-none px-[22px] py-2.5 font-condensed text-base uppercase tracking-[0.06em] transition-colors duration-150",
+                                    "min-h-[44px] cursor-pointer rounded-[14px] px-[22px] py-2.5 font-condensed text-base uppercase tracking-[0.06em] transition-colors duration-150",
                                     filter === item.value
                                         ? "border-2 border-ff-ink bg-ff-ink text-ff-beige"
                                         : "border-2 border-ff-ink/20 bg-card text-foreground hover:border-ff-ink",

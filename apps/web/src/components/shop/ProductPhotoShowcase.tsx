@@ -39,7 +39,7 @@ export function ProductPhotoShowcase() {
                     <button
                         onClick={() => setFilter("all")}
                         className={cn(
-                            "min-h-[44px] cursor-pointer rounded-none px-5 py-2 font-condensed text-base uppercase tracking-[0.06em]",
+                            "min-h-[44px] cursor-pointer rounded-[14px] px-5 py-2 font-condensed text-base uppercase tracking-[0.06em]",
                             filter === "all"
                                 ? "border-2 border-ff-ink bg-ff-ink text-ff-beige"
                                 : "border-2 border-ff-ink/20 bg-card text-foreground hover:border-ff-ink",
@@ -52,7 +52,7 @@ export function ProductPhotoShowcase() {
                             key={name}
                             onClick={() => setFilter(name)}
                             className={cn(
-                                "min-h-[44px] cursor-pointer rounded-none px-5 py-2 font-condensed text-base uppercase tracking-[0.06em]",
+                                "min-h-[44px] cursor-pointer rounded-[14px] px-5 py-2 font-condensed text-base uppercase tracking-[0.06em]",
                                 filter === name
                                     ? "border-2 border-ff-ink bg-ff-ink text-ff-beige"
                                     : "border-2 border-ff-ink/20 bg-card text-foreground hover:border-ff-ink",
@@ -66,7 +66,7 @@ export function ProductPhotoShowcase() {
                 <div className="grid grid-cols-3 gap-2.5 max-md:grid-cols-1">
                     {filtered.map((photo, index) => (
                         <Reveal key={photo.id} index={index}>
-                            <div className="relative h-[320px] overflow-hidden rounded-none">
+                            <div className="relative h-[320px] overflow-hidden rounded-[20px]">
                                 <div className={cn("absolute inset-0 bg-gradient-to-br", PLACEHOLDER_GRADIENT)} />
                                 <div
                                     className="absolute inset-0 bg-cover bg-center"

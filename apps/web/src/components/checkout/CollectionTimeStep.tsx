@@ -50,7 +50,7 @@ export function CollectionTimeStep({
                         min={today}
                         value={date}
                         onChange={(event) => onDateChange(event.target.value)}
-                        className="w-full rounded-none border-2 border-ff-ink/70 bg-ff-paper px-4 py-3.5 font-sans text-[15px] text-foreground outline-none focus:border-ff-ink"
+                        className="w-full rounded-[14px] border-2 border-ff-ink/70 bg-ff-paper px-4 py-3.5 font-sans text-[15px] text-foreground outline-none focus:border-ff-ink"
                     />
                 </div>
 
@@ -62,7 +62,7 @@ export function CollectionTimeStep({
                                 key={option}
                                 onClick={() => onSlotSelect(option)}
                                 className={cn(
-                                    "cursor-pointer rounded-none py-3.5 text-center font-sans text-[15px] font-medium tabular-nums",
+                                    "cursor-pointer rounded-[14px] py-3.5 text-center font-sans text-[15px] font-medium tabular-nums",
                                     active
                                         ? "border-2 border-ff-ink bg-ff-ink text-ff-beige"
                                         : "border-2 border-ff-ink/20 bg-card text-foreground hover:border-ff-ink",

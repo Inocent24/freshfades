@@ -22,7 +22,7 @@ export function BookingHeader({ step, labels }: { step: number; labels: string[]
                         <div className="flex flex-1 flex-col items-center gap-2">
                             <div
                                 className={cn(
-                                    "flex h-8 w-8 items-center justify-center rounded-none font-condensed text-base",
+                                    "flex h-8 w-8 items-center justify-center rounded-[10px] font-condensed text-base",
                                     step >= index + 1
                                         ? "bg-ff-ink text-ff-beige"
                                         : "border-2 border-ff-ink/20 bg-card text-muted-foreground",

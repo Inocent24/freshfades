@@ -43,14 +43,14 @@ export function FeaturedServices() {
                     </h2>
                     <button
                         onClick={() => navigate("services")}
-                        className="cursor-pointer rounded-none border-2 border-ff-ink bg-ff-teal px-6 py-3 min-h-[44px] font-condensed text-base uppercase tracking-[0.06em] text-ff-ink transition-colors duration-150 hover:brightness-95"
+                        className="cursor-pointer rounded-[14px] border-2 border-ff-ink bg-ff-teal px-6 py-3 min-h-[44px] font-condensed text-base uppercase tracking-[0.06em] text-ff-ink transition-colors duration-150 hover:brightness-95"
                     >
                         VIEW FULL PRICE LIST
                     </button>
                 </div>
                 <div className="grid grid-cols-[repeat(auto-fit,minmax(230px,1fr))] gap-4 lg:grid-cols-5">
                     {FEATURED_SERVICES.map((service, index) => (
-                        <Reveal key={service.name} index={index} className={cn("rounded-none px-7 py-8 text-ff-ink", CARD_TONES[index % CARD_TONES.length], index === 0 && "lg:col-span-2")}>
+                        <Reveal key={service.name} index={index} className={cn("rounded-[20px] px-7 py-8 text-ff-ink", CARD_TONES[index % CARD_TONES.length], index === 0 && "lg:col-span-2")}>
                             <h3 className="mb-2 font-condensed text-2xl font-normal uppercase leading-[0.92] text-ff-ink">{service.name}</h3>
                             <p className="mb-5 max-w-[60ch] text-base leading-[1.65] text-ff-ink">{service.blurb}</p>
                             <p className={cn("font-condensed text-[32px] tabular-nums text-ff-ink", index === 0 && "lg:text-[56px]")}>{service.price}</p>

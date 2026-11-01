@@ -31,15 +31,15 @@ function Lightbox({ photo, onClose }: { photo: GalleryPhoto; onClose: () => void
             className="fixed inset-0 z-[2000] flex items-center justify-center bg-ff-ink/90 p-6"
         >
             <div className="relative max-h-[90vh] max-w-[90vw]">
-                <div className="relative h-[min(600px,80vh)] w-[min(800px,90vw)] rounded-none">
-                    <div className={cn("absolute inset-0 rounded-none", PLACEHOLDER_GRADIENT)} />
+                <div className="relative h-[min(600px,80vh)] w-[min(800px,90vw)] overflow-hidden rounded-[20px]">
+                    <div className={cn("absolute inset-0 rounded-[20px]", PLACEHOLDER_GRADIENT)} />
                     {photo.category === "before-after" && photo.afterUrl ? (
-                        <div className="absolute inset-0 flex overflow-hidden rounded-none">
+                        <div className="absolute inset-0 flex overflow-hidden rounded-[20px]">
                             <div
                                 className="relative h-full w-1/2 bg-contain bg-center bg-no-repeat"
                                 style={{ backgroundImage: `url('${assetUrl(photo.url)}')` }}
                             >
-                                <span className="absolute left-2 top-2 rounded-none bg-ff-ink/70 px-2 py-1 text-[11px] font-bold tracking-[1.5px] text-white">
+                                <span className="absolute left-2 top-2 rounded-full bg-ff-ink/70 px-2 py-1 text-[11px] font-bold tracking-[1.5px] text-white">
                                     BEFORE
                                 </span>
                             </div>
@@ -47,14 +47,14 @@ function Lightbox({ photo, onClose }: { photo: GalleryPhoto; onClose: () => void
                                 className="relative h-full w-1/2 bg-contain bg-center bg-no-repeat"
                                 style={{ backgroundImage: `url('${assetUrl(photo.afterUrl)}')` }}
                             >
-                                <span className="absolute left-2 top-2 rounded-none bg-ff-ink/70 px-2 py-1 text-[11px] font-bold tracking-[1.5px] text-white">
+                                <span className="absolute left-2 top-2 rounded-full bg-ff-ink/70 px-2 py-1 text-[11px] font-bold tracking-[1.5px] text-white">
                                     AFTER
                                 </span>
                             </div>
                         </div>
                     ) : (
                         <div
-                            className="absolute inset-0 rounded-none bg-contain bg-center bg-no-repeat"
+                            className="absolute inset-0 rounded-[20px] bg-contain bg-center bg-no-repeat"
                             style={{ backgroundImage: `url('${assetUrl(photo.url)}')` }}
                         />
                     )}
@@ -113,7 +113,7 @@ export function GallerySection() {
                             key={item.value}
                             onClick={() => setFilter(item.value)}
                             className={cn(
-                                "min-h-[44px] cursor-pointer rounded-none px-5 py-2 font-condensed text-sm uppercase tracking-[0.06em]",
+                                "min-h-[44px] cursor-pointer rounded-[14px] px-5 py-2 font-condensed text-sm uppercase tracking-[0.06em]",
                                 filter === item.value
                                     ? "border-2 border-ff-ink bg-ff-ink text-ff-beige"
                                     : "border-2 border-ff-ink/20 bg-card text-foreground hover:border-ff-ink",
@@ -125,7 +125,7 @@ export function GallerySection() {
                 </div>
 
                 {actionError && (
-                    <div className="mb-6 flex items-center gap-2 rounded-none border-2 border-destructive bg-card px-3.5 py-3">
+                    <div className="mb-6 flex items-center gap-2 rounded-[20px] border-2 border-destructive bg-card px-3.5 py-3">
                         <p className="text-[13px] font-medium text-destructive">{actionError}</p>
                     </div>
                 )}
@@ -137,7 +137,7 @@ export function GallerySection() {
                         <p>No photos in this category yet.</p>
                         <button
                             onClick={() => navigate("book")}
-                            className="mt-5 min-h-[44px] cursor-pointer rounded-none border-none bg-ff-teal px-7 py-3 font-condensed text-base uppercase tracking-[0.06em] text-ff-ink transition-transform duration-150 hover:-translate-y-0.5"
+                            className="mt-5 min-h-[44px] cursor-pointer rounded-[14px] border-none bg-ff-teal px-7 py-3 font-condensed text-base uppercase tracking-[0.06em] text-ff-ink transition-transform duration-150 hover:-translate-y-0.5"
                         >
                             Book your cut
                         </button>
@@ -148,7 +148,7 @@ export function GallerySection() {
                             <Reveal key={photo.id} index={index}>
                                 <div
                                     onClick={() => setLightbox(photo)}
-                                    className="group relative h-[320px] cursor-pointer overflow-hidden rounded-none transition-transform duration-[250ms] hover:-translate-y-1"
+                                    className="group relative h-[320px] cursor-pointer overflow-hidden rounded-[20px] transition-transform duration-[250ms] hover:-translate-y-1"
                                 >
                                     <div className={cn("absolute inset-0", PLACEHOLDER_GRADIENT)} />
                                     {photo.category === "before-after" && photo.afterUrl ? (
@@ -157,7 +157,7 @@ export function GallerySection() {
                                                 className="relative h-full w-1/2 bg-cover bg-center"
                                                 style={{ backgroundImage: `url('${assetUrl(photo.url)}')` }}
                                             >
-                                                <span className="absolute left-2 top-2 rounded-none bg-ff-ink/70 px-2 py-1 text-[11px] font-bold tracking-[1.5px] text-white">
+                                                <span className="absolute left-2 top-2 rounded-full bg-ff-ink/70 px-2 py-1 text-[11px] font-bold tracking-[1.5px] text-white">
                                                     BEFORE
                                                 </span>
                                             </div>
@@ -165,7 +165,7 @@ export function GallerySection() {
                                                 className="relative h-full w-1/2 bg-cover bg-center"
                                                 style={{ backgroundImage: `url('${assetUrl(photo.afterUrl)}')` }}
                                             >
-                                                <span className="absolute left-2 top-2 rounded-none bg-ff-ink/70 px-2 py-1 text-[11px] font-bold tracking-[1.5px] text-white">
+                                                <span className="absolute left-2 top-2 rounded-full bg-ff-ink/70 px-2 py-1 text-[11px] font-bold tracking-[1.5px] text-white">
                                                     AFTER
                                                 </span>
                                             </div>
@@ -185,7 +185,7 @@ export function GallerySection() {
                                         )}
                                         <p className="mt-[3px] font-condensed text-[17px] uppercase leading-[0.92] text-white">{photoCaption(photo)}</p>
                                     </div>
-                                    <div className="absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-none border border-white/30 bg-ff-ink/60">
+                                    <div className="absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-[10px] border border-white/30 bg-ff-ink/60">
                                         <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
                                             <path d="M1 1h8M5 1v8" stroke="white" strokeWidth="1.5" strokeLinecap="round" />
                                         </svg>

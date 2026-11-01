@@ -28,7 +28,7 @@ export function Hero() {
                 <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-6 lg:col-span-2">
                     <button
                         onClick={() => navigate("book")}
-                        className="min-h-[48px] cursor-pointer rounded-none bg-ff-teal px-10 py-4 font-condensed text-lg uppercase tracking-[0.06em] text-ff-ink transition-[transform,filter] duration-150 hover:-translate-y-0.5 hover:brightness-95 active:translate-y-0"
+                        className="min-h-[48px] cursor-pointer rounded-[14px] bg-ff-teal px-10 py-4 font-condensed text-lg uppercase tracking-[0.06em] text-ff-ink transition-[transform,filter] duration-150 hover:-translate-y-0.5 hover:brightness-95 active:translate-y-0"
                     >
                         {HERO_COPY.cta}
                     </button>

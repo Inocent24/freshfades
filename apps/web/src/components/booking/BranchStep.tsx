@@ -25,7 +25,7 @@ export function BranchStep({
                                 key={branch.id}
                                 onClick={() => onSelect(branch)}
                                 className={cn(
-                                    "cursor-pointer rounded-none px-[22px] py-5",
+                                    "cursor-pointer rounded-[20px] px-[22px] py-5",
                                     active
                                         ? "border-2 border-ff-ink bg-ff-ink text-ff-beige"
                                         : "border-2 border-ff-ink/20 bg-card text-foreground",

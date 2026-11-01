@@ -91,13 +91,13 @@ export default function TryOnPage() {
                                 onDragOver={(event) => { event.preventDefault(); setDragOver(true) }}
                                 onDragLeave={(event) => { event.preventDefault(); setDragOver(false) }}
                                 className={cn(
-                                    "relative flex aspect-[3/4] w-full max-w-[420px] cursor-pointer flex-col items-center justify-center gap-3.5 overflow-hidden rounded-none transition-transform duration-[250ms] motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-6 motion-safe:duration-700 motion-safe:fill-mode-both motion-safe:delay-150",
+                                    "relative flex aspect-[3/4] w-full max-w-[420px] cursor-pointer flex-col items-center justify-center gap-3.5 overflow-hidden rounded-[20px] transition-transform duration-[250ms] motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-6 motion-safe:duration-700 motion-safe:fill-mode-both motion-safe:delay-150",
                                     dragOver
                                         ? "scale-[1.015] border-2 border-solid border-ff-ink bg-ff-yellow"
                                         : "border-2 border-dashed border-ff-ink/70 bg-card",
                                 )}
                             >
-                                <div className="pointer-events-none flex h-[54px] w-[54px] items-center justify-center rounded-none bg-ff-ink">
+                                <div className="pointer-events-none flex h-[54px] w-[54px] items-center justify-center rounded-[14px] bg-ff-ink">
                                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
                                         <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-ff-beige" />
                                     </svg>
@@ -111,7 +111,7 @@ export default function TryOnPage() {
                                 <button
                                     type="button"
                                     onClick={() => fileInputRef.current?.click()}
-                                    className="pointer-events-none relative z-10 min-h-[44px] cursor-pointer rounded-none bg-ff-teal px-6 py-[13px] font-condensed text-base uppercase tracking-[0.06em] text-ff-ink"
+                                    className="pointer-events-none relative z-10 min-h-[44px] cursor-pointer rounded-[14px] bg-ff-teal px-6 py-[13px] font-condensed text-base uppercase tracking-[0.06em] text-ff-ink"
                                 >
                                     UPLOAD YOUR PHOTO
                                 </button>
@@ -137,23 +137,23 @@ export default function TryOnPage() {
                         {uploadedPhoto && (
                             <div className="flex flex-col gap-6 lg:flex-row">
                                 <div className="relative min-w-0 flex-1">
-                                    <img src={uploadedPhoto} alt="Your upload" className="w-full rounded-none" />
+                                    <img src={uploadedPhoto} alt="Your upload" className="w-full rounded-[20px]" />
 
                                     <div className="mt-5">
                                         <p className="mb-3 text-base font-semibold text-foreground">Results</p>
                                         {loading ? (
-                                            <div className="flex items-center gap-2 rounded-none bg-card px-5 py-8 text-center">
+                                            <div className="flex items-center gap-2 rounded-[20px] bg-card px-5 py-8 text-center">
                                                 <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-ff-ink" />
                                                 <span className="text-sm text-foreground">Generating your preview…</span>
                                             </div>
                                         ) : results.length === 0 ? (
-                                            <div className="rounded-none bg-card px-5 py-8 text-center text-sm text-muted-foreground">
+                                            <div className="rounded-[20px] bg-card px-5 py-8 text-center text-sm text-muted-foreground">
                                                 Pick a style and generate a preview.
                                             </div>
                                         ) : (
                                             <div className="grid grid-cols-2 gap-3">
                                                 {results.map((src, index) => (
-                                                    <img key={index} src={src} alt={`Preview ${index + 1}`} className="w-full rounded-none" />
+                                                    <img key={index} src={src} alt={`Preview ${index + 1}`} className="w-full rounded-[20px]" />
                                                 ))}
                                             </div>
                                         )}
@@ -169,14 +169,14 @@ export default function TryOnPage() {
                                         <button
                                             type="button"
                                             disabled
-                                            className="min-h-[44px] cursor-not-allowed rounded-none bg-ff-teal p-[15px] font-condensed text-base uppercase tracking-[0.06em] text-ff-ink opacity-40"
+                                            className="min-h-[44px] cursor-not-allowed rounded-[14px] bg-ff-teal p-[15px] font-condensed text-base uppercase tracking-[0.06em] text-ff-ink opacity-40"
                                         >
                                             GENERATE PREVIEW
                                         </button>
                                         <button
                                             type="button"
                                             onClick={reset}
-                                            className="min-h-[44px] cursor-pointer rounded-none border-2 border-ff-ink bg-ff-teal px-[22px] py-[15px] font-condensed text-base uppercase tracking-[0.06em] text-ff-ink transition-transform duration-150 hover:-translate-y-0.5"
+                                            className="min-h-[44px] cursor-pointer rounded-[14px] border-2 border-ff-ink bg-ff-teal px-[22px] py-[15px] font-condensed text-base uppercase tracking-[0.06em] text-ff-ink transition-transform duration-150 hover:-translate-y-0.5"
                                         >
                                             ↺ TRY ANOTHER PHOTO
                                         </button>

@@ -18,7 +18,7 @@ export default function AboutPage() {
                 <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }}>
                     <section className="relative overflow-hidden bg-background px-[clamp(20px,5vw,48px)] pb-24 pt-24 text-center">
                         <div className="relative mx-auto max-w-[760px]">
-                            <div className="mb-[22px] inline-flex items-center gap-2 rounded-none border-2 border-ff-ink bg-transparent px-4 py-[7px]">
+                            <div className="mb-[22px] inline-flex items-center gap-2 rounded-full border-2 border-ff-ink bg-transparent px-4 py-[7px]">
                                 <span className="h-1.5 w-1.5 rounded-full bg-ff-ink" />
                                 <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-foreground">ABOUT US</span>
                             </div>
@@ -46,7 +46,7 @@ export default function AboutPage() {
                                 {BRANCHES.map((branch) => (
                                     <div
                                         key={branch.id}
-                                        className="rounded-none border-2 border-ff-ink bg-ff-paper p-6 text-center"
+                                        className="rounded-[20px] border-2 border-ff-ink bg-ff-paper p-6 text-center"
                                     >
                                         <p className="mb-2 font-condensed text-xl font-normal uppercase leading-[0.92] text-foreground">{branch.name}</p>
                                         <p className="text-sm leading-[1.6] text-muted-foreground">{branch.teaserAddress[0]}</p>
@@ -83,7 +83,7 @@ export default function AboutPage() {
                         <h2 className="mb-7 font-condensed text-4xl font-normal uppercase leading-[0.92] text-foreground">Ready for your next cut?</h2>
                         <button
                             onClick={() => navigate("book")}
-                            className="min-h-[44px] cursor-pointer rounded-none bg-ff-teal px-[54px] py-4 font-condensed text-base uppercase tracking-[0.06em] text-ff-ink transition-transform duration-150 hover:-translate-y-0.5"
+                            className="min-h-[44px] cursor-pointer rounded-[14px] bg-ff-teal px-[54px] py-4 font-condensed text-base uppercase tracking-[0.06em] text-ff-ink transition-transform duration-150 hover:-translate-y-0.5"
                         >
                             BOOK NOW
                         </button>

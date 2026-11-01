@@ -21,7 +21,7 @@ function Input({
                 placeholder={placeholder}
                 value={value}
                 onChange={(event) => onChange(event.target.value)}
-                className="w-full rounded-none border-2 border-ff-ink/70 bg-ff-paper px-4 py-3.5 font-sans text-[15px] text-foreground outline-none placeholder:text-muted-foreground focus:border-ff-ink"
+                className="w-full rounded-[14px] border-2 border-ff-ink/70 bg-ff-paper px-4 py-3.5 font-sans text-[15px] text-foreground outline-none placeholder:text-muted-foreground focus:border-ff-ink"
             />
         </div>
     )

@@ -12,7 +12,7 @@ export function StyleSelector({ selectedId, onSelect }: { selectedId: string; on
                     aria-pressed={selectedId === style.id}
                     style={{ animationDelay: `${250 + index * 70}ms` }}
                     className={cn(
-                        "group relative aspect-[3/4] cursor-pointer overflow-hidden rounded-none border-2 p-0 transition-transform duration-200 hover:-translate-y-1 active:translate-y-0 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-6 motion-safe:duration-700 motion-safe:fill-mode-both",
+                        "group relative aspect-[3/4] cursor-pointer overflow-hidden rounded-[20px] border-2 p-0 transition-transform duration-200 hover:-translate-y-1 active:translate-y-0 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-6 motion-safe:duration-700 motion-safe:fill-mode-both",
                         selectedId === style.id ? "border-ff-ink" : "border-transparent",
                     )}
                 >

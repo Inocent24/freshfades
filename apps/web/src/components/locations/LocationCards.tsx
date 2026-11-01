@@ -12,7 +12,7 @@ function LocationCard({ branch, waitingAhead }: { branch: Branch; waitingAhead: 
     const busy = (waitingAhead ?? 0) >= 4
 
     return (
-        <div className="overflow-hidden rounded-none border-2 border-ff-ink bg-ff-paper">
+        <div className="overflow-hidden rounded-[20px] border-2 border-ff-ink bg-ff-paper">
             <div className="relative h-[220px] overflow-hidden bg-ff-ink">
                 <div
                     className="ken-burns absolute bg-cover bg-center"
@@ -24,7 +24,7 @@ function LocationCard({ branch, waitingAhead }: { branch: Branch; waitingAhead: 
                         height: "110%",
                     }}
                 />
-                <span className="absolute right-3.5 top-3.5 rounded-none bg-ff-lime px-2.5 py-[5px] text-[11px] font-bold tracking-[1.2px] text-ff-ink">
+                <span className="absolute right-3.5 top-3.5 rounded-full bg-ff-lime px-2.5 py-[5px] text-[11px] font-bold tracking-[1.2px] text-ff-ink">
                     OPEN NOW
                 </span>
             </div>
@@ -47,7 +47,7 @@ function LocationCard({ branch, waitingAhead }: { branch: Branch; waitingAhead: 
                 {waitingAhead !== null && (
                     <div
                         className={cn(
-                            "mb-5 flex items-center gap-2 rounded-none border-2 px-[13px] py-[9px]",
+                            "mb-5 flex items-center gap-2 rounded-[20px] border-2 px-[13px] py-[9px]",
                             busy ? "border-ff-ink bg-ff-orange" : "border-ff-ink bg-ff-lime",
                         )}
                     >
@@ -66,7 +66,7 @@ function LocationCard({ branch, waitingAhead }: { branch: Branch; waitingAhead: 
 
                 <button
                     onClick={() => navigate("book")}
-                    className="w-full cursor-pointer min-h-[44px] rounded-none border-2 border-ff-ink bg-ff-teal py-[13px] font-condensed text-base uppercase tracking-[0.06em] text-ff-ink transition-colors hover:brightness-95"
+                    className="w-full cursor-pointer min-h-[44px] rounded-[14px] border-2 border-ff-ink bg-ff-teal py-[13px] font-condensed text-base uppercase tracking-[0.06em] text-ff-ink transition-colors hover:brightness-95"
                 >
                     BOOK AT THIS LOCATION
                 </button>

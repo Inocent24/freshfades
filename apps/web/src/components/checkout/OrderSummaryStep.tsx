@@ -45,7 +45,7 @@ export function OrderSummaryStep({
                 <h2 className="mb-2 font-condensed text-[clamp(28px,4vw,44px)] uppercase leading-[0.92] text-foreground">Review Your Reservation</h2>
                 <p className="mb-9 text-sm text-muted-foreground">{branch.name} · {collectionLabel}</p>
 
-                <div className="mb-9 rounded-none border-2 border-ff-ink bg-ff-paper px-[22px] py-5">
+                <div className="mb-9 rounded-[20px] border-2 border-ff-ink bg-ff-paper px-[22px] py-5">
                     <p className="mb-3.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">RESERVATION SUMMARY</p>
                     <div className="mb-4 flex flex-col gap-2.5">
                         <SummaryRow label="Branch" value={branch.name} />
@@ -75,7 +75,7 @@ export function OrderSummaryStep({
                 </div>
 
                 {error && (
-                    <div className="mb-6 flex items-center gap-2.5 rounded-none border-2 border-destructive bg-ff-paper px-4 py-3">
+                    <div className="mb-6 flex items-center gap-2.5 rounded-[20px] border-2 border-destructive bg-ff-paper px-4 py-3">
                         <svg width="14" height="14" viewBox="0 0 16 16" fill="none" className="shrink-0">
                             <circle cx="8" cy="8" r="7" className="stroke-destructive" strokeWidth="1.5" />
                             <path d="M8 5v4M8 10.5v.5" className="stroke-destructive" strokeWidth="1.5" strokeLinecap="round" />

@@ -124,7 +124,7 @@ export function UploadPhotoModal({
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.25 }}
-                className="fixed left-1/2 top-1/2 z-[1101] w-[min(480px,92vw)] -translate-x-1/2 -translate-y-1/2 rounded-none border-2 border-ff-ink bg-ff-paper p-8 text-foreground"
+                className="fixed left-1/2 top-1/2 z-[1101] w-[min(480px,92vw)] -translate-x-1/2 -translate-y-1/2 rounded-[20px] border-2 border-ff-ink bg-ff-paper p-8 text-foreground"
             >
                 <div className="mb-1.5 flex items-center justify-between">
                     <h3 className="font-condensed text-3xl font-normal uppercase leading-[0.92] text-foreground">Upload Photo</h3>
@@ -132,7 +132,7 @@ export function UploadPhotoModal({
                         title="Close"
                         aria-label="Close"
                         onClick={onClose}
-                        className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-none border-2 border-ff-ink/20 bg-card text-[15px] leading-none text-foreground hover:border-ff-ink"
+                        className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-[14px] border-2 border-ff-ink/20 bg-card text-[15px] leading-none text-foreground hover:border-ff-ink"
                     >
                         ✕
                     </button>
@@ -140,7 +140,7 @@ export function UploadPhotoModal({
                 <p className="mb-6 text-[13px] text-muted-foreground">Add a new photo to the gallery.</p>
 
                 {error && (
-                    <div className="mb-5 flex items-center gap-2 rounded-none border-2 border-destructive bg-card px-3.5 py-3">
+                    <div className="mb-5 flex items-center gap-2 rounded-[20px] border-2 border-destructive bg-card px-3.5 py-3">
                         <p className="text-[13px] font-medium text-destructive">{error}</p>
                     </div>
                 )}
@@ -148,9 +148,9 @@ export function UploadPhotoModal({
                 <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
                     {isBeforeAfter ? "BEFORE PHOTO" : "PHOTO"}
                 </p>
-                <label className="mb-[22px] flex cursor-pointer items-center justify-between gap-3 rounded-none border-2 border-ff-ink/70 bg-ff-paper px-4 py-[13px] font-sans text-sm text-muted-foreground hover:border-ff-ink">
+                <label className="mb-[22px] flex cursor-pointer items-center justify-between gap-3 rounded-[20px] border-2 border-ff-ink/70 bg-ff-paper px-4 py-[13px] font-sans text-sm text-muted-foreground hover:border-ff-ink">
                     <span className="truncate text-foreground">{file ? file.name : "Choose an image…"}</span>
-                    <span className="shrink-0 rounded-none bg-ff-ink px-3 py-1 text-[11px] font-bold tracking-[1px] text-ff-beige">
+                    <span className="shrink-0 rounded-full bg-ff-ink px-3 py-1 text-[11px] font-bold tracking-[1px] text-ff-beige">
                         BROWSE
                     </span>
                     <input
@@ -165,11 +165,11 @@ export function UploadPhotoModal({
                 {isBeforeAfter && (
                     <>
                         <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">AFTER PHOTO</p>
-                        <label className="mb-[22px] flex cursor-pointer items-center justify-between gap-3 rounded-none border-2 border-ff-ink/70 bg-ff-paper px-4 py-[13px] font-sans text-sm text-muted-foreground hover:border-ff-ink">
+                        <label className="mb-[22px] flex cursor-pointer items-center justify-between gap-3 rounded-[20px] border-2 border-ff-ink/70 bg-ff-paper px-4 py-[13px] font-sans text-sm text-muted-foreground hover:border-ff-ink">
                             <span className="truncate text-foreground">
                                 {afterFile ? afterFile.name : "Choose an image…"}
                             </span>
-                            <span className="shrink-0 rounded-none bg-ff-ink px-3 py-1 text-[11px] font-bold tracking-[1px] text-ff-beige">
+                            <span className="shrink-0 rounded-full bg-ff-ink px-3 py-1 text-[11px] font-bold tracking-[1px] text-ff-beige">
                                 BROWSE
                             </span>
                             <input
@@ -190,7 +190,7 @@ export function UploadPhotoModal({
                             <img
                                 src={beforePreviewUrl}
                                 alt="Before preview"
-                                className="aspect-square w-full rounded-none object-cover"
+                                className="aspect-square w-full rounded-[20px] object-cover"
                             />
                         </div>
                         <div className="flex-1">
@@ -198,7 +198,7 @@ export function UploadPhotoModal({
                             <img
                                 src={afterPreviewUrl}
                                 alt="After preview"
-                                className="aspect-square w-full rounded-none object-cover"
+                                className="aspect-square w-full rounded-[20px] object-cover"
                             />
                         </div>
                     </div>
@@ -208,7 +208,7 @@ export function UploadPhotoModal({
                 <select
                     value={category}
                     onChange={onCategoryChange}
-                    className="mb-[22px] w-full rounded-none border-2 border-ff-ink/70 bg-ff-paper px-4 py-[13px] font-sans text-sm text-foreground outline-none focus:border-ff-ink"
+                    className="mb-[22px] w-full rounded-[14px] border-2 border-ff-ink/70 bg-ff-paper px-4 py-[13px] font-sans text-sm text-foreground outline-none focus:border-ff-ink"
                 >
                     <option value="" disabled>
                         Select a category…
@@ -229,13 +229,13 @@ export function UploadPhotoModal({
                     onChange={(event) => setCaption(event.target.value)}
                     maxLength={100}
                     placeholder="e.g. Waves Fade + Design"
-                    className="mb-[22px] w-full rounded-none border-2 border-ff-ink/70 bg-ff-paper px-4 py-[13px] font-sans text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-ff-ink"
+                    className="mb-[22px] w-full rounded-[14px] border-2 border-ff-ink/70 bg-ff-paper px-4 py-[13px] font-sans text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-ff-ink"
                 />
 
                 <div className="flex gap-3">
                     <button
                         onClick={onClose}
-                        className="min-h-[44px] flex-1 cursor-pointer rounded-none border-2 border-ff-ink bg-ff-teal p-4 font-condensed text-base uppercase tracking-[0.06em] text-ff-ink transition-transform duration-150 hover:-translate-y-0.5"
+                        className="min-h-[44px] flex-1 cursor-pointer rounded-[14px] border-2 border-ff-ink bg-ff-teal p-4 font-condensed text-base uppercase tracking-[0.06em] text-ff-ink transition-transform duration-150 hover:-translate-y-0.5"
                     >
                         CANCEL
                     </button>
@@ -243,7 +243,7 @@ export function UploadPhotoModal({
                         disabled={!canSubmit}
                         onClick={() => void submit()}
                         className={cn(
-                            "min-h-[44px] flex-1 rounded-none border-none p-4 font-condensed text-base uppercase tracking-[0.06em] transition-transform duration-200",
+                            "min-h-[44px] flex-1 rounded-[14px] border-none p-4 font-condensed text-base uppercase tracking-[0.06em] transition-transform duration-200",
                             canSubmit
                                 ? "cursor-pointer bg-ff-teal text-ff-ink hover:-translate-y-0.5"
                                 : "cursor-not-allowed bg-ff-teal text-ff-ink opacity-40",

@@ -17,7 +17,7 @@ export function LiveQueue() {
                     return (
                         <div
                             key={branch.id}
-                            className="flex items-center gap-2.5 rounded-none bg-ff-beige px-4 py-2"
+                            className="flex items-center gap-2.5 rounded-[20px] bg-ff-beige px-4 py-2"
                         >
                             <div
                                 className={cn(

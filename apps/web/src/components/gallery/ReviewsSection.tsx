@@ -52,7 +52,7 @@ function ReviewModal({
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.25 }}
-                className="fixed left-1/2 top-1/2 z-[1101] w-[min(480px,92vw)] -translate-x-1/2 -translate-y-1/2 rounded-none border-2 border-ff-ink bg-ff-paper p-8 text-foreground"
+                className="fixed left-1/2 top-1/2 z-[1101] w-[min(480px,92vw)] -translate-x-1/2 -translate-y-1/2 rounded-[20px] border-2 border-ff-ink bg-ff-paper p-8 text-foreground"
             >
                 <div className="mb-1.5 flex items-center justify-between">
                     <h3 className="font-condensed text-3xl font-normal uppercase leading-[0.92] text-foreground">Write a Review</h3>
@@ -60,7 +60,7 @@ function ReviewModal({
                         title="Close"
                         aria-label="Close"
                         onClick={onClose}
-                        className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-none border-2 border-ff-ink/20 bg-card text-[15px] leading-none text-foreground hover:border-ff-ink"
+                        className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-[14px] border-2 border-ff-ink/20 bg-card text-[15px] leading-none text-foreground hover:border-ff-ink"
                     >
                         ✕
                     </button>
@@ -76,7 +76,7 @@ function ReviewModal({
                             aria-label={`${star} star${star > 1 ? "s" : ""}`}
                             onClick={() => setRating(star)}
                             className={cn(
-                                "flex h-[46px] w-[46px] cursor-pointer items-center justify-center rounded-none text-[22px] transition-colors duration-150",
+                                "flex h-[46px] w-[46px] cursor-pointer items-center justify-center rounded-[14px] text-[22px] transition-colors duration-150",
                                 star <= rating
                                     ? "border-2 border-ff-ink bg-ff-ink text-ff-beige"
                                     : "border-2 border-ff-ink/20 bg-card text-ff-ink/20",
@@ -92,7 +92,7 @@ function ReviewModal({
                     value={name}
                     onChange={(event) => setName(event.target.value)}
                     placeholder="e.g. Chikondi B."
-                    className="mb-[22px] w-full rounded-none border-2 border-ff-ink/70 bg-ff-paper px-4 py-[13px] font-sans text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-ff-ink"
+                    className="mb-[22px] w-full rounded-[14px] border-2 border-ff-ink/70 bg-ff-paper px-4 py-[13px] font-sans text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-ff-ink"
                 />
 
                 <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">YOUR REVIEW</p>
@@ -101,14 +101,14 @@ function ReviewModal({
                     onChange={(event) => setText(event.target.value)}
                     placeholder="How was the cut, the service, the vibe?"
                     rows={4}
-                    className="mb-6 w-full resize-y rounded-none border-2 border-ff-ink/70 bg-ff-paper px-4 py-[13px] font-sans text-sm leading-relaxed text-foreground outline-none placeholder:text-muted-foreground focus:border-ff-ink"
+                    className="mb-6 w-full resize-y rounded-[14px] border-2 border-ff-ink/70 bg-ff-paper px-4 py-[13px] font-sans text-sm leading-relaxed text-foreground outline-none placeholder:text-muted-foreground focus:border-ff-ink"
                 />
 
                 <button
                     disabled={!canSubmit}
                     onClick={() => onSubmit({ name: name.trim() || "Anonymous", rating, text: text.trim() })}
                     className={cn(
-                        "min-h-[44px] w-full rounded-none border-none p-4 font-condensed text-base uppercase tracking-[0.06em] transition-transform duration-200",
+                        "min-h-[44px] w-full rounded-[14px] border-none p-4 font-condensed text-base uppercase tracking-[0.06em] transition-transform duration-200",
                         canSubmit
                             ? "cursor-pointer bg-ff-teal text-ff-ink hover:-translate-y-0.5"
                             : "cursor-not-allowed bg-ff-teal text-ff-ink opacity-40",
@@ -144,14 +144,14 @@ export function ReviewsSection() {
                     </h2>
                     <button
                         onClick={() => setModalOpen(true)}
-                        className="min-h-[44px] cursor-pointer rounded-none bg-ff-teal px-7 py-3.5 font-condensed text-base uppercase tracking-[0.06em] text-ff-ink transition-transform duration-150 hover:-translate-y-0.5"
+                        className="min-h-[44px] cursor-pointer rounded-[14px] bg-ff-teal px-7 py-3.5 font-condensed text-base uppercase tracking-[0.06em] text-ff-ink transition-transform duration-150 hover:-translate-y-0.5"
                     >
                         WRITE A REVIEW
                     </button>
                 </div>
 
                 <div className="flex flex-wrap items-start gap-6">
-                    <div className="min-w-[240px] flex-[0_0_260px] rounded-none border-2 border-ff-ink bg-ff-yellow p-8 text-center max-md:flex-1">
+                    <div className="min-w-[240px] flex-[0_0_260px] rounded-[20px] border-2 border-ff-ink bg-ff-yellow p-8 text-center max-md:flex-1">
                         <p className="font-condensed text-[72px] leading-[0.92] text-ff-ink">
                             {(Math.round(average * 10) / 10).toFixed(1)}
                             <span className="text-xl text-ff-ink">/5</span>
@@ -167,10 +167,10 @@ export function ReviewsSection() {
                             <Reveal
                                 key={`${review.name}-${index}`}
                                 index={index}
-                                className="rounded-none border-2 border-ff-ink bg-background p-6 transition-transform duration-200 hover:-translate-y-1"
+                                className="rounded-[20px] border-2 border-ff-ink bg-background p-6 transition-transform duration-200 hover:-translate-y-1"
                             >
                                 <div className="mb-3.5 flex items-center gap-3">
-                                    <div className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-none bg-ff-ink text-sm font-bold text-ff-beige">
+                                    <div className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-[10px] bg-ff-ink text-sm font-bold text-ff-beige">
                                         {initialsOf(review.name)}
                                     </div>
                                     <div className="min-w-0">

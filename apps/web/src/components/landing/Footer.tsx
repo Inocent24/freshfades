@@ -25,7 +25,7 @@ export function Footer() {
             <div className="mx-auto mb-12 grid max-w-[1304px] grid-cols-[repeat(auto-fit,minmax(180px,1fr))] items-stretch gap-6">
                 <div className="flex flex-col">
                     <h4 className="mb-3 pl-1 font-condensed text-base text-ff-dragon-fruit">Navigate</h4>
-                    <div className="box-border min-h-[200px] flex-1 rounded-none bg-ff-beige/[0.06] p-6">
+                    <div className="box-border min-h-[200px] flex-1 rounded-[20px] bg-ff-beige/[0.06] p-6">
                         <div className="flex flex-col gap-3">
                             {FOOTER_LINKS.map((link) => (
                                 <button
@@ -42,7 +42,7 @@ export function Footer() {
 
                 <div className="flex flex-col">
                     <h4 className="mb-3 pl-1 font-condensed text-base text-ff-dragon-fruit">Support</h4>
-                    <div className="box-border min-h-[200px] flex-1 rounded-none bg-ff-beige/[0.06] p-6">
+                    <div className="box-border min-h-[200px] flex-1 rounded-[20px] bg-ff-beige/[0.06] p-6">
                         <div className="flex flex-col gap-3">
                             {LEGAL_LINKS.map((link) => (
                                 <button

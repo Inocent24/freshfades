@@ -90,7 +90,7 @@ export default function PrivacyPolicyPage() {
                     <section className="relative overflow-hidden bg-background px-[clamp(20px,5vw,48px)] pb-[104px] pt-24">
                         <div className="relative mx-auto max-w-[760px]">
                             <div className="mb-14 text-center">
-                                <div className="mb-[22px] inline-flex items-center gap-2 rounded-none border-2 border-ff-ink bg-transparent px-4 py-[7px]">
+                                <div className="mb-[22px] inline-flex items-center gap-2 rounded-full border-2 border-ff-ink bg-transparent px-4 py-[7px]">
                                     <span className="h-1.5 w-1.5 rounded-full bg-ff-ink" />
                                     <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-foreground">SUPPORT</span>
                                 </div>

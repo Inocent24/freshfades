@@ -43,7 +43,7 @@ function Input({
                 onBlur={onBlur}
                 aria-invalid={error ? true : undefined}
                 aria-describedby={error ? errorId : undefined}
-                className="w-full rounded-none border-2 border-ff-ink/70 bg-ff-paper px-4 py-3.5 font-sans text-[15px] text-foreground outline-none placeholder:text-muted-foreground focus:border-ff-ink"
+                className="w-full rounded-[14px] border-2 border-ff-ink/70 bg-ff-paper px-4 py-3.5 font-sans text-[15px] text-foreground outline-none placeholder:text-muted-foreground focus:border-ff-ink"
             />
             {error && (
                 <p id={errorId} role="alert" className="mt-2 text-[13px] font-medium text-destructive">
@@ -112,7 +112,7 @@ export function DetailsStep({
                         onBlur={() => setPhoneTouched(true)}
                         invalid={!!phoneError}
                         describedBy={phoneError ? phoneErrorId : undefined}
-                        className="w-full rounded-none border-2 border-ff-ink/70 bg-ff-paper focus-within:border-ff-ink"
+                        className="w-full rounded-[14px] border-2 border-ff-ink/70 bg-ff-paper focus-within:border-ff-ink"
                         prefixClassName="border-r-2 border-ff-ink/20 font-sans text-[15px] text-foreground"
                         inputClassName="py-3.5 pl-3 pr-4 font-sans text-[15px] text-foreground placeholder:text-muted-foreground"
                     />
@@ -123,7 +123,7 @@ export function DetailsStep({
                     )}
                 </div>
 
-                <div className="mb-9 rounded-none border-2 border-ff-ink bg-ff-paper px-[22px] py-5">
+                <div className="mb-9 rounded-[20px] border-2 border-ff-ink bg-ff-paper px-[22px] py-5">
                     <p className="mb-3.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">BOOKING SUMMARY</p>
                     <div className="flex flex-col gap-2.5">
                         <SummaryRow label="Branch" value={summary.branch} />
@@ -135,7 +135,7 @@ export function DetailsStep({
                 </div>
 
                 {error && (
-                    <div className="mb-6 flex items-center gap-2.5 rounded-none border-2 border-destructive bg-ff-paper px-4 py-3">
+                    <div className="mb-6 flex items-center gap-2.5 rounded-[20px] border-2 border-destructive bg-ff-paper px-4 py-3">
                         <svg width="14" height="14" viewBox="0 0 16 16" fill="none" className="shrink-0">
                             <circle cx="8" cy="8" r="7" className="stroke-destructive" strokeWidth="1.5" />
                             <path d="M8 5v4M8 10.5v.5" className="stroke-destructive" strokeWidth="1.5" strokeLinecap="round" />

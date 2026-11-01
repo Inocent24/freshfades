@@ -52,7 +52,7 @@ export function CartDrawer({
                                 title="Close cart"
                                 aria-label="Close cart"
                                 onClick={onClose}
-                                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-none border-2 border-ff-ink bg-transparent text-base leading-none text-ff-ink hover:bg-ff-ink hover:text-ff-beige"
+                                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-[14px] border-2 border-ff-ink bg-transparent text-base leading-none text-ff-ink hover:bg-ff-ink hover:text-ff-beige"
                             >
                                 ✕
                             </button>
@@ -83,7 +83,7 @@ export function CartDrawer({
                                         title="Remove from cart"
                                         aria-label="Remove from cart"
                                         onClick={() => onRemove(item.product)}
-                                        className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-none border-2 border-ff-ink/70 bg-transparent text-[13px] leading-none text-ff-ink hover:bg-ff-ink hover:text-ff-beige"
+                                        className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[10px] border-2 border-ff-ink/70 bg-transparent text-[13px] leading-none text-ff-ink hover:bg-ff-ink hover:text-ff-beige"
                                     >
                                         ✕
                                     </button>
@@ -101,7 +101,7 @@ export function CartDrawer({
                                 </div>
                                 <button
                                     onClick={onCheckout}
-                                    className="min-h-[44px] w-full cursor-pointer rounded-none border-none bg-ff-teal p-4 font-condensed text-lg uppercase tracking-[0.06em] text-ff-ink transition-transform duration-150 hover:-translate-y-0.5"
+                                    className="min-h-[44px] w-full cursor-pointer rounded-[14px] border-none bg-ff-teal p-4 font-condensed text-lg uppercase tracking-[0.06em] text-ff-ink transition-transform duration-150 hover:-translate-y-0.5"
                                 >
                                     RESERVE & COLLECT
                                 </button>

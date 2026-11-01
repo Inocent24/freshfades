@@ -87,12 +87,12 @@ export default function ShopPage() {
                     />
                     {loadError ? (
                         <section className="bg-background px-12 pb-20 pt-7 max-md:px-6">
-                            <div className="mx-auto max-w-[1100px] rounded-none border-2 border-dashed border-ff-ink/40 px-6 py-[72px] text-center">
+                            <div className="mx-auto max-w-[1100px] rounded-[20px] border-2 border-dashed border-ff-ink/40 px-6 py-[72px] text-center">
                                 <p className="mb-2.5 font-condensed text-3xl uppercase leading-[0.92] text-foreground">Couldn't load products</p>
                                 <p className="mb-6 text-sm text-muted-foreground">{loadError}</p>
                                 <button
                                     onClick={() => setReloadKey((key) => key + 1)}
-                                    className="min-h-[44px] cursor-pointer rounded-none border-2 border-ff-ink bg-ff-teal px-[26px] py-3 font-condensed text-base uppercase tracking-[0.06em] text-ff-ink transition-transform duration-150 hover:-translate-y-0.5"
+                                    className="min-h-[44px] cursor-pointer rounded-[14px] border-2 border-ff-ink bg-ff-teal px-[26px] py-3 font-condensed text-base uppercase tracking-[0.06em] text-ff-ink transition-transform duration-150 hover:-translate-y-0.5"
                                 >
                                     TRY AGAIN
                                 </button>
@@ -102,7 +102,7 @@ export default function ShopPage() {
                         <section className="bg-background px-12 pb-20 pt-7 max-md:px-6">
                             <div className="mx-auto grid max-w-[1100px] grid-cols-[repeat(auto-fill,minmax(255px,1fr))] gap-6">
                                 {Array.from({ length: 6 }).map((_, index) => (
-                                    <div key={index} className="h-[340px] animate-pulse rounded-none bg-ff-ink/10" />
+                                    <div key={index} className="h-[340px] animate-pulse rounded-[20px] bg-ff-ink/10" />
                                 ))}
                             </div>
                         </section>

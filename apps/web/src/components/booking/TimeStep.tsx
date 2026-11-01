@@ -66,14 +66,14 @@ export function TimeStep({
                         min={todayInBlantyre()}
                         value={date}
                         onChange={(event) => onDateChange(event.target.value)}
-                        className="w-full rounded-none border-2 border-ff-ink/70 bg-ff-paper px-4 py-3.5 font-sans text-[15px] text-foreground outline-none focus:border-ff-ink"
+                        className="w-full rounded-[14px] border-2 border-ff-ink/70 bg-ff-paper px-4 py-3.5 font-sans text-[15px] text-foreground outline-none focus:border-ff-ink"
                     />
                 </div>
 
                 {loading ? (
                     <div className="mb-10 py-10 text-center text-sm text-muted-foreground">Loading available times…</div>
                 ) : error ? (
-                    <div className="mb-10 flex items-center gap-2 rounded-none border-2 border-destructive bg-ff-paper px-3.5 py-3">
+                    <div className="mb-10 flex items-center gap-2 rounded-[20px] border-2 border-destructive bg-ff-paper px-3.5 py-3">
                         <p className="text-[13px] font-medium text-destructive">{error}</p>
                     </div>
                 ) : slots.length === 0 ? (
@@ -89,7 +89,7 @@ export function TimeStep({
                                     key={slot}
                                     onClick={() => onSelect(slot)}
                                     className={cn(
-                                        "cursor-pointer rounded-none py-3.5 text-center font-sans text-[15px] font-medium tabular-nums",
+                                        "cursor-pointer rounded-[14px] py-3.5 text-center font-sans text-[15px] font-medium tabular-nums",
                                         active
                                             ? "border-2 border-ff-ink bg-ff-ink text-ff-beige"
                                             : "border-2 border-ff-ink/20 bg-card text-foreground hover:border-ff-ink",

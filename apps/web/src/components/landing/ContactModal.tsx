@@ -12,7 +12,7 @@ export function ContactModal() {
             <Dialog.Portal>
                 <Dialog.Backdrop className="fixed inset-0 z-50 bg-ff-ink/60 animate-in fade-in duration-200" />
                 {/* Portal renders outside the .ff-landing wrapper, so re-scope the landing theme here. */}
-                <Dialog.Popup className="ff-landing fixed left-1/2 top-1/2 z-50 max-h-[85vh] w-[min(92vw,520px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-none border-2 border-ff-ink bg-ff-paper p-8 font-sans text-foreground animate-in fade-in zoom-in-95 duration-200 max-md:p-6">
+                <Dialog.Popup className="ff-landing fixed left-1/2 top-1/2 z-50 max-h-[85vh] w-[min(92vw,520px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[20px] border-2 border-ff-ink bg-ff-paper p-8 font-sans text-foreground animate-in fade-in zoom-in-95 duration-200 max-md:p-6">
                     <div className="mb-7 flex items-start justify-between gap-4">
                         <div>
                             <Dialog.Title className="font-condensed text-[28px] uppercase leading-[0.92] text-foreground">Contact Us</Dialog.Title>
@@ -20,7 +20,7 @@ export function ContactModal() {
                                 Visit or call any of our three branches.
                             </Dialog.Description>
                         </div>
-                        <Dialog.Close className="cursor-pointer rounded-none bg-transparent p-3 text-muted-foreground hover:text-foreground">
+                        <Dialog.Close className="cursor-pointer rounded-[14px] bg-transparent p-3 text-muted-foreground hover:text-foreground">
                             <X className="h-4 w-4" />
                         </Dialog.Close>
                     </div>

@@ -13,14 +13,14 @@ export function BranchesSection() {
                     <h2 className="font-condensed text-[clamp(36px,6vw,84px)] font-normal uppercase leading-[0.92] text-foreground">Find Us</h2>
                     <button
                         onClick={() => navigate("locations")}
-                        className="cursor-pointer rounded-none border-2 border-ff-ink bg-ff-teal px-6 py-3 min-h-[44px] font-condensed text-base uppercase tracking-[0.06em] text-ff-ink transition-colors duration-150 hover:brightness-95"
+                        className="cursor-pointer rounded-[14px] border-2 border-ff-ink bg-ff-teal px-6 py-3 min-h-[44px] font-condensed text-base uppercase tracking-[0.06em] text-ff-ink transition-colors duration-150 hover:brightness-95"
                     >
                         ALL LOCATIONS
                     </button>
                 </div>
                 <div className="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-4">
                     {BRANCHES.map((branch, index) => (
-                        <Reveal key={branch.id} index={index} className="overflow-hidden rounded-none border-2 border-ff-ink bg-card transition-transform duration-200 hover:-translate-y-1">
+                        <Reveal key={branch.id} index={index} className="overflow-hidden rounded-[20px] border-2 border-ff-ink bg-card transition-transform duration-200 hover:-translate-y-1">
                             <div className="relative h-[178px] overflow-hidden">
                                 <div className="absolute inset-0 bg-ff-ink/10" />
                                 <div
@@ -35,7 +35,7 @@ export function BranchesSection() {
                                 />
                                 <span
                                     className={cn(
-                                        "absolute right-3 top-3 rounded-none px-[9px] py-1 text-[13px] font-bold",
+                                        "absolute right-3 top-3 rounded-full px-[9px] py-1 text-[13px] font-bold",
                                         isOpenNow(branch.hours) ? "bg-ff-lime text-ff-ink" : "bg-ff-ink text-ff-beige",
                                     )}
                                 >
@@ -51,7 +51,7 @@ export function BranchesSection() {
                                 </p>
                                 <button
                                     onClick={() => navigate("book")}
-                                    className="min-h-[44px] w-full cursor-pointer rounded-none bg-ff-teal px-6 py-3 font-condensed text-base uppercase tracking-[0.06em] text-ff-ink transition-colors duration-150 hover:brightness-95"
+                                    className="min-h-[44px] w-full cursor-pointer rounded-[14px] bg-ff-teal px-6 py-3 font-condensed text-base uppercase tracking-[0.06em] text-ff-ink transition-colors duration-150 hover:brightness-95"
                                 >
                                     BOOK AT THIS LOCATION
                                 </button>

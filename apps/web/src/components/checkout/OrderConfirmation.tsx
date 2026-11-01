@@ -32,7 +32,7 @@ export function OrderConfirmation({
     return (
         <section className="min-h-[400px] bg-card px-12 py-20 text-center max-md:px-6">
             <div className="mx-auto max-w-[480px]">
-                <div className="mx-auto mb-7 flex h-16 w-16 items-center justify-center rounded-none border-2 border-ff-ink bg-ff-lime">
+                <div className="mx-auto mb-7 flex h-16 w-16 items-center justify-center rounded-[20px] border-2 border-ff-ink bg-ff-lime">
                     <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
                         <path d="M6 14L11 19L22 9" className="stroke-ff-ink" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
@@ -42,8 +42,8 @@ export function OrderConfirmation({
                     We'll have it ready for you — see you soon!
                 </p>
 
-                <div className="mb-5 flex items-center gap-3.5 rounded-none border-2 border-ff-ink bg-ff-yellow px-5 py-4">
-                    <div className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-none bg-ff-ink">
+                <div className="mb-5 flex items-center gap-3.5 rounded-[20px] border-2 border-ff-ink bg-ff-yellow px-5 py-4">
+                    <div className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-[10px] bg-ff-ink">
                         <span className="text-base font-bold text-ff-beige">#</span>
                     </div>
                     <div className="flex-1 text-left">
@@ -52,7 +52,7 @@ export function OrderConfirmation({
                     </div>
                 </div>
 
-                <div className="mb-7 rounded-none border-2 border-ff-ink bg-card p-[22px] text-left">
+                <div className="mb-7 rounded-[20px] border-2 border-ff-ink bg-card p-[22px] text-left">
                     <div className="flex flex-col gap-3">
                         <DetailRow label="Branch" value={branch.name} />
                         <DetailRow label="Address" value={branch.address.join(", ")} />
@@ -73,7 +73,7 @@ export function OrderConfirmation({
                 </p>
                 <button
                     onClick={onClose}
-                    className="min-h-[44px] cursor-pointer rounded-none bg-ff-teal px-11 py-3.5 font-condensed text-base uppercase tracking-[0.06em] text-ff-ink transition-transform duration-150 hover:-translate-y-0.5"
+                    className="min-h-[44px] cursor-pointer rounded-[14px] bg-ff-teal px-11 py-3.5 font-condensed text-base uppercase tracking-[0.06em] text-ff-ink transition-transform duration-150 hover:-translate-y-0.5"
                 >
                     BACK TO SHOP
                 </button>
