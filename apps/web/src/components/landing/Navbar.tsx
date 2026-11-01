@@ -17,7 +17,7 @@ const NAV_LINKS: NavLink[] = [
     { label: "Services", target: { route: "services" }, activeOn: "services" },
     { label: "Gallery", target: { route: "gallery" }, activeOn: "gallery" },
     { label: "Locations", target: { route: "locations" }, activeOn: "locations" },
-    { label: "Try-On", target: { section: "tryon" } },
+    { label: "Try a Style", target: { section: "tryon" } },
     { label: "Shop", target: { route: "shop" }, activeOn: "shop" },
 ]
 
@@ -33,7 +33,7 @@ export function Navbar() {
     return (
         <>
             <nav className="fixed inset-x-0 top-0 z-[1000] h-[68px] border-b-2 border-ff-ink bg-background">
-                <div className="mx-auto flex h-full w-full max-w-[1400px] items-center gap-5 px-6 md:px-12">
+                <div className="mx-auto flex h-full w-full max-w-[1400px] items-center gap-5 px-6 lg:px-12">
                 <div
                     className="flex shrink-0 cursor-pointer items-center gap-[11px]"
                     onClick={() => navigate({ section: "top" })}
@@ -49,7 +49,7 @@ export function Navbar() {
                     </div>
                 </div>
 
-                <div className="hidden flex-1 items-center justify-end gap-4 md:flex lg:gap-6">
+                <div className="hidden flex-1 items-center justify-end gap-3 md:flex lg:gap-6">
                     {NAV_LINKS.map((link) => (
                         <button
                             key={link.label}
