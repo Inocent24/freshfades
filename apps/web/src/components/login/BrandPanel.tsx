@@ -22,7 +22,7 @@ export function BrandPanel() {
                 </p>
             </div>
 
-            <p className="relative z-[1] text-[11px] text-muted-foreground/70">© 2026 FreshFades</p>
+            <p className="relative z-[1] text-[11px] text-muted-foreground/70">© 2026 FreshFades · Developed by Centalis</p>
         </div>
     )
 }
