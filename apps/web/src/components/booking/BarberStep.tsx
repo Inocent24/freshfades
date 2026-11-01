@@ -105,7 +105,7 @@ export function BarberStep({
                                             <span className="mb-[3px] flex items-center gap-2">
                                                 <span className="block font-condensed text-xl uppercase leading-[0.92]">{barber.name}</span>
                                                 {barber.isSenior && (
-                                                    <span className="rounded-full bg-ff-porcelain px-[7px] py-[3px] text-[11px] font-bold tracking-[0.5px] text-ff-ink">
+                                                    <span className="rounded-full bg-ff-tangerine px-[7px] py-[3px] text-[11px] font-bold tracking-[0.5px] text-ff-ink">
                                                         SENIOR
                                                     </span>
                                                 )}
