@@ -46,8 +46,8 @@
     --color-ff-signal-blue: #0057ff;
     /* Hyper Cobalt: every button, public site and dashboards. Porcelain text on it (about 7:1). */
     --color-ff-cobalt: #0038ff;
-    /* Public-site accent (the user's "toxic violet" choice, #FF9030 — an orange). Ink text on it ~8:1. */
-    --color-ff-tangerine: #ff9030;
+    /* Public-site accent: Toxic Violet. Ink text on it, and it on ink, ~5.1:1. */
+    --color-ff-toxic-violet: #c04dff;
     --radius-sm: calc(var(--radius) - 4px);
     --radius-md: calc(var(--radius) - 2px);
     --radius-lg: var(--radius);
