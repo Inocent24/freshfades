@@ -118,14 +118,14 @@ export function RevenueBreakdown({ scopeLabel = "all branches" }: { scopeLabel?:
                         Top earners by revenue share, {scopeLabel}{data ? ` · since ${data.since}` : ""}
                     </p>
                 </div>
-                <div className="flex shrink-0 rounded-md bg-muted p-1">
+                <div className="flex shrink-0 rounded-xl neu-inset p-1">
                     {RANGES.map((option) => (
                         <button
                             key={option}
                             onClick={() => setRange(option)}
                             className={cn(
                                 "cursor-pointer rounded px-2.5 py-1 text-[11px] font-semibold",
-                                option === range ? "text-primary" : "text-muted-foreground",
+                                option === range ? "rounded-lg bg-card text-primary neu-raised-sm" : "text-muted-foreground",
                             )}
                         >
                             {RANGE_LABELS[option]}

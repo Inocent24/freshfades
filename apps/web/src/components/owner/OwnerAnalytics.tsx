@@ -52,14 +52,14 @@ export function OwnerAnalytics() {
                     <h2 className="font-sans text-base font-bold text-foreground">Analytics</h2>
                     <p className="mt-0.5 text-[13px] text-muted-foreground">Where visitors go, and where they get stuck</p>
                 </div>
-                <div className="flex shrink-0 rounded-md bg-muted p-1">
+                <div className="flex shrink-0 rounded-xl neu-inset p-1">
                     {PERIODS.map((option) => (
                         <button
                             key={option}
                             onClick={() => setPeriod(option)}
                             className={cn(
                                 "cursor-pointer rounded px-2.5 py-1 text-[11px] font-semibold",
-                                option === period ? "text-primary" : "text-muted-foreground",
+                                option === period ? "rounded-lg bg-card text-primary neu-raised-sm" : "text-muted-foreground",
                             )}
                         >
                             {PERIOD_LABELS[option]}

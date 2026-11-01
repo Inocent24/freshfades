@@ -70,7 +70,7 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
                 role="dialog"
                 aria-modal="true"
                 aria-label={title}
-                className="w-full max-w-[420px] rounded-[26px] bg-card p-7 neu-raised shadow-[0_8px_24px_rgb(14_59_46/0.12)]"
+                className="w-full max-w-[420px] rounded-[26px] bg-card p-7 neu-raised"
             >
                 <div className="mb-5 flex items-center justify-between">
                     <h3 className="font-sans text-sm font-bold text-foreground">{title}</h3>

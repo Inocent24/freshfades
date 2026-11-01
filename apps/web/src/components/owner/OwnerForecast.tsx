@@ -28,7 +28,7 @@ export function OwnerForecast({ branchId, branchName }: { branchId: string; bran
 
     if (error) {
         return (
-            <p className="rounded-xl bg-[#edf1ef] px-4 py-3 text-[13px] text-muted-foreground">
+            <p className="rounded-xl neu-inset px-4 py-3 text-[13px] text-muted-foreground">
                 Forecast service offline — start the forecast server to enable predictions.
             </p>
         )

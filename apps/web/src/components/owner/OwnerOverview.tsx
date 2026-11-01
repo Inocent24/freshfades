@@ -190,8 +190,8 @@ export function OwnerOverview({
                             <h3 className="mb-0.5 font-sans text-sm font-bold text-foreground">Weekly Revenue</h3>
                             <p className="text-[11px] text-muted-foreground">{branchName}</p>
                         </div>
-                        <div className="rounded-md bg-muted p-1">
-                            <span className="px-2.5 py-1 text-[11px] font-semibold text-primary">Last 7 days</span>
+                        <div className="rounded-xl neu-inset p-1">
+                            <span className="block rounded-lg bg-card px-2.5 py-1 text-[11px] font-semibold text-primary neu-raised-sm">Last 7 days</span>
                         </div>
                     </div>
                     {weekPayments === null ? (

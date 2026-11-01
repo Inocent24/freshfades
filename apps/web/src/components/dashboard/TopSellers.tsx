@@ -41,14 +41,14 @@ function TopItemsCard({
                     <h3 className="font-sans text-sm font-bold text-foreground">{title}</h3>
                     <p className="mt-0.5 text-[11px] text-muted-foreground">{subtitle}</p>
                 </div>
-                <div className="flex shrink-0 rounded-md bg-muted p-1">
+                <div className="flex shrink-0 rounded-xl neu-inset p-1">
                     {PERIODS.map((option) => (
                         <button
                             key={option}
                             onClick={() => setPeriod(option)}
                             className={cn(
                                 "cursor-pointer rounded px-2.5 py-1 text-[11px] font-semibold",
-                                option === period ? "text-primary" : "text-muted-foreground",
+                                option === period ? "rounded-lg bg-card text-primary neu-raised-sm" : "text-muted-foreground",
                             )}
                         >
                             {PERIOD_LABELS[option]}

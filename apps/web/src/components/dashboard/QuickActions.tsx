@@ -95,12 +95,12 @@ export interface QuickAction {
 /** Compact toolbar of navigation shortcuts, mounted near the top of the overview pages. */
 export function QuickActions({ actions }: { actions: QuickAction[] }) {
     return (
-        <div className="mb-6 flex gap-2 overflow-x-auto lg:flex-wrap">
+        <div className="-mx-4 -mt-3 mb-3 flex gap-4 overflow-x-auto px-4 pb-6 pt-3 lg:flex-wrap">
             {actions.map((action) => (
                 <button
                     key={action.label}
                     onClick={action.onClick}
-                    className="neu-btn inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg px-3 text-[13px] font-medium [&_svg]:h-4 [&_svg]:w-4 text-muted-foreground"
+                    className="neu-btn inline-flex h-10 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl px-4 text-[13px] font-medium [&_svg]:h-4 [&_svg]:w-4 text-muted-foreground"
                 >
                     {action.icon}
                     <span className="text-foreground">{action.label}</span>
