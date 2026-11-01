@@ -245,31 +245,42 @@ a:focus-visible,
     color: #f8f7ff;
 }
 
-/* Ambient colour field behind the dashboard sidebar so its glass blur has something to show. Static. */
-/* Colour field behind the glass sidebar only: kept to the sidebar's column (240px + 12px margins)
-   and faded out before the main area starts, so there is no seam against main's background. */
+/* Ambient colour field behind the desktop glass sidebar so its blur has something to show. Static. */
 .ff-dash-ambient {
     position: fixed;
-    inset: 0 auto 0 0;
-    width: 264px;
+    top: 12px;
+    left: 12px;
+    width: 240px;
+    height: calc(100vh - 24px);
+    border-radius: 24px;
+    overflow: hidden;
     z-index: 0;
     pointer-events: none;
+    /* Sits exactly behind the desktop sidebar (same box and radius), so it never shows around it.
+       Darker, sharper-edged shapes so the blur has something to show and white text stays readable. */
     background:
-        radial-gradient(300px 360px at 30% 14%, rgb(14 59 46 / 0.55), transparent 70%),
-        radial-gradient(280px 340px at 40% 80%, rgb(0 87 255 / 0.30), transparent 70%),
-        radial-gradient(240px 300px at 10% 50%, rgb(19 163 155 / 0.24), transparent 70%);
-    -webkit-mask-image: linear-gradient(to right, #000 78%, transparent 100%);
-    mask-image: linear-gradient(to right, #000 78%, transparent 100%);
+        radial-gradient(150px 170px at 78% 12%, rgb(0 87 255 / 0.85), transparent 62%),
+        radial-gradient(170px 190px at 12% 42%, rgb(19 163 155 / 0.80), transparent 62%),
+        radial-gradient(160px 180px at 85% 66%, rgb(0 87 255 / 0.70), transparent 62%),
+        radial-gradient(180px 200px at 20% 90%, rgb(19 163 155 / 0.75), transparent 62%),
+        linear-gradient(180deg, #0a2e24 0%, #0e3b2e 50%, #082a20 100%);
+}
+@media (max-width: 1023.98px) {
+    .ff-dash-ambient { display: none; }
 }
 
 /* Glass sidebar (dashboards only). Unlayered and doubled up so it beats .ff-side's solid background. */
 .ff-side.ff-glass {
-    background-color: rgb(14 59 46 / 0.8);
-    -webkit-backdrop-filter: blur(24px) saturate(160%);
-    backdrop-filter: blur(24px) saturate(160%);
-    border: 1px solid rgb(255 255 255 / 0.14);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 18px 40px rgb(14 59 46 / 0.22);
+    background-color: rgb(14 59 46 / 0.8); /* mobile drawer: light page behind, so keep the heavy tint */
+    -webkit-backdrop-filter: blur(22px) saturate(170%);
+    backdrop-filter: blur(22px) saturate(170%);
+    border: 1px solid rgb(255 255 255 / 0.18);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), inset 1px 0 0 rgb(255 255 255 / 0.08), 0 18px 40px rgb(14 59 46 / 0.22);
     --muted-foreground: #d3ded9; /* 4.92:1 worst case (white behind), 9:1 on solid emerald */
+}
+/* Desktop: the dark ambient sits behind, so the tint can be lighter and the glass shows. */
+@media (min-width: 1024px) {
+    .ff-side.ff-glass { background-color: rgb(14 59 46 / 0.62); }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .ff-side.ff-glass { background-color: #0e3b2e; }
