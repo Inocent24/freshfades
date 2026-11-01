@@ -111,7 +111,7 @@ export default function TryOnPage() {
                                 <button
                                     type="button"
                                     onClick={() => fileInputRef.current?.click()}
-                                    className="pointer-events-none relative z-10 min-h-[44px] cursor-pointer rounded-[14px] bg-ff-teal px-6 py-[13px] font-condensed text-base uppercase tracking-[0.06em] text-ff-ink"
+                                    className="pointer-events-none relative z-10 min-h-[44px] cursor-pointer rounded-[14px] bg-ff-cobalt px-6 py-[13px] font-condensed text-base uppercase tracking-[0.06em] text-ff-porcelain"
                                 >
                                     UPLOAD YOUR PHOTO
                                 </button>
@@ -169,14 +169,14 @@ export default function TryOnPage() {
                                         <button
                                             type="button"
                                             disabled
-                                            className="min-h-[44px] cursor-not-allowed rounded-[14px] bg-ff-teal p-[15px] font-condensed text-base uppercase tracking-[0.06em] text-ff-ink opacity-40"
+                                            className="min-h-[44px] cursor-not-allowed rounded-[14px] bg-ff-cobalt p-[15px] font-condensed text-base uppercase tracking-[0.06em] text-ff-porcelain opacity-40"
                                         >
                                             GENERATE PREVIEW
                                         </button>
                                         <button
                                             type="button"
                                             onClick={reset}
-                                            className="min-h-[44px] cursor-pointer rounded-[14px] border-2 border-ff-ink bg-ff-teal px-[22px] py-[15px] font-condensed text-base uppercase tracking-[0.06em] text-ff-ink transition-transform duration-150 hover:-translate-y-0.5"
+                                            className="min-h-[44px] cursor-pointer rounded-[14px] border-2 border-ff-ink bg-ff-cobalt px-[22px] py-[15px] font-condensed text-base uppercase tracking-[0.06em] text-ff-porcelain transition-transform duration-150 hover:-translate-y-0.5"
                                         >
                                             ↺ TRY ANOTHER PHOTO
                                         </button>

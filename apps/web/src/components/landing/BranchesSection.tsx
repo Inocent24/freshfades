@@ -13,7 +13,7 @@ export function BranchesSection() {
                     <h2 className="font-condensed text-[clamp(36px,6vw,84px)] font-normal uppercase leading-[0.92] text-foreground">Find Us</h2>
                     <button
                         onClick={() => navigate("locations")}
-                        className="cursor-pointer rounded-[14px] border-2 border-ff-ink bg-ff-teal px-6 py-3 min-h-[44px] font-condensed text-base uppercase tracking-[0.06em] text-ff-ink transition-colors duration-150 hover:brightness-95"
+                        className="cursor-pointer rounded-[14px] border-2 border-ff-ink bg-ff-cobalt px-6 py-3 min-h-[44px] font-condensed text-base uppercase tracking-[0.06em] text-ff-porcelain transition-colors duration-150 hover:brightness-95"
                     >
                         ALL LOCATIONS
                     </button>
@@ -51,7 +51,7 @@ export function BranchesSection() {
                                 </p>
                                 <button
                                     onClick={() => navigate("book")}
-                                    className="min-h-[44px] w-full cursor-pointer rounded-[14px] bg-ff-teal px-6 py-3 font-condensed text-base uppercase tracking-[0.06em] text-ff-ink transition-colors duration-150 hover:brightness-95"
+                                    className="min-h-[44px] w-full cursor-pointer rounded-[14px] bg-ff-cobalt px-6 py-3 font-condensed text-base uppercase tracking-[0.06em] text-ff-porcelain transition-colors duration-150 hover:brightness-95"
                                 >
                                     BOOK AT THIS LOCATION
                                 </button>

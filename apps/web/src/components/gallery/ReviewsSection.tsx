@@ -110,8 +110,8 @@ function ReviewModal({
                     className={cn(
                         "min-h-[44px] w-full rounded-[14px] border-none p-4 font-condensed text-base uppercase tracking-[0.06em] transition-transform duration-200",
                         canSubmit
-                            ? "cursor-pointer bg-ff-teal text-ff-ink hover:-translate-y-0.5"
-                            : "cursor-not-allowed bg-ff-teal text-ff-ink opacity-40",
+                            ? "cursor-pointer bg-ff-cobalt text-ff-porcelain hover:-translate-y-0.5"
+                            : "cursor-not-allowed bg-ff-cobalt text-ff-porcelain opacity-40",
                     )}
                 >
                     SUBMIT REVIEW
@@ -144,7 +144,7 @@ export function ReviewsSection() {
                     </h2>
                     <button
                         onClick={() => setModalOpen(true)}
-                        className="min-h-[44px] cursor-pointer rounded-[14px] bg-ff-teal px-7 py-3.5 font-condensed text-base uppercase tracking-[0.06em] text-ff-ink transition-transform duration-150 hover:-translate-y-0.5"
+                        className="min-h-[44px] cursor-pointer rounded-[14px] bg-ff-cobalt px-7 py-3.5 font-condensed text-base uppercase tracking-[0.06em] text-ff-porcelain transition-transform duration-150 hover:-translate-y-0.5"
                     >
                         WRITE A REVIEW
                     </button>

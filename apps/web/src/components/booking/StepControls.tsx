@@ -17,7 +17,7 @@ export function BackButton({ onClick }: { onClick: () => void }) {
     return (
         <button
             onClick={onClick}
-            className="min-h-[44px] cursor-pointer rounded-[14px] border-2 border-ff-ink bg-ff-teal px-7 py-3.5 font-condensed text-base uppercase tracking-[0.06em] text-ff-ink transition-transform duration-150 hover:-translate-y-0.5"
+            className="min-h-[44px] cursor-pointer rounded-[14px] border-2 border-ff-ink bg-ff-cobalt px-7 py-3.5 font-condensed text-base uppercase tracking-[0.06em] text-ff-porcelain transition-transform duration-150 hover:-translate-y-0.5"
         >
             ← BACK
         </button>
@@ -40,7 +40,7 @@ export function ContinueButton({
             className={cn(
                 "min-h-[44px] rounded-[14px] px-11 py-3.5 font-condensed text-base uppercase tracking-[0.06em] transition-transform duration-150",
                 enabled
-                    ? "cursor-pointer bg-ff-teal text-ff-ink hover:-translate-y-0.5"
+                    ? "cursor-pointer bg-ff-cobalt text-ff-porcelain hover:-translate-y-0.5"
                     : "cursor-not-allowed bg-muted text-muted-foreground",
             )}
         >

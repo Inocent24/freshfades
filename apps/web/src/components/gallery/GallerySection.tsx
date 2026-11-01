@@ -137,7 +137,7 @@ export function GallerySection() {
                         <p>No photos in this category yet.</p>
                         <button
                             onClick={() => navigate("book")}
-                            className="mt-5 min-h-[44px] cursor-pointer rounded-[14px] border-none bg-ff-teal px-7 py-3 font-condensed text-base uppercase tracking-[0.06em] text-ff-ink transition-transform duration-150 hover:-translate-y-0.5"
+                            className="mt-5 min-h-[44px] cursor-pointer rounded-[14px] border-none bg-ff-cobalt px-7 py-3 font-condensed text-base uppercase tracking-[0.06em] text-ff-porcelain transition-transform duration-150 hover:-translate-y-0.5"
                         >
                             Book your cut
                         </button>

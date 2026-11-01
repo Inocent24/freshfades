@@ -43,7 +43,7 @@ export function FeaturedServices() {
                     </h2>
                     <button
                         onClick={() => navigate("services")}
-                        className="cursor-pointer rounded-[14px] border-2 border-ff-ink bg-ff-teal px-6 py-3 min-h-[44px] font-condensed text-base uppercase tracking-[0.06em] text-ff-ink transition-colors duration-150 hover:brightness-95"
+                        className="cursor-pointer rounded-[14px] border-2 border-ff-ink bg-ff-cobalt px-6 py-3 min-h-[44px] font-condensed text-base uppercase tracking-[0.06em] text-ff-porcelain transition-colors duration-150 hover:brightness-95"
                     >
                         VIEW FULL PRICE LIST
                     </button>

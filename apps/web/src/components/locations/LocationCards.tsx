@@ -66,7 +66,7 @@ function LocationCard({ branch, waitingAhead }: { branch: Branch; waitingAhead: 
 
                 <button
                     onClick={() => navigate("book")}
-                    className="w-full cursor-pointer min-h-[44px] rounded-[14px] border-2 border-ff-ink bg-ff-teal py-[13px] font-condensed text-base uppercase tracking-[0.06em] text-ff-ink transition-colors hover:brightness-95"
+                    className="w-full cursor-pointer min-h-[44px] rounded-[14px] border-2 border-ff-ink bg-ff-cobalt py-[13px] font-condensed text-base uppercase tracking-[0.06em] text-ff-porcelain transition-colors hover:brightness-95"
                 >
                     BOOK AT THIS LOCATION
                 </button>

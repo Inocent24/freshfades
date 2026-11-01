@@ -44,6 +44,8 @@
     --color-ff-emerald-ink: #0e3b2e;
     --color-ff-porcelain: #f8f7ff;
     --color-ff-signal-blue: #0057ff;
+    /* Hyper Cobalt: every public-site button. Porcelain text on it (about 7:1). */
+    --color-ff-cobalt: #0038ff;
     --radius-sm: calc(var(--radius) - 4px);
     --radius-md: calc(var(--radius) - 2px);
     --radius-lg: var(--radius);
