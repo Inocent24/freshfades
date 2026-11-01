@@ -39,30 +39,6 @@ export interface ProductOrder {
     createdAt: string
 }
 
-/** Combines a "YYYY-MM-DD" date and a "9:00 AM"/"2:00 PM"-style 12-hour slot into an ISO datetime. */
-export function slotToIso(dateStr: string, slot: string): string {
-    const [time, meridiem] = slot.split(" ")
-    const [hourStr, minuteStr] = time.split(":")
-    let hour = parseInt(hourStr, 10) % 12
-    if (meridiem === "PM") hour += 12
-    const [year, month, day] = dateStr.split("-").map(Number)
-    return new Date(year, month - 1, day, hour, parseInt(minuteStr, 10)).toISOString()
-}
-
-export interface CreateOrderInput {
-    branchId: string
-    customerName: string
-    customerPhone: string
-    items: { name: string; quantity: number }[]
-    collectionTime: string
-    notes?: string
-}
-
-export async function createOrderApi(input: CreateOrderInput): Promise<ProductOrder> {
-    const { order } = await api<{ order: ProductOrder }>("/orders", { method: "POST", body: input })
-    return order
-}
-
 /** No branchId = signed-in manager's own branch (server-scoped) or, for an owner, all branches. */
 export async function fetchOrders(branchId?: string): Promise<ProductOrder[]> {
     const { orders } = await api<{ orders: ProductOrder[] }>(

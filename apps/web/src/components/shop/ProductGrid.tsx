@@ -1,7 +1,8 @@
 import { type Product } from "@/constants/products"
 import { assetUrl } from "@/lib/api"
 
-function ProductCard({ product, onAdd }: { product: Product; onAdd: () => void }) {
+/** Showcase card: photo, name, price and stock status. The shop is showcase-only — no ordering. */
+function ProductCard({ product }: { product: Product }) {
     return (
         <div className="group flex flex-col overflow-hidden rounded-[20px] border-2 border-ff-ink bg-card transition-transform duration-200 hover:-translate-y-1">
             <div className="relative flex aspect-[5/4] items-center justify-center overflow-hidden bg-ff-ink/10">
@@ -36,18 +37,9 @@ function ProductCard({ product, onAdd }: { product: Product; onAdd: () => void }
                 <h3 className="mb-[18px] flex-1 font-condensed text-2xl uppercase leading-[0.92] text-foreground">{product.name}</h3>
                 <div className="flex items-center justify-between border-t-2 border-ff-ink/15 pt-4">
                     <span className="font-condensed text-2xl tabular-nums text-foreground">{product.price}</span>
-                    <button
-                        title={product.inStock ? "Add to cart" : "Out of stock"}
-                        aria-label={product.inStock ? "Add to cart" : "Out of stock"}
-                        onClick={onAdd}
-                        disabled={!product.inStock}
-                        className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-[14px] border-none bg-ff-teal transition-transform duration-150 hover:-translate-y-0.5 disabled:cursor-default disabled:opacity-40 disabled:hover:translate-y-0"
-                    >
-                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                            <line x1="8" y1="2" x2="8" y2="14" className="stroke-ff-ink" strokeWidth="2" strokeLinecap="round" />
-                            <line x1="2" y1="8" x2="14" y2="8" className="stroke-ff-ink" strokeWidth="2" strokeLinecap="round" />
-                        </svg>
-                    </button>
+                    <span className="text-xs font-medium text-muted-foreground">
+                        {product.inStock ? "Available in store" : "Out of stock"}
+                    </span>
                 </div>
             </div>
         </div>
@@ -56,12 +48,10 @@ function ProductCard({ product, onAdd }: { product: Product; onAdd: () => void }
 
 export function ProductGrid({
     products,
-    onAdd,
     onClearSearch,
     categoryIsEmpty,
 }: {
     products: Product[]
-    onAdd: (product: Product) => void
     onClearSearch: () => void
     categoryIsEmpty: boolean
 }) {
@@ -70,7 +60,7 @@ export function ProductGrid({
             {products.length > 0 ? (
                 <div className="mx-auto grid max-w-[1100px] grid-cols-[repeat(auto-fill,minmax(255px,1fr))] gap-6">
                     {products.map((product) => (
-                        <ProductCard key={product.name} product={product} onAdd={() => onAdd(product)} />
+                        <ProductCard key={product.name} product={product} />
                     ))}
                 </div>
             ) : categoryIsEmpty ? (

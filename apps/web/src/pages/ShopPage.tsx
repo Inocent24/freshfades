@@ -5,8 +5,6 @@ import { Footer } from "@/components/landing/Footer"
 import { ShopHeader, type ShopFilter } from "@/components/shop/ShopHeader"
 import { ProductGrid } from "@/components/shop/ProductGrid"
 import { ProductPhotoShowcase } from "@/components/shop/ProductPhotoShowcase"
-import { CartDrawer, type CartItem } from "@/components/shop/CartDrawer"
-import { CheckoutFlow } from "@/components/checkout/CheckoutFlow"
 import { SHOP_CATEGORIES, type Product } from "@/constants/products"
 import { fetchShopProducts } from "@/lib/shop"
 import { ApiRequestError } from "@/lib/api"
@@ -14,11 +12,8 @@ import { ApiRequestError } from "@/lib/api"
 export default function ShopPage() {
     const [search, setSearch] = useState("")
     const [filter, setFilter] = useState<ShopFilter>("all")
-    const [cart, setCart] = useState<CartItem[]>([])
-    const [cartOpen, setCartOpen] = useState(false)
-    const [checkoutOpen, setCheckoutOpen] = useState(false)
 
-    // Live catalog from the API — the same inventory table that prices orders.
+    // Live catalog from the API (showcase only — the shop no longer takes orders).
     const [allProducts, setAllProducts] = useState<Product[] | null>(null)
     const [loadError, setLoadError] = useState<string | null>(null)
     const [reloadKey, setReloadKey] = useState(0)
@@ -54,22 +49,6 @@ export default function ShopPage() {
         ...SHOP_CATEGORIES.map((category) => ({ value: category as ShopFilter, label: category })),
     ]
 
-    const addToCart = (product: Product) => {
-        setCart((items) => {
-            const existing = items.find((item) => item.product.name === product.name)
-            if (existing) {
-                return items.map((item) =>
-                    item.product.name === product.name ? { ...item, qty: item.qty + 1 } : item,
-                )
-            }
-            return [...items, { product, qty: 1 }]
-        })
-    }
-
-    const removeFromCart = (product: Product) => {
-        setCart((items) => items.filter((item) => item.product.name !== product.name))
-    }
-
     return (
         <div className="ff-landing min-h-screen overflow-x-hidden bg-background font-sans text-foreground">
             <Navbar />
@@ -82,8 +61,6 @@ export default function ShopPage() {
                         onFilterChange={setFilter}
                         filters={filters}
                         resultCount={products.length}
-                        cartCount={cart.reduce((total, item) => total + item.qty, 0)}
-                        onOpenCart={() => setCartOpen(true)}
                     />
                     {loadError ? (
                         <section className="bg-background px-12 pb-20 pt-7 max-md:px-6">
@@ -109,7 +86,6 @@ export default function ShopPage() {
                     ) : (
                         <ProductGrid
                             products={products}
-                            onAdd={addToCart}
                             onClearSearch={() => {
                                 setSearch("")
                                 setFilter("all")
@@ -121,22 +97,6 @@ export default function ShopPage() {
                 </motion.div>
             </main>
             <Footer />
-            <CartDrawer
-                open={cartOpen}
-                items={cart}
-                onClose={() => setCartOpen(false)}
-                onRemove={removeFromCart}
-                onCheckout={() => {
-                    setCartOpen(false)
-                    setCheckoutOpen(true)
-                }}
-            />
-            <CheckoutFlow
-                open={checkoutOpen}
-                items={cart}
-                onClose={() => setCheckoutOpen(false)}
-                onSuccess={() => setCart([])}
-            />
         </div>
     )
 }

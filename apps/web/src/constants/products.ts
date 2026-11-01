@@ -36,8 +36,3 @@ export const PRODUCT_COPY: Record<string, { description: string; badge?: string 
         description: "Medium hold with a natural matte finish. All-day wear.",
     },
 }
-
-/** "MK15,000" → 15000, for cart totals. */
-export function priceToNumber(price: string): number {
-    return parseInt(price.replace(/\D/g, ""), 10) || 0
-}

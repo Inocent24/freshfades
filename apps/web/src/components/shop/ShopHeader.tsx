@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils"
 
 export type ShopFilter = string
 
-/** Shop hero: title, cart button, search bar and category filters. */
+/** Shop hero: title, search bar and category filters (showcase-only — no cart). */
 export function ShopHeader({
     search,
     onSearchChange,
@@ -10,8 +10,6 @@ export function ShopHeader({
     onFilterChange,
     filters,
     resultCount,
-    cartCount,
-    onOpenCart,
 }: {
     search: string
     onSearchChange: (value: string) => void
@@ -20,8 +18,6 @@ export function ShopHeader({
     /** Category filters derived from the live catalog ("all" is always first). */
     filters: { value: ShopFilter; label: string }[]
     resultCount: number
-    cartCount: number
-    onOpenCart: () => void
 }) {
     return (
         <section className="bg-background px-12 pb-14 pt-[72px] max-md:px-6">
@@ -33,26 +29,9 @@ export function ShopHeader({
                             Grooming Products
                         </h1>
                         <p className="max-w-[440px] text-[15px] leading-[1.7] text-muted-foreground">
-                            Smell Good. Look Good. Feel Good.
+                            Smell Good. Look Good. Feel Good. Ask for any of these at your nearest FreshFades branch.
                         </p>
                     </div>
-                    <button
-                        title="Open cart"
-                        aria-label="Open cart"
-                        onClick={onOpenCart}
-                        className="relative flex h-[54px] w-[54px] shrink-0 cursor-pointer items-center justify-center rounded-[14px] border-2 border-ff-ink bg-ff-paper transition-transform duration-150 hover:-translate-y-0.5"
-                    >
-                        <svg width="21" height="21" viewBox="0 0 20 20" fill="none">
-                            <path d="M3 4h2l2 9h8l2-6H6" className="stroke-ff-ink" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-                            <circle cx="8" cy="16.5" r="1.4" className="fill-ff-ink" />
-                            <circle cx="14" cy="16.5" r="1.4" className="fill-ff-ink" />
-                        </svg>
-                        {cartCount > 0 && (
-                            <span className="absolute -right-[5px] -top-[5px] flex h-[21px] min-w-[21px] items-center justify-center rounded-full bg-ff-orange px-[5px] text-[11px] font-bold text-ff-ink">
-                                {cartCount}
-                            </span>
-                        )}
-                    </button>
                 </div>
 
                 <div className="mb-7 flex max-w-[620px] items-center gap-3 rounded-[14px] border-2 border-ff-ink/70 bg-ff-paper py-1.5 pl-6 pr-1.5 focus-within:border-ff-ink">
