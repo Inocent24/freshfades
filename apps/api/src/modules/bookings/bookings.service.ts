@@ -1,5 +1,6 @@
 import { pool } from "../../config/db"
 import { generateBranchSlots, nowInBlantyre } from "./bookings.slots"
+import { bookingTimeError } from "../../lib/booking-date"
 
 export type BookingStatus = "confirmed" | "in_progress" | "completed" | "no_show" | "cancelled"
 
@@ -157,12 +158,7 @@ export async function getAvailableSlots(input: { branchId: string; barber: strin
     )
     const booked = new Set(result.rows.map((row) => row.time_slot))
 
-    const { date: today, time: nowTime } = nowInBlantyre()
-    const isToday = input.date === today
-
-    return allSlots.filter((slot) => {
-        if (booked.has(slot)) return false
-        if (isToday && slot <= nowTime) return false
-        return true
-    })
+    // Drop slots that are taken, already past, or more than 48 hours away (lib/booking-date.ts).
+    const now = nowInBlantyre()
+    return allSlots.filter((slot) => !booked.has(slot) && bookingTimeError(input.date, slot, now) === null)
 }
