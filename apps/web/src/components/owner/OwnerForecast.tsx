@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { cn } from "@/lib/utils"
 import { Badge, Card } from "@/components/dashboard/primitives"
+import { AnimatedMoney, Delta } from "@/components/dashboard/MoneyMotion"
 import { formatMk } from "@/components/dashboard/dashboard-data"
 import { ApiRequestError } from "@/lib/api"
 import { fetchForecast, type ForecastPoint, type ForecastResponse } from "@/lib/forecast"
@@ -16,7 +17,16 @@ function splitText(point: ForecastPoint): string {
     return ` (haircuts ${formatMk(point.haircut_revenue_forecast)}, cosmetics ${formatMk(point.cosmetics_revenue_forecast)})`
 }
 
-export function OwnerForecast({ branchId, branchName }: { branchId: string; branchName: string }) {
+export function OwnerForecast({
+    branchId,
+    branchName,
+    lastWeekTotal,
+}: {
+    branchId: string
+    branchName: string
+    /** Actual revenue over the last 7 days; enables the comparison under the projected total. */
+    lastWeekTotal?: number
+}) {
     // Owner-facing 7-day revenue forecast, from GET /api/forecast/:branchId
     // (proxied to the Flask forecast service).
     const [forecast, setForecast] = useState<ForecastResponse | null>(null)
@@ -102,8 +112,15 @@ export function OwnerForecast({ branchId, branchName }: { branchId: string; bran
             </div>
             <div className="mt-3.5 flex items-center justify-between">
                 <p className="text-xs text-muted-foreground">Projected next 7 days</p>
-                <p className="text-lg font-bold tabular-nums text-foreground">{formatMk(total)}</p>
+                <p className="text-lg font-bold tabular-nums text-foreground">
+                    <AnimatedMoney value={total} />
+                </p>
             </div>
+            {lastWeekTotal !== undefined && (
+                <div className="mt-1 text-right">
+                    <Delta current={total} previous={lastWeekTotal} compareLabel="last 7 days actual" />
+                </div>
+            )}
             {hasSplit && (
                 <p className="mt-1 text-right text-[11px] tabular-nums text-muted-foreground">
                     Haircuts {formatMk(haircutTotal)} · Cosmetics {formatMk(cosmeticsTotal)}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { cn } from "@/lib/utils"
 import { Card } from "@/components/dashboard/primitives"
+import { AnimatedMoney } from "@/components/dashboard/MoneyMotion"
 import { formatMk } from "@/components/dashboard/dashboard-data"
 import { TopSellersPanels } from "@/components/dashboard/TopSellers"
 import { RevenueBreakdown } from "@/components/dashboard/RevenueBreakdown"
@@ -54,16 +55,16 @@ export function OwnerRevenue({ monthLabel }: { monthLabel: string }) {
     const { totals, branches } = summary
 
     const cards = [
-        { label: "Revenue today", value: formatMk(totals.today), note: "services + product sales" },
-        { label: "This week", value: formatMk(totals.week), note: "from recorded payments" },
+        { label: "Revenue today", value: <AnimatedMoney value={totals.today} />, note: "services + product sales" },
+        { label: "This week", value: <AnimatedMoney value={totals.week} />, note: "from recorded payments" },
         {
             label: "This month",
-            value: formatMk(totals.month),
+            value: <AnimatedMoney value={totals.month} />,
             note: `${totals.countMonth} ${totals.countMonth === 1 ? "payment" : "payments"} recorded`,
         },
         {
             label: "Product sales",
-            value: formatMk(totals.product.today),
+            value: <AnimatedMoney value={totals.product.today} />,
             note: `${formatMk(totals.product.week)} this week · ${formatMk(totals.product.month)} this month`,
         },
     ]

@@ -1,8 +1,8 @@
 import { AnimatePresence, motion } from "motion/react"
 
 /**
- * Responsive shell for the owner/manager sidebars: the existing fixed desktop
- * aside (unchanged) plus a mobile slide-in drawer, both rendering the same
+ * Responsive shell for the owner/manager sidebars: the floating glass desktop
+ * aside plus a mobile slide-in drawer, both rendering the same
  * children (nav content is identical either way).
  */
 export function SidebarShell({
@@ -17,7 +17,7 @@ export function SidebarShell({
     return (
         <>
             {/* Desktop — fixed sidebar */}
-            <aside className="sticky top-0 z-10 flex h-screen w-60 shrink-0 flex-col overflow-y-auto ff-side bg-background max-lg:hidden">
+            <aside className="sticky top-3 z-10 m-3 flex h-[calc(100vh-24px)] w-60 shrink-0 flex-col overflow-y-auto rounded-[24px] ff-side ff-glass max-lg:hidden">
                 {children}
             </aside>
 
@@ -40,7 +40,7 @@ export function SidebarShell({
                         animate={{ x: 0 }}
                         exit={{ x: "-100%" }}
                         transition={{ duration: 0.24, ease: [0.23, 1, 0.32, 1] }}
-                        className="fixed inset-y-0 left-0 z-[71] flex w-72 flex-col overflow-y-auto ff-side bg-background lg:hidden"
+                        className="fixed inset-y-0 left-0 z-[71] flex w-72 flex-col overflow-y-auto rounded-r-[24px] ff-side ff-glass lg:hidden"
                     >
                         {children}
                     </motion.aside>

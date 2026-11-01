@@ -77,6 +77,7 @@ export default function ManagerDashboardPage() {
     const [clockStatusList, setClockStatusList] = useState<ClockStatus[]>([])
     const [inventory, setInventory] = useState<InventoryItem[]>([])
     const [payments, setPayments] = useState<Payment[]>([])
+    const [paymentsLoaded, setPaymentsLoaded] = useState(false)
     const [todaysBookings, setTodaysBookings] = useState<Booking[]>([])
     const [queue, setQueue] = useState<QueueEntry[]>([])
     const [commissions, setCommissions] = useState<BarberCommission[]>([])
@@ -133,7 +134,10 @@ export default function ManagerDashboardPage() {
     // Payments, inventory, queue, clock statuses, and commissions all come from the API.
     useEffect(() => {
         fetchBranchPayments()
-            .then(setPayments)
+            .then((loaded) => {
+                setPayments(loaded)
+                setPaymentsLoaded(true)
+            })
             .catch((error: unknown) => handleLoadError(error, "Could not load payments."))
     }, [])
 
@@ -193,6 +197,11 @@ export default function ManagerDashboardPage() {
 
     const todaysPayments = payments.filter((payment) => isToday(payment.timestamp))
     const revenueToday = sumAmount(todaysPayments)
+    const lastWeekSameDay = new Date()
+    lastWeekSameDay.setDate(lastWeekSameDay.getDate() - 7)
+    const revenueSameDayLastWeek = sumAmount(
+        payments.filter((payment) => new Date(payment.timestamp).toDateString() === lastWeekSameDay.toDateString()),
+    )
     const servicesToday = todaysPayments.filter((payment) => payment.type === "service").length
     const noShowsToday = todaysBookings.filter((booking) => booking.status === "no_show").length
 
@@ -377,6 +386,7 @@ export default function ManagerDashboardPage() {
 
     return (
         <div className="ff-dash flex min-h-screen bg-background font-sans text-foreground">
+            <div className="ff-dash-ambient" aria-hidden="true" />
             <ManagerSidebar
                 branchName={branch.name}
                 view={view}
@@ -392,7 +402,7 @@ export default function ManagerDashboardPage() {
                 onCloseMobile={() => setMobileNavOpen(false)}
             />
 
-            <main className="min-h-screen flex-1 overflow-y-auto">
+            <main className="relative min-h-screen flex-1 overflow-y-auto bg-background">
                 {/* Top bar */}
                 <div className="sticky top-0 z-40 grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-1.5 bg-background/85 px-7 py-2.5 backdrop-blur-md max-sm:px-4 sm:flex sm:h-[60px] sm:justify-between sm:py-0">
                     <div className="contents sm:flex sm:items-center sm:gap-3">
@@ -451,6 +461,8 @@ export default function ManagerDashboardPage() {
                                 clockedIn={clockedIn}
                                 onNav={nav}
                                 revenueToday={revenueToday}
+                                revenueSameDayLastWeek={revenueSameDayLastWeek}
+                                paymentsLoaded={paymentsLoaded}
                                 servicesToday={servicesToday}
                                 paymentsToday={todaysPayments.length}
                                 dailyTarget={dailyTarget}

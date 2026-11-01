@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils"
 import { Badge, Card, Skeleton } from "@/components/dashboard/primitives"
 import { APPT_STATUS_TONE, apptStatusText, formatMk } from "@/components/dashboard/dashboard-data"
 import { OwnerForecast } from "@/components/owner/OwnerForecast"
+import { AnimatedCount, AnimatedMoney, Delta } from "@/components/dashboard/MoneyMotion"
 import { TopSellersPanels } from "@/components/dashboard/TopSellers"
 import {
     CalendarIcon,
@@ -21,10 +22,10 @@ import type { OwnerView } from "@/pages/OwnerDashboardPage"
 
 const WEEK_DAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
 
-/** The last 7 days (oldest first) as YYYY-MM-DD in local time. */
-function last7Days(): string[] {
+/** The 7 days ending `endOffset` days ago (oldest first) as YYYY-MM-DD in local time. */
+function last7Days(endOffset = 0): string[] {
     const days: string[] = []
-    for (let offset = 6; offset >= 0; offset--) {
+    for (let offset = endOffset + 6; offset >= endOffset; offset--) {
         const day = new Date()
         day.setDate(day.getDate() - offset)
         days.push(
@@ -81,8 +82,10 @@ export function OwnerOverview({
             })
             .catch((err: unknown) => fail(err, "Could not load the revenue summary."))
 
+        // 14 days: the visible 7 plus the 7 before, for the week-over-week comparisons.
+        const priorDays = last7Days(7)
         const days = last7Days()
-        fetchPaymentsFiltered({ branchId, from: days[0], to: days[days.length - 1] })
+        fetchPaymentsFiltered({ branchId, from: priorDays[0], to: days[days.length - 1] })
             .then((payments) => {
                 if (!cancelled) setWeekPayments(payments)
             })
@@ -111,6 +114,14 @@ export function OwnerOverview({
     )
     const maxWeekly = Math.max(1, ...weeklyRevenue)
     const weekTotal = weeklyRevenue.reduce((sum, value) => sum + value, 0)
+    const prevDays = last7Days(7)
+    const prevWeekTotal = weekPayments
+        ? sumAmount(weekPayments.filter((payment) => prevDays.includes(localDateOf(payment.timestamp))))
+        : 0
+    const sameDayLastWeek = weekPayments
+        ? sumAmount(weekPayments.filter((payment) => localDateOf(payment.timestamp) === prevDays[6]))
+        : 0
+    const weekdayLabel = new Date(`${days[6]}T12:00:00`).toLocaleDateString("en-GB", { weekday: "long" })
 
     const sortedBookings = [...(bookings ?? [])].sort((a, b) => a.timeSlot.localeCompare(b.timeSlot))
     const noShows = sortedBookings.filter((booking) => booking.status === "no_show")
@@ -120,22 +131,26 @@ export function OwnerOverview({
     const kpis = [
         {
             label: "Revenue today",
-            value: revenueToday === null ? null : formatMk(revenueToday),
+            value: revenueToday === null ? null : <AnimatedMoney value={revenueToday} />,
             note: "from recorded payments",
+            delta:
+                revenueToday !== null && weekPayments !== null ? (
+                    <Delta current={revenueToday} previous={sameDayLastWeek} compareLabel={`last ${weekdayLabel}`} />
+                ) : null,
         },
         {
             label: "Bookings today",
-            value: bookings === null ? null : String(bookings.length),
+            value: bookings === null ? null : <AnimatedCount value={bookings.length} />,
             note: "scheduled at this branch",
         },
         {
             label: "Walk-ins waiting",
-            value: queue === null ? null : String(queue.length),
+            value: queue === null ? null : <AnimatedCount value={queue.length} />,
             note: "in the queue now",
         },
         {
             label: "No-shows today",
-            value: bookings === null ? null : String(noShows.length),
+            value: bookings === null ? null : <AnimatedCount value={noShows.length} />,
             note: "from today's bookings",
         },
     ]
@@ -178,6 +193,7 @@ export function OwnerOverview({
                             <p className="mt-2 font-sans text-[24px] font-semibold tabular-nums tracking-[-0.02em] text-foreground">{kpi.value}</p>
                         )}
                         <p className="mt-1 text-xs text-muted-foreground">{kpi.note}</p>
+                        {kpi.delta && <div className="mt-1">{kpi.delta}</div>}
                     </div>
                 ))}
             </Card>
@@ -220,8 +236,15 @@ export function OwnerOverview({
                     )}
                     <div className="mt-3.5 flex items-center justify-between">
                         <p className="text-xs text-muted-foreground">Total last 7 days</p>
-                        <p className="text-lg font-bold tabular-nums text-foreground">{formatMk(weekTotal)}</p>
+                        <p className="text-lg font-bold tabular-nums text-foreground">
+                            {weekPayments === null ? formatMk(0) : <AnimatedMoney value={weekTotal} />}
+                        </p>
                     </div>
+                    {weekPayments !== null && (
+                        <div className="mt-1 text-right">
+                            <Delta current={weekTotal} previous={prevWeekTotal} compareLabel="previous 7 days" />
+                        </div>
+                    )}
                 </Card>
 
                 {/* Busy hours */}
@@ -252,7 +275,12 @@ export function OwnerOverview({
             </div>
 
             <div className="mb-6 grid grid-cols-1 gap-4">
-                <OwnerForecast key={branchId} branchId={branchId} branchName={branchName} />
+                <OwnerForecast
+                    key={branchId}
+                    branchId={branchId}
+                    branchName={branchName}
+                    lastWeekTotal={weekPayments === null ? undefined : weekTotal}
+                />
             </div>
 
             {/* Top services & best-selling products — cross-branch, with its own branch filter */}

@@ -212,7 +212,7 @@ export function ManagerSidebar({
                         </div>
                         <p className="mt-0.5 text-[11px] text-muted-foreground">
                             <span className="font-sans italic text-primary">Shaves</span>
-                            <span className="text-foreground/40 mx-1">&</span>
+                            <span className="text-foreground/70 mx-1">&</span>
                             <span className="font-sans italic text-primary">Cuts</span>
                         </p>
                     </div>
@@ -293,7 +293,7 @@ export function ManagerSidebar({
                                         {active && (
                                             <motion.span
                                                 layoutId="manager-nav-active"
-                                                className="absolute inset-0 -z-0 rounded-xl bg-[rgb(248_247_255/0.1)]"
+                                                className="absolute inset-0 -z-0 rounded-xl bg-white/12 shadow-[inset_0_1px_0_rgb(255_255_255/0.10)]"
                                                 transition={{ type: "spring", duration: 0.3, bounce: 0 }}
                                             />
                                         )}

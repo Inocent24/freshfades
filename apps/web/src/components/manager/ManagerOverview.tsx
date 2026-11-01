@@ -1,6 +1,7 @@
 import { cn } from "@/lib/utils"
-import { Badge, Card, InitialAvatar } from "@/components/dashboard/primitives"
-import { APPT_STATUS_TONE, apptStatusText, formatMk } from "@/components/dashboard/dashboard-data"
+import { Badge, Card, InitialAvatar, Skeleton } from "@/components/dashboard/primitives"
+import { APPT_STATUS_TONE, apptStatusText } from "@/components/dashboard/dashboard-data"
+import { AnimatedCount, AnimatedMoney, Delta } from "@/components/dashboard/MoneyMotion"
 import { TopSellersPanels } from "@/components/dashboard/TopSellers"
 import { RevenueBreakdown } from "@/components/dashboard/RevenueBreakdown"
 import {
@@ -40,6 +41,8 @@ export function ManagerOverview({
     clockedIn,
     onNav,
     revenueToday,
+    revenueSameDayLastWeek,
+    paymentsLoaded,
     servicesToday,
     paymentsToday,
     walkInQueue,
@@ -53,6 +56,10 @@ export function ManagerOverview({
     onNav: (view: ManagerView) => void
     /** Today's totals from recorded payments (services + product sales). */
     revenueToday: number
+    /** Revenue recorded on the same weekday last week. */
+    revenueSameDayLastWeek: number
+    /** False until the payments fetch resolves (avoids animating a fake 0 → real jump). */
+    paymentsLoaded: boolean
     servicesToday: number
     paymentsToday: number
     /** Walk-in queue panel, composed by the page. */
@@ -74,11 +81,23 @@ export function ManagerOverview({
     const heatmapMax = Math.max(1, ...heatmap.map((slot) => slot.count))
     const nextService = nextBookingTime(appointments)
 
+    const lastWeekDate = new Date()
+    lastWeekDate.setDate(lastWeekDate.getDate() - 7)
+    const lastWeekday = lastWeekDate.toLocaleDateString("en-GB", { weekday: "long" })
+
     const kpis = [
-        { label: "Revenue today", value: formatMk(revenueToday), note: `${paymentsToday} ${paymentsToday === 1 ? "payment" : "payments"} recorded`, noteUp: revenueToday > 0 },
-        { label: "Services today", value: String(servicesToday), note: "from recorded payments", noteUp: servicesToday > 0 },
-        { label: "Walk-ins waiting", value: String(walkInsWaiting), note: "in the queue now", noteUp: walkInsWaiting > 0 },
-        { label: "No-shows today", value: String(noShowsToday), note: "from today's bookings", noteUp: false },
+        {
+            label: "Revenue today",
+            value: paymentsLoaded ? <AnimatedMoney value={revenueToday} /> : null,
+            note: `${paymentsToday} ${paymentsToday === 1 ? "payment" : "payments"} recorded`,
+            noteUp: revenueToday > 0,
+            delta: paymentsLoaded ? (
+                <Delta current={revenueToday} previous={revenueSameDayLastWeek} compareLabel={`last ${lastWeekday}`} />
+            ) : null,
+        },
+        { label: "Services today", value: <AnimatedCount value={servicesToday} />, note: "from recorded payments", noteUp: servicesToday > 0, delta: null },
+        { label: "Walk-ins waiting", value: <AnimatedCount value={walkInsWaiting} />, note: "in the queue now", noteUp: walkInsWaiting > 0, delta: null },
+        { label: "No-shows today", value: <AnimatedCount value={noShowsToday} />, note: "from today's bookings", noteUp: false, delta: null },
     ]
 
     const quickActions = [
@@ -138,10 +157,15 @@ export function ManagerOverview({
                         )}
                     >
                         <p className="text-xs text-muted-foreground">{kpi.label}</p>
-                        <p className="mt-2 font-sans text-[24px] font-semibold tabular-nums tracking-[-0.02em] text-foreground">{kpi.value}</p>
+                        {kpi.value === null ? (
+                            <Skeleton className="mt-2 h-8 w-24" />
+                        ) : (
+                            <p className="mt-2 font-sans text-[24px] font-semibold tabular-nums tracking-[-0.02em] text-foreground">{kpi.value}</p>
+                        )}
                         <p className={cn("mt-1 text-xs", kpi.noteUp ? "font-semibold text-green-600" : "text-muted-foreground")}>
                             {kpi.note}
                         </p>
+                        {kpi.delta && <div className="mt-1">{kpi.delta}</div>}
                     </div>
                 ))}
             </Card>
