@@ -141,11 +141,11 @@ export function TryOn() {
                                     className={cn(
                                         "relative flex aspect-[3/4] cursor-pointer flex-col items-center justify-center gap-3.5 overflow-hidden rounded-[14px] transition-all duration-[250ms]",
                                         dragOver
-                                            ? "scale-[1.015] border-2 border-solid border-ff-ink bg-ff-orange/20"
+                                            ? "scale-[1.015] border-2 border-solid border-ff-ink bg-ff-teal/15"
                                             : "border-2 border-dashed border-ff-ink/40 bg-ff-beige",
                                     )}
                                 >
-                                    <div className="pointer-events-none flex h-[54px] w-[54px] items-center justify-center rounded-full bg-ff-orange">
+                                    <div className="pointer-events-none flex h-[54px] w-[54px] items-center justify-center rounded-full bg-ff-teal">
                                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
                                             <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-ff-ink" />
                                         </svg>
