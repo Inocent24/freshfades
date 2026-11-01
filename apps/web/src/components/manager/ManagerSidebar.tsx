@@ -1,3 +1,4 @@
+import { useState } from "react"
 import { motion } from "motion/react"
 import { cn } from "@/lib/utils"
 import { navigate } from "@/lib/router"
@@ -105,7 +106,7 @@ const NAV_GROUPS: { groupLabel: string; items: NavItem[] }[] = [
         ],
     },
     {
-        groupLabel: "Gallery",
+        groupLabel: "More",
         items: [
             {
                 view: "gallery",
@@ -128,11 +129,6 @@ const NAV_GROUPS: { groupLabel: string; items: NavItem[] }[] = [
                     </svg>
                 ),
             },
-        ],
-    },
-    {
-        groupLabel: "Settings",
-        items: [
             {
                 view: "audit",
                 label: "Audit Log",
@@ -187,6 +183,12 @@ export function ManagerSidebar({
     mobileOpen: boolean
     onCloseMobile: () => void
 }) {
+    // Gallery, Product Photos, settings and audit log live under a collapsible "More" so the
+    // sidebar fits a laptop screen; it opens by itself when one of its pages is active.
+    const [moreOpen, setMoreOpen] = useState(false)
+    const moreViews = NAV_GROUPS.find((group) => group.groupLabel === "More")?.items.map((item) => item.view) ?? []
+    const showMore = moreOpen || moreViews.includes(view)
+
     return (
         <SidebarShell mobileOpen={mobileOpen} onCloseMobile={onCloseMobile}>
             <div className="border-b border-border px-5 pb-[18px] pt-[22px]">
@@ -250,9 +252,24 @@ export function ManagerSidebar({
             <nav className="flex-1 px-3.5 py-3.5">
                 {NAV_GROUPS.map((group) => (
                     <div key={group.groupLabel} className="mb-4 last:mb-0">
-                        {!(group.items.length === 1 && group.items[0].label.includes(group.groupLabel)) && (
-                            <p className="mb-2 text-xs font-medium text-muted-foreground">{group.groupLabel}</p>
+                        {group.groupLabel === "More" ? (
+                            <button
+                                type="button"
+                                onClick={() => setMoreOpen((open) => !open)}
+                                aria-expanded={showMore}
+                                className="mb-2 flex w-full cursor-pointer items-center justify-between rounded-lg border-none bg-transparent p-0 text-left text-xs font-medium text-muted-foreground hover:text-foreground"
+                            >
+                                More
+                                <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" className={cn("transition-transform", showMore && "rotate-90")}>
+                                    <path d="M4.5 2.5L8 6l-3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                                </svg>
+                            </button>
+                        ) : (
+                            !(group.items.length === 1 && group.items[0].label.includes(group.groupLabel)) && (
+                                <p className="mb-2 text-xs font-medium text-muted-foreground">{group.groupLabel}</p>
+                            )
                         )}
+                        {(group.groupLabel !== "More" || showMore) && (
                         <div className="flex flex-col gap-0.5">
                             {group.items.map((item) => {
                                 const active = view === item.view
@@ -282,6 +299,7 @@ export function ManagerSidebar({
                                 )
                             })}
                         </div>
+                        )}
                     </div>
                 ))}
             </nav>

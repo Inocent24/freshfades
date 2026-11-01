@@ -39,7 +39,7 @@ export function ManagerWalkInQueue({
     return (
         <Card className="mb-5 p-[22px]">
             <div className="mb-4 flex items-center justify-between">
-                <h3 className="font-sans text-sm font-bold text-foreground">Walk-in Queue</h3>
+                <h3 className="font-sans text-sm font-bold text-foreground">Walk-in queue</h3>
                 <span className="text-[11px] text-muted-foreground">
                     {queue.length} waiting · ~{WAIT_PER_CLIENT_MIN} min per client
                 </span>

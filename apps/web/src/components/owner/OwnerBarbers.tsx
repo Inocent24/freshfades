@@ -58,7 +58,7 @@ export function OwnerBarbers() {
                 </div>
             ) : (
                 <BarbersTable
-                    title="All Barbers"
+                    title="All barbers"
                     barbers={barbers}
                     onEdit={setEditTarget}
                     onDelete={(barber) => void remove(barber)}

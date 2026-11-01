@@ -43,7 +43,7 @@ export function OwnerLoyalty() {
             {/* Top loyalty members */}
             <Card className="overflow-hidden">
                 <div className="flex items-center justify-between border-b border-border px-[22px] py-[18px]">
-                    <h3 className="font-sans text-sm font-bold text-foreground">Top Loyalty Members</h3>
+                    <h3 className="font-sans text-sm font-bold text-foreground">Top loyalty members</h3>
                     <span className="text-[11px] text-muted-foreground">All branches</span>
                 </div>
                 <div className={`${MEMBERS_GRID} border-b border-border bg-muted px-[22px] py-2.5`}>

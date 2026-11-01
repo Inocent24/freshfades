@@ -48,7 +48,7 @@ export function OwnerRestockRequests({
     return (
         <Card className="mb-5 overflow-hidden">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
-                <h3 className="font-sans text-sm font-bold text-foreground">Restock Requests</h3>
+                <h3 className="font-sans text-sm font-bold text-foreground">Restock requests</h3>
                 <div className="flex items-center gap-2.5">
                     <select
                         value={branchFilter}

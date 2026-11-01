@@ -116,7 +116,7 @@ export function OwnerAnalytics() {
 
                     <div className="mb-4">
                         <AnalyticsLineChart
-                            title="Daily Bookings Completed"
+                            title="Daily bookings completed"
                             subtitle={PERIOD_LABELS[period]}
                             data={current.summary.dailyBookingsCompleted}
                         />
@@ -124,13 +124,13 @@ export function OwnerAnalytics() {
 
                     <div className="mb-4 grid grid-cols-2 gap-4 max-md:grid-cols-1">
                         <AnalyticsBarChart
-                            title="Top 5 Services"
+                            title="Top 5 services"
                             subtitle="By selection count"
                             data={current.summary.featureUsage.topServices}
                             emptyMessage="No service selections logged yet."
                         />
                         <AnalyticsBarChart
-                            title="Top 5 Barbers"
+                            title="Top 5 barbers"
                             subtitle="By booking count"
                             data={current.summary.featureUsage.topBarbers}
                             emptyMessage="No barber selections logged yet."
@@ -139,7 +139,7 @@ export function OwnerAnalytics() {
 
                     <div className="mb-4">
                         <AnalyticsFunnel
-                            title="Booking Funnel"
+                            title="Booking funnel"
                             subtitle="Unique visitors reaching each step"
                             stages={current.funnel.stages}
                         />

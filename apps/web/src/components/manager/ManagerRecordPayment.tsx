@@ -230,7 +230,7 @@ export function ManagerRecordPayment({
             <Card className="mb-[18px] p-6">
                 <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
                     <div>
-                        <h3 className="mb-1 font-sans text-sm font-bold text-foreground">Record Payment</h3>
+                        <h3 className="mb-1 font-sans text-sm font-bold text-foreground">Record payment</h3>
                         <p className="text-[11px] text-muted-foreground">
                             Customers pay after grooming via Mpamba, Airtel Money, bank transfer, or cash — record each payment here.
                         </p>
@@ -456,7 +456,7 @@ export function ManagerRecordPayment({
             {/* Today's payments */}
             <Card className="overflow-hidden">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-4">
-                    <h3 className="font-sans text-sm font-bold text-foreground">Today's Payments</h3>
+                    <h3 className="font-sans text-sm font-bold text-foreground">Today's payments</h3>
                     <div className="flex items-baseline gap-2">
                         <span className="text-xs font-medium text-muted-foreground">Daily total</span>
                         <span className="font-sans text-xl font-semibold tabular-nums tracking-[-0.02em] text-primary">{formatMk(sumAmount(todays))}</span>

@@ -46,7 +46,7 @@ export function RestockRequestModal({
     }
 
     return (
-        <Modal title="Request Restock" onClose={onClose}>
+        <Modal title="Request restock" onClose={onClose}>
             <div className="mb-4 flex flex-col gap-1">
                 <p className="text-xs font-medium text-muted-foreground">Product</p>
                 <p className="text-[13px] font-semibold text-foreground">{item.name}</p>

@@ -68,7 +68,7 @@ export function BarberFormModal({
                 className="fixed left-1/2 top-1/2 z-[1101] w-[min(480px,92vw)] -translate-x-1/2 -translate-y-1/2 rounded-2xl bg-popover p-8 neu-raised"
             >
                 <div className="mb-1.5 flex items-center justify-between">
-                    <h3 className="font-sans text-2xl text-foreground">{barber ? "Edit Barber" : "Add Barber"}</h3>
+                    <h3 className="font-sans text-2xl text-foreground">{barber ? "Edit barber" : "Add barber"}</h3>
                     <button
                         title="Close"
                         aria-label="Close"

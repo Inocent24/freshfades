@@ -240,7 +240,7 @@ export function InventoryPanel({
 
             <Card>
                 <div className="flex items-center justify-between border-b border-border px-5 py-3.5">
-                    <h3 className="font-sans text-sm font-bold text-foreground">Stock Items</h3>
+                    <h3 className="font-sans text-sm font-bold text-foreground">Stock items</h3>
                     <button
                         onClick={toggleAdd}
                         className="neu-btn-primary cursor-pointer rounded-xl px-4 py-[7px] text-[11px] font-bold"
@@ -375,7 +375,7 @@ export function InventoryPanel({
             </Card>
 
             {editTarget && (
-                <Modal title="Edit Item" onClose={closeEdit}>
+                <Modal title="Edit item" onClose={closeEdit}>
                     <div className="space-y-3.5">
                         <div>
                             <p className="mb-[5px] text-xs font-medium text-muted-foreground">Image</p>

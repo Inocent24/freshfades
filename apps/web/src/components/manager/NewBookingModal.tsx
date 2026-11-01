@@ -96,7 +96,7 @@ export function NewBookingModal({
     }
 
     return (
-        <Modal title="New Booking" onClose={onClose}>
+        <Modal title="New booking" onClose={onClose}>
             <div className="flex flex-col gap-3.5">
                 <div>
                     <p className="mb-[5px] text-xs font-medium text-muted-foreground">Customer name</p>

@@ -148,7 +148,7 @@ export function TopSellersPanels({
             )}
             <div className="grid grid-cols-2 gap-4 max-md:grid-cols-1">
                 <TopItemsCard
-                    title="Top Services"
+                    title="Top services"
                     subtitle="Most performed, from recorded payments"
                     items={summary.topServices}
                     unitLabel={(count) => `${count}× performed`}
@@ -157,7 +157,7 @@ export function TopSellersPanels({
                     defaultPeriod={defaultPeriod}
                 />
                 <TopItemsCard
-                    title="Top Products"
+                    title="Top products"
                     subtitle="Best sellers, from recorded product sales"
                     items={summary.topProducts}
                     unitLabel={(count) => `${count} ${count === 1 ? "unit" : "units"} sold`}

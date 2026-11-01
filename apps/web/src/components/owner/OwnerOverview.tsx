@@ -203,7 +203,7 @@ export function OwnerOverview({
                 <Card className="p-[22px]">
                     <div className="mb-[22px] flex flex-wrap items-start justify-between gap-3">
                         <div>
-                            <h3 className="mb-0.5 font-sans text-sm font-bold text-foreground">Weekly Revenue</h3>
+                            <h3 className="mb-0.5 font-sans text-sm font-bold text-foreground">Weekly revenue</h3>
                             <p className="text-[11px] text-muted-foreground">{branchName}</p>
                         </div>
                         <div className="rounded-xl neu-inset p-1">
@@ -249,7 +249,7 @@ export function OwnerOverview({
 
                 {/* Busy hours */}
                 <Card className="p-[22px]">
-                    <h3 className="mb-1 font-sans text-sm font-bold text-foreground">Busy Hours</h3>
+                    <h3 className="mb-1 font-sans text-sm font-bold text-foreground">Busy hours</h3>
                     <p className="mb-4 text-[11px] text-muted-foreground">Today's bookings by hour</p>
                     <div className="flex flex-col gap-[7px]">
                         {bookings !== null && heatmap.length === 0 && (
@@ -292,7 +292,7 @@ export function OwnerOverview({
                 {/* Today's bookings */}
                 <Card className="p-[22px]">
                     <div className="mb-[18px] flex items-center justify-between">
-                        <h3 className="font-sans text-sm font-bold text-foreground">Today's Bookings</h3>
+                        <h3 className="font-sans text-sm font-bold text-foreground">Today's bookings</h3>
                         <button
                             onClick={() => onNav("appts")}
                             className="cursor-pointer bg-transparent text-xs font-semibold text-primary"
@@ -328,7 +328,7 @@ export function OwnerOverview({
                 <Card className="p-[22px]">
                     <div className="mb-4 flex items-center gap-2">
                         <div className="h-2 w-2 rounded-full bg-red-500" />
-                        <h3 className="font-sans text-sm font-bold text-foreground">No-Show Alerts</h3>
+                        <h3 className="font-sans text-sm font-bold text-foreground">No-show alerts</h3>
                     </div>
                     <div className="flex flex-col gap-2.5">
                         {bookings !== null && noShows.length === 0 && (

@@ -62,7 +62,7 @@ export function OwnerBranchSettings({ branchId, branchName }: { branchId: string
         <div>
             <Card className="max-w-md overflow-hidden">
                 <div className="border-b border-border px-[22px] py-[18px]">
-                    <h3 className="font-sans text-sm font-bold text-foreground">Daily Revenue Target — {branchName}</h3>
+                    <h3 className="font-sans text-sm font-bold text-foreground">Daily revenue target — {branchName}</h3>
                     <p className="mt-0.5 text-[11px] text-muted-foreground">
                         Sets the target shown on this branch's manager overview.
                     </p>

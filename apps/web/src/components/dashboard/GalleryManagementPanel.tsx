@@ -66,7 +66,7 @@ export function GalleryManagementPanel() {
         <div>
             <div className="mb-[18px] flex items-center justify-between">
                 <div>
-                    <h2 className="font-sans text-base font-bold text-foreground">Gallery Management</h2>
+                    <h2 className="font-sans text-base font-bold text-foreground">Gallery management</h2>
                     <p className="mt-0.5 text-[13px] text-muted-foreground">
                         Upload and manage photos for the public gallery
                     </p>

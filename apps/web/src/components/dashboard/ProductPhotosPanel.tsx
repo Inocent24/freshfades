@@ -59,7 +59,7 @@ export function ProductPhotosPanel() {
         <div>
             <div className="mb-[18px] flex items-center justify-between">
                 <div>
-                    <h2 className="font-sans text-base font-bold text-foreground">Product Photos</h2>
+                    <h2 className="font-sans text-base font-bold text-foreground">Product photos</h2>
                     <p className="mt-0.5 text-[13px] text-muted-foreground">
                         Upload photos of the products you use and sell — shown on the public shop page
                     </p>

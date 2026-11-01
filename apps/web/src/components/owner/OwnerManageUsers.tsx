@@ -192,7 +192,7 @@ export function OwnerManageUsers() {
     return (
         <Card className="mb-6 p-[22px]">
             <div className="mb-[18px] flex items-center justify-between">
-                <h3 className="font-sans text-sm font-bold text-foreground">Manage Users</h3>
+                <h3 className="font-sans text-sm font-bold text-foreground">Manage users</h3>
                 <button
                     onClick={openAdd}
                     className="neu-btn-primary cursor-pointer rounded-xl px-4 py-[7px] text-[11px] font-bold"

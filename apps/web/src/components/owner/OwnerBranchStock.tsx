@@ -73,7 +73,7 @@ export function OwnerBranchStock() {
             <Card className="overflow-hidden">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-4">
                     <div>
-                        <h3 className="font-sans text-sm font-bold text-foreground">Stock Across Branches</h3>
+                        <h3 className="font-sans text-sm font-bold text-foreground">Stock across branches</h3>
                         <p className="mt-0.5 text-[11px] text-muted-foreground">
                             Low-stock rows highlighted · click the flag on a branch cell to request a restock
                         </p>
