@@ -3,3 +3,4 @@ venv/
 lightning_logs/
 __pycache__/
 .env
+backtest_results.csv

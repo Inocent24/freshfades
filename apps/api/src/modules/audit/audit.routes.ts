@@ -16,6 +16,9 @@ export const AUDIT_ACTIONS = [
     "walkin_removed",
     "booking_created",
     "inventory_low",
+    "shift_opened",
+    "shift_closed",
+    "shop_closed",
 ] as const
 
 const createSchema = z.object({

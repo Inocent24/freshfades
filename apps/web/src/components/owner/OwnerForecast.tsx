@@ -3,11 +3,22 @@ import { cn } from "@/lib/utils"
 import { Badge, Card } from "@/components/dashboard/primitives"
 import { formatMk } from "@/components/dashboard/dashboard-data"
 import { ApiRequestError } from "@/lib/api"
-import { fetchForecast, type ForecastResponse } from "@/lib/forecast"
+import { fetchForecast, type ForecastPoint, type ForecastResponse } from "@/lib/forecast"
+
+const MODEL_LABEL: Record<ForecastResponse["model"], string> = {
+    xgboost: "XGBoost",
+    weekday_avg: "Weekday average",
+    naive: "Simple average",
+}
+
+function splitText(point: ForecastPoint): string {
+    if (point.haircut_revenue_forecast === undefined || point.cosmetics_revenue_forecast === undefined) return ""
+    return ` (haircuts ${formatMk(point.haircut_revenue_forecast)}, cosmetics ${formatMk(point.cosmetics_revenue_forecast)})`
+}
 
 export function OwnerForecast({ branchId, branchName }: { branchId: string; branchName: string }) {
     // Owner-facing 7-day revenue forecast, from GET /api/forecast/:branchId
-    // (proxied to the Flask/NeuralProphet service).
+    // (proxied to the Flask forecast service).
     const [forecast, setForecast] = useState<ForecastResponse | null>(null)
     const [error, setError] = useState<string | null>(null)
     const requestedBranchId = useRef(branchId)
@@ -45,6 +56,11 @@ export function OwnerForecast({ branchId, branchName }: { branchId: string; bran
 
     const maxForecast = Math.max(1, ...forecast.forecast.map((point) => point.revenue))
     const total = forecast.forecast.reduce((sum, point) => sum + point.revenue, 0)
+    const hasSplit = forecast.forecast.every(
+        (point) => point.haircut_revenue_forecast !== undefined && point.cosmetics_revenue_forecast !== undefined,
+    )
+    const haircutTotal = forecast.forecast.reduce((sum, point) => sum + (point.haircut_revenue_forecast ?? 0), 0)
+    const cosmeticsTotal = forecast.forecast.reduce((sum, point) => sum + (point.cosmetics_revenue_forecast ?? 0), 0)
 
     return (
         <Card className="p-[22px]">
@@ -52,19 +68,22 @@ export function OwnerForecast({ branchId, branchName }: { branchId: string; bran
                 <div>
                     <h3 className="mb-0.5 font-sans text-sm font-bold text-foreground">Revenue Forecast — Next 7 Days</h3>
                     <p className="text-[11px] text-muted-foreground">{branchName}</p>
+                    {forecast.model !== "xgboost" && (
+                        <p className="mt-1 text-xs text-muted-foreground">
+                            {forecast.model === "naive"
+                                ? "Same figure every day until 14 days of real sales are recorded; then it follows each weekday."
+                                : "Based on each weekday's recent sales. The full model switches on after 180 days of real sales."}
+                        </p>
+                    )}
                 </div>
-                {forecast.model === "neuralprophet" ? (
-                    <Badge tone="gold">NeuralProphet</Badge>
-                ) : (
-                    <Badge tone="neutral">Naive baseline</Badge>
-                )}
+                <Badge tone={forecast.model === "xgboost" ? "gold" : "neutral"}>{MODEL_LABEL[forecast.model]}</Badge>
             </div>
             <div className="flex h-[130px] items-end gap-2 border-b border-muted pb-2">
                 {forecast.forecast.map((point) => (
                     <div
                         key={point.date}
                         className="flex h-full flex-1 flex-col items-center gap-[5px]"
-                        title={`${point.date} — ${formatMk(point.revenue)}`}
+                        title={`${point.date} — ${formatMk(point.revenue)}${splitText(point)}`}
                     >
                         <div className="flex w-full flex-1 items-end">
                             <div
@@ -85,6 +104,11 @@ export function OwnerForecast({ branchId, branchName }: { branchId: string; bran
                 <p className="text-xs text-muted-foreground">Projected next 7 days</p>
                 <p className="text-lg font-bold tabular-nums text-foreground">{formatMk(total)}</p>
             </div>
+            {hasSplit && (
+                <p className="mt-1 text-right text-[11px] tabular-nums text-muted-foreground">
+                    Haircuts {formatMk(haircutTotal)} · Cosmetics {formatMk(cosmeticsTotal)}
+                </p>
+            )}
         </Card>
     )
 }

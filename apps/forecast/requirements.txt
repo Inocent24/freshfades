@@ -1,5 +1,8 @@
 flask
-neuralprophet
 pandas
 psycopg2-binary
 python-dotenv
+xgboost
+scikit-learn
+numpy
+holidays

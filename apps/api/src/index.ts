@@ -23,6 +23,7 @@ import { servicePhotoRoutes } from "./modules/service-photos/service-photos.rout
 import { serviceRoutes } from "./modules/services/services.routes"
 import { auditRoutes } from "./modules/audit/audit.routes"
 import { analyticsRoutes } from "./modules/analytics/analytics.routes"
+import { branchDaysRoutes } from "./modules/branch-days/branch-days.routes"
 
 const app = express()
 
@@ -80,6 +81,7 @@ app.use("/api/service-photos", servicePhotoRoutes)
 app.use("/api/services", serviceRoutes)
 app.use("/api/audit", auditRoutes)
 app.use("/api/analytics", analyticsRoutes)
+app.use("/api/branch-days", branchDaysRoutes)
 
 app.use(errorHandler)
 

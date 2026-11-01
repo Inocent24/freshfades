@@ -41,6 +41,7 @@ import { fetchWeeklyCommissions, type BarberCommission } from "@/lib/commissions
 import { fetchOrders, setOrderStatusApi, type OrderStatus, type ProductOrder } from "@/lib/orders"
 import { fetchRestockRequests, type RestockRequest } from "@/lib/restock"
 import { fetchBranchSettings } from "@/lib/settings"
+import { fetchBranchDayToday, setBranchDayToday, type BranchDay } from "@/lib/branch-days"
 
 export type ManagerView = "overview" | "appts" | "payments" | "staff" | "barbers" | "inventory" | "orders" | "gallery" | "shopPhotos" | "report" | "audit"
 
@@ -70,7 +71,9 @@ export default function ManagerDashboardPage() {
     const branch = BRANCHES.find((b) => b.id === localStorage.getItem("ff_branch")) ?? BRANCHES[1]
 
     const [view, setView] = useState<ManagerView>("overview")
-    const [shiftOpen, setShiftOpen] = useState(true)
+    const [branchDay, setBranchDay] = useState<BranchDay | null>(null)
+    // Open = the shop trades today and the shift has not been closed yet.
+    const shiftOpen = branchDay?.status === "open" && !branchDay.closedAt
     const [clockStatusList, setClockStatusList] = useState<ClockStatus[]>([])
     const [inventory, setInventory] = useState<InventoryItem[]>([])
     const [payments, setPayments] = useState<Payment[]>([])
@@ -133,6 +136,12 @@ export default function ManagerDashboardPage() {
             .then(setPayments)
             .catch((error: unknown) => handleLoadError(error, "Could not load payments."))
     }, [])
+
+    useEffect(() => {
+        fetchBranchDayToday(branch.id)
+            .then(setBranchDay)
+            .catch((error: unknown) => handleLoadError(error, "Could not load today's shift status."))
+    }, [branch.id])
 
     useEffect(() => {
         refreshInventory()
@@ -357,6 +366,13 @@ export default function ManagerDashboardPage() {
         }
     }
 
+    function saveBranchDay(status: "open" | "closed", shiftEnded = false) {
+        setBranchDayToday(branch.id, status, shiftEnded)
+            .then(setBranchDay)
+            .catch((error: unknown) => {
+                toast.error(error instanceof ApiRequestError ? error.message : "Could not save the shift status.")
+            })
+    }
     const pendingOrdersCount = orders.filter((o) => o.status === "pending").length
 
     return (
@@ -366,7 +382,11 @@ export default function ManagerDashboardPage() {
                 view={view}
                 onNav={nav}
                 shiftOpen={shiftOpen}
-                onToggleShift={() => setShiftOpen((open) => !open)}
+                shopClosed={branchDay?.status === "closed"}
+                shiftNotStarted={branchDay !== null && branchDay.status === null}
+                shiftLoaded={branchDay !== null}
+                onToggleShift={() => saveBranchDay("open", shiftOpen)}
+                onMarkShopClosed={() => saveBranchDay("closed")}
                 pendingOrdersCount={pendingOrdersCount}
                 mobileOpen={mobileNavOpen}
                 onCloseMobile={() => setMobileNavOpen(false)}

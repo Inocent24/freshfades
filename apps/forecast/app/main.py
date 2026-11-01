@@ -3,14 +3,15 @@ import time
 from flask import Flask, jsonify, request
 
 from .config import PORT
-from .db import fetch_daily_revenue
+from .db import fetch_branch_days, fetch_daily_split
+from .features import build_daily_table
 from .forecast import revenue_forecast
 
 app = Flask(__name__)
 
 BRANCHES = {"mulanje", "salima-kamuzu", "salima-town"}
 
-# Module-level cache: a NeuralProphet fit takes seconds, so we don't want to
+# Module-level cache: an XGBoost fit takes seconds, so we don't want to
 # re-fit on every dashboard render. Keyed (branch_id, horizon) -> (fetched_at, result).
 _CACHE_TTL_SECONDS = 15 * 60
 _cache: dict[tuple, tuple[float, dict]] = {}
@@ -40,8 +41,8 @@ def forecast(branch_id: str):
         return jsonify(cached[1])
 
     try:
-        history = fetch_daily_revenue(branch_id)
-        result = revenue_forecast(history, horizon)
+        table = build_daily_table(fetch_daily_split(branch_id), fetch_branch_days(branch_id))
+        result = revenue_forecast(table, horizon)
     except Exception as error:  # noqa: BLE001 — surfaced to the proxy as a 500 message
         return jsonify({"error": str(error)}), 500
 

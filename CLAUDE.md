@@ -29,12 +29,14 @@ npm run migrate    # run all module migrations (idempotent)
 npm run seed:demo  # seed 60 days of demo payment history (idempotent)
 ```
 
-Forecast service (`apps/forecast/`, Flask + NeuralProphet):
+Forecast service (`apps/forecast/`, Flask + XGBoost; naive / weekday average / XGBoost chosen by real-day count):
 
 ```bash
 cd apps/forecast
-python3 -m venv venv && venv/bin/pip install -r requirements.txt   # once
+python3.12 -m venv venv && venv/bin/pip install -r requirements.txt   # once (macOS: brew install libomp)
 venv/bin/python -m app.main   # Flask on http://127.0.0.1:5001 (5000 is taken by macOS AirPlay)
+venv/bin/python -m unittest discover -s tests   # feature tests
+venv/bin/python backtest.py <branch> [--include-seed]   # holdout backtest
 ```
 
 ## Workflow — Plan, Delegate, Review

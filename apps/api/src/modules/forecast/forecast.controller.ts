@@ -3,7 +3,7 @@ import { env } from "../../config/env"
 import { ApiError } from "../../middleware/errorHandler"
 import { BRANCH_NAMES } from "../../constants/directory"
 
-/** Owner-facing revenue forecast, proxied to the Flask/NeuralProphet service. */
+/** Owner-facing revenue forecast, proxied to the Flask forecast service (naive / weekday average / XGBoost). */
 export async function getForecast(req: Request, res: Response, next: NextFunction) {
     try {
         const branchId = String(req.params.branchId)
@@ -23,7 +23,7 @@ export async function getForecast(req: Request, res: Response, next: NextFunctio
 
         let response: globalThis.Response
         try {
-            // First uncached request triggers a NeuralProphet fit and can take tens of seconds.
+            // First uncached request can fit a model and take several seconds.
             response = await fetch(`${env.FORECAST_URL}/forecast/${branchId}?horizon=${horizon}`, {
                 signal: AbortSignal.timeout(60_000),
             })

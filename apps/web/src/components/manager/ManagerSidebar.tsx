@@ -177,7 +177,11 @@ export function ManagerSidebar({
     view,
     onNav,
     shiftOpen,
+    shopClosed,
+    shiftNotStarted = false,
+    shiftLoaded,
     onToggleShift,
+    onMarkShopClosed,
     pendingOrdersCount,
     mobileOpen,
     onCloseMobile,
@@ -186,7 +190,12 @@ export function ManagerSidebar({
     view: ManagerView
     onNav: (view: ManagerView) => void
     shiftOpen: boolean
+    shopClosed: boolean
+    /** Nothing recorded for today yet (not the same as a closed shop). */
+    shiftNotStarted?: boolean
+    shiftLoaded: boolean
     onToggleShift: () => void
+    onMarkShopClosed: () => void
     pendingOrdersCount: number
     mobileOpen: boolean
     onCloseMobile: () => void
@@ -227,20 +236,36 @@ export function ManagerSidebar({
                             shiftOpen ? "bg-emerald-400/15 text-emerald-200" : "bg-muted text-muted-foreground",
                         )}
                     >
-                        {shiftOpen ? "Open" : "Closed"}
+                        {shopClosed ? "Shop closed" : shiftOpen ? "Open" : shiftNotStarted ? "Not open" : "Ended"}
                     </span>
                 </div>
                 <button
                     onClick={onToggleShift}
+                    disabled={!shiftLoaded}
                     className={cn(
-                        "w-full cursor-pointer rounded-[5px] border-none p-2 text-[11px] font-bold",
+                        "w-full cursor-pointer rounded-[5px] border-none p-2 text-[11px] font-bold disabled:opacity-60",
                         shiftOpen ? "bg-red-500/15 text-red-200" : "bg-emerald-400/15 text-emerald-200",
                     )}
                 >
                     {shiftOpen ? "Close shift" : "Open shift"}
                 </button>
+                {!shopClosed && (
+                    <button
+                        onClick={onMarkShopClosed}
+                        disabled={!shiftLoaded}
+                        className="mt-1.5 w-full cursor-pointer rounded-[5px] border-none bg-muted p-2 text-[11px] font-bold text-muted-foreground disabled:opacity-60"
+                    >
+                        Shop closed today
+                    </button>
+                )}
                 <p className="mt-1.5 text-[11px] text-muted-foreground">
-                    {shiftOpen ? "Opened at 08:00 AM" : "Shift closed"}
+                    {shopClosed
+                        ? "Not trading today — excluded from the forecast"
+                        : shiftOpen
+                          ? "Shift in progress"
+                          : shiftNotStarted
+                            ? "Open the shift when the shop starts trading"
+                            : "Shift ended for today"}
                 </p>
             </div>
 

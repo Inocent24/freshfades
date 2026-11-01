@@ -17,6 +17,9 @@ const ACTION_TONE: Record<AuditAction, BadgeTone> = {
     walkin_removed: "neutral",
     booking_created: "blue",
     inventory_low: "amber",
+    shift_opened: "green",
+    shift_closed: "neutral",
+    shop_closed: "neutral",
 }
 
 function branchName(branchId: string): string {
