@@ -49,10 +49,6 @@ const SECTIONS: Section[] = [
         ),
     },
     {
-        heading: "Customer Rights",
-        body: "You have the right to access, correct, or delete your personal data by contacting FreshFades directly.",
-    },
-    {
         heading: "Data Security",
         body: (
             <ul className="list-disc space-y-1.5 pl-5">
