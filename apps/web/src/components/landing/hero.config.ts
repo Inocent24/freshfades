@@ -15,7 +15,7 @@ export type PanelTone = "orange" | "teal" | "yellow" | "pink" | "purple" | "lime
 export const TONE_CLASS: Record<PanelTone, { bg: string; fg: string }> = {
     orange: { bg: "bg-ff-orange", fg: "text-ff-ink" },
     teal: { bg: "bg-ff-teal", fg: "text-ff-ink" },
-    yellow: { bg: "bg-ff-toxic-violet", fg: "text-ff-ink" },
+    yellow: { bg: "bg-ff-electric-violet", fg: "text-ff-porcelain" },
     pink: { bg: "bg-ff-pink", fg: "text-ff-ink" },
     purple: { bg: "bg-ff-purple", fg: "text-ff-beige" },
     lime: { bg: "bg-ff-lime", fg: "text-ff-ink" },

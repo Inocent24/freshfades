@@ -8,7 +8,7 @@ interface FeaturedService {
     price: string
 }
 
-const CARD_TONES = ["bg-ff-toxic-violet", "bg-ff-orange", "bg-ff-pink", "bg-ff-lime"]
+const CARD_TONES = ["bg-ff-electric-violet text-ff-porcelain", "bg-ff-orange text-ff-ink", "bg-ff-pink text-ff-ink", "bg-ff-lime text-ff-ink"]
 
 const FEATURED_SERVICES: FeaturedService[] = [
     {
@@ -50,10 +50,10 @@ export function FeaturedServices() {
                 </div>
                 <div className="grid grid-cols-[repeat(auto-fit,minmax(230px,1fr))] gap-4 lg:grid-cols-5">
                     {FEATURED_SERVICES.map((service, index) => (
-                        <Reveal key={service.name} index={index} className={cn("rounded-[20px] px-7 py-8 text-ff-ink", CARD_TONES[index % CARD_TONES.length], index === 0 && "lg:col-span-2")}>
-                            <h3 className="mb-2 font-condensed text-2xl font-normal uppercase leading-[0.92] text-ff-ink">{service.name}</h3>
-                            <p className="mb-5 max-w-[60ch] text-base leading-[1.65] text-ff-ink">{service.blurb}</p>
-                            <p className={cn("font-condensed text-[32px] tabular-nums text-ff-ink", index === 0 && "lg:text-[56px]")}>{service.price}</p>
+                        <Reveal key={service.name} index={index} className={cn("rounded-[20px] px-7 py-8", CARD_TONES[index % CARD_TONES.length], index === 0 && "lg:col-span-2")}>
+                            <h3 className="mb-2 font-condensed text-2xl font-normal uppercase leading-[0.92]">{service.name}</h3>
+                            <p className="mb-5 max-w-[60ch] text-base leading-[1.65]">{service.blurb}</p>
+                            <p className={cn("font-condensed text-[32px] tabular-nums", index === 0 && "lg:text-[56px]")}>{service.price}</p>
                         </Reveal>
                     ))}
                 </div>

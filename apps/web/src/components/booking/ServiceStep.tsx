@@ -92,9 +92,9 @@ export function ServiceStep({
                     })}
                 </div>
                 {selected.length > 0 && (
-                    <div className="mb-10 flex items-center justify-between gap-4 rounded-[20px] border-2 border-ff-ink bg-ff-toxic-violet px-5 py-4">
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-ff-ink">TOTAL</p>
-                        <p className="whitespace-nowrap font-condensed text-2xl tabular-nums text-ff-ink">{formatTotal(selected)}</p>
+                    <div className="mb-10 flex items-center justify-between gap-4 rounded-[20px] border-2 border-ff-ink bg-ff-electric-violet px-5 py-4">
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-ff-porcelain">TOTAL</p>
+                        <p className="whitespace-nowrap font-condensed text-2xl tabular-nums text-ff-porcelain">{formatTotal(selected)}</p>
                     </div>
                 )}
                 <div className="flex gap-3">
