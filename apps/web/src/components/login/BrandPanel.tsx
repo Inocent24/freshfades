@@ -1,6 +1,6 @@
 import freshFadesLogo from "@/assets/freshfades-logo.png"
 
-/** Left panel: one solid Emerald Ink colour with the brand mark and staff-portal pitch. */
+/** Left panel: one solid Emerald Ink colour with the brand mark and the portal name. */
 export function BrandPanel() {
     return (
         <div className="ff-side hidden w-[45%] flex-col justify-between overflow-hidden p-12 lg:flex">
@@ -17,12 +17,8 @@ export function BrandPanel() {
             </div>
 
             <div className="relative z-[1]">
-                <div className="mb-7 h-0.5 w-8 bg-primary" />
-                <p className="mb-4 font-sans text-[28px] font-semibold leading-[1.15] tracking-[-0.02em] text-foreground">
+                <p className="font-sans text-[28px] font-semibold leading-[1.15] tracking-[-0.02em] text-foreground">
                     Management<br />Portal
-                </p>
-                <p className="max-w-[300px] text-sm leading-[1.7] text-muted-foreground">
-                    Manage appointments, staff, inventory and revenue across all Fresh Fades locations.
                 </p>
             </div>
 
