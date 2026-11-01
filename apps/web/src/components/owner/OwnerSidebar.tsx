@@ -2,7 +2,6 @@ import { motion } from "motion/react"
 import { cn } from "@/lib/utils"
 import { navigate } from "@/lib/router"
 import { BRANCHES } from "@/constants/branches"
-import { Badge } from "@/components/dashboard/primitives"
 import { SidebarShell } from "@/components/dashboard/SidebarShell"
 import type { OwnerView } from "@/pages/OwnerDashboardPage"
 import freshFadesLogo from "@/assets/freshfades-logo.png"
@@ -234,19 +233,10 @@ export function OwnerSidebar({
     return (
         <SidebarShell mobileOpen={mobileOpen} onCloseMobile={onCloseMobile}>
             <div className="border-b border-border px-5 pb-[18px] pt-[22px]">
-                <div className="flex items-center gap-2.5">
+                {/* Logo mark only; the label says which dashboard is open. */}
+                <div className="flex items-center gap-3">
                     <ShieldLogo />
-                    <div>
-                        <p className="font-display text-[13px] font-bold tracking-[1px] text-foreground">FRESHFADES</p>
-                        <div className="mt-1 flex items-center gap-2">
-                            <Badge tone="gold">Owner</Badge>
-                            <p className="text-[11px] text-muted-foreground">
-                                <span className="font-sans italic text-primary">Shaves</span>
-                                <span className="text-foreground/70 mx-1">&</span>
-                                <span className="font-sans italic text-primary">Cuts</span>
-                            </p>
-                        </div>
-                    </div>
+                    <p className="text-base font-semibold text-foreground">Owner</p>
                 </div>
             </div>
 

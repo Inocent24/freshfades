@@ -1,7 +1,6 @@
 import { motion } from "motion/react"
 import { cn } from "@/lib/utils"
 import { navigate } from "@/lib/router"
-import { Badge } from "@/components/dashboard/primitives"
 import { SidebarShell } from "@/components/dashboard/SidebarShell"
 import type { ManagerView } from "@/pages/ManagerDashboardPage"
 import freshFadesLogo from "@/assets/freshfades-logo.png"
@@ -203,19 +202,10 @@ export function ManagerSidebar({
     return (
         <SidebarShell mobileOpen={mobileOpen} onCloseMobile={onCloseMobile}>
             <div className="border-b border-border px-5 pb-[18px] pt-[22px]">
-                <div className="flex items-center gap-2.5">
+                {/* Logo mark only; the label says which dashboard is open. */}
+                <div className="flex items-center gap-3">
                     <ShieldLogo />
-                    <div>
-                        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
-                            <p className="font-display text-[13px] font-bold tracking-[1px] text-foreground">FRESHFADES</p>
-                            <Badge tone="blue">Manager</Badge>
-                        </div>
-                        <p className="mt-0.5 text-[11px] text-muted-foreground">
-                            <span className="font-sans italic text-primary">Shaves</span>
-                            <span className="text-foreground/70 mx-1">&</span>
-                            <span className="font-sans italic text-primary">Cuts</span>
-                        </p>
-                    </div>
+                    <p className="text-base font-semibold text-foreground">Manager</p>
                 </div>
             </div>
 
