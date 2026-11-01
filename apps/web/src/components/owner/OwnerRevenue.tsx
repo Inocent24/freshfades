@@ -5,7 +5,6 @@ import { AnimatedMoney } from "@/components/dashboard/MoneyMotion"
 import { formatMk } from "@/components/dashboard/dashboard-data"
 import { TopSellersPanels } from "@/components/dashboard/TopSellers"
 import { RevenueBreakdown } from "@/components/dashboard/RevenueBreakdown"
-import { OwnerOrdersSummary } from "@/components/owner/OwnerOrdersSummary"
 import { BRANCHES } from "@/constants/branches"
 import { ApiRequestError } from "@/lib/api"
 import {
@@ -171,10 +170,6 @@ export function OwnerRevenue({ monthLabel }: { monthLabel: string }) {
 
             <div className="mt-4">
                 <RevenueBreakdown />
-            </div>
-
-            <div className="mt-4">
-                <OwnerOrdersSummary />
             </div>
         </div>
     )

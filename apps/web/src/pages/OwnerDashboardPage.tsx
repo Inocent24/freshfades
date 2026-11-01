@@ -187,7 +187,7 @@ export default function OwnerDashboardPage() {
 
             <main className="relative min-h-screen flex-1 overflow-y-auto bg-background">
                 {/* Top bar */}
-                <div className="sticky top-0 z-40 grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-1.5 bg-background/85 px-7 py-2.5 backdrop-blur-md max-sm:px-4 sm:flex sm:h-[60px] sm:justify-between sm:py-0">
+                <div className="sticky top-0 z-40 grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-1.5 bg-background/85 px-7 py-2.5 backdrop-blur-md max-sm:px-4 sm:flex sm:h-[76px] sm:justify-between sm:py-0">
                     <div className="contents sm:flex sm:items-center sm:gap-3">
                         <Button
                             variant="ghost"

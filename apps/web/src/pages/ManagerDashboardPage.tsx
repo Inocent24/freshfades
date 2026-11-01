@@ -14,8 +14,8 @@ import { ProductPhotosPanel } from "@/components/dashboard/ProductPhotosPanel"
 import { ManagerReport } from "@/components/manager/ManagerReport"
 import { ManagerRecordPayment } from "@/components/manager/ManagerRecordPayment"
 import { ManagerWalkInQueue } from "@/components/manager/ManagerWalkInQueue"
-import { ManagerOrders } from "@/components/manager/ManagerOrders"
 import { RestockRequestModal } from "@/components/manager/RestockRequestModal"
+import { ConfirmDialog } from "@/components/dashboard/ConfirmDialog"
 import { ManagerRestockRequests } from "@/components/manager/ManagerRestockRequests"
 import { AuditLogPanel } from "@/components/dashboard/AuditLogPanel"
 import { NotificationBell } from "@/components/dashboard/NotificationBell"
@@ -38,12 +38,11 @@ import { addToQueueApi, fetchQueue, removeQueueEntryApi, seatQueueEntryApi, type
 import { clockApi, fetchClockStatuses, type ClockStatus } from "@/lib/staff"
 import { fetchAudit, logAudit, type AuditEntry } from "@/lib/audit"
 import { fetchWeeklyCommissions, type BarberCommission } from "@/lib/commissions"
-import { fetchOrders, setOrderStatusApi, type OrderStatus, type ProductOrder } from "@/lib/orders"
 import { fetchRestockRequests, type RestockRequest } from "@/lib/restock"
 import { fetchBranchSettings } from "@/lib/settings"
 import { fetchBranchDayToday, setBranchDayToday, type BranchDay } from "@/lib/branch-days"
 
-export type ManagerView = "overview" | "appts" | "payments" | "staff" | "barbers" | "inventory" | "orders" | "gallery" | "shopPhotos" | "report" | "audit"
+export type ManagerView = "overview" | "appts" | "payments" | "staff" | "barbers" | "inventory" | "gallery" | "shopPhotos" | "report" | "audit"
 
 const VIEW_TITLES: Record<ManagerView, string> = {
     overview: "Today's Overview",
@@ -52,7 +51,6 @@ const VIEW_TITLES: Record<ManagerView, string> = {
     staff: "Staff & Clock-In",
     barbers: "Barbers",
     inventory: "Inventory",
-    orders: "Product Orders",
     gallery: "Gallery",
     shopPhotos: "Product Photos",
     report: "Shift Report",
@@ -81,13 +79,13 @@ export default function ManagerDashboardPage() {
     const [todaysBookings, setTodaysBookings] = useState<Booking[]>([])
     const [queue, setQueue] = useState<QueueEntry[]>([])
     const [commissions, setCommissions] = useState<BarberCommission[]>([])
-    const [orders, setOrders] = useState<ProductOrder[]>([])
     const [restockRequests, setRestockRequests] = useState<RestockRequest[]>([])
     const [restockModalItem, setRestockModalItem] = useState<InventoryItem | null>(null)
     const [paymentPrefill, setPaymentPrefill] = useState<PaymentPrefill | null>(null)
     const [apiError, setApiError] = useState<string | null>(null)
     const [dailyTarget, setDailyTarget] = useState<number | null>(null)
     const [mobileNavOpen, setMobileNavOpen] = useState(false)
+    const [confirmShopClosed, setConfirmShopClosed] = useState(false)
     const [auditEntries, setAuditEntries] = useState<AuditEntry[]>([])
 
     useEffect(() => {
@@ -117,12 +115,6 @@ export default function ManagerDashboardPage() {
         fetchClockStatuses()
             .then(setClockStatusList)
             .catch((error: unknown) => handleLoadError(error, "Could not load clock-in statuses."))
-    }, [])
-
-    const refreshOrders = useCallback(() => {
-        fetchOrders()
-            .then(setOrders)
-            .catch((error: unknown) => handleLoadError(error, "Could not load product orders."))
     }, [])
 
     const refreshRestockRequests = useCallback(() => {
@@ -172,10 +164,6 @@ export default function ManagerDashboardPage() {
             .then(setCommissions)
             .catch((error: unknown) => handleLoadError(error, "Could not load commissions."))
     }, [])
-
-    useEffect(() => {
-        refreshOrders()
-    }, [refreshOrders])
 
     useEffect(() => {
         refreshRestockRequests()
@@ -364,17 +352,6 @@ export default function ManagerDashboardPage() {
         }
     }
 
-    const setOrderStatus = async (order: ProductOrder, status: OrderStatus): Promise<boolean> => {
-        try {
-            const updated = await setOrderStatusApi(order.id, status)
-            setOrders((current) => current.map((o) => (o.id === updated.id ? updated : o)))
-            return true
-        } catch (error) {
-            handleLoadError(error, "Could not update the order status.")
-            return false
-        }
-    }
-
     function saveBranchDay(status: "open" | "closed", shiftEnded = false) {
         setBranchDayToday(branch.id, status, shiftEnded)
             .then(setBranchDay)
@@ -382,7 +359,6 @@ export default function ManagerDashboardPage() {
                 toast.error(error instanceof ApiRequestError ? error.message : "Could not save the shift status.")
             })
     }
-    const pendingOrdersCount = orders.filter((o) => o.status === "pending").length
 
     return (
         <div className="ff-dash flex min-h-screen bg-background font-sans text-foreground">
@@ -396,15 +372,14 @@ export default function ManagerDashboardPage() {
                 shiftNotStarted={branchDay !== null && branchDay.status === null}
                 shiftLoaded={branchDay !== null}
                 onToggleShift={() => saveBranchDay("open", shiftOpen)}
-                onMarkShopClosed={() => saveBranchDay("closed")}
-                pendingOrdersCount={pendingOrdersCount}
+                onMarkShopClosed={() => setConfirmShopClosed(true)}
                 mobileOpen={mobileNavOpen}
                 onCloseMobile={() => setMobileNavOpen(false)}
             />
 
             <main className="relative min-h-screen flex-1 overflow-y-auto bg-background">
                 {/* Top bar */}
-                <div className="sticky top-0 z-40 grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-1.5 bg-background/85 px-7 py-2.5 backdrop-blur-md max-sm:px-4 sm:flex sm:h-[60px] sm:justify-between sm:py-0">
+                <div className="sticky top-0 z-40 grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-1.5 bg-background/85 px-7 py-2.5 backdrop-blur-md max-sm:px-4 sm:flex sm:h-[76px] sm:justify-between sm:py-0">
                     <div className="contents sm:flex sm:items-center sm:gap-3">
                         <Button
                             variant="ghost"
@@ -520,9 +495,6 @@ export default function ManagerDashboardPage() {
                                 </div>
                             </>
                         )}
-                        {view === "orders" && (
-                            <ManagerOrders orders={orders} onSetStatus={(order, status) => setOrderStatus(order, status)} />
-                        )}
                         {view === "gallery" && <GalleryManagementPanel />}
                         {view === "shopPhotos" && <ProductPhotosPanel />}
                         {view === "report" && (
@@ -548,6 +520,21 @@ export default function ManagerDashboardPage() {
                     item={restockModalItem}
                     onClose={() => setRestockModalItem(null)}
                     onSubmitted={(request) => setRestockRequests((current) => [request, ...current])}
+                />
+            )}
+
+            {/* Marking the shop closed drops today from the revenue forecast, so ask first. */}
+            {confirmShopClosed && (
+                <ConfirmDialog
+                    title="Mark the shop closed today?"
+                    message="Today will be recorded as a non-trading day and left out of the revenue forecast. If the shop opens after all, use Open shift."
+                    confirmLabel="Mark closed"
+                    destructive
+                    onConfirm={() => {
+                        setConfirmShopClosed(false)
+                        saveBranchDay("closed")
+                    }}
+                    onCancel={() => setConfirmShopClosed(false)}
                 />
             )}
         </div>

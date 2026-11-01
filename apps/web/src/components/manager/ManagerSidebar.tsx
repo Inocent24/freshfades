@@ -93,16 +93,6 @@ const NAV_GROUPS: { groupLabel: string; items: NavItem[] }[] = [
                 ),
             },
             {
-                view: "orders",
-                label: "Product Orders",
-                icon: (
-                    <svg width="15" height="15" viewBox="0 0 16 16" className="shrink-0">
-                        <path d="M1.5 5L8 1.5 14.5 5M1.5 5v7.5L8 15.5l6.5-3V5M1.5 5L8 8.5 14.5 5M8 8.5v7"
-                            fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                ),
-            },
-            {
                 view: "report",
                 label: "Shift Report",
                 icon: (
@@ -181,7 +171,6 @@ export function ManagerSidebar({
     shiftLoaded,
     onToggleShift,
     onMarkShopClosed,
-    pendingOrdersCount,
     mobileOpen,
     onCloseMobile,
 }: {
@@ -195,7 +184,6 @@ export function ManagerSidebar({
     shiftLoaded: boolean
     onToggleShift: () => void
     onMarkShopClosed: () => void
-    pendingOrdersCount: number
     mobileOpen: boolean
     onCloseMobile: () => void
 }) {
@@ -243,7 +231,7 @@ export function ManagerSidebar({
                     <button
                         onClick={onMarkShopClosed}
                         disabled={!shiftLoaded}
-                        className="mt-1.5 w-full cursor-pointer rounded-[5px] border-none bg-muted p-2 text-[11px] font-bold text-muted-foreground disabled:opacity-60"
+                        className="mt-1.5 w-full cursor-pointer rounded-[5px] border-none bg-transparent p-1.5 text-[11px] font-medium text-muted-foreground underline underline-offset-2 hover:text-foreground disabled:opacity-60"
                     >
                         Shop closed today
                     </button>
@@ -267,7 +255,6 @@ export function ManagerSidebar({
                         )}
                         <div className="flex flex-col gap-0.5">
                             {group.items.map((item) => {
-                                const badgeCount = item.view === "orders" ? pendingOrdersCount : 0
                                 const active = view === item.view
                                 return (
                                     <button
@@ -290,11 +277,6 @@ export function ManagerSidebar({
                                         <span className="relative z-10 flex w-full items-center gap-[9px]">
                                             {item.icon}
                                             {item.label}
-                                            {badgeCount > 0 && (
-                                                <span className="ml-auto flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold text-primary-foreground">
-                                                    {badgeCount}
-                                                </span>
-                                            )}
                                         </span>
                                     </button>
                                 )

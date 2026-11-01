@@ -50,7 +50,7 @@ export function OwnerForecast({
     if (error) {
         return (
             <p className="rounded-xl neu-inset px-4 py-3 text-[13px] text-muted-foreground">
-                Forecast service offline — start the forecast server to enable predictions.
+                The revenue forecast isn't available right now. It will appear here once it's back.
             </p>
         )
     }

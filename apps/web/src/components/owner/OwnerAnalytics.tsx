@@ -166,7 +166,13 @@ export function OwnerAnalytics() {
                         )}
                     </Card>
 
-                    <Card className="mt-4 overflow-hidden">
+                    {/* Error log is for the developer, not the owner: folded away by default. */}
+                    <details className="group mt-4">
+                    <summary className="w-fit cursor-pointer list-none rounded-lg px-1 py-1 text-xs font-medium text-muted-foreground hover:text-foreground">
+                        <span className="inline-block transition-transform group-open:rotate-90" aria-hidden="true">›</span>{" "}
+                        Technical details (for your developer)
+                    </summary>
+                    <Card className="mt-2 overflow-hidden">
                         <div className="border-b border-border px-5 py-3.5">
                             <h3 className="text-xs font-medium text-muted-foreground">Recent errors</h3>
                         </div>
@@ -188,6 +194,7 @@ export function OwnerAnalytics() {
                             ))
                         )}
                     </Card>
+                    </details>
                 </>
             )}
         </div>
