@@ -17,6 +17,7 @@ import { MALAWI_PHONE_ERROR, normalizeMalawiPhone } from "@/lib/phone"
 import { fetchServices, formatServicePrice, isAddonName, type BookableService } from "@/lib/services"
 import type { Branch } from "@/constants/branches"
 import type { Barber } from "@/constants/barbers"
+import { formatMK } from "@/lib/money"
 
 type StepId = "branch" | "service" | "barber" | "time" | "details"
 
@@ -38,11 +39,11 @@ const STEP_COMPLETION_EVENT: Record<StepId, string> = {
     details: "details_completed",
 }
 
-/** Sum of the selected services' amounts, formatted "MK10,000"; "From " prefix when any selected service has no fixed price (amount 0) or is a range ("–" in its price label). Mirrors ServiceStep's own total so the summary and the step's live total always agree. */
+/** Sum of the selected services' amounts, formatted "MK10000"; "From " prefix when any selected service has no fixed price (amount 0) or is a range ("–" in its price label). Mirrors ServiceStep's own total so the summary and the step's live total always agree. */
 function formatTotal(selected: BookableService[]): string {
     const sum = selected.reduce((total, service) => total + service.amount, 0)
     const approximate = selected.some((service) => service.amount === 0 || service.price.includes("–"))
-    return `${approximate ? "From " : ""}MK${sum.toLocaleString("en-US")}`
+    return `${approximate ? "From " : ""}${formatMK(sum)}`
 }
 
 export default function BookingPage() {

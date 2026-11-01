@@ -201,7 +201,7 @@ export default function OwnerDashboardPage() {
                             </svg>
                         </Button>
                         <div className="contents sm:block">
-                            <h1 className="col-start-2 row-start-1 truncate font-sans text-[22px] font-semibold tracking-[-0.01em] text-foreground max-sm:text-[20px]">{VIEW_TITLES[view]}</h1>
+                            <h1 className="col-start-2 row-start-1 truncate text-[28px] text-foreground max-sm:text-[24px]">{VIEW_TITLES[view]}</h1>
                             <p className="col-span-2 col-start-1 row-start-2 mt-px truncate text-[11px] text-muted-foreground sm:mt-0.5">{branch.name} · {today}</p>
                         </div>
                     </div>

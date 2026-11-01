@@ -1,4 +1,5 @@
 import type { ApptStatus } from "@/components/dashboard/dashboard-data"
+import { cleanPriceText } from "@/lib/money"
 import { api } from "@/lib/api"
 
 /** "Today" in Africa/Blantyre (YYYY-MM-DD) — this app only serves Malawi branches, so the date picker's default/min should reflect Malawi's date regardless of the visitor's own device timezone. */
@@ -52,7 +53,8 @@ export const BOOKING_STATUS_LABEL: Record<BookingStatus, ApptStatus> = {
 export async function fetchBookings(date?: string): Promise<Booking[]> {
     const query = date ? `?date=${date}` : ""
     const { bookings } = await api<{ bookings: Booking[] }>(`/bookings${query}`)
-    return bookings
+    // Older bookings stored their price with thousands separators; show them like every other price.
+    return bookings.map((b) => ({ ...b, price: cleanPriceText(b.price ?? "") }))
 }
 
 export async function setBookingStatusApi(id: number, status: BookingStatus): Promise<Booking> {
@@ -60,7 +62,7 @@ export async function setBookingStatusApi(id: number, status: BookingStatus): Pr
         method: "PATCH",
         body: { status },
     })
-    return booking
+    return { ...booking, price: cleanPriceText(booking.price ?? "") }
 }
 
 export interface CreateBookingInput {

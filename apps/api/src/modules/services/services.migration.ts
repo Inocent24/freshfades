@@ -36,7 +36,7 @@ export async function migrateServices() {
             ('Facial Steaming', 15000, NULL, NULL, 'in-shop', 110),
             ('Hair Wash & Blow-Dry', 5000, NULL, NULL, 'in-shop', 120),
             ('Eyebrow Tweezing (Add-On)', 5000, NULL, NULL, 'in-shop', 130),
-            ('Hair Designs', 10000, NULL, 'From MK10,000', 'in-shop', 140),
+            ('Hair Designs', 10000, NULL, 'From MK10000', 'in-shop', 140),
             ('Haircut & Shave (Mobile)', 25000, NULL, NULL, 'outdoor', 10),
             ('Kid''s Haircut (Mobile)', 12000, NULL, NULL, 'outdoor', 20),
             ('Beard Trim (Mobile)', 10000, NULL, NULL, 'outdoor', 30),

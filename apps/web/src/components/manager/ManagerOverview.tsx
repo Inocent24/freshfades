@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils"
 import { Badge, Card, InitialAvatar, Skeleton } from "@/components/dashboard/primitives"
-import { APPT_STATUS_TONE, apptStatusText } from "@/components/dashboard/dashboard-data"
+import { APPT_STATUS_TONE, apptStatusText, formatMk } from "@/components/dashboard/dashboard-data"
 import { AnimatedCount, AnimatedMoney, Delta } from "@/components/dashboard/MoneyMotion"
 import { TopSellersPanels } from "@/components/dashboard/TopSellers"
 import { RevenueBreakdown } from "@/components/dashboard/RevenueBreakdown"
@@ -119,7 +119,7 @@ export function ManagerOverview({
                     <div className="relative">
                         <p className="mb-1 text-xs font-medium text-primary">Today's target</p>
                         <p className="font-sans text-[26px] font-semibold tabular-nums tracking-[-0.02em] text-foreground">
-                            MK {dailyTarget.toLocaleString()}
+                            {formatMk(dailyTarget)}
                         </p>
                     </div>
                     <div className="relative min-w-40 flex-1">
@@ -134,7 +134,7 @@ export function ManagerOverview({
                             />
                         </div>
                         <p className="mt-[5px] text-[11px] text-muted-foreground/60">
-                            MK {revenueToday.toLocaleString()} earned · MK {Math.max(0, dailyTarget - revenueToday).toLocaleString()} remaining
+                            {formatMk(revenueToday)} earned · {formatMk(Math.max(0, dailyTarget - revenueToday))} remaining
                         </p>
                     </div>
                     <div className="relative text-right">

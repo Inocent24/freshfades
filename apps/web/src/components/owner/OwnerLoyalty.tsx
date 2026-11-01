@@ -27,18 +27,18 @@ export function OwnerLoyalty() {
                 ))}
             </div>
 
-            {/* How points work (dark banner) */}
-            <div className="dark mb-[22px] flex flex-wrap items-center gap-8 rounded-xl bg-background p-6">
+            {/* How points work */}
+            <Card className="mb-[22px] p-6">
                 <div>
-                    <p className="mb-2 text-xs font-medium text-primary">How points work</p>
+                    <h3 className="mb-2 font-sans text-sm font-bold text-foreground">How points work</h3>
                     <p className="text-[13px] leading-[1.7] text-muted-foreground">
-                        Every visit = <span className="font-semibold text-foreground">10 points</span> · Every MK1,000 tip ={" "}
+                        Every visit = <span className="font-semibold text-foreground">10 points</span> · Every MK1000 tip ={" "}
                         <span className="font-semibold text-foreground">1 point</span>
                         <br />
                         10 visits = <span className="font-semibold text-primary">1 free haircut</span> redeemed at any branch
                     </p>
                 </div>
-            </div>
+            </Card>
 
             {/* Top loyalty members */}
             <Card className="overflow-hidden">

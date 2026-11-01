@@ -2,17 +2,18 @@ import { cn } from "@/lib/utils"
 import { BOOKABLE_OUTDOOR_SERVICES, BOOKABLE_SERVICES } from "@/constants/services"
 import { parsePriceLabel, type BookableService } from "@/lib/services"
 import { BackButton, CancelButton, ContinueButton } from "@/components/booking/StepControls"
+import { formatMK } from "@/lib/money"
 
 /** Converts a constants-based service list to BookableService (numeric amount parsed from its price label). */
 function toBookable(list: { name: string; price: string }[]): BookableService[] {
     return list.map((service) => ({ name: service.name, price: service.price, amount: parsePriceLabel(service.price) }))
 }
 
-/** Sum of the selected services' amounts, formatted "MK10,000"; "From " prefix when any selected service has no fixed price (amount 0) or is a range ("–" in its price label). */
+/** Sum of the selected services' amounts, formatted "MK10000"; "From " prefix when any selected service has no fixed price (amount 0) or is a range ("–" in its price label). */
 function formatTotal(selected: BookableService[]): string {
     const sum = selected.reduce((total, service) => total + service.amount, 0)
     const approximate = selected.some((service) => service.amount === 0 || service.price.includes("–"))
-    return `${approximate ? "From " : ""}MK${sum.toLocaleString("en-US")}`
+    return `${approximate ? "From " : ""}${formatMK(sum)}`
 }
 
 export function ServiceStep({

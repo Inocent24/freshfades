@@ -14,22 +14,22 @@ const FEATURED_SERVICES: FeaturedService[] = [
     {
         name: "Haircut & Shave",
         blurb: "A fade or cut, finished with a clean, close shave.",
-        price: "MK10,000",
+        price: "MK10000",
     },
     {
         name: "Magic Powder Shave",
         blurb: "A razor-free shave done with shaving powder instead of a blade.",
-        price: "MK12,000",
+        price: "MK12000",
     },
     {
         name: "Facial Steaming",
         blurb: "Warm steam that cleans and softens the skin on your face.",
-        price: "MK15,000",
+        price: "MK15000",
     },
     {
         name: "Hair Designs",
         blurb: "Lines, parts and patterns cut into your hair to your design.",
-        price: "From MK10,000",
+        price: "From MK10000",
     },
 ]
 

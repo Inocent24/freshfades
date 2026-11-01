@@ -109,7 +109,8 @@ export async function appointmentsCsv(req: Request, res: Response, next: NextFun
                 booking.customerPhone || "—",
                 booking.service,
                 booking.barber,
-                booking.price || "—",
+                // Older bookings stored "MK10,000"; export prices without thousands separators like the app shows them.
+                booking.price ? booking.price.replace(/MK\s+(?=\d)/g, "MK").replace(/(\d),(?=\d{3}\b)/g, "$1") : "—",
                 booking.status,
             ]),
         )

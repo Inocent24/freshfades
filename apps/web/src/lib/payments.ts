@@ -48,7 +48,7 @@ export function isToday(iso: string): boolean {
     return date.toDateString() === now.toDateString()
 }
 
-/** First numeric value in a display price ("MK10,000 – MK20,000" → 10000); null if none. */
+/** First numeric value in a display price ("MK10000 – MK20000" → 10000); null if none. */
 export function priceToAmount(price: string): number | null {
     const match = price.match(/[\d][\d,]*/)
     return match ? parseInt(match[0].replace(/,/g, ""), 10) : null

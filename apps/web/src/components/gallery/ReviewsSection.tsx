@@ -162,7 +162,7 @@ export function ReviewsSection() {
                         </p>
                     </div>
 
-                    <div className="grid max-h-[600px] min-w-[300px] flex-1 grid-cols-[repeat(auto-fill,minmax(290px,1fr))] content-start gap-4 overflow-y-auto scroll-smooth pr-1">
+                    <div className="grid max-h-[600px] min-w-[300px] flex-1 grid-cols-[repeat(auto-fill,minmax(290px,1fr))] content-start gap-4 overflow-y-auto scroll-smooth pr-1 max-md:max-h-none max-md:overflow-visible max-md:pr-0">
                         {reviews.map((review, index) => (
                             <Reveal
                                 key={`${review.name}-${index}`}

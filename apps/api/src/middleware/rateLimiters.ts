@@ -12,6 +12,7 @@ export const apiLimiter = rateLimit({
 export const authLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: 10,
+    skipSuccessfulRequests: true, // only failed attempts count, so normal logins never lock anyone out
     standardHeaders: "draft-8",
     legacyHeaders: false,
     message: { error: "Too many login attempts — try again later" },

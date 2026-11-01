@@ -95,7 +95,7 @@ export function AnimatedCount({ value, className }: { value: number; className?:
     return <AnimatedMoney value={value} format={formatCount} className={className} />
 }
 
-/** "▲ MK12,000 (+15%) vs last Sunday" — arrow, sign and words, never colour alone. */
+/** "▲ MK12000 (+15%) vs last Sunday" — arrow, sign and words, never colour alone. */
 export function Delta({
     current,
     previous,

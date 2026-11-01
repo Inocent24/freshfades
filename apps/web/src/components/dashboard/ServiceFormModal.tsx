@@ -142,7 +142,7 @@ export function ServiceFormModal({
                 <input
                     value={description}
                     onChange={(event) => setDescription(event.target.value)}
-                    placeholder="e.g. From MK10,000"
+                    placeholder="e.g. From MK10000"
                     className={inputClass}
                 />
 

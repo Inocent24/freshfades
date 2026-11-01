@@ -1,4 +1,5 @@
 import type { BadgeTone } from "@/components/dashboard/primitives"
+import { formatMK } from "@/lib/money"
 
 // Shared display helpers for the owner and manager dashboards. All dashboard
 // data comes from the API — nothing here is mock data.
@@ -27,6 +28,7 @@ export function stockStatus(stock: number): { label: string; tone: BadgeTone; te
     return { label: "OK", tone: "green", textClass: "text-green-600" }
 }
 
+/** Dashboard alias of the shared price formatter (see lib/money.ts). */
 export function formatMk(amount: number): string {
-    return `MK${amount.toLocaleString()}`
+    return formatMK(amount)
 }

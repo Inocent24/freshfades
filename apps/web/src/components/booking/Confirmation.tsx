@@ -8,9 +8,9 @@ const POINTS_TOTAL = 40
 
 const TIP_OPTIONS = [
     { value: 0, label: "No tip" },
-    { value: 1000, label: "MK1,000" },
-    { value: 2000, label: "MK2,000" },
-    { value: 3000, label: "MK3,000" },
+    { value: 1000, label: "MK1000" },
+    { value: 2000, label: "MK2000" },
+    { value: 3000, label: "MK3000" },
 ]
 
 function DetailRow({ label, value, gold = false, last = false }: { label: string; value: string; gold?: boolean; last?: boolean }) {

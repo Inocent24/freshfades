@@ -21,8 +21,9 @@ import { fetchServices, formatServicePrice, type ApiService } from "@/lib/servic
 import { logAudit } from "@/lib/audit"
 import { toast } from "@/lib/toast"
 import type { StaffMember } from "@/components/manager/manager-data"
+import { formatAmount } from "@/lib/money"
 
-/** Display price of a service, parsed to a number ("MK10,000" → 10000). */
+/** Display price of a service, parsed to a number ("MK10000" → 10000). */
 function priceFor(serviceName: string): number | null {
     const price = [...BOOKABLE_SERVICES, ...BOOKABLE_OUTDOOR_SERVICES].find((s) => s.name === serviceName)?.price
     return price ? priceToAmount(price) : null
@@ -378,12 +379,12 @@ export function ManagerRecordPayment({
                             </div>
                             <div>
                                 <FieldLabel>Unit price (MK)</FieldLabel>
-                                <input value={product ? unitPrice.toLocaleString() : ""} readOnly className={`${inputClass} bg-muted text-muted-foreground`} />
+                                <input value={product ? formatAmount(unitPrice) : ""} readOnly className={`${inputClass} bg-muted text-muted-foreground`} />
                             </div>
                             <div>
                                 <FieldLabel>Total amount (MK)</FieldLabel>
                                 <input
-                                    value={product ? total.toLocaleString() : ""}
+                                    value={product ? formatAmount(total) : ""}
                                     readOnly
                                     className={`${inputClass} bg-muted font-bold text-foreground`}
                                 />

@@ -222,8 +222,17 @@ a:focus-visible,
     color: var(--foreground);
 }
 
-/* Dashboard and login headings use the sans face (the global h1..h6 serif rule stays for public pages). */
-.ff-dash :is(h1, h2, h3, h4, h5, h6) {
+/* Staff screens: the top-level page title (h1) uses the public site's Anton, condensed capitals, so
+   the two sides match. Card titles, tables and labels (h2..h6) stay Inter bold for dense-screen
+   readability. Unlayered, so it beats the per-element font utilities. */
+.ff-dash h1 {
+    font-family: var(--font-condensed);
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    line-height: 1;
+}
+.ff-dash :is(h2, h3, h4, h5, h6) {
     font-family: var(--font-sans);
 }
 
