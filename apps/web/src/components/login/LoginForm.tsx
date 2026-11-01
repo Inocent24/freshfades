@@ -93,7 +93,7 @@ export function LoginForm() {
                     transition={{ duration: 0.32, ease: [0.23, 1, 0.32, 1] }}
                     className="w-full max-w-[420px] rounded-[28px] bg-card p-10 neu-raised max-md:p-7"
                 >
-                    <h2 className="mb-1.5 font-sans text-[24px] font-semibold tracking-[-0.01em] text-foreground">Forgot password</h2>
+                    <h1 className="mb-1.5 font-sans text-[24px] font-semibold tracking-[-0.01em] text-foreground">Forgot password</h1>
                     <p className="mb-8 text-[13px] text-muted-foreground">
                         Enter your account email and we'll send you a reset link
                     </p>
@@ -117,7 +117,7 @@ export function LoginForm() {
 
                     <div className="mb-6 flex flex-col gap-4">
                         <Field
-                            label="EMAIL"
+                            label="Email"
                             type="email"
                             value={forgotEmail}
                             placeholder="you@example.com"
@@ -130,13 +130,13 @@ export function LoginForm() {
                         onClick={() => void sendResetLink()}
                         disabled={forgotEmail.trim().length === 0 || forgotLoading}
                         className={cn(
-                            "w-full p-3.5 text-[13px] font-bold tracking-[2px]",
+                            "w-full p-3.5 text-[13px] font-bold",
                             forgotEmail.trim().length > 0 && !forgotLoading
                                 ? "neu-btn-primary cursor-pointer rounded-xl"
                                 : "cursor-default rounded-xl neu-inset text-muted-foreground",
                         )}
                     >
-                        {forgotLoading ? "SENDING…" : "SEND RESET LINK"}
+                        {forgotLoading ? "Sending…" : "Send reset link"}
                     </button>
 
                     <button
@@ -159,7 +159,7 @@ export function LoginForm() {
                 transition={{ duration: 0.32, ease: [0.23, 1, 0.32, 1] }}
                 className="w-full max-w-[420px] rounded-[28px] bg-card p-10 neu-raised max-md:p-7"
             >
-                <h2 className="mb-1.5 font-sans text-[24px] font-semibold tracking-[-0.01em] text-foreground">Sign in</h2>
+                <h1 className="mb-1.5 font-sans text-[24px] font-semibold tracking-[-0.01em] text-foreground">Sign in</h1>
                 <p className="mb-8 text-[13px] text-muted-foreground">
                     Enter your credentials to access the dashboard
                 </p>
@@ -176,14 +176,14 @@ export function LoginForm() {
 
                 <div className="mb-2.5 flex flex-col gap-4">
                     <Field
-                        label="USERNAME"
+                        label="Username"
                         value={username}
                         placeholder="Enter username"
                         onChange={(value) => { setUsername(value); setError(null) }}
                     />
                     <div>
                         <Field
-                            label="PASSWORD"
+                            label="Password"
                             type="password"
                             value={password}
                             placeholder="Enter password"
@@ -205,18 +205,18 @@ export function LoginForm() {
                     onClick={() => void signIn()}
                     disabled={!ready}
                     className={cn(
-                        "mt-3.5 w-full p-3.5 text-[13px] font-bold tracking-[2px]",
+                        "mt-3.5 w-full p-3.5 text-[13px] font-bold",
                         ready
                             ? "neu-btn-primary cursor-pointer rounded-xl"
                             : "cursor-default rounded-xl neu-inset text-muted-foreground",
                     )}
                 >
-                    {loading ? "SIGNING IN…" : "SIGN IN →"}
+                    {loading ? "Signing in…" : "Sign in"}
                 </button>
 
                 <div className="mt-8 border-t border-border/80 pt-6">
-                    <p className="mb-3.5 text-[11px] font-bold tracking-[1.5px] text-muted-foreground">
-                        DEMO CREDENTIALS
+                    <p className="mb-3.5 text-xs font-medium text-muted-foreground">
+                        Demo credentials
                     </p>
                     <div className="flex flex-col gap-2">
                         {DEMO_ACCOUNTS.map((account) => (
@@ -240,7 +240,7 @@ export function LoginForm() {
                                             : "bg-accent text-accent-foreground",
                                     )}
                                 >
-                                    {account.role}
+                                    {account.role === "OWNER" ? "Owner" : "Manager"}
                                 </span>
                             </button>
                         ))}

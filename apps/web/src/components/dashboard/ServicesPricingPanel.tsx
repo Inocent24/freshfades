@@ -23,7 +23,7 @@ function ServiceGroup({
     return (
         <Card className="mb-[18px] overflow-hidden">
             <div className="border-b border-border px-5 py-3.5">
-                <h3 className="text-[11px] font-bold tracking-[1.5px] text-muted-foreground">{title.toUpperCase()}</h3>
+                <h3 className="text-xs font-medium text-muted-foreground">{title}</h3>
             </div>
             {sorted.length === 0 ? (
                 <EmptyState message="No services in this category yet." />
@@ -35,7 +35,7 @@ function ServiceGroup({
                                 <div className="flex items-center gap-2">
                                     <span className="truncate text-[13px] font-semibold text-foreground">{service.name}</span>
                                     <Badge tone={service.active ? "green" : "neutral"}>
-                                        {service.active ? "ACTIVE" : "INACTIVE"}
+                                        {service.active ? "Active" : "Inactive"}
                                     </Badge>
                                 </div>
                                 {service.description && (

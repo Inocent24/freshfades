@@ -83,13 +83,13 @@ export function OwnerBranchStock() {
                     </span>
                 </div>
                 <div className={`${grid} border-b border-border bg-muted px-5 py-3`}>
-                    <span className="text-[11px] font-bold tracking-[0.8px] text-muted-foreground">PRODUCT</span>
+                    <span className="text-xs font-medium text-muted-foreground">Product</span>
                     {BRANCHES.map((branch) => (
-                        <span key={branch.id} className="text-[11px] font-bold tracking-[0.8px] text-muted-foreground">
-                            {branch.name.toUpperCase()}
+                        <span key={branch.id} className="text-xs font-medium text-muted-foreground">
+                            {branch.name}
                         </span>
                     ))}
-                    <span className="text-[11px] font-bold tracking-[0.8px] text-muted-foreground">TOTAL</span>
+                    <span className="text-xs font-medium text-muted-foreground">Total</span>
                 </div>
                 {names.map((name) => {
                     const stocks = inventories.map(({ branch, items: branchItems }) => ({

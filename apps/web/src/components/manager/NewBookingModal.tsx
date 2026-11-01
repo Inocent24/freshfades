@@ -99,7 +99,7 @@ export function NewBookingModal({
         <Modal title="New Booking" onClose={onClose}>
             <div className="flex flex-col gap-3.5">
                 <div>
-                    <p className="mb-[5px] text-[11px] font-semibold tracking-[1px] text-muted-foreground">CUSTOMER NAME</p>
+                    <p className="mb-[5px] text-xs font-medium text-muted-foreground">Customer name</p>
                     <input
                         value={customerName}
                         onChange={(e) => setCustomerName(e.target.value)}
@@ -108,7 +108,7 @@ export function NewBookingModal({
                     />
                 </div>
                 <div>
-                    <p className="mb-[5px] text-[11px] font-semibold tracking-[1px] text-muted-foreground">CUSTOMER PHONE</p>
+                    <p className="mb-[5px] text-xs font-medium text-muted-foreground">Customer phone</p>
                     <MalawiPhoneInput
                         value={customerPhone}
                         onChange={setCustomerPhone}
@@ -123,7 +123,7 @@ export function NewBookingModal({
                     )}
                 </div>
                 <div>
-                    <p className="mb-[5px] text-[11px] font-semibold tracking-[1px] text-muted-foreground">SERVICE</p>
+                    <p className="mb-[5px] text-xs font-medium text-muted-foreground">Service</p>
                     <select value={service} onChange={(e) => setService(e.target.value)} className={`${inputClass} cursor-pointer`}>
                         <option value="" disabled>Select a service…</option>
                         {BOOKABLE_SERVICES.map((option) => (
@@ -132,7 +132,7 @@ export function NewBookingModal({
                     </select>
                 </div>
                 <div>
-                    <p className="mb-[5px] text-[11px] font-semibold tracking-[1px] text-muted-foreground">BARBER</p>
+                    <p className="mb-[5px] text-xs font-medium text-muted-foreground">Barber</p>
                     <select value={barber} onChange={(e) => setBarber(e.target.value)} className={`${inputClass} cursor-pointer`}>
                         <option value="" disabled>Assign a barber…</option>
                         {barbersForBranch(branchId).filter((b) => b.id !== "any").map((b) => (
@@ -141,7 +141,7 @@ export function NewBookingModal({
                     </select>
                 </div>
                 <div>
-                    <p className="mb-[5px] text-[11px] font-semibold tracking-[1px] text-muted-foreground">TIME SLOT</p>
+                    <p className="mb-[5px] text-xs font-medium text-muted-foreground">Time slot</p>
                     <select value={timeSlot} onChange={(e) => setTimeSlot(e.target.value)} className={`${inputClass} cursor-pointer`}>
                         {slotsLoading ? (
                             <option value="" disabled>Loading…</option>
@@ -160,7 +160,7 @@ export function NewBookingModal({
                     </select>
                 </div>
                 <div>
-                    <p className="mb-[5px] text-[11px] font-semibold tracking-[1px] text-muted-foreground">NOTES (OPTIONAL)</p>
+                    <p className="mb-[5px] text-xs font-medium text-muted-foreground">Notes (optional)</p>
                     <textarea
                         value={notes}
                         onChange={(e) => setNotes(e.target.value)}
@@ -176,15 +176,15 @@ export function NewBookingModal({
                     <button
                         onClick={() => void submit()}
                         disabled={!ready || submitting}
-                        className="neu-btn-primary flex-1 cursor-pointer rounded-xl p-3 text-[12px] font-bold tracking-[1px] disabled:opacity-60"
+                        className="neu-btn-primary flex-1 cursor-pointer rounded-xl p-3 text-[12px] font-bold disabled:opacity-60"
                     >
-                        {submitting ? "CREATING…" : "CREATE BOOKING"}
+                        {submitting ? "Creating…" : "Create booking"}
                     </button>
                     <button
                         onClick={onClose}
                         className="neu-btn flex-1 cursor-pointer rounded-xl p-3 text-[12px] font-semibold text-muted-foreground"
                     >
-                        CANCEL
+                        Cancel
                     </button>
                 </div>
             </div>

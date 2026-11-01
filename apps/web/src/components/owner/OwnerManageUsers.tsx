@@ -48,7 +48,7 @@ function TempPasswordPanel({ result, onDone }: { result: CreateUserResult; onDon
                 Temporary password for <strong className="text-foreground">{result.user.username}</strong>:
             </p>
             <div className="mb-2 flex items-center gap-2 rounded-md border border-border bg-muted px-3 py-2.5">
-                <code className="flex-1 truncate text-[13px] font-bold tracking-[0.5px] text-foreground">
+                <code className="flex-1 truncate text-[13px] font-bold text-foreground">
                     {result.tempPassword}
                 </code>
                 <button
@@ -68,9 +68,9 @@ function TempPasswordPanel({ result, onDone }: { result: CreateUserResult; onDon
             </p>
             <button
                 onClick={onDone}
-                className="neu-btn-primary w-full cursor-pointer rounded-xl p-3 text-[12px] font-bold tracking-[1px]"
+                className="neu-btn-primary w-full cursor-pointer rounded-xl p-3 text-[12px] font-bold"
             >
-                DONE
+                Done
             </button>
         </div>
     )
@@ -195,9 +195,9 @@ export function OwnerManageUsers() {
                 <h3 className="font-sans text-sm font-bold text-foreground">Manage Users</h3>
                 <button
                     onClick={openAdd}
-                    className="neu-btn-primary cursor-pointer rounded-xl px-4 py-[7px] text-[11px] font-bold tracking-[1px]"
+                    className="neu-btn-primary cursor-pointer rounded-xl px-4 py-[7px] text-[11px] font-bold"
                 >
-                    + ADD USER
+                    Add user
                 </button>
             </div>
 
@@ -209,8 +209,8 @@ export function OwnerManageUsers() {
                 <div className="overflow-x-auto">
                     <div className="min-w-[820px]">
                         <div className={`${TABLE_GRID} rounded-t-lg bg-muted px-4 py-2.5`}>
-                            {["USERNAME", "EMAIL", "ROLE", "BRANCH", "LAST LOGIN", "STATUS", "ACTIONS"].map((header) => (
-                                <span key={header} className="text-[11px] font-bold tracking-[0.5px] text-muted-foreground">
+                            {["Username", "Email", "Role", "Branch", "Last login", "Status", "Actions"].map((header) => (
+                                <span key={header} className="text-xs font-medium text-muted-foreground">
                                     {header}
                                 </span>
                             ))}
@@ -274,7 +274,7 @@ export function OwnerManageUsers() {
                     <div className="flex flex-col gap-3.5">
                         {modal === "add" && (
                             <div>
-                                <p className="mb-[5px] text-[11px] font-semibold text-muted-foreground">USERNAME</p>
+                                <p className="mb-[5px] text-xs font-medium text-muted-foreground">Username</p>
                                 <input
                                     value={form.username}
                                     onChange={(e) => setForm((f) => ({ ...f, username: e.target.value }))}
@@ -284,7 +284,7 @@ export function OwnerManageUsers() {
                             </div>
                         )}
                         <div>
-                            <p className="mb-[5px] text-[11px] font-semibold text-muted-foreground">EMAIL</p>
+                            <p className="mb-[5px] text-xs font-medium text-muted-foreground">Email</p>
                             <input
                                 value={form.email}
                                 onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
@@ -293,11 +293,11 @@ export function OwnerManageUsers() {
                             />
                         </div>
                         <div>
-                            <p className="mb-[5px] text-[11px] font-semibold text-muted-foreground">ROLE</p>
+                            <p className="mb-[5px] text-xs font-medium text-muted-foreground">Role</p>
                             <input value="Manager" disabled className={cn(inputClass, "cursor-not-allowed opacity-60")} />
                         </div>
                         <div>
-                            <p className="mb-[5px] text-[11px] font-semibold text-muted-foreground">BRANCH</p>
+                            <p className="mb-[5px] text-xs font-medium text-muted-foreground">Branch</p>
                             <select
                                 value={form.branchId}
                                 onChange={(e) => setForm((f) => ({ ...f, branchId: e.target.value }))}
@@ -321,9 +321,9 @@ export function OwnerManageUsers() {
                         <button
                             onClick={() => void submitForm()}
                             disabled={saving}
-                            className="neu-btn-primary mt-1.5 w-full cursor-pointer rounded-xl p-3 text-[12px] font-bold tracking-[1px] disabled:opacity-60"
+                            className="neu-btn-primary mt-1.5 w-full cursor-pointer rounded-xl p-3 text-[12px] font-bold disabled:opacity-60"
                         >
-                            {saving ? "SAVING…" : modal === "add" ? "CREATE USER" : "SAVE CHANGES"}
+                            {saving ? "Saving…" : modal === "add" ? "Create user" : "Save changes"}
                         </button>
                     </div>
                 </Modal>
@@ -339,15 +339,15 @@ export function OwnerManageUsers() {
                         <button
                             onClick={() => void confirmReset()}
                             disabled={resetting}
-                            className="neu-btn-primary flex-1 cursor-pointer rounded-xl p-3 text-[12px] font-bold tracking-[1px] disabled:opacity-60"
+                            className="neu-btn-primary flex-1 cursor-pointer rounded-xl p-3 text-[12px] font-bold disabled:opacity-60"
                         >
-                            {resetting ? "GENERATING…" : "GENERATE"}
+                            {resetting ? "Generating…" : "Generate"}
                         </button>
                         <button
                             onClick={() => setResetTarget(null)}
                             className="neu-btn flex-1 cursor-pointer rounded-xl p-3 text-[12px] font-semibold text-muted-foreground"
                         >
-                            CANCEL
+                            Cancel
                         </button>
                     </div>
                 </Modal>

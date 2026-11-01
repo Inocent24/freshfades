@@ -92,7 +92,7 @@ export function OwnerRestockRequests({
                                 )}
                             </div>
                             <Badge tone={RESTOCK_STATUS_TONE[request.status]}>
-                                {RESTOCK_STATUS_LABEL[request.status].toUpperCase()}
+                                {RESTOCK_STATUS_LABEL[request.status]}
                             </Badge>
                         </div>
                         {request.status === "pending" && (
@@ -108,28 +108,28 @@ export function OwnerRestockRequests({
                                         onClick={() => confirmReject(request)}
                                         className="cursor-pointer whitespace-nowrap rounded-[5px] border-none bg-red-500 px-3 py-1.5 text-[11px] font-bold text-white"
                                     >
-                                        CONFIRM REJECT
+                                        Confirm reject
                                     </button>
                                     <button
                                         onClick={() => setRejectingId(null)}
                                         className="neu-btn cursor-pointer whitespace-nowrap rounded-xl px-3 py-1.5 text-[11px] text-muted-foreground"
                                     >
-                                        CANCEL
+                                        Cancel
                                     </button>
                                 </div>
                             ) : (
                                 <div className="flex gap-2">
                                     <button
                                         onClick={() => setApproveTarget(request)}
-                                        className="neu-btn-primary cursor-pointer rounded-xl px-3.5 py-[7px] text-[11px] font-bold tracking-[1px]"
+                                        className="neu-btn-primary cursor-pointer rounded-xl px-3.5 py-[7px] text-[11px] font-bold"
                                     >
-                                        APPROVE
+                                        Approve
                                     </button>
                                     <button
                                         onClick={() => startReject(request.id)}
-                                        className="neu-btn cursor-pointer rounded-xl px-3.5 py-[7px] text-[11px] font-bold tracking-[1px] text-muted-foreground hover:text-red-500"
+                                        className="neu-btn cursor-pointer rounded-xl px-3.5 py-[7px] text-[11px] font-bold text-muted-foreground hover:text-red-500"
                                     >
-                                        REJECT
+                                        Reject
                                     </button>
                                 </div>
                             )

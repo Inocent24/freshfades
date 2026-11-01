@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils"
 import { Badge, Card, InitialAvatar } from "@/components/dashboard/primitives"
-import { APPT_STATUS_TONE, formatMk } from "@/components/dashboard/dashboard-data"
+import { APPT_STATUS_TONE, apptStatusText, formatMk } from "@/components/dashboard/dashboard-data"
 import { TopSellersPanels } from "@/components/dashboard/TopSellers"
 import { RevenueBreakdown } from "@/components/dashboard/RevenueBreakdown"
 import {
@@ -75,10 +75,10 @@ export function ManagerOverview({
     const nextService = nextBookingTime(appointments)
 
     const kpis = [
-        { label: "REVENUE TODAY", value: formatMk(revenueToday), note: `${paymentsToday} ${paymentsToday === 1 ? "payment" : "payments"} recorded`, noteUp: revenueToday > 0, icon: "₲", iconClass: "bg-green-50 text-green-600" },
-        { label: "SERVICES TODAY", value: String(servicesToday), note: "from recorded payments", noteUp: servicesToday > 0, icon: "✂", iconClass: "bg-blue-50" },
-        { label: "WALK-INS WAITING", value: String(walkInsWaiting), note: "in the queue now", noteUp: walkInsWaiting > 0, icon: "🚶", iconClass: "bg-orange-50" },
-        { label: "NO-SHOWS TODAY", value: String(noShowsToday), note: "from today's bookings", noteUp: false, icon: "⚠", iconClass: "bg-red-50" },
+        { label: "Revenue today", value: formatMk(revenueToday), note: `${paymentsToday} ${paymentsToday === 1 ? "payment" : "payments"} recorded`, noteUp: revenueToday > 0 },
+        { label: "Services today", value: String(servicesToday), note: "from recorded payments", noteUp: servicesToday > 0 },
+        { label: "Walk-ins waiting", value: String(walkInsWaiting), note: "in the queue now", noteUp: walkInsWaiting > 0 },
+        { label: "No-shows today", value: String(noShowsToday), note: "from today's bookings", noteUp: false },
     ]
 
     const quickActions = [
@@ -98,7 +98,7 @@ export function ManagerOverview({
                 <div className="dark relative mb-5 flex flex-wrap items-center gap-6 overflow-hidden rounded-xl bg-background px-6 py-[18px]">
                     <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-transparent to-primary/10" />
                     <div className="relative">
-                        <p className="mb-1 text-[11px] font-bold tracking-[2px] text-primary">TODAY'S TARGET</p>
+                        <p className="mb-1 text-xs font-medium text-primary">Today's target</p>
                         <p className="font-sans text-[26px] font-semibold tabular-nums tracking-[-0.02em] text-foreground">
                             MK {dailyTarget.toLocaleString()}
                         </p>
@@ -106,7 +106,7 @@ export function ManagerOverview({
                     <div className="relative min-w-40 flex-1">
                         <div className="mb-1.5 flex justify-between">
                             <span className="text-[11px] text-muted-foreground">Progress</span>
-                            <span className="text-[11px] font-bold text-primary">{targetPct}%</span>
+                            <span className="text-xs font-medium text-primary">{targetPct}%</span>
                         </div>
                         <div className="h-2 overflow-hidden rounded-[4px] bg-muted">
                             <div
@@ -125,25 +125,26 @@ export function ManagerOverview({
                 </div>
             )}
 
-            {/* KPI row */}
-            <div className="mb-5 grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3.5">
-                {kpis.map((kpi) => (
-                    <Card key={kpi.label} className="px-5 py-[18px]">
-                        <div className="mb-3 flex items-start justify-between">
-                            <p className="text-[11px] font-semibold tracking-[0.5px] text-muted-foreground">{kpi.label}</p>
-                            <div className={cn("flex h-7 w-7 items-center justify-center rounded-md text-[13px] font-bold", kpi.iconClass)}>
-                                {kpi.icon}
-                            </div>
-                        </div>
-                        <p className="font-sans text-[26px] font-semibold tabular-nums tracking-[-0.02em] text-foreground">{kpi.value}</p>
-                        <div className="mt-[5px] flex items-center gap-[5px]">
-                            <span className={cn("text-[11px]", kpi.noteUp ? "font-semibold text-green-600" : "text-muted-foreground")}>
-                                {kpi.note}
-                            </span>
-                        </div>
-                    </Card>
+            {/* KPI strip */}
+            <Card className="mb-5 grid grid-cols-4 overflow-hidden max-md:grid-cols-2">
+                {kpis.map((kpi, index) => (
+                    <div
+                        key={kpi.label}
+                        className={cn(
+                            "p-5",
+                            index > 0 && "md:border-l md:border-border",
+                            index % 2 === 1 && "max-md:border-l max-md:border-border",
+                            index >= 2 && "max-md:border-t max-md:border-border",
+                        )}
+                    >
+                        <p className="text-xs text-muted-foreground">{kpi.label}</p>
+                        <p className="mt-2 font-sans text-[24px] font-semibold tabular-nums tracking-[-0.02em] text-foreground">{kpi.value}</p>
+                        <p className={cn("mt-1 text-xs", kpi.noteUp ? "font-semibold text-green-600" : "text-muted-foreground")}>
+                            {kpi.note}
+                        </p>
+                    </div>
                 ))}
-            </div>
+            </Card>
 
             {walkInQueue}
 
@@ -184,7 +185,7 @@ export function ManagerOverview({
                                 <div className="shrink-0 text-right">
                                     <p className="text-xs font-semibold text-foreground">{appt.timeSlot}</p>
                                     <Badge tone={APPT_STATUS_TONE[BOOKING_STATUS_LABEL[appt.status]]}>
-                                        {BOOKING_STATUS_LABEL[appt.status]}
+                                        {apptStatusText(BOOKING_STATUS_LABEL[appt.status])}
                                     </Badge>
                                 </div>
                             </div>
@@ -239,7 +240,7 @@ export function ManagerOverview({
                                             {booking.service} · {booking.timeSlot}
                                         </p>
                                     </div>
-                                    <Badge tone="red">NO-SHOW</Badge>
+                                    <Badge tone="red">No-show</Badge>
                                 </div>
                             </div>
                         ))}
@@ -268,7 +269,7 @@ export function ManagerOverview({
                                     </p>
                                 </div>
                                 <Badge tone={clockedIn[index] ? "green" : "neutral"}>
-                                    {clockedIn[index] ? "ON DUTY" : "OFF"}
+                                    {clockedIn[index] ? "On duty" : "Off"}
                                 </Badge>
                             </div>
                         ))}

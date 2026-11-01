@@ -110,7 +110,7 @@ export function ServiceFormModal({
                     </div>
                 )}
 
-                <p className="mb-2.5 text-[11px] font-semibold tracking-[2px] text-primary">NAME</p>
+                <p className="mb-2.5 text-xs font-medium text-primary">Name</p>
                 <input
                     value={name}
                     onChange={(event) => setName(event.target.value)}
@@ -118,7 +118,7 @@ export function ServiceFormModal({
                     className={inputClass}
                 />
 
-                <p className="mb-2.5 text-[11px] font-semibold tracking-[2px] text-primary">PRICE (MK)</p>
+                <p className="mb-2.5 text-xs font-medium text-primary">Price (MK)</p>
                 <input
                     type="number"
                     min="0"
@@ -128,7 +128,7 @@ export function ServiceFormModal({
                     className={inputClass}
                 />
 
-                <p className="mb-2.5 text-[11px] font-semibold tracking-[2px] text-primary">MAX PRICE (MK, OPTIONAL)</p>
+                <p className="mb-2.5 text-xs font-medium text-primary">Max price (MK, optional)</p>
                 <input
                     type="number"
                     min="0"
@@ -138,7 +138,7 @@ export function ServiceFormModal({
                     className={inputClass}
                 />
 
-                <p className="mb-2.5 text-[11px] font-semibold tracking-[2px] text-primary">DESCRIPTION (OPTIONAL)</p>
+                <p className="mb-2.5 text-xs font-medium text-primary">Description (optional)</p>
                 <input
                     value={description}
                     onChange={(event) => setDescription(event.target.value)}
@@ -146,7 +146,7 @@ export function ServiceFormModal({
                     className={inputClass}
                 />
 
-                <p className="mb-2.5 text-[11px] font-semibold tracking-[2px] text-primary">CATEGORY</p>
+                <p className="mb-2.5 text-xs font-medium text-primary">Category</p>
                 <select
                     value={category}
                     onChange={(event) => setCategory(event.target.value as "in-shop" | "outdoor")}
@@ -161,21 +161,21 @@ export function ServiceFormModal({
                 <div className="flex gap-3">
                     <button
                         onClick={onClose}
-                        className="neu-btn flex-1 cursor-pointer rounded-xl p-4 font-sans text-[13px] font-bold tracking-[2px] text-muted-foreground hover:text-foreground"
+                        className="neu-btn flex-1 cursor-pointer rounded-xl p-4 font-sans text-[13px] font-bold text-muted-foreground hover:text-foreground"
                     >
-                        CANCEL
+                        Cancel
                     </button>
                     <button
                         disabled={!canSubmit}
                         onClick={() => void submit()}
                         className={cn(
-                            "flex-1 rounded-xl border-none p-4 font-sans text-[13px] font-bold tracking-[2px] transition-all duration-200",
+                            "flex-1 rounded-xl border-none p-4 font-sans text-[13px] font-bold transition-all duration-200",
                             canSubmit
                                 ? "neu-btn-primary cursor-pointer"
                                 : "cursor-not-allowed bg-muted text-muted-foreground/60",
                         )}
                     >
-                        {submitting ? "SAVING…" : service ? "SAVE" : "ADD SERVICE"}
+                        {submitting ? "Saving…" : service ? "Save" : "Add service"}
                     </button>
                 </div>
             </motion.div>

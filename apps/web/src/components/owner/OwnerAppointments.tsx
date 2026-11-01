@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import { Badge, Card } from "@/components/dashboard/primitives"
 import { TableRow, EmptyState } from "@/components/dashboard/table"
-import { APPT_STATUS_TONE } from "@/components/dashboard/dashboard-data"
+import { APPT_STATUS_TONE, apptStatusText } from "@/components/dashboard/dashboard-data"
 import { BOOKING_STATUS_LABEL, fetchBookings, type Booking } from "@/lib/bookings"
 import { ApiRequestError } from "@/lib/api"
 import { BARBERS } from "@/constants/barbers"
@@ -79,8 +79,8 @@ export function OwnerAppointments() {
 
             <Card className="overflow-hidden">
                 <div className={`${GRID} sticky top-0 z-10 border-b border-border bg-muted px-5 py-3`}>
-                    {["TIME", "CLIENT", "SERVICE", "BARBER", "PRICE", "STATUS"].map((header) => (
-                        <span key={header} className="text-[11px] font-bold tracking-[1px] text-muted-foreground">
+                    {["Time", "Client", "Service", "Barber", "Price", "Status"].map((header) => (
+                        <span key={header} className="text-xs font-medium text-muted-foreground">
                             {header}
                         </span>
                     ))}
@@ -99,7 +99,7 @@ export function OwnerAppointments() {
                         <span className="text-[13px] font-semibold tabular-nums text-foreground">{booking.price || "—"}</span>
                         <span>
                             <Badge tone={APPT_STATUS_TONE[BOOKING_STATUS_LABEL[booking.status]]}>
-                                {BOOKING_STATUS_LABEL[booking.status]}
+                                {apptStatusText(BOOKING_STATUS_LABEL[booking.status])}
                             </Badge>
                         </span>
                     </TableRow>

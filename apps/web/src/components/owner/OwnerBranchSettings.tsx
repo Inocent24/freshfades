@@ -74,7 +74,7 @@ export function OwnerBranchSettings({ branchId, branchName }: { branchId: string
                     ) : (
                         <>
                             <div className="mb-4">
-                                <p className="mb-[5px] text-[11px] font-semibold text-muted-foreground">CURRENT TARGET</p>
+                                <p className="mb-[5px] text-xs font-medium text-muted-foreground">Current target</p>
                                 <p className="font-sans text-xl font-semibold tabular-nums tracking-[-0.02em] text-foreground">
                                     {settings?.dailyRevenueTarget !== null && settings?.dailyRevenueTarget !== undefined
                                         ? formatMk(settings.dailyRevenueTarget)
@@ -83,7 +83,7 @@ export function OwnerBranchSettings({ branchId, branchName }: { branchId: string
                             </div>
 
                             <div className="mb-3">
-                                <p className="mb-[5px] text-[11px] font-semibold text-muted-foreground">SET TARGET (MK)</p>
+                                <p className="mb-[5px] text-xs font-medium text-muted-foreground">Set target (MK)</p>
                                 <input
                                     type="number"
                                     min={1}
@@ -102,7 +102,7 @@ export function OwnerBranchSettings({ branchId, branchName }: { branchId: string
                                     disabled={saving}
                                     className="neu-btn-primary cursor-pointer whitespace-nowrap rounded-xl px-[18px] py-[9px] text-[11px] font-bold disabled:opacity-50"
                                 >
-                                    {saving ? "SAVING…" : "SAVE"}
+                                    {saving ? "Saving…" : "Save"}
                                 </button>
                                 {settings?.dailyRevenueTarget !== null && (
                                     <button
@@ -110,7 +110,7 @@ export function OwnerBranchSettings({ branchId, branchName }: { branchId: string
                                         disabled={saving}
                                         className="neu-btn cursor-pointer whitespace-nowrap rounded-xl px-[18px] py-[9px] text-[11px] font-semibold text-muted-foreground disabled:opacity-50"
                                     >
-                                        REMOVE TARGET
+                                        Remove target
                                     </button>
                                 )}
                             </div>

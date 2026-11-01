@@ -237,22 +237,22 @@ export function OwnerSidebar({
                 <div className="flex items-center gap-2.5">
                     <ShieldLogo />
                     <div>
-                        <div className="flex items-center gap-1.5">
-                            <p className="font-display text-[13px] font-bold tracking-[1px] text-foreground">FRESHFADES</p>
-                            <Badge tone="gold">OWNER</Badge>
+                        <p className="font-display text-[13px] font-bold tracking-[1px] text-foreground">FRESHFADES</p>
+                        <div className="mt-1 flex items-center gap-2">
+                            <Badge tone="gold">Owner</Badge>
+                            <p className="text-[11px] text-muted-foreground">
+                                <span className="font-sans italic text-primary">Shaves</span>
+                                <span className="text-foreground/40 mx-1">&</span>
+                                <span className="font-sans italic text-primary">Cuts</span>
+                            </p>
                         </div>
-                        <p className="mt-0.5 text-[11px] tracking-[1.5px] text-muted-foreground">
-                            <span className="font-serif italic tracking-widest text-primary">Shaves</span>
-                            <span className="text-foreground/40 mx-1">&</span>
-                            <span className="font-serif italic tracking-widest text-primary">Cuts</span>
-                        </p>
                     </div>
                 </div>
             </div>
 
             {/* Branch switcher */}
             <div className="border-b border-border px-3.5 pb-3 pt-3.5">
-                <p className="mb-2 text-[11px] font-semibold tracking-[2px] text-muted-foreground">ACTIVE BRANCH</p>
+                <p className="mb-2 text-xs font-medium text-muted-foreground">Active branch</p>
                 {BRANCHES.map((branch) => {
                     const active = branch.id === activeBranch
                     return (
@@ -276,9 +276,9 @@ export function OwnerSidebar({
             <nav className="flex-1 px-3.5 py-3.5">
                 {NAV_GROUPS.map((group) => (
                     <div key={group.groupLabel} className="mb-4 last:mb-0">
-                        <p className="mb-2 text-[11px] font-semibold tracking-[2px] text-muted-foreground">
-                            {group.groupLabel.toUpperCase()}
-                        </p>
+                        {!(group.items.length === 1 && group.items[0].label.includes(group.groupLabel)) && (
+                            <p className="mb-2 text-xs font-medium text-muted-foreground">{group.groupLabel}</p>
+                        )}
                         <div className="flex flex-col gap-0.5">
                             {group.items.map((item) => {
                                 const badgeCount = item.view === "stock" ? pendingRestockCount : 0

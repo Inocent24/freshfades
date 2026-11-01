@@ -199,19 +199,19 @@ export function ManagerSidebar({
                     <div>
                         <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
                             <p className="font-display text-[13px] font-bold tracking-[1px] text-foreground">FRESHFADES</p>
-                            <Badge tone="blue">MANAGER</Badge>
+                            <Badge tone="blue">Manager</Badge>
                         </div>
-                        <p className="mt-0.5 text-[11px] tracking-[1.5px] text-muted-foreground">
-                            <span className="font-serif italic tracking-widest text-primary">Shaves</span>
+                        <p className="mt-0.5 text-[11px] text-muted-foreground">
+                            <span className="font-sans italic text-primary">Shaves</span>
                             <span className="text-foreground/40 mx-1">&</span>
-                            <span className="font-serif italic tracking-widest text-primary">Cuts</span>
+                            <span className="font-sans italic text-primary">Cuts</span>
                         </p>
                     </div>
                 </div>
             </div>
 
             <div className="border-b border-border px-3.5 pb-3 pt-3.5">
-                <p className="mb-2 text-[11px] font-semibold tracking-[2px] text-muted-foreground">YOUR BRANCH</p>
+                <p className="mb-2 text-xs font-medium text-muted-foreground">Your branch</p>
                 <div className="flex items-center gap-2 rounded-[7px] bg-[rgb(248_247_255/0.1)] px-2.5 py-2">
                     <div className="h-[7px] w-[7px] shrink-0 rounded-full bg-primary" />
                     <span className="text-xs font-semibold text-foreground">{branchName}</span>
@@ -220,24 +220,24 @@ export function ManagerSidebar({
 
             <div className="border-b border-border px-3.5 py-3">
                 <div className="mb-2 flex items-center justify-between">
-                    <p className="text-[11px] font-semibold tracking-[2px] text-muted-foreground">SHIFT</p>
+                    <p className="text-xs font-medium text-muted-foreground">Shift</p>
                     <span
                         className={cn(
                             "rounded-[3px] px-2 py-[3px] text-[11px] font-bold",
                             shiftOpen ? "bg-emerald-400/15 text-emerald-200" : "bg-muted text-muted-foreground",
                         )}
                     >
-                        {shiftOpen ? "OPEN" : "CLOSED"}
+                        {shiftOpen ? "Open" : "Closed"}
                     </span>
                 </div>
                 <button
                     onClick={onToggleShift}
                     className={cn(
-                        "w-full cursor-pointer rounded-[5px] border-none p-2 text-[11px] font-bold tracking-[1px]",
+                        "w-full cursor-pointer rounded-[5px] border-none p-2 text-[11px] font-bold",
                         shiftOpen ? "bg-red-500/15 text-red-200" : "bg-emerald-400/15 text-emerald-200",
                     )}
                 >
-                    {shiftOpen ? "CLOSE SHIFT" : "OPEN SHIFT"}
+                    {shiftOpen ? "Close shift" : "Open shift"}
                 </button>
                 <p className="mt-1.5 text-[11px] text-muted-foreground">
                     {shiftOpen ? "Opened at 08:00 AM" : "Shift closed"}
@@ -247,9 +247,9 @@ export function ManagerSidebar({
             <nav className="flex-1 px-3.5 py-3.5">
                 {NAV_GROUPS.map((group) => (
                     <div key={group.groupLabel} className="mb-4 last:mb-0">
-                        <p className="mb-2 text-[11px] font-semibold tracking-[2px] text-muted-foreground">
-                            {group.groupLabel.toUpperCase()}
-                        </p>
+                        {!(group.items.length === 1 && group.items[0].label.includes(group.groupLabel)) && (
+                            <p className="mb-2 text-xs font-medium text-muted-foreground">{group.groupLabel}</p>
+                        )}
                         <div className="flex flex-col gap-0.5">
                             {group.items.map((item) => {
                                 const badgeCount = item.view === "orders" ? pendingOrdersCount : 0

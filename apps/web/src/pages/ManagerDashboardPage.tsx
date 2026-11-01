@@ -374,12 +374,12 @@ export default function ManagerDashboardPage() {
 
             <main className="min-h-screen flex-1 overflow-y-auto">
                 {/* Top bar */}
-                <div className="sticky top-0 z-40 flex h-[60px] items-center justify-between bg-background/85 px-7 backdrop-blur-md">
-                    <div className="flex items-center gap-3">
+                <div className="sticky top-0 z-40 grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-1.5 bg-background/85 px-7 py-2.5 backdrop-blur-md max-sm:px-4 sm:flex sm:h-[60px] sm:justify-between sm:py-0">
+                    <div className="contents sm:flex sm:items-center sm:gap-3">
                         <Button
                             variant="ghost"
                             size="icon"
-                            className="lg:hidden"
+                            className="col-start-1 row-start-1 lg:hidden"
                             onClick={() => setMobileNavOpen(true)}
                             aria-label="Open navigation"
                         >
@@ -387,18 +387,21 @@ export default function ManagerDashboardPage() {
                                 <path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
                             </svg>
                         </Button>
-                        <div>
-                            <h1 className="font-sans text-[17px] font-semibold tracking-[-0.01em] text-foreground">{VIEW_TITLES[view]}</h1>
-                            <p className="mt-px text-[11px] text-muted-foreground">{branch.name} · {today}</p>
+                        <div className="contents sm:block">
+                            <h1 className="col-start-2 row-start-1 truncate font-sans text-[22px] font-semibold tracking-[-0.01em] text-foreground max-sm:text-[20px]">{VIEW_TITLES[view]}</h1>
+                            <p className="col-span-2 col-start-1 row-start-2 mt-px truncate text-[11px] text-muted-foreground sm:mt-0.5">{branch.name} · {today}</p>
                         </div>
                     </div>
-                    <div className="flex items-center gap-2.5">
+                    <div className="contents sm:flex sm:items-center sm:gap-2.5">
+                        <div className="col-start-3 row-start-1 flex justify-end">
                         <NotificationBell branchId={branch.id} />
+                        </div>
                         <button
                             onClick={() => nav("report")}
-                            className="neu-btn-primary cursor-pointer whitespace-nowrap rounded-xl px-4 py-2 text-[11px] font-semibold tracking-[1px]"
+                            className="neu-btn-primary col-start-3 row-start-2 cursor-pointer whitespace-nowrap rounded-xl px-4 py-2 text-[13px] font-semibold sm:text-xs"
                         >
-                            + END-OF-DAY REPORT
+                            <span className="sm:hidden">Day report</span>
+                            <span className="max-sm:hidden">End-of-day report</span>
                         </button>
                     </div>
                 </div>

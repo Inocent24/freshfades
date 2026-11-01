@@ -48,14 +48,14 @@ export function RestockRequestModal({
     return (
         <Modal title="Request Restock" onClose={onClose}>
             <div className="mb-4 flex flex-col gap-1">
-                <p className="text-[11px] font-semibold text-muted-foreground">PRODUCT</p>
+                <p className="text-xs font-medium text-muted-foreground">Product</p>
                 <p className="text-[13px] font-semibold text-foreground">{item.name}</p>
                 <p className="text-[11px] text-muted-foreground">Currently {item.stock} in stock</p>
             </div>
 
             <div className="flex flex-col gap-3.5">
                 <div>
-                    <p className="mb-[5px] text-[11px] font-semibold text-muted-foreground">QUANTITY TO REQUEST</p>
+                    <p className="mb-[5px] text-xs font-medium text-muted-foreground">Quantity to request</p>
                     <input
                         type="number"
                         min={1}
@@ -66,7 +66,7 @@ export function RestockRequestModal({
                     />
                 </div>
                 <div>
-                    <p className="mb-[5px] text-[11px] font-semibold text-muted-foreground">REASON (OPTIONAL)</p>
+                    <p className="mb-[5px] text-xs font-medium text-muted-foreground">Reason (optional)</p>
                     <textarea
                         value={reason}
                         onChange={(e) => setReason(e.target.value)}
@@ -82,15 +82,15 @@ export function RestockRequestModal({
                     <button
                         onClick={() => void submit()}
                         disabled={submitting}
-                        className="neu-btn-primary flex-1 cursor-pointer rounded-xl p-3 text-[12px] font-bold tracking-[1px] disabled:opacity-60"
+                        className="neu-btn-primary flex-1 cursor-pointer rounded-xl p-3 text-[12px] font-bold disabled:opacity-60"
                     >
-                        {submitting ? "SUBMITTING…" : "SUBMIT"}
+                        {submitting ? "Submitting…" : "Submit"}
                     </button>
                     <button
                         onClick={onClose}
                         className="neu-btn flex-1 cursor-pointer rounded-xl p-3 text-[12px] font-semibold text-muted-foreground"
                     >
-                        CANCEL
+                        Cancel
                     </button>
                 </div>
             </div>

@@ -77,18 +77,18 @@ export function AuditLogPanel({
                     <button
                         onClick={exportCsv}
                         disabled={filtered.length === 0}
-                        className="neu-btn-primary cursor-pointer rounded-xl px-4 py-2 text-[11px] font-bold tracking-[1px] disabled:cursor-default disabled:opacity-40"
+                        className="neu-btn-primary cursor-pointer rounded-xl px-4 py-2 text-[11px] font-bold disabled:cursor-default disabled:opacity-40"
                     >
-                        EXPORT CSV ↓
+                        Export CSV ↓
                     </button>
                 </div>
             </div>
             <div className={`${grid} sticky top-0 z-10 border-b border-border bg-muted px-5 py-3`}>
                 {(allowBranchFilter
-                    ? ["TIME", "ACTOR", "BRANCH", "ACTION", "DESCRIPTION"]
-                    : ["TIME", "ACTOR", "ACTION", "DESCRIPTION"]
+                    ? ["Time", "Actor", "Branch", "Action", "Description"]
+                    : ["Time", "Actor", "Action", "Description"]
                 ).map((header) => (
-                    <span key={header} className="text-[11px] font-bold tracking-[0.8px] text-muted-foreground">
+                    <span key={header} className="text-xs font-medium text-muted-foreground">
                         {header}
                     </span>
                 ))}
@@ -103,7 +103,7 @@ export function AuditLogPanel({
                         <span className="truncate text-xs text-muted-foreground">{branchName(entry.branchId)}</span>
                     )}
                     <span>
-                        <Badge tone={ACTION_TONE[entry.action]}>{AUDIT_ACTION_LABEL[entry.action].toUpperCase()}</Badge>
+                        <Badge tone={ACTION_TONE[entry.action]}>{AUDIT_ACTION_LABEL[entry.action]}</Badge>
                     </span>
                     <span className="truncate text-xs text-muted-foreground" title={entry.description}>
                         {entry.description}

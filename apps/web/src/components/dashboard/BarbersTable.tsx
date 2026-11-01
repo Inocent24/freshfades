@@ -22,7 +22,7 @@ export function BarbersTable({
     return (
         <Card className="mb-[18px] overflow-hidden">
             <div className="border-b border-border px-5 py-3.5">
-                <h3 className="text-[11px] font-bold tracking-[1.5px] text-muted-foreground">{title.toUpperCase()}</h3>
+                <h3 className="text-xs font-medium text-muted-foreground">{title}</h3>
             </div>
             {barbers.length === 0 ? (
                 <EmptyState message={emptyMessage} />
@@ -36,7 +36,7 @@ export function BarbersTable({
                                     <div className="flex items-center gap-2">
                                         <span className="truncate text-[13px] font-semibold text-foreground">{barber.name}</span>
                                         <Badge tone={barber.active ? "green" : "neutral"}>
-                                            {barber.active ? "ACTIVE" : "INACTIVE"}
+                                            {barber.active ? "Active" : "Inactive"}
                                         </Badge>
                                     </div>
                                     <p className="mt-0.5 truncate text-[11px] text-muted-foreground/70">{branchName}</p>

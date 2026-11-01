@@ -17,7 +17,7 @@ export function ManagerRestockRequests({ requests }: { requests: RestockRequest[
                                 {request.productName} · +{request.requestedQuantity}
                             </p>
                             <Badge tone={RESTOCK_STATUS_TONE[request.status]}>
-                                {RESTOCK_STATUS_LABEL[request.status].toUpperCase()}
+                                {RESTOCK_STATUS_LABEL[request.status]}
                             </Badge>
                         </div>
                         <p className="text-[11px] text-muted-foreground">

@@ -48,11 +48,11 @@ export function ManagerWalkInQueue({
             {/* Add form */}
             <div className="mb-4 grid grid-cols-[1.2fr_1.4fr_1.2fr_auto] items-end gap-2.5 max-md:grid-cols-1">
                 <div>
-                    <p className="mb-[5px] text-[11px] font-semibold tracking-[1px] text-muted-foreground">NAME (OPTIONAL)</p>
+                    <p className="mb-[5px] text-xs font-medium text-muted-foreground">Name (optional)</p>
                     <input value={customer} onChange={(e) => setCustomer(e.target.value)} placeholder="Walk-in" className={inputClass} />
                 </div>
                 <div>
-                    <p className="mb-[5px] text-[11px] font-semibold tracking-[1px] text-muted-foreground">SERVICE</p>
+                    <p className="mb-[5px] text-xs font-medium text-muted-foreground">Service</p>
                     <select value={service} onChange={(e) => setService(e.target.value)} className={`${inputClass} cursor-pointer`}>
                         <option value="" disabled>Select a service…</option>
                         {BOOKABLE_SERVICES.map((option) => (
@@ -61,7 +61,7 @@ export function ManagerWalkInQueue({
                     </select>
                 </div>
                 <div>
-                    <p className="mb-[5px] text-[11px] font-semibold tracking-[1px] text-muted-foreground">BARBER</p>
+                    <p className="mb-[5px] text-xs font-medium text-muted-foreground">Barber</p>
                     <select value={barber} onChange={(e) => setBarber(e.target.value)} className={`${inputClass} cursor-pointer`}>
                         <option value="" disabled>Assign a barber…</option>
                         {staff.map((member) => (
@@ -73,13 +73,13 @@ export function ManagerWalkInQueue({
                     onClick={add}
                     disabled={!ready}
                     className={cn(
-                        "rounded-xl border-none px-5 py-[9px] text-[11px] font-bold tracking-[1px]",
+                        "rounded-xl border-none px-5 py-[9px] text-[11px] font-bold",
                         ready
                             ? "neu-btn-primary cursor-pointer"
                             : "cursor-not-allowed bg-border text-muted-foreground",
                     )}
                 >
-                    + ADD TO QUEUE
+                    Add to queue
                 </button>
             </div>
 
@@ -111,9 +111,9 @@ export function ManagerWalkInQueue({
                             </div>
                             <button
                                 onClick={() => onSeat(entry)}
-                                className="neu-btn-primary shrink-0 cursor-pointer rounded-xl px-3.5 py-[7px] text-[11px] font-bold tracking-[1px]"
+                                className="neu-btn-primary shrink-0 cursor-pointer rounded-xl px-3.5 py-[7px] text-[11px] font-bold"
                             >
-                                SEAT
+                                Seat
                             </button>
                             {confirmingRemove === entry.id ? (
                                 <span className="flex shrink-0 gap-1">
@@ -124,13 +124,13 @@ export function ManagerWalkInQueue({
                                         }}
                                         className="cursor-pointer rounded-[4px] border-none bg-red-500 px-2 py-1 text-[11px] font-bold text-white"
                                     >
-                                        YES
+                                        Yes
                                     </button>
                                     <button
                                         onClick={() => setConfirmingRemove(null)}
                                         className="neu-btn cursor-pointer rounded-xl px-2 py-1 text-[11px] text-muted-foreground"
                                     >
-                                        NO
+                                        No
                                     </button>
                                 </span>
                             ) : (

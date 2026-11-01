@@ -8,7 +8,7 @@ import { fetchPaymentSummary, type PaymentSummaryResponse, type TopItemsByPeriod
 
 type Period = "today" | "week" | "month"
 const PERIODS: Period[] = ["today", "week", "month"]
-const PERIOD_LABELS: Record<Period, string> = { today: "Today", week: "This Week", month: "This Month" }
+const PERIOD_LABELS: Record<Period, string> = { today: "Today", week: "This week", month: "This month" }
 const PERIOD_PHRASE: Record<Period, string> = { today: "today", week: "this week", month: "this month" }
 
 function TopItemsCard({
@@ -36,7 +36,7 @@ function TopItemsCard({
 
     return (
         <Card className="p-[22px]">
-            <div className="mb-[18px] flex items-center justify-between">
+            <div className="mb-[18px] flex flex-wrap items-start justify-between gap-3">
                 <div>
                     <h3 className="font-sans text-sm font-bold text-foreground">{title}</h3>
                     <p className="mt-0.5 text-[11px] text-muted-foreground">{subtitle}</p>
@@ -67,7 +67,7 @@ function TopItemsCard({
                         <div key={row.name}>
                             <div className="mb-[7px] flex items-center justify-between gap-2">
                                 <span className="flex min-w-0 items-center gap-2">
-                                    <span className="w-4 shrink-0 text-[11px] font-bold text-muted-foreground">{index + 1}</span>
+                                    <span className="w-4 shrink-0 text-xs font-medium text-muted-foreground">{index + 1}</span>
                                     <span className="truncate text-[13px] font-semibold text-foreground">{row.name}</span>
                                     <span className="shrink-0 text-[11px] text-muted-foreground">{unitLabel(row.count)}</span>
                                 </span>
@@ -132,13 +132,14 @@ export function TopSellersPanels({
     return (
         <div>
             {allowBranchFilter && (
-                <div className="mb-3 flex justify-end">
+                <div className="mb-3 flex items-center justify-between gap-3">
+                    <h2 className="text-[15px] font-semibold text-foreground">Top sellers</h2>
                     <select
                         value={branchId}
                         onChange={(event) => setBranchId(event.target.value)}
                         className="cursor-pointer rounded-md border border-border bg-card px-3 py-[7px] text-[13px] text-foreground outline-none focus:border-primary"
                     >
-                        <option value="all">All Branches</option>
+                        <option value="all">All branches</option>
                         {BRANCHES.map((branch) => (
                             <option key={branch.id} value={branch.id}>{branch.name}</option>
                         ))}

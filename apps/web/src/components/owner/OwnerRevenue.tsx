@@ -54,15 +54,15 @@ export function OwnerRevenue({ monthLabel }: { monthLabel: string }) {
     const { totals, branches } = summary
 
     const cards = [
-        { label: "REVENUE TODAY", value: formatMk(totals.today), note: "services + product sales" },
-        { label: "THIS WEEK", value: formatMk(totals.week), note: "from recorded payments" },
+        { label: "Revenue today", value: formatMk(totals.today), note: "services + product sales" },
+        { label: "This week", value: formatMk(totals.week), note: "from recorded payments" },
         {
-            label: "THIS MONTH",
+            label: "This month",
             value: formatMk(totals.month),
             note: `${totals.countMonth} ${totals.countMonth === 1 ? "payment" : "payments"} recorded`,
         },
         {
-            label: "PRODUCT SALES",
+            label: "Product sales",
             value: formatMk(totals.product.today),
             note: `${formatMk(totals.product.week)} this week · ${formatMk(totals.product.month)} this month`,
         },
@@ -88,7 +88,7 @@ export function OwnerRevenue({ monthLabel }: { monthLabel: string }) {
             <div className="mb-[18px] grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3.5">
                 {cards.map((item) => (
                     <Card key={item.label} className="p-5">
-                        <p className="mb-2.5 text-[11px] font-semibold tracking-[0.5px] text-muted-foreground">{item.label}</p>
+                        <p className="mb-2.5 text-xs font-medium text-muted-foreground">{item.label}</p>
                         <p className="font-sans text-[26px] font-semibold tabular-nums tracking-[-0.02em] text-foreground">{item.value}</p>
                         <p className="mt-1.5 text-[11px] text-muted-foreground">{item.note}</p>
                     </Card>

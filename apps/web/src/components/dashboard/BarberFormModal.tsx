@@ -88,7 +88,7 @@ export function BarberFormModal({
                     </div>
                 )}
 
-                <p className="mb-2.5 text-[11px] font-semibold tracking-[2px] text-primary">NAME</p>
+                <p className="mb-2.5 text-xs font-medium text-primary">Name</p>
                 <input
                     value={name}
                     onChange={(event) => setName(event.target.value)}
@@ -98,7 +98,7 @@ export function BarberFormModal({
 
                 {!lockedBranchId && (
                     <>
-                        <p className="mb-2.5 text-[11px] font-semibold tracking-[2px] text-primary">BRANCH</p>
+                        <p className="mb-2.5 text-xs font-medium text-primary">Branch</p>
                         <select
                             value={branchId}
                             onChange={(event) => setBranchId(event.target.value)}
@@ -116,21 +116,21 @@ export function BarberFormModal({
                 <div className="flex gap-3">
                     <button
                         onClick={onClose}
-                        className="neu-btn flex-1 cursor-pointer rounded-xl p-4 font-sans text-[13px] font-bold tracking-[2px] text-muted-foreground hover:text-foreground"
+                        className="neu-btn flex-1 cursor-pointer rounded-xl p-4 font-sans text-[13px] font-bold text-muted-foreground hover:text-foreground"
                     >
-                        CANCEL
+                        Cancel
                     </button>
                     <button
                         disabled={!canSubmit}
                         onClick={() => void submit()}
                         className={cn(
-                            "flex-1 rounded-xl border-none p-4 font-sans text-[13px] font-bold tracking-[2px] transition-all duration-200",
+                            "flex-1 rounded-xl border-none p-4 font-sans text-[13px] font-bold transition-all duration-200",
                             canSubmit
                                 ? "neu-btn-primary cursor-pointer"
                                 : "cursor-not-allowed bg-muted text-muted-foreground/60",
                         )}
                     >
-                        {submitting ? "SAVING…" : barber ? "SAVE" : "ADD BARBER"}
+                        {submitting ? "Saving…" : barber ? "Save" : "Add barber"}
                     </button>
                 </div>
             </motion.div>

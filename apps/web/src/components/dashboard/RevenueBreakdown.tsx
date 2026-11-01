@@ -7,7 +7,7 @@ import { fetchRevenueBreakdown, type RevenueBreakdownItem, type RevenueBreakdown
 
 type Range = "month" | "30d" | "90d"
 const RANGES: Range[] = ["month", "30d", "90d"]
-const RANGE_LABELS: Record<Range, string> = { month: "This Month", "30d": "Last 30 Days", "90d": "Last 90 Days" }
+const RANGE_LABELS: Record<Range, string> = { month: "This month", "30d": "Last 30 days", "90d": "Last 90 days" }
 
 /** Cutoff date for a range; undefined lets the API default to month start. */
 function sinceFor(range: Range): string | undefined {
@@ -31,14 +31,14 @@ function BreakdownColumn({
     if (items.length === 0) {
         return (
             <div>
-                <h4 className="mb-3 text-[11px] font-semibold tracking-[0.5px] text-muted-foreground">{heading}</h4>
+                <h4 className="mb-3 text-xs font-medium text-muted-foreground">{heading}</h4>
                 <p className="py-4 text-[13px] text-muted-foreground">No {emptyNoun} recorded in this period.</p>
             </div>
         )
     }
     return (
         <div>
-            <h4 className="mb-3 text-[11px] font-semibold tracking-[0.5px] text-muted-foreground">{heading}</h4>
+            <h4 className="mb-3 text-xs font-medium text-muted-foreground">{heading}</h4>
             <div className="flex flex-col gap-[14px]">
                 {items.map((item, index) => {
                     // Royal Gold accent on the top earner of each panel.
@@ -111,7 +111,7 @@ export function RevenueBreakdown({ scopeLabel = "all branches" }: { scopeLabel?:
 
     return (
         <Card className="p-[22px]">
-            <div className="mb-[18px] flex items-center justify-between">
+            <div className="mb-[18px] flex flex-wrap items-start justify-between gap-3">
                 <div>
                     <h3 className="font-sans text-sm font-bold text-foreground">Revenue Breakdown</h3>
                     <p className="mt-0.5 text-[11px] text-muted-foreground">
@@ -139,13 +139,13 @@ export function RevenueBreakdown({ scopeLabel = "all branches" }: { scopeLabel?:
             ) : (
                 <div className="grid grid-cols-2 gap-6 max-md:grid-cols-1">
                     <BreakdownColumn
-                        heading="SERVICES"
+                        heading="Services"
                         items={data.services}
                         unitLabel={(count) => `${count}× performed`}
                         emptyNoun="service payments"
                     />
                     <BreakdownColumn
-                        heading="PRODUCTS"
+                        heading="Products"
                         items={data.products}
                         unitLabel={(count) => `${count} ${count === 1 ? "unit" : "units"} sold`}
                         emptyNoun="product sales"

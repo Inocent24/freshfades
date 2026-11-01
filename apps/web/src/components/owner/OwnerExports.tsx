@@ -8,8 +8,8 @@ type DateRange = "today" | "week" | "month" | "custom"
 
 const RANGE_OPTIONS: { value: DateRange; label: string }[] = [
     { value: "today", label: "Today" },
-    { value: "week", label: "This Week" },
-    { value: "month", label: "This Month" },
+    { value: "week", label: "This week" },
+    { value: "month", label: "This month" },
     { value: "custom", label: "Custom Range" },
 ]
 
@@ -124,7 +124,7 @@ export function OwnerExports() {
         <div>
             {/* Date range filter */}
             <Card className="mb-[18px] flex flex-wrap items-center gap-2.5 px-5 py-4">
-                <span className="text-[11px] font-semibold tracking-[1.5px] text-muted-foreground">DATE RANGE</span>
+                <span className="text-xs font-medium text-muted-foreground">Date range</span>
                 <div className="flex flex-wrap gap-2">
                     {RANGE_OPTIONS.map((option) => (
                         <button
@@ -167,13 +167,13 @@ export function OwnerExports() {
                             onClick={item.run}
                             disabled={item.disabled}
                             className={cn(
-                                "mt-auto w-full rounded-xl border-none py-2.5 text-[11px] font-bold tracking-[1.5px]",
+                                "mt-auto w-full rounded-xl border-none py-2.5 text-[11px] font-bold",
                                 item.disabled
                                     ? "cursor-not-allowed bg-border text-muted-foreground"
                                     : "neu-btn-primary cursor-pointer",
                             )}
                         >
-                            EXPORT CSV ↓
+                            Export CSV ↓
                         </button>
                     </Card>
                 ))}

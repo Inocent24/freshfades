@@ -192,12 +192,13 @@ a:focus-visible,
 }
 
 /* Staff dashboards — real neumorphism on a mid-tone ground. Scoped so other pages keep :root / .dark / .ff-landing. */
+/* Staff dashboards — flat surfaces separated by 1px borders. Scoped so other pages keep :root / .dark / .ff-landing. */
 .ff-dash {
     --background: #e3e9e6;
     --foreground: #0e3b2e;
-    --card: #e3e9e6;
+    --card: #f8f7ff;
     --card-foreground: #0e3b2e;
-    --popover: #e3e9e6;
+    --popover: #f8f7ff;
     --popover-foreground: #0e3b2e;
     --primary: #0057ff;
     --primary-foreground: #ffffff;
@@ -212,12 +213,14 @@ a:focus-visible,
     --border: #cdd6d1;
     --input: #cdd6d1;
     --ring: #0057ff;
-    /* Light sources: one light (top-left), one shade (bottom-right). */
-    --neu-light: #ffffff;
-    --neu-shade: #b8c2bd;
     --neu-ease: cubic-bezier(0.23, 1, 0.32, 1);
     background-color: var(--background);
     color: var(--foreground);
+}
+
+/* Dashboard and login headings use the sans face (the global h1..h6 serif rule stays for public pages). */
+.ff-dash :is(h1, h2, h3, h4, h5, h6) {
+    font-family: var(--font-sans);
 }
 
 /* The left side (dashboard sidebar, login brand panel): one solid Emerald Ink, porcelain type, flat. */
@@ -241,47 +244,54 @@ a:focus-visible,
 /* In the components layer so a button's own Tailwind text/bg utilities (e.g. a red hover on a
    "Decline" button) still win over these defaults. */
 @layer components {
-    .neu-raised {
-        box-shadow: 10px 10px 22px var(--neu-shade), -10px -10px 22px var(--neu-light);
-    }
+    .neu-raised,
     .neu-raised-sm {
-        box-shadow: 5px 5px 11px var(--neu-shade), -5px -5px 11px var(--neu-light);
+        background-color: var(--card);
+        border: 1px solid var(--border);
+        box-shadow: none;
     }
     .neu-inset {
-        box-shadow: inset 5px 5px 10px var(--neu-shade), inset -5px -5px 10px var(--neu-light);
+        background-color: #edf1ef;
+        box-shadow: none;
     }
-    /* Neutral soft button: raised at rest, deeper on hover, pressed (inset) while held. */
     .neu-btn {
-        background: var(--background);
+        background: var(--card);
         color: var(--foreground);
-        box-shadow: 5px 5px 11px var(--neu-shade), -5px -5px 11px var(--neu-light);
-        transition: box-shadow 180ms var(--neu-ease), transform 180ms var(--neu-ease), color 180ms var(--neu-ease);
+        border: 1px solid var(--input);
+        box-shadow: none;
+        transition: background-color 180ms var(--neu-ease), filter 180ms var(--neu-ease), color 180ms var(--neu-ease);
     }
     @media (hover: hover) {
-        .neu-btn:hover { box-shadow: 7px 7px 14px var(--neu-shade), -7px -7px 14px var(--neu-light); }
+        .neu-btn:hover { background: #edf1ef; }
     }
     .neu-btn:active {
-        box-shadow: inset 4px 4px 8px var(--neu-shade), inset -4px -4px 8px var(--neu-light);
-        transform: scale(0.985);
+        background: #e3e9e6;
+        transform: none;
     }
-    /* Primary action: Signal Blue fill, presses in the same way. */
     .neu-btn-primary {
         background: var(--primary);
         color: var(--primary-foreground);
-        box-shadow: 6px 6px 14px var(--neu-shade), -6px -6px 14px var(--neu-light),
-            inset 1px 1px 0 rgb(255 255 255 / 0.25);
-        transition: box-shadow 180ms var(--neu-ease), transform 180ms var(--neu-ease), filter 180ms var(--neu-ease);
+        box-shadow: none;
+        transition: filter 180ms var(--neu-ease);
     }
     @media (hover: hover) {
         .neu-btn-primary:hover { filter: brightness(1.07); }
     }
     .neu-btn-primary:active {
-        box-shadow: inset 4px 4px 9px rgb(0 0 0 / 0.28), inset -3px -3px 7px rgb(255 255 255 / 0.15);
-        transform: scale(0.985);
+        filter: brightness(0.95);
+        transform: none;
     }
     .neu-btn:focus-visible, .neu-btn-primary:focus-visible {
         outline: 2px solid var(--ring);
         outline-offset: 3px;
+    }
+    /* Buttons and wells on the dark emerald sidebar. */
+    .ff-side .neu-btn {
+        background: rgb(248 247 255 / 0.08);
+        border-color: rgb(248 247 255 / 0.14);
+    }
+    .ff-side .neu-inset {
+        background: rgb(248 247 255 / 0.08);
     }
 }
 
@@ -295,30 +305,27 @@ a:focus-visible,
     color: var(--primary);
 }
 
-/* Form fields inside the dashboards are wells: inset, no border, blue focus ring. */
+/* Form fields inside the dashboards: white, 1px border, blue focus ring. */
 .ff-dash input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
 .ff-dash select,
 .ff-dash textarea {
-    background-color: var(--background);
-    border-color: transparent;
-    box-shadow: inset 5px 5px 10px var(--neu-shade), inset -5px -5px 10px var(--neu-light);
+    background-color: #ffffff;
+    border: 1px solid var(--input);
+    box-shadow: none;
 }
 .ff-dash input:focus-visible, .ff-dash select:focus-visible, .ff-dash textarea:focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
 }
-/* shadcn <Button> inside the dashboards takes the soft-UI treatment too. */
 .ff-dash [data-slot="button"] {
-    box-shadow: 5px 5px 11px var(--neu-shade), -5px -5px 11px var(--neu-light);
-    transition: box-shadow 180ms var(--neu-ease), transform 180ms var(--neu-ease);
+    box-shadow: none;
 }
 .ff-dash [data-slot="button"]:active {
-    box-shadow: inset 5px 5px 10px var(--neu-shade), inset -5px -5px 10px var(--neu-light);
-    transform: scale(0.985);
+    box-shadow: none;
+    transform: none;
 }
 @media (prefers-reduced-motion: reduce) {
-    .neu-btn, .neu-btn-primary, .ff-dash [data-slot="button"] { transition: none; }
-    .neu-btn:active, .neu-btn-primary:active, .ff-dash [data-slot="button"]:active { transform: none; }
+    .neu-btn, .neu-btn-primary { transition: none; }
 }
 
 /* Landing page — warm beige ground, ink type, flat colour blocks. Scoped so the

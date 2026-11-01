@@ -38,8 +38,8 @@ export function OwnerStaff() {
                 {commissions && (
                     <>
                         <div className={`${LEADERBOARD_GRID} rounded-t-lg bg-muted px-4 py-2.5`}>
-                            {["#", "BARBER", "SERVICES", "REVENUE", "COMMISSION", "RATE"].map((header) => (
-                                <span key={header} className="text-[11px] font-bold tracking-[0.5px] text-muted-foreground">
+                            {["#", "Barber", "Services", "Revenue", "Commission", "Rate"].map((header) => (
+                                <span key={header} className="text-xs font-medium text-muted-foreground">
                                     {header}
                                 </span>
                             ))}

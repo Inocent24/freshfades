@@ -35,10 +35,10 @@ export function OwnerOrdersSummary() {
     const collectedRevenue = byStatus("collected").reduce((sum, order) => sum + order.totalAmount, 0)
 
     const cards = [
-        { label: "PENDING", value: byStatus("pending").length },
-        { label: "READY FOR COLLECTION", value: byStatus("ready").length },
-        { label: "COLLECTED", value: byStatus("collected").length },
-        { label: "CANCELLED", value: byStatus("cancelled").length },
+        { label: "Pending", value: byStatus("pending").length },
+        { label: "Ready for collection", value: byStatus("ready").length },
+        { label: "Collected", value: byStatus("collected").length },
+        { label: "Cancelled", value: byStatus("cancelled").length },
     ]
 
     return (
@@ -48,7 +48,7 @@ export function OwnerOrdersSummary() {
             <div className="mb-5 grid grid-cols-4 gap-3.5 max-md:grid-cols-2">
                 {cards.map((item) => (
                     <div key={item.label} className="rounded-lg border border-border bg-muted/40 px-4 py-3.5">
-                        <p className="mb-1.5 text-[11px] font-semibold tracking-[0.5px] text-muted-foreground">{item.label}</p>
+                        <p className="mb-1.5 text-xs font-medium text-muted-foreground">{item.label}</p>
                         <p className="font-sans text-xl font-bold text-foreground">{item.value}</p>
                     </div>
                 ))}

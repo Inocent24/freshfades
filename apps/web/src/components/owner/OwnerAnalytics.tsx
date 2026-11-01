@@ -14,7 +14,7 @@ import {
 } from "@/lib/analytics-api"
 
 const PERIODS: AnalyticsPeriod[] = ["week", "month", "all"]
-const PERIOD_LABELS: Record<AnalyticsPeriod, string> = { week: "This Week", month: "This Month", all: "All Time" }
+const PERIOD_LABELS: Record<AnalyticsPeriod, string> = { week: "This week", month: "This month", all: "All time" }
 
 interface LoadedData {
     period: AnalyticsPeriod
@@ -47,7 +47,7 @@ export function OwnerAnalytics() {
 
     return (
         <div>
-            <div className="mb-[18px] flex items-center justify-between">
+            <div className="mb-[18px] flex flex-wrap items-start justify-between gap-3">
                 <div>
                     <h2 className="font-sans text-base font-bold text-foreground">Analytics</h2>
                     <p className="mt-0.5 text-[13px] text-muted-foreground">Where visitors go, and where they get stuck</p>
@@ -84,20 +84,20 @@ export function OwnerAnalytics() {
                 <>
                     <div className="mb-[18px] grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3.5">
                         <Card className="p-5">
-                            <p className="mb-2.5 text-[11px] font-semibold tracking-[0.5px] text-muted-foreground">PAGE VIEWS</p>
+                            <p className="mb-2.5 text-xs font-medium text-muted-foreground">Page views</p>
                             <p className="font-sans text-[26px] font-semibold tabular-nums tracking-[-0.02em] text-foreground">{current.summary.pageViews.totalViews}</p>
                             <p className="mt-1.5 text-[11px] text-muted-foreground">{current.summary.pageViews.uniqueUsers} unique visitors</p>
                         </Card>
                         <Card className="p-5">
-                            <p className="mb-2.5 text-[11px] font-semibold tracking-[0.5px] text-muted-foreground">BOOKING COMPLETION</p>
+                            <p className="mb-2.5 text-xs font-medium text-muted-foreground">Booking completion</p>
                             <p className="font-sans text-[26px] font-semibold tabular-nums tracking-[-0.02em] text-foreground">{current.funnel.completionRate}%</p>
                             <p className="mt-1.5 text-[11px] text-muted-foreground">
                                 {current.funnel.stages[current.funnel.stages.length - 1].users} of {current.funnel.stages[0].users} starters finished
                             </p>
                         </Card>
                         <Card className={cn("p-5", current.errors.errorRate > 5 && "border-destructive/40 bg-destructive/5")}>
-                            <p className="mb-2.5 flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.5px] text-muted-foreground">
-                                ERROR RATE
+                            <p className="mb-2.5 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                                Error rate
                                 {current.errors.errorRate > 5 && <span className="text-destructive">⚠</span>}
                             </p>
                             <p className={cn("font-sans text-[26px] font-semibold tabular-nums tracking-[-0.02em]", current.errors.errorRate > 5 ? "text-destructive" : "text-foreground")}>
@@ -108,7 +108,7 @@ export function OwnerAnalytics() {
                             </p>
                         </Card>
                         <Card className="p-5">
-                            <p className="mb-2.5 text-[11px] font-semibold tracking-[0.5px] text-muted-foreground">TOTAL EVENTS</p>
+                            <p className="mb-2.5 text-xs font-medium text-muted-foreground">Total events</p>
                             <p className="font-sans text-[26px] font-semibold tabular-nums tracking-[-0.02em] text-foreground">{current.summary.totalEvents}</p>
                             <p className="mt-1.5 text-[11px] text-muted-foreground">across {current.summary.byType.length} event types</p>
                         </Card>
@@ -147,7 +147,7 @@ export function OwnerAnalytics() {
 
                     <Card className="overflow-hidden">
                         <div className="border-b border-border px-5 py-3.5">
-                            <h3 className="text-[11px] font-bold tracking-[1.5px] text-muted-foreground">MOST VISITED PAGES</h3>
+                            <h3 className="text-xs font-medium text-muted-foreground">Most visited pages</h3>
                         </div>
                         {current.summary.pageViews.topPages.length === 0 ? (
                             <p className="px-5 py-8 text-center text-[13px] text-muted-foreground">No page views logged yet.</p>
@@ -168,7 +168,7 @@ export function OwnerAnalytics() {
 
                     <Card className="mt-4 overflow-hidden">
                         <div className="border-b border-border px-5 py-3.5">
-                            <h3 className="text-[11px] font-bold tracking-[1.5px] text-muted-foreground">RECENT ERRORS</h3>
+                            <h3 className="text-xs font-medium text-muted-foreground">Recent errors</h3>
                         </div>
                         {current.errors.recentErrors.length === 0 ? (
                             <p className="px-5 py-8 text-center text-[13px] text-muted-foreground">No errors logged in this period.</p>

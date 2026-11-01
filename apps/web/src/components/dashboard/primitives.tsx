@@ -27,7 +27,7 @@ export function Badge({
     return (
         <span
             className={cn(
-                "whitespace-nowrap rounded-md px-2 py-[3px] text-[11px] font-bold tracking-[0.5px]",
+                "whitespace-nowrap rounded-md px-2 py-[3px] text-[11px] font-bold",
                 BADGE_TONES[tone],
                 className,
             )}
@@ -70,7 +70,7 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
                 role="dialog"
                 aria-modal="true"
                 aria-label={title}
-                className="w-full max-w-[420px] rounded-[26px] bg-card p-7 neu-raised"
+                className="w-full max-w-[420px] rounded-[26px] bg-card p-7 neu-raised shadow-[0_8px_24px_rgb(14_59_46/0.12)]"
             >
                 <div className="mb-5 flex items-center justify-between">
                     <h3 className="font-sans text-sm font-bold text-foreground">{title}</h3>

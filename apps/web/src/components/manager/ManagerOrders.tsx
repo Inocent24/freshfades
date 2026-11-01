@@ -69,7 +69,7 @@ export function ManagerOrders({
                                         <p className="text-[11px] text-muted-foreground">{order.customerPhone}</p>
                                     </div>
                                     <Badge tone={ORDER_STATUS_TONE[order.status]}>
-                                        {ORDER_STATUS_LABEL[order.status].toUpperCase()}
+                                        {ORDER_STATUS_LABEL[order.status]}
                                     </Badge>
                                 </div>
                                 <p className="text-xs text-muted-foreground">{itemsSummary}</p>
@@ -84,24 +84,24 @@ export function ManagerOrders({
                                         {order.status === "pending" && (
                                             <button
                                                 onClick={() => onSetStatus(order, "ready")}
-                                                className="neu-btn-primary cursor-pointer rounded-xl px-3.5 py-[7px] text-[11px] font-bold tracking-[1px]"
+                                                className="neu-btn-primary cursor-pointer rounded-xl px-3.5 py-[7px] text-[11px] font-bold"
                                             >
-                                                MARK READY
+                                                Mark ready
                                             </button>
                                         )}
                                         {order.status === "ready" && (
                                             <button
                                                 onClick={() => onSetStatus(order, "collected")}
-                                                className="neu-btn-primary cursor-pointer rounded-xl px-3.5 py-[7px] text-[11px] font-bold tracking-[1px]"
+                                                className="neu-btn-primary cursor-pointer rounded-xl px-3.5 py-[7px] text-[11px] font-bold"
                                             >
-                                                MARK COLLECTED
+                                                Mark collected
                                             </button>
                                         )}
                                         <button
                                             onClick={() => setCancelTarget(order)}
-                                            className="neu-btn cursor-pointer rounded-xl px-3.5 py-[7px] text-[11px] font-bold tracking-[1px] text-muted-foreground hover:text-red-500"
+                                            className="neu-btn cursor-pointer rounded-xl px-3.5 py-[7px] text-[11px] font-bold text-muted-foreground hover:text-red-500"
                                         >
-                                            CANCEL
+                                            Cancel
                                         </button>
                                     </div>
                                 )}

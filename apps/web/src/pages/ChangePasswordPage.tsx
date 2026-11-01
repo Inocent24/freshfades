@@ -48,9 +48,9 @@ export default function ChangePasswordPage() {
         <div className="ff-dash flex min-h-screen items-center justify-center bg-background p-6 font-sans">
             <div className="w-full max-w-[420px] rounded-[28px] bg-card p-9 neu-raised">
                 <div className="mb-5 h-0.5 w-7 bg-primary" />
-                <h2 className="mb-1.5 font-sans text-[22px] font-bold text-foreground">
+                <h1 className="mb-1.5 font-sans text-[22px] font-bold text-foreground">
                     {forced ? "Set a new password" : "Change password"}
-                </h2>
+                </h1>
                 <p className="mb-8 text-[13px] text-muted-foreground">
                     {forced
                         ? "You're using a temporary password. Set a new one to continue to your dashboard."
@@ -65,21 +65,21 @@ export default function ChangePasswordPage() {
 
                 <div className="mb-6 flex flex-col gap-4">
                     <Field
-                        label="CURRENT PASSWORD"
+                        label="Current password"
                         type="password"
                         value={currentPassword}
                         placeholder="Enter current password"
                         onChange={(value) => { setCurrentPassword(value); setError(null) }}
                     />
                     <Field
-                        label="NEW PASSWORD"
+                        label="New password"
                         type="password"
                         value={newPassword}
                         placeholder="At least 8 characters"
                         onChange={(value) => { setNewPassword(value); setError(null) }}
                     />
                     <Field
-                        label="CONFIRM NEW PASSWORD"
+                        label="Confirm new password"
                         type="password"
                         value={confirm}
                         placeholder="Re-enter new password"
@@ -92,13 +92,13 @@ export default function ChangePasswordPage() {
                     onClick={() => void submit()}
                     disabled={loading}
                     className={cn(
-                        "w-full p-3.5 text-[13px] font-bold tracking-[2px]",
+                        "w-full p-3.5 text-[13px] font-bold",
                         loading
                             ? "cursor-default rounded-xl neu-inset text-muted-foreground"
                             : "neu-btn-primary cursor-pointer rounded-xl",
                     )}
                 >
-                    {loading ? "UPDATING…" : "UPDATE PASSWORD"}
+                    {loading ? "Updating…" : "Update password"}
                 </button>
 
                 {!forced && (

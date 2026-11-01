@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import { cn } from "@/lib/utils"
 import { Badge, Card, Skeleton } from "@/components/dashboard/primitives"
-import { APPT_STATUS_TONE, formatMk } from "@/components/dashboard/dashboard-data"
+import { APPT_STATUS_TONE, apptStatusText, formatMk } from "@/components/dashboard/dashboard-data"
 import { OwnerForecast } from "@/components/owner/OwnerForecast"
 import { TopSellersPanels } from "@/components/dashboard/TopSellers"
 import {
@@ -19,7 +19,7 @@ import { fetchQueue, type QueueEntry } from "@/lib/queue"
 import { ApiRequestError } from "@/lib/api"
 import type { OwnerView } from "@/pages/OwnerDashboardPage"
 
-const WEEK_DAY_LABELS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"]
+const WEEK_DAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
 
 /** The last 7 days (oldest first) as YYYY-MM-DD in local time. */
 function last7Days(): string[] {
@@ -119,32 +119,24 @@ export function OwnerOverview({
 
     const kpis = [
         {
-            label: "REVENUE TODAY",
+            label: "Revenue today",
             value: revenueToday === null ? null : formatMk(revenueToday),
             note: "from recorded payments",
-            icon: "₲",
-            iconClass: "bg-green-50 text-green-600",
         },
         {
-            label: "BOOKINGS TODAY",
+            label: "Bookings today",
             value: bookings === null ? null : String(bookings.length),
             note: "scheduled at this branch",
-            icon: "📅",
-            iconClass: "bg-blue-50",
         },
         {
-            label: "WALK-INS WAITING",
+            label: "Walk-ins waiting",
             value: queue === null ? null : String(queue.length),
             note: "in the queue now",
-            icon: "🚶",
-            iconClass: "bg-orange-50",
         },
         {
-            label: "NO-SHOWS TODAY",
+            label: "No-shows today",
             value: bookings === null ? null : String(noShows.length),
             note: "from today's bookings",
-            icon: "⚠",
-            iconClass: "bg-red-50",
         },
     ]
 
@@ -167,42 +159,45 @@ export function OwnerOverview({
                 </div>
             )}
 
-            {/* KPI cards */}
-            <div className="mb-6 grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3.5">
-                {kpis.map((kpi) => (
-                    <Card key={kpi.label} className="px-[22px] py-5">
-                        <div className="mb-3.5 flex items-start justify-between">
-                            <p className="text-[11px] font-semibold tracking-[0.5px] text-muted-foreground">{kpi.label}</p>
-                            <div className={cn("flex h-7 w-7 items-center justify-center rounded-md text-[13px] font-bold", kpi.iconClass)}>
-                                {kpi.icon}
-                            </div>
-                        </div>
-                        {kpi.value === null ? (
-                            <Skeleton className="h-9 w-24" />
-                        ) : (
-                            <p className="font-sans text-[28px] font-semibold tabular-nums tracking-[-0.02em] text-foreground">{kpi.value}</p>
+            {/* KPI strip */}
+            <Card className="mb-6 grid grid-cols-4 overflow-hidden max-md:grid-cols-2">
+                {kpis.map((kpi, index) => (
+                    <div
+                        key={kpi.label}
+                        className={cn(
+                            "p-5",
+                            index > 0 && "md:border-l md:border-border",
+                            index % 2 === 1 && "max-md:border-l max-md:border-border",
+                            index >= 2 && "max-md:border-t max-md:border-border",
                         )}
-                        <div className="mt-1.5 flex items-center gap-[5px]">
-                            <span className="text-[11px] text-muted-foreground">{kpi.note}</span>
-                        </div>
-                    </Card>
+                    >
+                        <p className="text-xs text-muted-foreground">{kpi.label}</p>
+                        {kpi.value === null ? (
+                            <Skeleton className="mt-2 h-8 w-24" />
+                        ) : (
+                            <p className="mt-2 font-sans text-[24px] font-semibold tabular-nums tracking-[-0.02em] text-foreground">{kpi.value}</p>
+                        )}
+                        <p className="mt-1 text-xs text-muted-foreground">{kpi.note}</p>
+                    </div>
                 ))}
-            </div>
+            </Card>
 
             <div className="mb-6 grid grid-cols-[2fr_1fr] gap-4 max-md:grid-cols-1">
                 {/* Weekly revenue bar chart — real payments, last 7 days */}
                 <Card className="p-[22px]">
-                    <div className="mb-[22px] flex items-center justify-between">
+                    <div className="mb-[22px] flex flex-wrap items-start justify-between gap-3">
                         <div>
                             <h3 className="mb-0.5 font-sans text-sm font-bold text-foreground">Weekly Revenue</h3>
                             <p className="text-[11px] text-muted-foreground">{branchName}</p>
                         </div>
                         <div className="rounded-md bg-muted p-1">
-                            <span className="px-2.5 py-1 text-[11px] font-semibold text-primary">Last 7 Days</span>
+                            <span className="px-2.5 py-1 text-[11px] font-semibold text-primary">Last 7 days</span>
                         </div>
                     </div>
                     {weekPayments === null ? (
                         <Skeleton className="h-[130px] w-full" />
+                    ) : weekTotal === 0 ? (
+                        <p className="py-2 text-[13px] text-muted-foreground">No payments recorded in the last 7 days.</p>
                     ) : (
                         <div className="flex h-[130px] items-end gap-2 border-b border-muted pb-2">
                             {weeklyRevenue.map((value, index) => (
@@ -216,7 +211,7 @@ export function OwnerOverview({
                                             style={{ height: `${Math.round((value / maxWeekly) * 100)}%` }}
                                         />
                                     </div>
-                                    <span className="text-[11px] tracking-[0.5px] text-muted-foreground">
+                                    <span className="text-[11px] text-muted-foreground">
                                         {WEEK_DAY_LABELS[new Date(`${days[index]}T12:00:00`).getDay()]}
                                     </span>
                                 </div>
@@ -293,7 +288,7 @@ export function OwnerOverview({
                                 <div className="shrink-0 text-right">
                                     <p className="text-xs font-semibold text-foreground">{appt.timeSlot}</p>
                                     <Badge tone={APPT_STATUS_TONE[BOOKING_STATUS_LABEL[appt.status]]}>
-                                        {BOOKING_STATUS_LABEL[appt.status]}
+                                        {apptStatusText(BOOKING_STATUS_LABEL[appt.status])}
                                     </Badge>
                                 </div>
                             </div>
@@ -320,7 +315,7 @@ export function OwnerOverview({
                                             {booking.service} · {booking.timeSlot}
                                         </p>
                                     </div>
-                                    <Badge tone="red">NO-SHOW</Badge>
+                                    <Badge tone="red">No-show</Badge>
                                 </div>
                             </div>
                         ))}

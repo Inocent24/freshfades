@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import { navigate } from "@/lib/router"
 import { Badge, Card } from "@/components/dashboard/primitives"
 import { TableRow, EmptyState } from "@/components/dashboard/table"
-import { APPT_STATUS_TONE } from "@/components/dashboard/dashboard-data"
+import { APPT_STATUS_TONE, apptStatusText } from "@/components/dashboard/dashboard-data"
 import { BOOKING_STATUS_LABEL, fetchBookings, setBookingStatusApi, type Booking } from "@/lib/bookings"
 import { ApiRequestError } from "@/lib/api"
 import { toast } from "@/lib/toast"
@@ -94,16 +94,16 @@ export function ManagerAppointments({ branchId }: { branchId: string }) {
                 <div className="flex-1" />
                 <button
                     onClick={() => setShowModal(true)}
-                    className="neu-btn-primary cursor-pointer rounded-xl px-5 py-2 text-xs font-bold tracking-[1px]"
+                    className="neu-btn-primary cursor-pointer rounded-xl px-5 py-2 text-xs font-bold"
                 >
-                    + NEW BOOKING
+                    New booking
                 </button>
             </Card>
 
             <Card className="overflow-hidden">
                 <div className={`${GRID} sticky top-0 z-10 border-b border-border bg-muted px-5 py-3`}>
-                    {["TIME", "CLIENT", "SERVICE", "BARBER", "PRICE", "STATUS", "ACTION"].map((header) => (
-                        <span key={header} className="text-[11px] font-bold tracking-[0.8px] text-muted-foreground">
+                    {["Time", "Client", "Service", "Barber", "Price", "Status", "Action"].map((header) => (
+                        <span key={header} className="text-xs font-medium text-muted-foreground">
                             {header}
                         </span>
                     ))}
@@ -120,7 +120,7 @@ export function ManagerAppointments({ branchId }: { branchId: string }) {
                         <span className="text-[13px] font-semibold tabular-nums text-foreground">{booking.price || "—"}</span>
                         <span>
                             <Badge tone={APPT_STATUS_TONE[BOOKING_STATUS_LABEL[booking.status]]}>
-                                {BOOKING_STATUS_LABEL[booking.status]}
+                                {apptStatusText(BOOKING_STATUS_LABEL[booking.status])}
                             </Badge>
                         </span>
                         <button

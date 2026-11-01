@@ -101,11 +101,11 @@ export function UploadProductPhotoModal({
                     </div>
                 )}
 
-                <p className="mb-2.5 text-[11px] font-semibold tracking-[2px] text-primary">PHOTO</p>
+                <p className="mb-2.5 text-xs font-medium text-primary">Photo</p>
                 <label className="neu-btn mb-[22px] flex cursor-pointer items-center justify-between gap-3 rounded-xl px-4 py-[13px] font-sans text-sm text-muted-foreground">
                     <span className="truncate text-foreground">{file ? file.name : "Choose an image…"}</span>
-                    <span className="shrink-0 rounded-full bg-primary/15 px-3 py-1 text-[11px] font-bold tracking-[1px] text-primary">
-                        BROWSE
+                    <span className="shrink-0 rounded-full bg-primary/15 px-3 py-1 text-[11px] font-bold text-primary">
+                        Browse
                     </span>
                     <input
                         type="file"
@@ -116,7 +116,7 @@ export function UploadProductPhotoModal({
                 </label>
                 {fileError && <p className="-mt-4 mb-[22px] text-xs text-destructive">{fileError}</p>}
 
-                <p className="mb-2.5 text-[11px] font-semibold tracking-[2px] text-primary">PRODUCT</p>
+                <p className="mb-2.5 text-xs font-medium text-primary">Product</p>
                 <select
                     value={serviceName}
                     onChange={(event) => setServiceName(event.target.value)}
@@ -132,7 +132,7 @@ export function UploadProductPhotoModal({
                     ))}
                 </select>
 
-                <p className="mb-2.5 text-[11px] font-semibold tracking-[2px] text-primary">BRANCH</p>
+                <p className="mb-2.5 text-xs font-medium text-primary">Branch</p>
                 {role === "MANAGER" ? (
                     <div className="mb-6 w-full cursor-not-allowed rounded-xl neu-inset px-4 py-[13px] font-sans text-sm text-muted-foreground">
                         {managerBranch?.name ?? "Your branch"}
@@ -155,21 +155,21 @@ export function UploadProductPhotoModal({
                 <div className="flex gap-3">
                     <button
                         onClick={onClose}
-                        className="neu-btn flex-1 cursor-pointer rounded-xl p-4 font-sans text-[13px] font-bold tracking-[2px] text-muted-foreground hover:text-foreground"
+                        className="neu-btn flex-1 cursor-pointer rounded-xl p-4 font-sans text-[13px] font-bold text-muted-foreground hover:text-foreground"
                     >
-                        CANCEL
+                        Cancel
                     </button>
                     <button
                         disabled={!canSubmit}
                         onClick={() => void submit()}
                         className={cn(
-                            "flex-1 rounded-xl border-none p-4 font-sans text-[13px] font-bold tracking-[2px] transition-all duration-200",
+                            "flex-1 rounded-xl border-none p-4 font-sans text-[13px] font-bold transition-all duration-200",
                             canSubmit
                                 ? "neu-btn-primary cursor-pointer"
                                 : "cursor-not-allowed bg-muted text-muted-foreground/60",
                         )}
                     >
-                        {submitting ? "UPLOADING…" : "UPLOAD"}
+                        {submitting ? "Uploading…" : "Upload"}
                     </button>
                 </div>
             </motion.div>

@@ -55,22 +55,22 @@ export default function ResetPasswordPage() {
 
                 {status === "invalid" && (
                     <>
-                        <h2 className="mb-1.5 font-sans text-[22px] font-bold text-foreground">Link expired</h2>
+                        <h1 className="mb-1.5 font-sans text-[22px] font-bold text-foreground">Link expired</h1>
                         <p className="mb-8 text-[13px] text-muted-foreground">
                             This reset link is invalid or has expired. Request a new one from the sign-in page.
                         </p>
                         <button
                             onClick={() => navigate("login")}
-                            className="neu-btn-primary w-full cursor-pointer rounded-xl p-3.5 text-[13px] font-bold tracking-[2px]"
+                            className="neu-btn-primary w-full cursor-pointer rounded-xl p-3.5 text-[13px] font-bold"
                         >
-                            REQUEST A NEW LINK
+                            Request a new link
                         </button>
                     </>
                 )}
 
                 {status === "valid" && (
                     <>
-                        <h2 className="mb-1.5 font-sans text-[22px] font-bold text-foreground">Reset your password</h2>
+                        <h1 className="mb-1.5 font-sans text-[22px] font-bold text-foreground">Reset your password</h1>
                         <p className="mb-8 text-[13px] text-muted-foreground">Choose a new password to sign in with.</p>
 
                         {error && (
@@ -81,14 +81,14 @@ export default function ResetPasswordPage() {
 
                         <div className="mb-6 flex flex-col gap-4">
                             <Field
-                                label="NEW PASSWORD"
+                                label="New password"
                                 type="password"
                                 value={password}
                                 placeholder="At least 8 characters"
                                 onChange={(value) => { setPassword(value); setError(null) }}
                             />
                             <Field
-                                label="CONFIRM PASSWORD"
+                                label="Confirm password"
                                 type="password"
                                 value={confirm}
                                 placeholder="Re-enter password"
@@ -101,28 +101,28 @@ export default function ResetPasswordPage() {
                             onClick={() => void submit()}
                             disabled={loading}
                             className={cn(
-                                "w-full p-3.5 text-[13px] font-bold tracking-[2px]",
+                                "w-full p-3.5 text-[13px] font-bold",
                                 loading
                                     ? "cursor-default rounded-xl neu-inset text-muted-foreground"
                                     : "neu-btn-primary cursor-pointer rounded-xl",
                             )}
                         >
-                            {loading ? "UPDATING…" : "UPDATE PASSWORD"}
+                            {loading ? "Updating…" : "Update password"}
                         </button>
                     </>
                 )}
 
                 {status === "done" && (
                     <>
-                        <h2 className="mb-1.5 font-sans text-[22px] font-bold text-foreground">Password updated</h2>
+                        <h1 className="mb-1.5 font-sans text-[22px] font-bold text-foreground">Password updated</h1>
                         <p className="mb-8 text-[13px] text-muted-foreground">
                             Your password has been changed. Sign in with your new password.
                         </p>
                         <button
                             onClick={() => navigate("login")}
-                            className="neu-btn-primary w-full cursor-pointer rounded-xl p-3.5 text-[13px] font-bold tracking-[2px]"
+                            className="neu-btn-primary w-full cursor-pointer rounded-xl p-3.5 text-[13px] font-bold"
                         >
-                            SIGN IN →
+                            Sign in
                         </button>
                     </>
                 )}

@@ -32,7 +32,7 @@ const inputClass =
     "w-full rounded-md border border-border bg-card px-3 py-2.5 text-[13px] text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary disabled:bg-muted disabled:text-muted-foreground"
 
 function FieldLabel({ children }: { children: React.ReactNode }) {
-    return <p className="mb-[5px] text-[11px] font-semibold tracking-[1px] text-muted-foreground">{children}</p>
+    return <p className="mb-[5px] text-xs font-medium text-muted-foreground">{children}</p>
 }
 
 const TABLE_GRID = "grid grid-cols-[56px_74px_1.1fr_1.3fr_0.9fr_0.9fr_0.9fr_1fr_56px] items-center gap-2"
@@ -256,7 +256,7 @@ export function ManagerRecordPayment({
                 <div className="grid grid-cols-2 gap-4 max-md:grid-cols-1">
                     <div>
                         <div className="mb-[5px] flex items-center justify-between">
-                            <FieldLabel>CUSTOMER NAME</FieldLabel>
+                            <FieldLabel>Customer name</FieldLabel>
                             <label className="flex cursor-pointer items-center gap-1.5 text-[11px] text-muted-foreground">
                                 <input
                                     type="checkbox"
@@ -279,10 +279,10 @@ export function ManagerRecordPayment({
                     {mode === "service" ? (
                         <>
                             <div>
-                                <FieldLabel>SERVICES RENDERED</FieldLabel>
+                                <FieldLabel>Services rendered</FieldLabel>
                                 <div className="max-h-[220px] overflow-y-auto rounded-xl neu-inset bg-card">
-                                    <p className="border-b border-border bg-muted px-3 py-1.5 text-[11px] font-bold tracking-[1px] text-muted-foreground">
-                                        IN-SHOP
+                                    <p className="border-b border-border bg-muted px-3 py-1.5 text-[11px] font-bold text-muted-foreground">
+                                        In-shop
                                     </p>
                                     {inShopOptions.map((option) => (
                                         <label
@@ -301,8 +301,8 @@ export function ManagerRecordPayment({
                                             <span className="whitespace-nowrap text-xs text-muted-foreground">{option.price}</span>
                                         </label>
                                     ))}
-                                    <p className="border-b border-t border-border bg-muted px-3 py-1.5 text-[11px] font-bold tracking-[1px] text-muted-foreground">
-                                        OUTDOOR / MOBILE
+                                    <p className="border-b border-t border-border bg-muted px-3 py-1.5 text-[11px] font-bold text-muted-foreground">
+                                        Outdoor / mobile
                                     </p>
                                     {outdoorOptions.map((option) => (
                                         <label
@@ -324,7 +324,7 @@ export function ManagerRecordPayment({
                                 </div>
                             </div>
                             <div>
-                                <FieldLabel>BARBER</FieldLabel>
+                                <FieldLabel>Barber</FieldLabel>
                                 <select value={barber} onChange={(event) => setBarber(event.target.value)} className={`${inputClass} cursor-pointer`}>
                                     <option value="" disabled>Select a barber…</option>
                                     {staff.map((member) => (
@@ -333,7 +333,7 @@ export function ManagerRecordPayment({
                                 </select>
                             </div>
                             <div>
-                                <FieldLabel>AMOUNT PAID (MK)</FieldLabel>
+                                <FieldLabel>Amount paid (MK)</FieldLabel>
                                 <input
                                     type="number"
                                     min="0"
@@ -348,7 +348,7 @@ export function ManagerRecordPayment({
                     ) : (
                         <>
                             <div>
-                                <FieldLabel>PRODUCT</FieldLabel>
+                                <FieldLabel>Product</FieldLabel>
                                 <select value={product} onChange={(event) => selectProduct(event.target.value)} className={`${inputClass} cursor-pointer`}>
                                     <option value="" disabled>Select a product…</option>
                                     {inventory.map((option) => (
@@ -362,7 +362,7 @@ export function ManagerRecordPayment({
                                 )}
                             </div>
                             <div>
-                                <FieldLabel>QUANTITY</FieldLabel>
+                                <FieldLabel>Quantity</FieldLabel>
                                 <input
                                     type="number"
                                     min="1"
@@ -377,11 +377,11 @@ export function ManagerRecordPayment({
                                 )}
                             </div>
                             <div>
-                                <FieldLabel>UNIT PRICE (MK)</FieldLabel>
+                                <FieldLabel>Unit price (MK)</FieldLabel>
                                 <input value={product ? unitPrice.toLocaleString() : ""} readOnly className={`${inputClass} bg-muted text-muted-foreground`} />
                             </div>
                             <div>
-                                <FieldLabel>TOTAL AMOUNT (MK)</FieldLabel>
+                                <FieldLabel>Total amount (MK)</FieldLabel>
                                 <input
                                     value={product ? total.toLocaleString() : ""}
                                     readOnly
@@ -393,7 +393,7 @@ export function ManagerRecordPayment({
                     )}
 
                     <div>
-                        <FieldLabel>PAYMENT METHOD</FieldLabel>
+                        <FieldLabel>Payment method</FieldLabel>
                         <div className="flex flex-wrap gap-2">
                             {PAYMENT_METHODS.map((option) => (
                                 <button
@@ -413,7 +413,7 @@ export function ManagerRecordPayment({
                     </div>
                     {refLabel !== null && (
                         <div>
-                            <FieldLabel>{refLabel.toUpperCase()}</FieldLabel>
+                            <FieldLabel>{refLabel}</FieldLabel>
                             <input
                                 value={reference}
                                 onChange={(event) => setReference(event.target.value)}
@@ -423,7 +423,7 @@ export function ManagerRecordPayment({
                         </div>
                     )}
                     <div className={refLabel === null ? "" : "col-span-2 max-md:col-span-1"}>
-                        <FieldLabel>NOTES (OPTIONAL)</FieldLabel>
+                        <FieldLabel>Notes (optional)</FieldLabel>
                         <textarea
                             value={notes}
                             onChange={(event) => setNotes(event.target.value)}
@@ -432,7 +432,7 @@ export function ManagerRecordPayment({
                         />
                     </div>
                     <div>
-                        <FieldLabel>TIMESTAMP</FieldLabel>
+                        <FieldLabel>Timestamp</FieldLabel>
                         <input value={nowLabel} readOnly className={`${inputClass} bg-muted text-muted-foreground`} />
                         <p className="mt-1 text-[11px] text-muted-foreground/60">Captured automatically at submission</p>
                     </div>
@@ -442,13 +442,13 @@ export function ManagerRecordPayment({
                     onClick={() => void record()}
                     disabled={!ready || saving}
                     className={cn(
-                        "mt-5 rounded-xl border-none px-8 py-3 text-xs font-bold tracking-[1.5px]",
+                        "mt-5 rounded-xl border-none px-8 py-3 text-xs font-bold",
                         ready && !saving
                             ? "neu-btn-primary cursor-pointer"
                             : "cursor-not-allowed bg-border text-muted-foreground",
                     )}
                 >
-                    {saving ? "RECORDING…" : mode === "service" ? "RECORD PAYMENT" : "RECORD PRODUCT SALE"}
+                    {saving ? "Recording…" : mode === "service" ? "Record payment" : "Record product sale"}
                 </button>
             </Card>
 
@@ -457,13 +457,13 @@ export function ManagerRecordPayment({
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-4">
                     <h3 className="font-sans text-sm font-bold text-foreground">Today's Payments</h3>
                     <div className="flex items-baseline gap-2">
-                        <span className="text-[11px] font-semibold tracking-[1.5px] text-muted-foreground">DAILY TOTAL</span>
+                        <span className="text-xs font-medium text-muted-foreground">Daily total</span>
                         <span className="font-sans text-xl font-semibold tabular-nums tracking-[-0.02em] text-primary">{formatMk(sumAmount(todays))}</span>
                     </div>
                 </div>
                 <div className={`${TABLE_GRID} border-b border-border bg-muted px-5 py-3`}>
-                    {["TIME", "TYPE", "CUSTOMER", "ITEM", "BARBER", "AMOUNT", "METHOD", "REFERENCE", ""].map((header, index) => (
-                        <span key={index} className="text-[11px] font-bold tracking-[0.8px] text-muted-foreground">
+                    {["Time", "Type", "Customer", "Item", "Barber", "Amount", "Method", "Reference", ""].map((header, index) => (
+                        <span key={index} className="text-xs font-medium text-muted-foreground">
                             {header}
                         </span>
                     ))}
@@ -475,7 +475,7 @@ export function ManagerRecordPayment({
                         </span>
                         <span>
                             <Badge tone={payment.type === "product" ? "gold" : "blue"}>
-                                {payment.type === "product" ? "PRODUCT" : "SERVICE"}
+                                {payment.type === "product" ? "Product" : "Service"}
                             </Badge>
                         </span>
                         <span className="truncate text-[13px] font-semibold text-foreground" title={payment.notes || undefined}>
@@ -495,13 +495,13 @@ export function ManagerRecordPayment({
                                     onClick={() => void deletePayment(payment)}
                                     className="cursor-pointer rounded-[4px] border-none bg-red-500 px-2 py-1 text-[11px] font-bold text-white"
                                 >
-                                    YES
+                                    Yes
                                 </button>
                                 <button
                                     onClick={() => setConfirmingDelete(null)}
                                     className="neu-btn cursor-pointer rounded-xl px-2 py-1 text-[11px] text-muted-foreground"
                                 >
-                                    NO
+                                    No
                                 </button>
                             </span>
                         ) : (

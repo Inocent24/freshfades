@@ -63,7 +63,7 @@ export function NotificationBell({ branchId }: { branchId?: string }) {
                     </div>
                 )}
             </PopoverTrigger>
-            <PopoverContent align="end" sideOffset={8} className="w-[340px] p-0">
+            <PopoverContent align="end" sideOffset={8} className="w-[340px] p-0 shadow-[0_8px_24px_rgb(14_59_46/0.12)]">
                 <div className="flex items-center justify-between border-b border-border px-4 py-3">
                     <h3 className="text-sm font-bold text-foreground">Notifications</h3>
                     <button
@@ -86,7 +86,7 @@ export function NotificationBell({ branchId }: { branchId?: string }) {
                                 className={`border-b border-muted px-4 py-3 last:border-b-0 ${isUnread ? "bg-primary/5" : ""}`}
                             >
                                 <div className="mb-1 flex items-center justify-between gap-2">
-                                    <Badge tone={CATEGORY_TONE[n.category]}>{CATEGORY_LABEL[n.category].toUpperCase()}</Badge>
+                                    <Badge tone={CATEGORY_TONE[n.category]}>{CATEGORY_LABEL[n.category]}</Badge>
                                     <span className="shrink-0 text-[11px] text-muted-foreground">
                                         {new Date(n.timestamp).toLocaleString("en-GB", {
                                             day: "2-digit",

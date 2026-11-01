@@ -28,11 +28,9 @@ export function OwnerForecast({ branchId, branchName }: { branchId: string; bran
 
     if (error) {
         return (
-            <Card className="px-5 py-4">
-                <p className="text-[13px] font-medium text-muted-foreground">
-                    Forecast service offline — start the forecast server to enable predictions.
-                </p>
-            </Card>
+            <p className="rounded-xl bg-[#edf1ef] px-4 py-3 text-[13px] text-muted-foreground">
+                Forecast service offline — start the forecast server to enable predictions.
+            </p>
         )
     }
     if (!forecast) {
@@ -56,9 +54,9 @@ export function OwnerForecast({ branchId, branchName }: { branchId: string; bran
                     <p className="text-[11px] text-muted-foreground">{branchName}</p>
                 </div>
                 {forecast.model === "neuralprophet" ? (
-                    <Badge tone="gold">NEURALPROPHET</Badge>
+                    <Badge tone="gold">NeuralProphet</Badge>
                 ) : (
-                    <Badge tone="neutral">NAIVE BASELINE</Badge>
+                    <Badge tone="neutral">Naive baseline</Badge>
                 )}
             </div>
             <div className="flex h-[130px] items-end gap-2 border-b border-muted pb-2">
@@ -77,8 +75,8 @@ export function OwnerForecast({ branchId, branchName }: { branchId: string; bran
                                 style={{ height: `${Math.round((point.revenue / maxForecast) * 100)}%` }}
                             />
                         </div>
-                        <span className="text-[11px] tracking-[0.5px] text-muted-foreground">
-                            {new Date(point.date).toLocaleDateString("en-GB", { weekday: "short" }).toUpperCase()}
+                        <span className="text-[11px] text-muted-foreground">
+                            {new Date(point.date).toLocaleDateString("en-GB", { weekday: "short" })}
                         </span>
                     </div>
                 ))}
