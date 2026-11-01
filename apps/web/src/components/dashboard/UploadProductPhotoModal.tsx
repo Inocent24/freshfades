@@ -101,10 +101,10 @@ export function UploadProductPhotoModal({
                     </div>
                 )}
 
-                <p className="mb-2.5 text-[10px] font-semibold tracking-[2px] text-primary">PHOTO</p>
+                <p className="mb-2.5 text-[11px] font-semibold tracking-[2px] text-primary">PHOTO</p>
                 <label className="neu-btn mb-[22px] flex cursor-pointer items-center justify-between gap-3 rounded-xl px-4 py-[13px] font-sans text-sm text-muted-foreground">
                     <span className="truncate text-foreground">{file ? file.name : "Choose an image…"}</span>
-                    <span className="shrink-0 rounded-full bg-primary/15 px-3 py-1 text-[10px] font-bold tracking-[1px] text-primary">
+                    <span className="shrink-0 rounded-full bg-primary/15 px-3 py-1 text-[11px] font-bold tracking-[1px] text-primary">
                         BROWSE
                     </span>
                     <input
@@ -116,7 +116,7 @@ export function UploadProductPhotoModal({
                 </label>
                 {fileError && <p className="-mt-4 mb-[22px] text-xs text-destructive">{fileError}</p>}
 
-                <p className="mb-2.5 text-[10px] font-semibold tracking-[2px] text-primary">PRODUCT</p>
+                <p className="mb-2.5 text-[11px] font-semibold tracking-[2px] text-primary">PRODUCT</p>
                 <select
                     value={serviceName}
                     onChange={(event) => setServiceName(event.target.value)}
@@ -132,7 +132,7 @@ export function UploadProductPhotoModal({
                     ))}
                 </select>
 
-                <p className="mb-2.5 text-[10px] font-semibold tracking-[2px] text-primary">BRANCH</p>
+                <p className="mb-2.5 text-[11px] font-semibold tracking-[2px] text-primary">BRANCH</p>
                 {role === "MANAGER" ? (
                     <div className="mb-6 w-full cursor-not-allowed rounded-xl neu-inset px-4 py-[13px] font-sans text-sm text-muted-foreground">
                         {managerBranch?.name ?? "Your branch"}

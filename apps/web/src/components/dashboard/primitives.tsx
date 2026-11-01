@@ -27,7 +27,7 @@ export function Badge({
     return (
         <span
             className={cn(
-                "whitespace-nowrap rounded-md px-2 py-[3px] text-[9px] font-bold tracking-[0.5px]",
+                "whitespace-nowrap rounded-md px-2 py-[3px] text-[11px] font-bold tracking-[0.5px]",
                 BADGE_TONES[tone],
                 className,
             )}

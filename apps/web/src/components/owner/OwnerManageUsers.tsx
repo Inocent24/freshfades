@@ -210,7 +210,7 @@ export function OwnerManageUsers() {
                     <div className="min-w-[820px]">
                         <div className={`${TABLE_GRID} rounded-t-lg bg-muted px-4 py-2.5`}>
                             {["USERNAME", "EMAIL", "ROLE", "BRANCH", "LAST LOGIN", "STATUS", "ACTIONS"].map((header) => (
-                                <span key={header} className="text-[10px] font-bold tracking-[0.5px] text-muted-foreground">
+                                <span key={header} className="text-[11px] font-bold tracking-[0.5px] text-muted-foreground">
                                     {header}
                                 </span>
                             ))}
@@ -274,7 +274,7 @@ export function OwnerManageUsers() {
                     <div className="flex flex-col gap-3.5">
                         {modal === "add" && (
                             <div>
-                                <p className="mb-[5px] text-[10px] font-semibold text-muted-foreground">USERNAME</p>
+                                <p className="mb-[5px] text-[11px] font-semibold text-muted-foreground">USERNAME</p>
                                 <input
                                     value={form.username}
                                     onChange={(e) => setForm((f) => ({ ...f, username: e.target.value }))}
@@ -284,7 +284,7 @@ export function OwnerManageUsers() {
                             </div>
                         )}
                         <div>
-                            <p className="mb-[5px] text-[10px] font-semibold text-muted-foreground">EMAIL</p>
+                            <p className="mb-[5px] text-[11px] font-semibold text-muted-foreground">EMAIL</p>
                             <input
                                 value={form.email}
                                 onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
@@ -293,11 +293,11 @@ export function OwnerManageUsers() {
                             />
                         </div>
                         <div>
-                            <p className="mb-[5px] text-[10px] font-semibold text-muted-foreground">ROLE</p>
+                            <p className="mb-[5px] text-[11px] font-semibold text-muted-foreground">ROLE</p>
                             <input value="Manager" disabled className={cn(inputClass, "cursor-not-allowed opacity-60")} />
                         </div>
                         <div>
-                            <p className="mb-[5px] text-[10px] font-semibold text-muted-foreground">BRANCH</p>
+                            <p className="mb-[5px] text-[11px] font-semibold text-muted-foreground">BRANCH</p>
                             <select
                                 value={form.branchId}
                                 onChange={(e) => setForm((f) => ({ ...f, branchId: e.target.value }))}

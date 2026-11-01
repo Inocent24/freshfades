@@ -77,7 +77,7 @@ export function OwnerForecast({ branchId, branchName }: { branchId: string; bran
                                 style={{ height: `${Math.round((point.revenue / maxForecast) * 100)}%` }}
                             />
                         </div>
-                        <span className="text-[9px] tracking-[0.5px] text-muted-foreground">
+                        <span className="text-[11px] tracking-[0.5px] text-muted-foreground">
                             {new Date(point.date).toLocaleDateString("en-GB", { weekday: "short" }).toUpperCase()}
                         </span>
                     </div>

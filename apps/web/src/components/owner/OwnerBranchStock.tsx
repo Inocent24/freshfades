@@ -83,13 +83,13 @@ export function OwnerBranchStock() {
                     </span>
                 </div>
                 <div className={`${grid} border-b border-border bg-muted px-5 py-3`}>
-                    <span className="text-[10px] font-bold tracking-[0.8px] text-muted-foreground">PRODUCT</span>
+                    <span className="text-[11px] font-bold tracking-[0.8px] text-muted-foreground">PRODUCT</span>
                     {BRANCHES.map((branch) => (
-                        <span key={branch.id} className="text-[10px] font-bold tracking-[0.8px] text-muted-foreground">
+                        <span key={branch.id} className="text-[11px] font-bold tracking-[0.8px] text-muted-foreground">
                             {branch.name.toUpperCase()}
                         </span>
                     ))}
-                    <span className="text-[10px] font-bold tracking-[0.8px] text-muted-foreground">TOTAL</span>
+                    <span className="text-[11px] font-bold tracking-[0.8px] text-muted-foreground">TOTAL</span>
                 </div>
                 {names.map((name) => {
                     const stocks = inventories.map(({ branch, items: branchItems }) => ({
@@ -117,7 +117,7 @@ export function OwnerBranchStock() {
                                                 onClick={() => toggleFlag(branch.id, name)}
                                                 title={flagged ? "Restock requested — click to clear" : "Flag for restock"}
                                                 className={cn(
-                                                    "cursor-pointer rounded-[4px] border-none px-1.5 py-0.5 text-[10px] font-bold",
+                                                    "cursor-pointer rounded-[4px] border-none px-1.5 py-0.5 text-[11px] font-bold",
                                                     flagged
                                                         ? "bg-amber-500 text-white"
                                                         : "bg-muted text-muted-foreground/50 hover:text-amber-600",

@@ -8,7 +8,7 @@ export function BrandPanel() {
                 <img src={freshFadesLogo} alt="FreshFades" loading="eager" className="h-16 w-auto object-contain shrink-0" />
                 <div>
                     <p className="font-display text-base font-bold tracking-[1.5px] text-foreground">FRESHFADES</p>
-                    <p className="mt-0.5 text-[9px] tracking-[2px] text-foreground/40">
+                    <p className="mt-0.5 text-[11px] tracking-[2px] text-foreground/40">
                         <span className="font-serif italic tracking-widest text-primary">Shaves</span>
                         <span className="text-foreground/40 mx-1">&</span>
                         <span className="font-serif italic tracking-widest text-primary">Cuts</span>
@@ -18,7 +18,7 @@ export function BrandPanel() {
 
             <div className="relative z-[1]">
                 <div className="mb-7 h-0.5 w-8 bg-primary" />
-                <h1 className="mb-4 font-sans text-[40px] font-semibold leading-[1.1] tracking-[-0.02em] text-foreground">
+                <h1 className="mb-4 font-sans text-[28px] font-semibold leading-[1.15] tracking-[-0.02em] text-foreground">
                     Management<br />Portal
                 </h1>
                 <p className="max-w-[300px] text-sm leading-[1.7] text-muted-foreground">
@@ -26,7 +26,7 @@ export function BrandPanel() {
                 </p>
             </div>
 
-            <p className="relative z-[1] text-[10px] text-muted-foreground/70">© 2026 FreshFades</p>
+            <p className="relative z-[1] text-[11px] text-muted-foreground/70">© 2026 FreshFades</p>
         </div>
     )
 }

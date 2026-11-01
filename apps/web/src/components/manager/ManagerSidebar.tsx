@@ -201,7 +201,7 @@ export function ManagerSidebar({
                             <p className="font-display text-[13px] font-bold tracking-[1px] text-foreground">FRESHFADES</p>
                             <Badge tone="blue">MANAGER</Badge>
                         </div>
-                        <p className="mt-0.5 text-[9px] tracking-[1.5px] text-muted-foreground">
+                        <p className="mt-0.5 text-[11px] tracking-[1.5px] text-muted-foreground">
                             <span className="font-serif italic tracking-widest text-primary">Shaves</span>
                             <span className="text-foreground/40 mx-1">&</span>
                             <span className="font-serif italic tracking-widest text-primary">Cuts</span>
@@ -211,7 +211,7 @@ export function ManagerSidebar({
             </div>
 
             <div className="border-b border-border px-3.5 pb-3 pt-3.5">
-                <p className="mb-2 text-[9px] font-semibold tracking-[2px] text-muted-foreground">YOUR BRANCH</p>
+                <p className="mb-2 text-[11px] font-semibold tracking-[2px] text-muted-foreground">YOUR BRANCH</p>
                 <div className="flex items-center gap-2 rounded-[7px] bg-[rgb(248_247_255/0.1)] px-2.5 py-2">
                     <div className="h-[7px] w-[7px] shrink-0 rounded-full bg-primary" />
                     <span className="text-xs font-semibold text-foreground">{branchName}</span>
@@ -220,10 +220,10 @@ export function ManagerSidebar({
 
             <div className="border-b border-border px-3.5 py-3">
                 <div className="mb-2 flex items-center justify-between">
-                    <p className="text-[9px] font-semibold tracking-[2px] text-muted-foreground">SHIFT</p>
+                    <p className="text-[11px] font-semibold tracking-[2px] text-muted-foreground">SHIFT</p>
                     <span
                         className={cn(
-                            "rounded-[3px] px-2 py-[3px] text-[9px] font-bold",
+                            "rounded-[3px] px-2 py-[3px] text-[11px] font-bold",
                             shiftOpen ? "bg-emerald-400/15 text-emerald-200" : "bg-muted text-muted-foreground",
                         )}
                     >
@@ -239,7 +239,7 @@ export function ManagerSidebar({
                 >
                     {shiftOpen ? "CLOSE SHIFT" : "OPEN SHIFT"}
                 </button>
-                <p className="mt-1.5 text-[10px] text-muted-foreground">
+                <p className="mt-1.5 text-[11px] text-muted-foreground">
                     {shiftOpen ? "Opened at 08:00 AM" : "Shift closed"}
                 </p>
             </div>
@@ -247,7 +247,7 @@ export function ManagerSidebar({
             <nav className="flex-1 px-3.5 py-3.5">
                 {NAV_GROUPS.map((group) => (
                     <div key={group.groupLabel} className="mb-4 last:mb-0">
-                        <p className="mb-2 text-[9px] font-semibold tracking-[2px] text-muted-foreground">
+                        <p className="mb-2 text-[11px] font-semibold tracking-[2px] text-muted-foreground">
                             {group.groupLabel.toUpperCase()}
                         </p>
                         <div className="flex flex-col gap-0.5">
@@ -276,7 +276,7 @@ export function ManagerSidebar({
                                             {item.icon}
                                             {item.label}
                                             {badgeCount > 0 && (
-                                                <span className="ml-auto flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
+                                                <span className="ml-auto flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold text-primary-foreground">
                                                     {badgeCount}
                                                 </span>
                                             )}
@@ -296,7 +296,7 @@ export function ManagerSidebar({
                     </div>
                     <div className="min-w-0">
                         <p className="text-xs font-semibold text-foreground">Manager</p>
-                        <p className="truncate text-[10px] text-muted-foreground">{branchName}</p>
+                        <p className="truncate text-[11px] text-muted-foreground">{branchName}</p>
                     </div>
                     <div className="ml-auto flex items-center gap-1.5">
                         <button

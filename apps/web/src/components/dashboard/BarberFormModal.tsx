@@ -88,7 +88,7 @@ export function BarberFormModal({
                     </div>
                 )}
 
-                <p className="mb-2.5 text-[10px] font-semibold tracking-[2px] text-primary">NAME</p>
+                <p className="mb-2.5 text-[11px] font-semibold tracking-[2px] text-primary">NAME</p>
                 <input
                     value={name}
                     onChange={(event) => setName(event.target.value)}
@@ -98,7 +98,7 @@ export function BarberFormModal({
 
                 {!lockedBranchId && (
                     <>
-                        <p className="mb-2.5 text-[10px] font-semibold tracking-[2px] text-primary">BRANCH</p>
+                        <p className="mb-2.5 text-[11px] font-semibold tracking-[2px] text-primary">BRANCH</p>
                         <select
                             value={branchId}
                             onChange={(event) => setBranchId(event.target.value)}

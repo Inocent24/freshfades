@@ -73,7 +73,7 @@ export function ManagerReport({
             <div className="mb-[22px] grid grid-cols-[repeat(auto-fit,minmax(160px,1fr))] gap-3.5">
                 {kpis.map((kpi) => (
                     <Card key={kpi.label} className="px-5 py-[18px]">
-                        <p className="mb-2.5 text-[10px] font-semibold tracking-[0.5px] text-muted-foreground">{kpi.label}</p>
+                        <p className="mb-2.5 text-[11px] font-semibold tracking-[0.5px] text-muted-foreground">{kpi.label}</p>
                         <p className="font-sans text-2xl font-semibold tabular-nums tracking-[-0.02em] text-foreground">{kpi.value}</p>
                         {kpi.note && <p className="mt-1.5 text-[11px] text-muted-foreground">{kpi.note}</p>}
                     </Card>
@@ -106,10 +106,10 @@ export function ManagerReport({
                     <div className="relative">
                         <div className="mb-5 flex items-center justify-between">
                             <div>
-                                <p className="mb-1 text-[9px] font-bold tracking-[2px] text-primary">AUTO-GENERATED</p>
+                                <p className="mb-1 text-[11px] font-bold tracking-[2px] text-primary">AUTO-GENERATED</p>
                                 <h3 className="font-sans text-sm font-bold text-foreground">Daily Summary</h3>
                             </div>
-                            <span className="text-[10px] text-muted-foreground">{branchName}</span>
+                            <span className="text-[11px] text-muted-foreground">{branchName}</span>
                         </div>
                         <div className="flex flex-col gap-3">
                             {summaryLines.map((line) => (
@@ -120,7 +120,7 @@ export function ManagerReport({
                             ))}
                         </div>
                         <div className="mt-5 rounded-lg border border-primary/20 bg-primary/[0.08] p-3.5">
-                            <p className="mb-1 text-[10px] font-bold tracking-[1px] text-primary">SHIFT STATUS</p>
+                            <p className="mb-1 text-[11px] font-bold tracking-[1px] text-primary">SHIFT STATUS</p>
                             <p className="text-[13px] font-semibold text-foreground">
                                 {shiftOpen ? "Shift in progress — not yet closed" : "Shift closed · Ready to submit"}
                             </p>
@@ -139,7 +139,7 @@ export function ManagerReport({
                 </div>
                 <div className={`${REPORT_GRID} border-b border-border bg-muted px-[22px] py-2.5`}>
                     {["BARBER", "SERVICES", "REVENUE GENERATED", "COMMISSION OWED", ""].map((header, index) => (
-                        <span key={index} className="text-[10px] font-bold tracking-[0.5px] text-muted-foreground">
+                        <span key={index} className="text-[11px] font-bold tracking-[0.5px] text-muted-foreground">
                             {header}
                         </span>
                     ))}
@@ -154,7 +154,7 @@ export function ManagerReport({
                                 </div>
                                 <div>
                                     <span className="text-[13px] font-semibold text-foreground">{member.name}</span>
-                                    <p className="text-[10px] text-muted-foreground">{entry?.rate ?? 30}% commission</p>
+                                    <p className="text-[11px] text-muted-foreground">{entry?.rate ?? 30}% commission</p>
                                 </div>
                             </div>
                             <span className="text-[13px] font-bold text-foreground">{entry?.services ?? 0}</span>
@@ -186,7 +186,7 @@ export function ManagerReport({
                 </div>
                 <div className={`${REPORT_GRID} border-b border-border bg-muted px-[22px] py-2.5`}>
                     {["BARBER", "CLOCK IN", "CLIENTS", "REVENUE", "STATUS"].map((header) => (
-                        <span key={header} className="text-[10px] font-bold tracking-[0.5px] text-muted-foreground">
+                        <span key={header} className="text-[11px] font-bold tracking-[0.5px] text-muted-foreground">
                             {header}
                         </span>
                     ))}

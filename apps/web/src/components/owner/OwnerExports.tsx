@@ -124,7 +124,7 @@ export function OwnerExports() {
         <div>
             {/* Date range filter */}
             <Card className="mb-[18px] flex flex-wrap items-center gap-2.5 px-5 py-4">
-                <span className="text-[10px] font-semibold tracking-[1.5px] text-muted-foreground">DATE RANGE</span>
+                <span className="text-[11px] font-semibold tracking-[1.5px] text-muted-foreground">DATE RANGE</span>
                 <div className="flex flex-wrap gap-2">
                     {RANGE_OPTIONS.map((option) => (
                         <button

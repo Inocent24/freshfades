@@ -32,7 +32,7 @@ const inputClass =
     "w-full rounded-md border border-border bg-card px-3 py-2.5 text-[13px] text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary disabled:bg-muted disabled:text-muted-foreground"
 
 function FieldLabel({ children }: { children: React.ReactNode }) {
-    return <p className="mb-[5px] text-[10px] font-semibold tracking-[1px] text-muted-foreground">{children}</p>
+    return <p className="mb-[5px] text-[11px] font-semibold tracking-[1px] text-muted-foreground">{children}</p>
 }
 
 const TABLE_GRID = "grid grid-cols-[56px_74px_1.1fr_1.3fr_0.9fr_0.9fr_0.9fr_1fr_56px] items-center gap-2"
@@ -281,7 +281,7 @@ export function ManagerRecordPayment({
                             <div>
                                 <FieldLabel>SERVICES RENDERED</FieldLabel>
                                 <div className="max-h-[220px] overflow-y-auto rounded-xl neu-inset bg-card">
-                                    <p className="border-b border-border bg-muted px-3 py-1.5 text-[10px] font-bold tracking-[1px] text-muted-foreground">
+                                    <p className="border-b border-border bg-muted px-3 py-1.5 text-[11px] font-bold tracking-[1px] text-muted-foreground">
                                         IN-SHOP
                                     </p>
                                     {inShopOptions.map((option) => (
@@ -301,7 +301,7 @@ export function ManagerRecordPayment({
                                             <span className="whitespace-nowrap text-xs text-muted-foreground">{option.price}</span>
                                         </label>
                                     ))}
-                                    <p className="border-b border-t border-border bg-muted px-3 py-1.5 text-[10px] font-bold tracking-[1px] text-muted-foreground">
+                                    <p className="border-b border-t border-border bg-muted px-3 py-1.5 text-[11px] font-bold tracking-[1px] text-muted-foreground">
                                         OUTDOOR / MOBILE
                                     </p>
                                     {outdoorOptions.map((option) => (
@@ -342,7 +342,7 @@ export function ManagerRecordPayment({
                                     placeholder="Auto-fills from service price"
                                     className={inputClass}
                                 />
-                                <p className="mt-1 text-[10px] text-muted-foreground/60">Editable for tips or discounts</p>
+                                <p className="mt-1 text-[11px] text-muted-foreground/60">Editable for tips or discounts</p>
                             </div>
                         </>
                     ) : (
@@ -356,7 +356,7 @@ export function ManagerRecordPayment({
                                     ))}
                                 </select>
                                 {product && (
-                                    <p className={cn("mt-1 text-[10px]", stock > 0 ? "text-muted-foreground/60" : "font-semibold text-red-500")}>
+                                    <p className={cn("mt-1 text-[11px]", stock > 0 ? "text-muted-foreground/60" : "font-semibold text-red-500")}>
                                         {stock > 0 ? `${stock} in stock at this branch` : "Out of stock at this branch"}
                                     </p>
                                 )}
@@ -373,7 +373,7 @@ export function ManagerRecordPayment({
                                     className={inputClass}
                                 />
                                 {quantityValue > stock && stock > 0 && (
-                                    <p className="mt-1 text-[10px] font-semibold text-red-500">Only {stock} in stock</p>
+                                    <p className="mt-1 text-[11px] font-semibold text-red-500">Only {stock} in stock</p>
                                 )}
                             </div>
                             <div>
@@ -387,7 +387,7 @@ export function ManagerRecordPayment({
                                     readOnly
                                     className={`${inputClass} bg-muted font-bold text-foreground`}
                                 />
-                                <p className="mt-1 text-[10px] text-muted-foreground/60">Quantity × unit price</p>
+                                <p className="mt-1 text-[11px] text-muted-foreground/60">Quantity × unit price</p>
                             </div>
                         </>
                     )}
@@ -434,7 +434,7 @@ export function ManagerRecordPayment({
                     <div>
                         <FieldLabel>TIMESTAMP</FieldLabel>
                         <input value={nowLabel} readOnly className={`${inputClass} bg-muted text-muted-foreground`} />
-                        <p className="mt-1 text-[10px] text-muted-foreground/60">Captured automatically at submission</p>
+                        <p className="mt-1 text-[11px] text-muted-foreground/60">Captured automatically at submission</p>
                     </div>
                 </div>
 
@@ -457,13 +457,13 @@ export function ManagerRecordPayment({
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-4">
                     <h3 className="font-sans text-sm font-bold text-foreground">Today's Payments</h3>
                     <div className="flex items-baseline gap-2">
-                        <span className="text-[10px] font-semibold tracking-[1.5px] text-muted-foreground">DAILY TOTAL</span>
+                        <span className="text-[11px] font-semibold tracking-[1.5px] text-muted-foreground">DAILY TOTAL</span>
                         <span className="font-sans text-xl font-semibold tabular-nums tracking-[-0.02em] text-primary">{formatMk(sumAmount(todays))}</span>
                     </div>
                 </div>
                 <div className={`${TABLE_GRID} border-b border-border bg-muted px-5 py-3`}>
                     {["TIME", "TYPE", "CUSTOMER", "ITEM", "BARBER", "AMOUNT", "METHOD", "REFERENCE", ""].map((header, index) => (
-                        <span key={index} className="text-[10px] font-bold tracking-[0.8px] text-muted-foreground">
+                        <span key={index} className="text-[11px] font-bold tracking-[0.8px] text-muted-foreground">
                             {header}
                         </span>
                     ))}
@@ -493,13 +493,13 @@ export function ManagerRecordPayment({
                             <span className="flex gap-1">
                                 <button
                                     onClick={() => void deletePayment(payment)}
-                                    className="cursor-pointer rounded-[4px] border-none bg-red-500 px-2 py-1 text-[10px] font-bold text-white"
+                                    className="cursor-pointer rounded-[4px] border-none bg-red-500 px-2 py-1 text-[11px] font-bold text-white"
                                 >
                                     YES
                                 </button>
                                 <button
                                     onClick={() => setConfirmingDelete(null)}
-                                    className="neu-btn cursor-pointer rounded-xl px-2 py-1 text-[10px] text-muted-foreground"
+                                    className="neu-btn cursor-pointer rounded-xl px-2 py-1 text-[11px] text-muted-foreground"
                                 >
                                     NO
                                 </button>

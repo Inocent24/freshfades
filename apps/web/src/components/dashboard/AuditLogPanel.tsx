@@ -88,7 +88,7 @@ export function AuditLogPanel({
                     ? ["TIME", "ACTOR", "BRANCH", "ACTION", "DESCRIPTION"]
                     : ["TIME", "ACTOR", "ACTION", "DESCRIPTION"]
                 ).map((header) => (
-                    <span key={header} className="text-[10px] font-bold tracking-[0.8px] text-muted-foreground">
+                    <span key={header} className="text-[11px] font-bold tracking-[0.8px] text-muted-foreground">
                         {header}
                     </span>
                 ))}

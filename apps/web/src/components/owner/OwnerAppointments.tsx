@@ -80,7 +80,7 @@ export function OwnerAppointments() {
             <Card className="overflow-hidden">
                 <div className={`${GRID} sticky top-0 z-10 border-b border-border bg-muted px-5 py-3`}>
                     {["TIME", "CLIENT", "SERVICE", "BARBER", "PRICE", "STATUS"].map((header) => (
-                        <span key={header} className="text-[10px] font-bold tracking-[1px] text-muted-foreground">
+                        <span key={header} className="text-[11px] font-bold tracking-[1px] text-muted-foreground">
                             {header}
                         </span>
                     ))}

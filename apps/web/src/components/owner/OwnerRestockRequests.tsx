@@ -121,13 +121,13 @@ export function OwnerRestockRequests({
                                 <div className="flex gap-2">
                                     <button
                                         onClick={() => setApproveTarget(request)}
-                                        className="neu-btn-primary cursor-pointer rounded-xl px-3.5 py-[7px] text-[10px] font-bold tracking-[1px]"
+                                        className="neu-btn-primary cursor-pointer rounded-xl px-3.5 py-[7px] text-[11px] font-bold tracking-[1px]"
                                     >
                                         APPROVE
                                     </button>
                                     <button
                                         onClick={() => startReject(request.id)}
-                                        className="neu-btn cursor-pointer rounded-xl px-3.5 py-[7px] text-[10px] font-bold tracking-[1px] text-muted-foreground hover:text-red-500"
+                                        className="neu-btn cursor-pointer rounded-xl px-3.5 py-[7px] text-[11px] font-bold tracking-[1px] text-muted-foreground hover:text-red-500"
                                     >
                                         REJECT
                                     </button>

@@ -121,7 +121,7 @@ export function AnalyticsLineChart({
                                 x={points[points.length - 1].x}
                                 y={points[points.length - 1].y - 10}
                                 textAnchor="end"
-                                className="fill-foreground text-[10px] font-semibold"
+                                className="fill-foreground text-[11px] font-semibold"
                             >
                                 {points[points.length - 1].count}
                             </text>

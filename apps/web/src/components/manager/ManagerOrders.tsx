@@ -84,7 +84,7 @@ export function ManagerOrders({
                                         {order.status === "pending" && (
                                             <button
                                                 onClick={() => onSetStatus(order, "ready")}
-                                                className="neu-btn-primary cursor-pointer rounded-xl px-3.5 py-[7px] text-[10px] font-bold tracking-[1px]"
+                                                className="neu-btn-primary cursor-pointer rounded-xl px-3.5 py-[7px] text-[11px] font-bold tracking-[1px]"
                                             >
                                                 MARK READY
                                             </button>
@@ -92,14 +92,14 @@ export function ManagerOrders({
                                         {order.status === "ready" && (
                                             <button
                                                 onClick={() => onSetStatus(order, "collected")}
-                                                className="neu-btn-primary cursor-pointer rounded-xl px-3.5 py-[7px] text-[10px] font-bold tracking-[1px]"
+                                                className="neu-btn-primary cursor-pointer rounded-xl px-3.5 py-[7px] text-[11px] font-bold tracking-[1px]"
                                             >
                                                 MARK COLLECTED
                                             </button>
                                         )}
                                         <button
                                             onClick={() => setCancelTarget(order)}
-                                            className="neu-btn cursor-pointer rounded-xl px-3.5 py-[7px] text-[10px] font-bold tracking-[1px] text-muted-foreground hover:text-red-500"
+                                            className="neu-btn cursor-pointer rounded-xl px-3.5 py-[7px] text-[11px] font-bold tracking-[1px] text-muted-foreground hover:text-red-500"
                                         >
                                             CANCEL
                                         </button>

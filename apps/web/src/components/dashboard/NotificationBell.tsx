@@ -58,8 +58,8 @@ export function NotificationBell({ branchId }: { branchId?: string }) {
                     </svg>
                 </div>
                 {unread > 0 && (
-                    <div className="absolute -right-[3px] -top-[3px] flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-primary px-[3px]">
-                        <span className="text-[8px] font-bold text-primary-foreground">{unread > 9 ? "9+" : unread}</span>
+                    <div className="absolute -right-[5px] -top-[5px] flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1">
+                        <span className="text-[11px] font-bold text-primary-foreground">{unread > 9 ? "9+" : unread}</span>
                     </div>
                 )}
             </PopoverTrigger>
@@ -87,7 +87,7 @@ export function NotificationBell({ branchId }: { branchId?: string }) {
                             >
                                 <div className="mb-1 flex items-center justify-between gap-2">
                                     <Badge tone={CATEGORY_TONE[n.category]}>{CATEGORY_LABEL[n.category].toUpperCase()}</Badge>
-                                    <span className="shrink-0 text-[10px] text-muted-foreground">
+                                    <span className="shrink-0 text-[11px] text-muted-foreground">
                                         {new Date(n.timestamp).toLocaleString("en-GB", {
                                             day: "2-digit",
                                             month: "short",

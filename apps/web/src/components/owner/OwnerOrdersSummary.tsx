@@ -48,7 +48,7 @@ export function OwnerOrdersSummary() {
             <div className="mb-5 grid grid-cols-4 gap-3.5 max-md:grid-cols-2">
                 {cards.map((item) => (
                     <div key={item.label} className="rounded-lg border border-border bg-muted/40 px-4 py-3.5">
-                        <p className="mb-1.5 text-[10px] font-semibold tracking-[0.5px] text-muted-foreground">{item.label}</p>
+                        <p className="mb-1.5 text-[11px] font-semibold tracking-[0.5px] text-muted-foreground">{item.label}</p>
                         <p className="font-sans text-xl font-bold text-foreground">{item.value}</p>
                     </div>
                 ))}

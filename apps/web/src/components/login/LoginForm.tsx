@@ -215,7 +215,7 @@ export function LoginForm() {
                 </button>
 
                 <div className="mt-8 border-t border-border/80 pt-6">
-                    <p className="mb-3.5 text-[10px] font-bold tracking-[1.5px] text-muted-foreground">
+                    <p className="mb-3.5 text-[11px] font-bold tracking-[1.5px] text-muted-foreground">
                         DEMO CREDENTIALS
                     </p>
                     <div className="flex flex-col gap-2">
@@ -234,7 +234,7 @@ export function LoginForm() {
                                 </div>
                                 <span
                                     className={cn(
-                                        "rounded-md px-2 py-[3px] text-[9px] font-bold",
+                                        "rounded-md px-2 py-[3px] text-[11px] font-bold",
                                         account.role === "OWNER"
                                             ? "bg-primary text-primary-foreground"
                                             : "bg-accent text-accent-foreground",

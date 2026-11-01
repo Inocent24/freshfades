@@ -250,7 +250,7 @@ export function InventoryPanel({
                 </div>
                 <div className={`${GRID} border-b border-border bg-muted px-5 py-3`}>
                     {["PRODUCT", "CATEGORY", "IN STOCK", "SELL PRICE", "STATUS", ""].map((header, index) => (
-                        <span key={index} className="text-[10px] font-bold tracking-[0.8px] text-muted-foreground">
+                        <span key={index} className="text-[11px] font-bold tracking-[0.8px] text-muted-foreground">
                             {header}
                         </span>
                     ))}
@@ -315,7 +315,7 @@ export function InventoryPanel({
                 })}
                 {showAdd && (
                     <div className="border-t-2 border-dashed border-border bg-muted/50 px-5 py-[18px]">
-                        <p className="mb-3.5 text-[10px] font-bold tracking-[1.5px] text-muted-foreground">NEW ITEM</p>
+                        <p className="mb-3.5 text-[11px] font-bold tracking-[1.5px] text-muted-foreground">NEW ITEM</p>
                         <div className="mb-3.5 flex items-center gap-3">
                             {newImagePreview ? (
                                 <img src={newImagePreview} alt="" className="h-12 w-12 rounded-md object-cover" />
@@ -335,11 +335,11 @@ export function InventoryPanel({
                         </div>
                         <div className="grid grid-cols-[2fr_1fr_1fr_1fr_auto] items-end gap-2.5 max-md:grid-cols-2">
                             <div>
-                                <p className="mb-[5px] text-[10px] font-semibold text-muted-foreground">PRODUCT NAME</p>
+                                <p className="mb-[5px] text-[11px] font-semibold text-muted-foreground">PRODUCT NAME</p>
                                 <input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="e.g. Hair Pomade" className={inputClass} />
                             </div>
                             <div>
-                                <p className="mb-[5px] text-[10px] font-semibold text-muted-foreground">CATEGORY</p>
+                                <p className="mb-[5px] text-[11px] font-semibold text-muted-foreground">CATEGORY</p>
                                 <select value={newCategory} onChange={(e) => setNewCategory(e.target.value)} className={`${inputClass} cursor-pointer`}>
                                     {STOCK_CATEGORIES.map((category) => (
                                         <option key={category}>{category}</option>
@@ -347,11 +347,11 @@ export function InventoryPanel({
                                 </select>
                             </div>
                             <div>
-                                <p className="mb-[5px] text-[10px] font-semibold text-muted-foreground">IN STOCK</p>
+                                <p className="mb-[5px] text-[11px] font-semibold text-muted-foreground">IN STOCK</p>
                                 <input value={newStock} onChange={(e) => setNewStock(e.target.value)} type="number" placeholder="0" className={inputClass} />
                             </div>
                             <div>
-                                <p className="mb-[5px] text-[10px] font-semibold text-muted-foreground">PRICE (MK)</p>
+                                <p className="mb-[5px] text-[11px] font-semibold text-muted-foreground">PRICE (MK)</p>
                                 <input value={newPrice} onChange={(e) => setNewPrice(e.target.value)} placeholder="e.g. 15000" className={inputClass} />
                             </div>
                             <div className="flex gap-2">
@@ -378,7 +378,7 @@ export function InventoryPanel({
                 <Modal title="Edit Item" onClose={closeEdit}>
                     <div className="space-y-3.5">
                         <div>
-                            <p className="mb-[5px] text-[10px] font-semibold text-muted-foreground">IMAGE</p>
+                            <p className="mb-[5px] text-[11px] font-semibold text-muted-foreground">IMAGE</p>
                             <div className="flex items-center gap-3">
                                 {editImagePreview ? (
                                     <img src={editImagePreview} alt="" className="h-14 w-14 rounded-md object-cover" />
@@ -400,11 +400,11 @@ export function InventoryPanel({
                             {editImageError && <p className="mt-1.5 text-xs text-destructive">{editImageError}</p>}
                         </div>
                         <div>
-                            <p className="mb-[5px] text-[10px] font-semibold text-muted-foreground">PRODUCT NAME</p>
+                            <p className="mb-[5px] text-[11px] font-semibold text-muted-foreground">PRODUCT NAME</p>
                             <input value={editName} onChange={(e) => setEditName(e.target.value)} className={inputClass} />
                         </div>
                         <div>
-                            <p className="mb-[5px] text-[10px] font-semibold text-muted-foreground">CATEGORY</p>
+                            <p className="mb-[5px] text-[11px] font-semibold text-muted-foreground">CATEGORY</p>
                             <select value={editCategory} onChange={(e) => setEditCategory(e.target.value)} className={`${inputClass} cursor-pointer`}>
                                 {STOCK_CATEGORIES.map((category) => (
                                     <option key={category}>{category}</option>
@@ -412,7 +412,7 @@ export function InventoryPanel({
                             </select>
                         </div>
                         <div>
-                            <p className="mb-[5px] text-[10px] font-semibold text-muted-foreground">PRICE (MK)</p>
+                            <p className="mb-[5px] text-[11px] font-semibold text-muted-foreground">PRICE (MK)</p>
                             <input value={editPrice} onChange={(e) => setEditPrice(e.target.value)} className={inputClass} />
                         </div>
                     </div>

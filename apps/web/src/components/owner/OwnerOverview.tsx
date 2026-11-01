@@ -216,7 +216,7 @@ export function OwnerOverview({
                                             style={{ height: `${Math.round((value / maxWeekly) * 100)}%` }}
                                         />
                                     </div>
-                                    <span className="text-[9px] tracking-[0.5px] text-muted-foreground">
+                                    <span className="text-[11px] tracking-[0.5px] text-muted-foreground">
                                         {WEEK_DAY_LABELS[new Date(`${days[index]}T12:00:00`).getDay()]}
                                     </span>
                                 </div>
@@ -239,7 +239,7 @@ export function OwnerOverview({
                         )}
                         {heatmap.map((slot) => (
                             <div key={slot.hour} className="flex items-center gap-2">
-                                <span className="w-9 shrink-0 text-[10px] text-muted-foreground">{slot.hour}</span>
+                                <span className="w-9 shrink-0 text-[11px] text-muted-foreground">{slot.hour}</span>
                                 <div className="h-3.5 flex-1 overflow-hidden rounded-[3px] bg-muted">
                                     <div
                                         className={cn(
@@ -249,7 +249,7 @@ export function OwnerOverview({
                                         style={{ width: `${Math.round((slot.count / heatmapMax) * 100)}%` }}
                                     />
                                 </div>
-                                <span className="w-4 text-right text-[10px] text-muted-foreground">{slot.count}</span>
+                                <span className="w-4 text-right text-[11px] text-muted-foreground">{slot.count}</span>
                             </div>
                         ))}
                     </div>

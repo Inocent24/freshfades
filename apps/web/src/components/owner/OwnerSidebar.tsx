@@ -241,7 +241,7 @@ export function OwnerSidebar({
                             <p className="font-display text-[13px] font-bold tracking-[1px] text-foreground">FRESHFADES</p>
                             <Badge tone="gold">OWNER</Badge>
                         </div>
-                        <p className="mt-0.5 text-[9px] tracking-[1.5px] text-muted-foreground">
+                        <p className="mt-0.5 text-[11px] tracking-[1.5px] text-muted-foreground">
                             <span className="font-serif italic tracking-widest text-primary">Shaves</span>
                             <span className="text-foreground/40 mx-1">&</span>
                             <span className="font-serif italic tracking-widest text-primary">Cuts</span>
@@ -252,7 +252,7 @@ export function OwnerSidebar({
 
             {/* Branch switcher */}
             <div className="border-b border-border px-3.5 pb-3 pt-3.5">
-                <p className="mb-2 text-[9px] font-semibold tracking-[2px] text-muted-foreground">ACTIVE BRANCH</p>
+                <p className="mb-2 text-[11px] font-semibold tracking-[2px] text-muted-foreground">ACTIVE BRANCH</p>
                 {BRANCHES.map((branch) => {
                     const active = branch.id === activeBranch
                     return (
@@ -276,7 +276,7 @@ export function OwnerSidebar({
             <nav className="flex-1 px-3.5 py-3.5">
                 {NAV_GROUPS.map((group) => (
                     <div key={group.groupLabel} className="mb-4 last:mb-0">
-                        <p className="mb-2 text-[9px] font-semibold tracking-[2px] text-muted-foreground">
+                        <p className="mb-2 text-[11px] font-semibold tracking-[2px] text-muted-foreground">
                             {group.groupLabel.toUpperCase()}
                         </p>
                         <div className="flex flex-col gap-0.5">
@@ -305,7 +305,7 @@ export function OwnerSidebar({
                                             {item.icon}
                                             {item.label}
                                             {badgeCount > 0 && (
-                                                <span className="ml-auto flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
+                                                <span className="ml-auto flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold text-primary-foreground">
                                                     {badgeCount}
                                                 </span>
                                             )}
@@ -325,7 +325,7 @@ export function OwnerSidebar({
                     </div>
                     <div className="min-w-0">
                         <p className="text-xs font-semibold text-foreground">Owner</p>
-                        <p className="text-[10px] text-muted-foreground">All Branches</p>
+                        <p className="text-[11px] text-muted-foreground">All Branches</p>
                     </div>
                     <div className="ml-auto flex items-center gap-1.5">
                         <button

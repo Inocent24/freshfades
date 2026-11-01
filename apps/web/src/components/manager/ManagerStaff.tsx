@@ -7,7 +7,7 @@ import type { StaffMember } from "@/components/manager/manager-data"
 function StatBlock({ label, value }: { label: string; value: string }) {
     return (
         <div>
-            <p className="mb-0.5 text-[10px] font-semibold tracking-[1.5px] text-muted-foreground">{label}</p>
+            <p className="mb-0.5 text-[11px] font-semibold tracking-[1.5px] text-muted-foreground">{label}</p>
             <p className="font-sans text-[22px] font-semibold tabular-nums tracking-[-0.02em] text-foreground">{value}</p>
         </div>
     )
@@ -88,8 +88,8 @@ export function ManagerStaff({
                             </div>
                             <div>
                                 <div className="mb-[5px] flex justify-between">
-                                    <span className="text-[10px] text-muted-foreground">Share of today's revenue</span>
-                                    <span className="text-[10px] font-semibold text-foreground">{member.sharePct}%</span>
+                                    <span className="text-[11px] text-muted-foreground">Share of today's revenue</span>
+                                    <span className="text-[11px] font-semibold text-foreground">{member.sharePct}%</span>
                                 </div>
                                 <div className="h-[5px] overflow-hidden rounded-[3px] bg-muted">
                                     <div

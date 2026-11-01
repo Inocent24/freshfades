@@ -48,14 +48,14 @@ export function RestockRequestModal({
     return (
         <Modal title="Request Restock" onClose={onClose}>
             <div className="mb-4 flex flex-col gap-1">
-                <p className="text-[10px] font-semibold text-muted-foreground">PRODUCT</p>
+                <p className="text-[11px] font-semibold text-muted-foreground">PRODUCT</p>
                 <p className="text-[13px] font-semibold text-foreground">{item.name}</p>
                 <p className="text-[11px] text-muted-foreground">Currently {item.stock} in stock</p>
             </div>
 
             <div className="flex flex-col gap-3.5">
                 <div>
-                    <p className="mb-[5px] text-[10px] font-semibold text-muted-foreground">QUANTITY TO REQUEST</p>
+                    <p className="mb-[5px] text-[11px] font-semibold text-muted-foreground">QUANTITY TO REQUEST</p>
                     <input
                         type="number"
                         min={1}
@@ -66,7 +66,7 @@ export function RestockRequestModal({
                     />
                 </div>
                 <div>
-                    <p className="mb-[5px] text-[10px] font-semibold text-muted-foreground">REASON (OPTIONAL)</p>
+                    <p className="mb-[5px] text-[11px] font-semibold text-muted-foreground">REASON (OPTIONAL)</p>
                     <textarea
                         value={reason}
                         onChange={(e) => setReason(e.target.value)}

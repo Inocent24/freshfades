@@ -74,7 +74,7 @@ export function OwnerBranchSettings({ branchId, branchName }: { branchId: string
                     ) : (
                         <>
                             <div className="mb-4">
-                                <p className="mb-[5px] text-[10px] font-semibold text-muted-foreground">CURRENT TARGET</p>
+                                <p className="mb-[5px] text-[11px] font-semibold text-muted-foreground">CURRENT TARGET</p>
                                 <p className="font-sans text-xl font-semibold tabular-nums tracking-[-0.02em] text-foreground">
                                     {settings?.dailyRevenueTarget !== null && settings?.dailyRevenueTarget !== undefined
                                         ? formatMk(settings.dailyRevenueTarget)
@@ -83,7 +83,7 @@ export function OwnerBranchSettings({ branchId, branchName }: { branchId: string
                             </div>
 
                             <div className="mb-3">
-                                <p className="mb-[5px] text-[10px] font-semibold text-muted-foreground">SET TARGET (MK)</p>
+                                <p className="mb-[5px] text-[11px] font-semibold text-muted-foreground">SET TARGET (MK)</p>
                                 <input
                                     type="number"
                                     min={1}

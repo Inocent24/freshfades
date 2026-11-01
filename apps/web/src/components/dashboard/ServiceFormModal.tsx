@@ -110,7 +110,7 @@ export function ServiceFormModal({
                     </div>
                 )}
 
-                <p className="mb-2.5 text-[10px] font-semibold tracking-[2px] text-primary">NAME</p>
+                <p className="mb-2.5 text-[11px] font-semibold tracking-[2px] text-primary">NAME</p>
                 <input
                     value={name}
                     onChange={(event) => setName(event.target.value)}
@@ -118,7 +118,7 @@ export function ServiceFormModal({
                     className={inputClass}
                 />
 
-                <p className="mb-2.5 text-[10px] font-semibold tracking-[2px] text-primary">PRICE (MK)</p>
+                <p className="mb-2.5 text-[11px] font-semibold tracking-[2px] text-primary">PRICE (MK)</p>
                 <input
                     type="number"
                     min="0"
@@ -128,7 +128,7 @@ export function ServiceFormModal({
                     className={inputClass}
                 />
 
-                <p className="mb-2.5 text-[10px] font-semibold tracking-[2px] text-primary">MAX PRICE (MK, OPTIONAL)</p>
+                <p className="mb-2.5 text-[11px] font-semibold tracking-[2px] text-primary">MAX PRICE (MK, OPTIONAL)</p>
                 <input
                     type="number"
                     min="0"
@@ -138,7 +138,7 @@ export function ServiceFormModal({
                     className={inputClass}
                 />
 
-                <p className="mb-2.5 text-[10px] font-semibold tracking-[2px] text-primary">DESCRIPTION (OPTIONAL)</p>
+                <p className="mb-2.5 text-[11px] font-semibold tracking-[2px] text-primary">DESCRIPTION (OPTIONAL)</p>
                 <input
                     value={description}
                     onChange={(event) => setDescription(event.target.value)}
@@ -146,7 +146,7 @@ export function ServiceFormModal({
                     className={inputClass}
                 />
 
-                <p className="mb-2.5 text-[10px] font-semibold tracking-[2px] text-primary">CATEGORY</p>
+                <p className="mb-2.5 text-[11px] font-semibold tracking-[2px] text-primary">CATEGORY</p>
                 <select
                     value={category}
                     onChange={(event) => setCategory(event.target.value as "in-shop" | "outdoor")}

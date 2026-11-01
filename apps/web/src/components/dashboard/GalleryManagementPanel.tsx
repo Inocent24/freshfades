@@ -103,7 +103,7 @@ export function GalleryManagementPanel() {
                                                     alt={photo.caption ? `${photo.caption} — before` : "Before"}
                                                     className="h-full w-full object-cover"
                                                 />
-                                                <span className="absolute bottom-1 left-1 rounded bg-black/50 px-1.5 py-0.5 text-[9px] font-bold tracking-wide text-white/80">
+                                                <span className="absolute bottom-1 left-1 rounded bg-black/50 px-1.5 py-0.5 text-[11px] font-bold tracking-wide text-white/80">
                                                     BEFORE
                                                 </span>
                                             </div>
@@ -113,7 +113,7 @@ export function GalleryManagementPanel() {
                                                     alt={photo.caption ? `${photo.caption} — after` : "After"}
                                                     className="h-full w-full object-cover"
                                                 />
-                                                <span className="absolute bottom-1 right-1 rounded bg-black/50 px-1.5 py-0.5 text-[9px] font-bold tracking-wide text-white/80">
+                                                <span className="absolute bottom-1 right-1 rounded bg-black/50 px-1.5 py-0.5 text-[11px] font-bold tracking-wide text-white/80">
                                                     AFTER
                                                 </span>
                                             </div>

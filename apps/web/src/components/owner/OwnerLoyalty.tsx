@@ -18,7 +18,7 @@ export function OwnerLoyalty() {
             <div className="mb-[22px] grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3.5">
                 {LOYALTY_SUMMARY.map((item) => (
                     <Card key={item.label} className="p-5">
-                        <p className="mb-2.5 text-[10px] font-semibold tracking-[0.5px] text-muted-foreground">{item.label}</p>
+                        <p className="mb-2.5 text-[11px] font-semibold tracking-[0.5px] text-muted-foreground">{item.label}</p>
                         <p className={cn("font-sans text-[28px] font-semibold tabular-nums tracking-[-0.02em]", item.gold ? "text-primary" : "text-foreground")}>
                             {item.value}
                         </p>
@@ -30,7 +30,7 @@ export function OwnerLoyalty() {
             {/* How points work (dark banner) */}
             <div className="dark mb-[22px] flex flex-wrap items-center gap-8 rounded-xl bg-background p-6">
                 <div>
-                    <p className="mb-2 text-[10px] font-bold tracking-[2px] text-primary">HOW POINTS WORK</p>
+                    <p className="mb-2 text-[11px] font-bold tracking-[2px] text-primary">HOW POINTS WORK</p>
                     <p className="text-[13px] leading-[1.7] text-muted-foreground">
                         Every visit = <span className="font-semibold text-foreground">10 points</span> · Every MK1,000 tip ={" "}
                         <span className="font-semibold text-foreground">1 point</span>
@@ -48,7 +48,7 @@ export function OwnerLoyalty() {
                 </div>
                 <div className={`${MEMBERS_GRID} border-b border-border bg-muted px-[22px] py-2.5`}>
                     {["#", "CLIENT", "BRANCH", "VISITS", "POINTS", "STATUS"].map((header) => (
-                        <span key={header} className="text-[10px] font-bold tracking-[0.5px] text-muted-foreground">
+                        <span key={header} className="text-[11px] font-bold tracking-[0.5px] text-muted-foreground">
                             {header}
                         </span>
                     ))}
@@ -62,7 +62,7 @@ export function OwnerLoyalty() {
                             </div>
                             <div className="min-w-0">
                                 <p className="truncate text-[13px] font-semibold text-foreground">{member.name}</p>
-                                <p className="truncate text-[10px] text-muted-foreground">{member.phone}</p>
+                                <p className="truncate text-[11px] text-muted-foreground">{member.phone}</p>
                             </div>
                         </div>
                         <span className="truncate text-xs text-muted-foreground">{member.branch}</span>

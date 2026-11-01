@@ -99,7 +99,7 @@ export function NewBookingModal({
         <Modal title="New Booking" onClose={onClose}>
             <div className="flex flex-col gap-3.5">
                 <div>
-                    <p className="mb-[5px] text-[10px] font-semibold tracking-[1px] text-muted-foreground">CUSTOMER NAME</p>
+                    <p className="mb-[5px] text-[11px] font-semibold tracking-[1px] text-muted-foreground">CUSTOMER NAME</p>
                     <input
                         value={customerName}
                         onChange={(e) => setCustomerName(e.target.value)}
@@ -108,7 +108,7 @@ export function NewBookingModal({
                     />
                 </div>
                 <div>
-                    <p className="mb-[5px] text-[10px] font-semibold tracking-[1px] text-muted-foreground">CUSTOMER PHONE</p>
+                    <p className="mb-[5px] text-[11px] font-semibold tracking-[1px] text-muted-foreground">CUSTOMER PHONE</p>
                     <MalawiPhoneInput
                         value={customerPhone}
                         onChange={setCustomerPhone}
@@ -123,7 +123,7 @@ export function NewBookingModal({
                     )}
                 </div>
                 <div>
-                    <p className="mb-[5px] text-[10px] font-semibold tracking-[1px] text-muted-foreground">SERVICE</p>
+                    <p className="mb-[5px] text-[11px] font-semibold tracking-[1px] text-muted-foreground">SERVICE</p>
                     <select value={service} onChange={(e) => setService(e.target.value)} className={`${inputClass} cursor-pointer`}>
                         <option value="" disabled>Select a service…</option>
                         {BOOKABLE_SERVICES.map((option) => (
@@ -132,7 +132,7 @@ export function NewBookingModal({
                     </select>
                 </div>
                 <div>
-                    <p className="mb-[5px] text-[10px] font-semibold tracking-[1px] text-muted-foreground">BARBER</p>
+                    <p className="mb-[5px] text-[11px] font-semibold tracking-[1px] text-muted-foreground">BARBER</p>
                     <select value={barber} onChange={(e) => setBarber(e.target.value)} className={`${inputClass} cursor-pointer`}>
                         <option value="" disabled>Assign a barber…</option>
                         {barbersForBranch(branchId).filter((b) => b.id !== "any").map((b) => (
@@ -141,7 +141,7 @@ export function NewBookingModal({
                     </select>
                 </div>
                 <div>
-                    <p className="mb-[5px] text-[10px] font-semibold tracking-[1px] text-muted-foreground">TIME SLOT</p>
+                    <p className="mb-[5px] text-[11px] font-semibold tracking-[1px] text-muted-foreground">TIME SLOT</p>
                     <select value={timeSlot} onChange={(e) => setTimeSlot(e.target.value)} className={`${inputClass} cursor-pointer`}>
                         {slotsLoading ? (
                             <option value="" disabled>Loading…</option>
@@ -160,7 +160,7 @@ export function NewBookingModal({
                     </select>
                 </div>
                 <div>
-                    <p className="mb-[5px] text-[10px] font-semibold tracking-[1px] text-muted-foreground">NOTES (OPTIONAL)</p>
+                    <p className="mb-[5px] text-[11px] font-semibold tracking-[1px] text-muted-foreground">NOTES (OPTIONAL)</p>
                     <textarea
                         value={notes}
                         onChange={(e) => setNotes(e.target.value)}

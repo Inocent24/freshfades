@@ -98,7 +98,7 @@ export function ManagerOverview({
                 <div className="dark relative mb-5 flex flex-wrap items-center gap-6 overflow-hidden rounded-xl bg-background px-6 py-[18px]">
                     <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-transparent to-primary/10" />
                     <div className="relative">
-                        <p className="mb-1 text-[9px] font-bold tracking-[2px] text-primary">TODAY'S TARGET</p>
+                        <p className="mb-1 text-[11px] font-bold tracking-[2px] text-primary">TODAY'S TARGET</p>
                         <p className="font-sans text-[26px] font-semibold tabular-nums tracking-[-0.02em] text-foreground">
                             MK {dailyTarget.toLocaleString()}
                         </p>
@@ -114,12 +114,12 @@ export function ManagerOverview({
                                 style={{ width: `${targetPct}%` }}
                             />
                         </div>
-                        <p className="mt-[5px] text-[10px] text-muted-foreground/60">
+                        <p className="mt-[5px] text-[11px] text-muted-foreground/60">
                             MK {revenueToday.toLocaleString()} earned · MK {Math.max(0, dailyTarget - revenueToday).toLocaleString()} remaining
                         </p>
                     </div>
                     <div className="relative text-right">
-                        <p className="mb-[3px] text-[10px] text-muted-foreground/60">Next booking</p>
+                        <p className="mb-[3px] text-[11px] text-muted-foreground/60">Next booking</p>
                         <p className="text-lg font-bold tabular-nums text-foreground">{nextService ?? "—"}</p>
                     </div>
                 </div>
@@ -130,7 +130,7 @@ export function ManagerOverview({
                 {kpis.map((kpi) => (
                     <Card key={kpi.label} className="px-5 py-[18px]">
                         <div className="mb-3 flex items-start justify-between">
-                            <p className="text-[10px] font-semibold tracking-[0.5px] text-muted-foreground">{kpi.label}</p>
+                            <p className="text-[11px] font-semibold tracking-[0.5px] text-muted-foreground">{kpi.label}</p>
                             <div className={cn("flex h-7 w-7 items-center justify-center rounded-md text-[13px] font-bold", kpi.iconClass)}>
                                 {kpi.icon}
                             </div>
@@ -202,7 +202,7 @@ export function ManagerOverview({
                         )}
                         {heatmap.map((slot) => (
                             <div key={slot.hour} className="flex items-center gap-2">
-                                <span className="w-9 shrink-0 text-[10px] text-muted-foreground">{slot.hour}</span>
+                                <span className="w-9 shrink-0 text-[11px] text-muted-foreground">{slot.hour}</span>
                                 <div className="h-3.5 flex-1 overflow-hidden rounded-[3px] bg-muted">
                                     <div
                                         className={cn(
@@ -212,7 +212,7 @@ export function ManagerOverview({
                                         style={{ width: `${Math.round((slot.count / heatmapMax) * 100)}%` }}
                                     />
                                 </div>
-                                <span className="w-3.5 text-right text-[10px] text-muted-foreground">{slot.count}</span>
+                                <span className="w-3.5 text-right text-[11px] text-muted-foreground">{slot.count}</span>
                             </div>
                         ))}
                     </div>
@@ -263,7 +263,7 @@ export function ManagerOverview({
                                 <InitialAvatar initial={member.initial} />
                                 <div className="flex-1">
                                     <p className="text-xs font-semibold text-foreground">{member.name}</p>
-                                    <p className="text-[10px] text-muted-foreground">
+                                    <p className="text-[11px] text-muted-foreground">
                                         {member.role} · {member.clientsToday} clients today
                                     </p>
                                 </div>
