@@ -6,7 +6,7 @@ export function CancelButton({ onCancel }: { onCancel?: () => void }) {
     return (
         <button
             onClick={() => (onCancel ? onCancel() : navigate("home"))}
-            className="ml-auto min-h-[44px] cursor-pointer border-none bg-transparent px-4 py-3.5 font-condensed text-base uppercase tracking-[0.06em] text-destructive hover:underline"
+            className="ml-auto min-h-[44px] cursor-pointer border-none bg-transparent px-4 py-3.5 font-condensed text-base uppercase tracking-[0.06em] text-muted-foreground hover:text-foreground hover:underline"
         >
             CANCEL
         </button>
@@ -38,10 +38,10 @@ export function ContinueButton({
             onClick={onClick}
             disabled={!enabled}
             className={cn(
-                "min-h-[44px] rounded-none bg-ff-teal px-11 py-3.5 font-condensed text-base uppercase tracking-[0.06em] text-ff-ink transition-transform duration-150",
+                "min-h-[44px] rounded-none px-11 py-3.5 font-condensed text-base uppercase tracking-[0.06em] transition-transform duration-150",
                 enabled
-                    ? "cursor-pointer hover:-translate-y-0.5"
-                    : "cursor-not-allowed opacity-40",
+                    ? "cursor-pointer bg-ff-teal text-ff-ink hover:-translate-y-0.5"
+                    : "cursor-not-allowed bg-muted text-muted-foreground",
             )}
         >
             {children}

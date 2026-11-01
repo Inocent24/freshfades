@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
 import { cn } from "@/lib/utils"
+import { navigate } from "@/lib/router"
 import { GALLERY_FILTERS, type GalleryCategory } from "@/constants/gallery"
 import { fetchGalleryPhotos, type GalleryPhoto } from "@/lib/gallery"
 import { assetUrl, ApiRequestError } from "@/lib/api"
@@ -38,7 +39,7 @@ function Lightbox({ photo, onClose }: { photo: GalleryPhoto; onClose: () => void
                                 className="relative h-full w-1/2 bg-contain bg-center bg-no-repeat"
                                 style={{ backgroundImage: `url('${assetUrl(photo.url)}')` }}
                             >
-                                <span className="absolute left-2 top-2 rounded-none bg-ff-ink/70 px-2 py-1 text-[10px] font-bold tracking-[1.5px] text-white">
+                                <span className="absolute left-2 top-2 rounded-none bg-ff-ink/70 px-2 py-1 text-[11px] font-bold tracking-[1.5px] text-white">
                                     BEFORE
                                 </span>
                             </div>
@@ -46,7 +47,7 @@ function Lightbox({ photo, onClose }: { photo: GalleryPhoto; onClose: () => void
                                 className="relative h-full w-1/2 bg-contain bg-center bg-no-repeat"
                                 style={{ backgroundImage: `url('${assetUrl(photo.afterUrl)}')` }}
                             >
-                                <span className="absolute left-2 top-2 rounded-none bg-ff-ink/70 px-2 py-1 text-[10px] font-bold tracking-[1.5px] text-white">
+                                <span className="absolute left-2 top-2 rounded-none bg-ff-ink/70 px-2 py-1 text-[11px] font-bold tracking-[1.5px] text-white">
                                     AFTER
                                 </span>
                             </div>
@@ -133,7 +134,13 @@ export function GallerySection() {
                     <div className="mb-[60px] py-20 text-center text-sm text-muted-foreground">Loading gallery…</div>
                 ) : filtered.length === 0 ? (
                     <div className="mb-[60px] py-20 text-center text-sm text-muted-foreground">
-                        No photos in this category yet.
+                        <p>No photos in this category yet.</p>
+                        <button
+                            onClick={() => navigate("book")}
+                            className="mt-5 min-h-[44px] cursor-pointer rounded-none border-none bg-ff-teal px-7 py-3 font-condensed text-base uppercase tracking-[0.06em] text-ff-ink transition-transform duration-150 hover:-translate-y-0.5"
+                        >
+                            Book your cut
+                        </button>
                     </div>
                 ) : (
                     <div className="mb-[60px] grid grid-cols-3 gap-2.5 max-md:grid-cols-1">
@@ -150,7 +157,7 @@ export function GallerySection() {
                                                 className="relative h-full w-1/2 bg-cover bg-center"
                                                 style={{ backgroundImage: `url('${assetUrl(photo.url)}')` }}
                                             >
-                                                <span className="absolute left-2 top-2 rounded-none bg-ff-ink/70 px-2 py-1 text-[9px] font-bold tracking-[1.5px] text-white">
+                                                <span className="absolute left-2 top-2 rounded-none bg-ff-ink/70 px-2 py-1 text-[11px] font-bold tracking-[1.5px] text-white">
                                                     BEFORE
                                                 </span>
                                             </div>
@@ -158,7 +165,7 @@ export function GallerySection() {
                                                 className="relative h-full w-1/2 bg-cover bg-center"
                                                 style={{ backgroundImage: `url('${assetUrl(photo.afterUrl)}')` }}
                                             >
-                                                <span className="absolute left-2 top-2 rounded-none bg-ff-ink/70 px-2 py-1 text-[9px] font-bold tracking-[1.5px] text-white">
+                                                <span className="absolute left-2 top-2 rounded-none bg-ff-ink/70 px-2 py-1 text-[11px] font-bold tracking-[1.5px] text-white">
                                                     AFTER
                                                 </span>
                                             </div>
@@ -172,7 +179,7 @@ export function GallerySection() {
                                     <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[45%] bg-ff-ink/55" />
                                     <div className="absolute inset-x-4 bottom-4">
                                         {!(photo.category === "before-after" && photo.afterUrl) && (
-                                            <span className="text-[8px] font-bold tracking-[2.5px] text-white">
+                                            <span className="text-[11px] font-bold tracking-[2.5px] text-white">
                                                 {categoryLabel(photo.category)}
                                             </span>
                                         )}

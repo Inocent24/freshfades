@@ -14,7 +14,7 @@ function PriceRows({ services }: { services: Service[] }) {
                     <div className="flex min-w-0 flex-1 items-center gap-2.5">
                         <span className="text-sm font-medium tracking-[0.3px] text-foreground">{service.name}</span>
                         {service.addon && (
-                            <span className="shrink-0 rounded-none border border-ff-ink/40 px-[7px] py-0.5 text-[9px] tracking-[0.8px] text-muted-foreground">
+                            <span className="shrink-0 rounded-none border border-ff-ink/40 px-[7px] py-0.5 text-[11px] tracking-[0.8px] text-muted-foreground">
                                 ADD-ON
                             </span>
                         )}
@@ -42,7 +42,7 @@ function ApiPriceRows({ services }: { services: ApiService[] }) {
                                 {stripAddonSuffix(service.name)}
                             </span>
                             {isAddonName(service.name) && (
-                                <span className="shrink-0 rounded-none border border-ff-ink/40 px-[7px] py-0.5 text-[9px] tracking-[0.8px] text-muted-foreground">
+                                <span className="shrink-0 rounded-none border border-ff-ink/40 px-[7px] py-0.5 text-[11px] tracking-[0.8px] text-muted-foreground">
                                     ADD-ON
                                 </span>
                             )}

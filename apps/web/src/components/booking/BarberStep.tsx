@@ -105,7 +105,7 @@ export function BarberStep({
                                             <span className="mb-[3px] flex items-center gap-2">
                                                 <span className="block font-condensed text-xl uppercase leading-[0.92]">{barber.name}</span>
                                                 {barber.isSenior && (
-                                                    <span className="rounded-none bg-ff-yellow px-[7px] py-[3px] text-[9px] font-bold tracking-[0.5px] text-ff-ink">
+                                                    <span className="rounded-none bg-ff-yellow px-[7px] py-[3px] text-[11px] font-bold tracking-[0.5px] text-ff-ink">
                                                         SENIOR
                                                     </span>
                                                 )}
@@ -120,7 +120,7 @@ export function BarberStep({
                                                             THUMB_CLASSES[index % THUMB_CLASSES.length],
                                                         )}
                                                     >
-                                                        <span className="text-[7px] tracking-[0.5px] text-ff-beige/80">{label}</span>
+                                                        <span className="text-[11px] tracking-[0.5px] text-ff-beige/80">{label}</span>
                                                     </span>
                                                 ))}
                                             </span>

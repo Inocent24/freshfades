@@ -5,7 +5,7 @@ import { LOCATION_CARD_IMAGE } from "@/constants/images"
 import { useQueueSummary, WAIT_PER_CLIENT_MIN } from "@/lib/queue"
 
 function DetailLabel({ children }: { children: React.ReactNode }) {
-    return <p className="mb-1.5 text-[10px] font-semibold tracking-[2px] text-muted-foreground">{children}</p>
+    return <p className="mb-1.5 text-[11px] font-semibold tracking-[2px] text-muted-foreground">{children}</p>
 }
 
 function LocationCard({ branch, waitingAhead }: { branch: Branch; waitingAhead: number | null }) {
@@ -24,7 +24,7 @@ function LocationCard({ branch, waitingAhead }: { branch: Branch; waitingAhead: 
                         height: "110%",
                     }}
                 />
-                <span className="absolute right-3.5 top-3.5 rounded-none bg-ff-lime px-2.5 py-[5px] text-[9px] font-bold tracking-[1.2px] text-ff-ink">
+                <span className="absolute right-3.5 top-3.5 rounded-none bg-ff-lime px-2.5 py-[5px] text-[11px] font-bold tracking-[1.2px] text-ff-ink">
                     OPEN NOW
                 </span>
             </div>

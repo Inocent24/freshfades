@@ -74,7 +74,7 @@ export function ProductPhotoShowcase() {
                                 />
                                 <div className="pointer-events-none absolute inset-0 bg-ff-ink/55" />
                                 <div className="absolute inset-x-4 bottom-4">
-                                    <span className="text-[10px] font-bold tracking-[2.5px] text-white">
+                                    <span className="text-[11px] font-bold tracking-[2.5px] text-white">
                                         {photo.serviceName.toUpperCase()}
                                     </span>
                                 </div>

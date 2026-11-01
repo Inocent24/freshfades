@@ -18,7 +18,7 @@ function StepperButton({ label, onClick }: { label: string; onClick: () => void 
     return (
         <button
             onClick={onClick}
-            className="neu-btn flex h-[22px] w-[22px] cursor-pointer items-center justify-center rounded-xl text-sm leading-none text-muted-foreground hover:text-foreground"
+            className="neu-btn flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl text-sm leading-none text-muted-foreground hover:text-foreground"
         >
             {label}
         </button>

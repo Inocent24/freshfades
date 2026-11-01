@@ -6,12 +6,12 @@ function ProductCard({ product, onAdd }: { product: Product; onAdd: () => void }
         <div className="group flex flex-col overflow-hidden rounded-none border-2 border-ff-ink bg-card transition-transform duration-200 hover:-translate-y-1">
             <div className="relative flex aspect-[5/4] items-center justify-center overflow-hidden bg-ff-ink/10">
                 {product.badge && product.inStock && (
-                    <span className="absolute left-3.5 top-3.5 z-10 rounded-none bg-ff-orange px-[11px] py-[5px] text-[9px] font-bold tracking-[1px] text-ff-ink">
+                    <span className="absolute left-3.5 top-3.5 z-10 rounded-none bg-ff-orange px-[11px] py-[5px] text-[11px] font-bold tracking-[1px] text-ff-ink">
                         {product.badge}
                     </span>
                 )}
                 {!product.inStock && (
-                    <span className="absolute left-3.5 top-3.5 z-10 rounded-none bg-ff-ink px-[11px] py-[5px] text-[9px] font-bold tracking-[1px] text-ff-beige">
+                    <span className="absolute left-3.5 top-3.5 z-10 rounded-none bg-ff-ink px-[11px] py-[5px] text-[11px] font-bold tracking-[1px] text-ff-beige">
                         OUT OF STOCK
                     </span>
                 )}

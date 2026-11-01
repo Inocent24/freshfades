@@ -126,7 +126,7 @@ export function TryOn() {
                                         disabled={!selectedStyle}
                                         className={cn(
                                             "mt-3 min-h-[48px] w-full cursor-pointer rounded-none bg-ff-teal p-[15px] font-condensed text-lg uppercase tracking-[0.06em] text-ff-ink transition-colors duration-150 hover:brightness-95",
-                                            !selectedStyle && "cursor-not-allowed opacity-50",
+                                            !selectedStyle && "cursor-not-allowed !bg-muted text-muted-foreground hover:brightness-100",
                                         )}
                                     >
                                         {selectedStyle ? "SEE YOUR PREVIEW →" : "PICK A STYLE BELOW"}

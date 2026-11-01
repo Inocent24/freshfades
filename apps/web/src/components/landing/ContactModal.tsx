@@ -35,7 +35,7 @@ export function ContactModal() {
                                     ))}
                                 </p>
                                 <p className="flex items-baseline gap-2">
-                                    <span className="text-[10px] font-semibold tracking-[1px] text-muted-foreground">{branch.phoneLabel}</span>
+                                    <span className="text-[11px] font-semibold tracking-[1px] text-muted-foreground">{branch.phoneLabel}</span>
                                     <a
                                         href={`tel:${branch.phone.replace(/\s/g, "")}`}
                                         className="text-[15px] font-bold tabular-nums text-foreground underline-offset-4 hover:underline"

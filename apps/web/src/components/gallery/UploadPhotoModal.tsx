@@ -150,7 +150,7 @@ export function UploadPhotoModal({
                 </p>
                 <label className="mb-[22px] flex cursor-pointer items-center justify-between gap-3 rounded-none border-2 border-ff-ink/70 bg-ff-paper px-4 py-[13px] font-sans text-sm text-muted-foreground hover:border-ff-ink">
                     <span className="truncate text-foreground">{file ? file.name : "Choose an image…"}</span>
-                    <span className="shrink-0 rounded-none bg-ff-ink px-3 py-1 text-[10px] font-bold tracking-[1px] text-ff-beige">
+                    <span className="shrink-0 rounded-none bg-ff-ink px-3 py-1 text-[11px] font-bold tracking-[1px] text-ff-beige">
                         BROWSE
                     </span>
                     <input
@@ -169,7 +169,7 @@ export function UploadPhotoModal({
                             <span className="truncate text-foreground">
                                 {afterFile ? afterFile.name : "Choose an image…"}
                             </span>
-                            <span className="shrink-0 rounded-none bg-ff-ink px-3 py-1 text-[10px] font-bold tracking-[1px] text-ff-beige">
+                            <span className="shrink-0 rounded-none bg-ff-ink px-3 py-1 text-[11px] font-bold tracking-[1px] text-ff-beige">
                                 BROWSE
                             </span>
                             <input
@@ -186,7 +186,7 @@ export function UploadPhotoModal({
                 {isBeforeAfter && beforePreviewUrl && afterPreviewUrl && (
                     <div className="mb-[22px] flex gap-3">
                         <div className="flex-1">
-                            <p className="mb-1.5 text-[9px] font-bold tracking-[1.5px] text-muted-foreground">BEFORE</p>
+                            <p className="mb-1.5 text-[11px] font-bold tracking-[1.5px] text-muted-foreground">BEFORE</p>
                             <img
                                 src={beforePreviewUrl}
                                 alt="Before preview"
@@ -194,7 +194,7 @@ export function UploadPhotoModal({
                             />
                         </div>
                         <div className="flex-1">
-                            <p className="mb-1.5 text-[9px] font-bold tracking-[1.5px] text-muted-foreground">AFTER</p>
+                            <p className="mb-1.5 text-[11px] font-bold tracking-[1.5px] text-muted-foreground">AFTER</p>
                             <img
                                 src={afterPreviewUrl}
                                 alt="After preview"

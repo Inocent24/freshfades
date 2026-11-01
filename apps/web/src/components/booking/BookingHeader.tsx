@@ -30,7 +30,7 @@ export function BookingHeader({ step, labels }: { step: number; labels: string[]
                             >
                                 {index + 1}
                             </div>
-                            <p className="text-[9px] tracking-[1.5px] text-muted-foreground">{label}</p>
+                            <p className="text-[11px] tracking-[0.5px] text-muted-foreground">{label}</p>
                         </div>
                     </div>
                 ))}
