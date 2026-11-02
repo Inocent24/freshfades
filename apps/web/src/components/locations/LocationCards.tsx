@@ -28,8 +28,8 @@ function LocationCard({ branch, waitingAhead }: { branch: Branch; waitingAhead: 
                     OPEN NOW
                 </span>
             </div>
-            <div className="p-[26px]">
-                <div className="mb-[18px] flex items-center gap-[9px]">
+            <div className="p-[26px] text-center">
+                <div className="mb-[18px] flex items-center justify-center gap-[9px]">
                     <svg width="12" height="16" viewBox="0 0 12 16" className="fill-ff-ink">
                         <path d="M6 0C3.24 0 1 2.24 1 5c0 4.25 5 11 5 11s5-6.75 5-11c0-2.76-2.24-5-5-5zm0 7a2 2 0 1 1 0-4 2 2 0 0 1 0 4z" />
                     </svg>
@@ -47,7 +47,7 @@ function LocationCard({ branch, waitingAhead }: { branch: Branch; waitingAhead: 
                 {waitingAhead !== null && (
                     <div
                         className={cn(
-                            "mb-5 flex w-fit items-center gap-2 rounded-[20px] border-2 px-[13px] py-[9px]",
+                            "mx-auto mb-5 flex w-fit items-center gap-2 rounded-[20px] border-2 px-[13px] py-[9px]",
                             busy ? "border-ff-ink bg-ff-orange" : "border-ff-ink bg-ff-lime",
                         )}
                     >
@@ -66,7 +66,7 @@ function LocationCard({ branch, waitingAhead }: { branch: Branch; waitingAhead: 
 
                 <button
                     onClick={() => navigate("book")}
-                    className="mx-auto block w-fit cursor-pointer min-h-[44px] rounded-[14px] border-2 border-ff-ink bg-ff-cobalt px-6 py-[13px] font-condensed text-base uppercase tracking-[0.06em] text-ff-porcelain transition-colors hover:brightness-95"
+                    className="mx-auto block w-fit cursor-pointer min-h-[44px] rounded-[14px] bg-ff-cobalt px-6 py-3 font-condensed text-base uppercase tracking-[0.06em] text-ff-porcelain transition-colors hover:brightness-95"
                 >
                     BOOK AT THIS LOCATION
                 </button>

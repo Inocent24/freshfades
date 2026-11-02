@@ -42,11 +42,11 @@ export function BranchesSection() {
                                     {isOpenNow(branch.hours) ? "OPEN NOW" : "CLOSED"}
                                 </span>
                             </div>
-                            <div className="px-6 pb-6 pt-[22px]">
+                            <div className="px-6 pb-6 pt-[22px] text-center">
                                 <p className="mb-3 font-condensed text-2xl uppercase leading-[0.92] text-foreground">
                                     {branch.name}
                                 </p>
-                                <p className="mb-4 max-w-[60ch] text-base leading-relaxed text-foreground">
+                                <p className="mx-auto mb-4 max-w-[60ch] text-base leading-relaxed text-foreground">
                                     {branch.teaserAddress[0]}<br />{branch.teaserAddress[1]}
                                 </p>
                                 <button

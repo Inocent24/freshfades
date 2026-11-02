@@ -10,7 +10,7 @@ export function LiveQueue() {
 
     return (
         <div className="bg-ff-paper px-12 py-[18px] max-md:px-6">
-            <div className="mx-auto flex max-w-[1304px] flex-wrap items-center gap-4">
+            <div className="mx-auto flex max-w-[1304px] flex-wrap items-center justify-center gap-4 text-center">
                 <p className="mr-2 shrink-0 text-sm font-semibold text-ff-ink">Live queue</p>
                 {BRANCHES.map((branch) => {
                     const ahead = waiting[branch.id] ?? 0
@@ -38,7 +38,7 @@ export function LiveQueue() {
                         </div>
                     )
                 })}
-                <span className="ml-auto text-[13px] text-ff-ink">Updates every minute</span>
+                <span className="text-[13px] text-ff-ink">Updates every minute</span>
             </div>
         </div>
     )
