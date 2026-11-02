@@ -51,7 +51,7 @@ export function BranchesSection() {
                                 </p>
                                 <button
                                     onClick={() => navigate("book")}
-                                    className="min-h-[44px] w-full cursor-pointer rounded-[14px] bg-ff-cobalt px-6 py-3 font-condensed text-base uppercase tracking-[0.06em] text-ff-porcelain transition-colors duration-150 hover:brightness-95"
+                                    className="min-h-[44px] cursor-pointer rounded-[14px] bg-ff-cobalt px-6 py-3 font-condensed text-base uppercase tracking-[0.06em] text-ff-porcelain transition-colors duration-150 hover:brightness-95"
                                 >
                                     BOOK AT THIS LOCATION
                                 </button>
