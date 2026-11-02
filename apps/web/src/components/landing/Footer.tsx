@@ -30,7 +30,7 @@ export function Footer() {
     const route = useRoute()
 
     return (
-        <footer className="bg-ff-ink px-12 pb-8 pt-14 max-md:px-6">
+        <footer className="bg-ff-obsidian px-12 pb-8 pt-14 max-md:px-6">
             <div className="mx-auto mb-12 grid max-w-[1304px] grid-cols-[repeat(auto-fit,minmax(180px,1fr))] items-stretch gap-6">
                 <div className="flex flex-col">
                     <h4 className="mb-3 pl-1 font-condensed text-base text-ff-porcelain">Navigate</h4>

@@ -49,6 +49,8 @@
     /* Public-site accent: Electric Violet. Deep, so text ON it is porcelain (5.5:1); as text on ink it
        only reaches 3.2:1, so the footer uses it for lines and underlines, not text. */
     --color-ff-electric-violet: #8f00ff;
+    /* Footer background. */
+    --color-ff-obsidian: #0b1215;
     --radius-sm: calc(var(--radius) - 4px);
     --radius-md: calc(var(--radius) - 2px);
     --radius-lg: var(--radius);
