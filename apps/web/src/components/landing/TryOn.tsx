@@ -13,19 +13,18 @@ import hairstyle6 from "@/assets/hairstyles/hairstyle-6-bald-beard.webp"
 
 interface TryOnStyle {
     name: string
-    tagline: string
     image: string
     /** Closest match among the real overlay styles rendered on #/try-on (fade | haircut | loc-retwist | beard-trim). */
     styleId: string
 }
 
 const TRY_STYLES: TryOnStyle[] = [
-    { name: "Mini Twists Fade", tagline: "Defined twists + low fade", image: hairstyle1, styleId: "mini-twists" },
-    { name: "Cornrows Fade", tagline: "Braided cornrows + razor fade", image: hairstyle2, styleId: "cornrows" },
-    { name: "Curly Fade", tagline: "Natural curls + clean fade", image: hairstyle3, styleId: "curly-fade" },
-    { name: "Low Tape Fade", tagline: "Clean low taper + sharp edge-up", image: hairstyle4, styleId: "low-tape" },
-    { name: "High Top Taper", tagline: "High top + tapered sides", image: hairstyle5, styleId: "high-top" },
-    { name: "Bald + Beard", tagline: "Clean shave + full thick beard", image: hairstyle6, styleId: "bald-beard" },
+    { name: "Mini Twists Fade", image: hairstyle1, styleId: "mini-twists" },
+    { name: "Cornrows Fade", image: hairstyle2, styleId: "cornrows" },
+    { name: "Curly Fade", image: hairstyle3, styleId: "curly-fade" },
+    { name: "Low Tape Fade", image: hairstyle4, styleId: "low-tape" },
+    { name: "High Top Taper", image: hairstyle5, styleId: "high-top" },
+    { name: "Bald + Beard", image: hairstyle6, styleId: "bald-beard" },
 ]
 
 const MAX_PHOTO_BYTES = 10 * 1024 * 1024
@@ -197,7 +196,6 @@ export function TryOn() {
                                             </span>
                                             <div className="min-w-0">
                                                 <p className="overflow-hidden text-ellipsis whitespace-nowrap text-[13px] font-semibold text-ff-beige">{style.name}</p>
-                                                <p className="mt-px text-[13px] leading-[1.35] text-ff-beige">{style.tagline}</p>
                                             </div>
                                         </div>
                                         <div
