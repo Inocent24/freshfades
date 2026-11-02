@@ -154,7 +154,9 @@ export function ManagerReport({
                                 </div>
                                 <div>
                                     <span className="text-[13px] font-semibold text-foreground">{member.name}</span>
-                                    <p className="text-[11px] text-muted-foreground">{entry?.rate ?? 30}% commission</p>
+                                    <p className="text-[11px] text-muted-foreground">
+                                        {entry ? `${entry.rate}% commission` : "No service payments this week"}
+                                    </p>
                                 </div>
                             </div>
                             <span className="text-[13px] font-bold text-foreground">{entry?.services ?? 0}</span>
