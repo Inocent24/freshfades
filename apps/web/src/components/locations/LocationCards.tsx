@@ -47,7 +47,7 @@ function LocationCard({ branch, waitingAhead }: { branch: Branch; waitingAhead: 
                 {waitingAhead !== null && (
                     <div
                         className={cn(
-                            "mb-5 flex items-center gap-2 rounded-[20px] border-2 px-[13px] py-[9px]",
+                            "mb-5 flex w-fit items-center gap-2 rounded-[20px] border-2 px-[13px] py-[9px]",
                             busy ? "border-ff-ink bg-ff-orange" : "border-ff-ink bg-ff-lime",
                         )}
                     >
@@ -66,7 +66,7 @@ function LocationCard({ branch, waitingAhead }: { branch: Branch; waitingAhead: 
 
                 <button
                     onClick={() => navigate("book")}
-                    className="cursor-pointer min-h-[44px] rounded-[14px] border-2 border-ff-ink bg-ff-cobalt px-6 py-[13px] font-condensed text-base uppercase tracking-[0.06em] text-ff-porcelain transition-colors hover:brightness-95"
+                    className="mx-auto block w-fit cursor-pointer min-h-[44px] rounded-[14px] border-2 border-ff-ink bg-ff-cobalt px-6 py-[13px] font-condensed text-base uppercase tracking-[0.06em] text-ff-porcelain transition-colors hover:brightness-95"
                 >
                     BOOK AT THIS LOCATION
                 </button>
