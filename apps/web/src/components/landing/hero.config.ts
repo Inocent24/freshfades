@@ -8,6 +8,7 @@ import heroFadeCloseup from "@/assets/hero/hero-fade-closeup.webp"
 import heroBarberAtWork from "@/assets/hero/hero-barber-at-work.webp"
 import heroFadeInBarbershop from "@/assets/hero/hero-fade-in-barbershop.webp"
 import heroShortCurls from "@/assets/hero/hero-short-curls.webp"
+import heroKidFadeChair from "@/assets/hero/hero-kid-fade-chair.webp"
 
 export type PanelTone = "orange" | "teal" | "yellow" | "pink" | "purple" | "lime" | "ink"
 
@@ -38,6 +39,7 @@ export const HERO_PANELS: HeroPanel[] = [
     { id: "photo-bright-smile", tone: "ink", variant: "photo", image: { src: heroBrightSmile, alt: "Client smiling with a fresh fade" } },
     { id: "photo-fade-in-barbershop", tone: "ink", variant: "photo", image: { src: heroFadeInBarbershop, alt: "Fresh fade in the barbershop" } },
     { id: "photo-profile", tone: "ink", variant: "photo", image: { src: heroProfile, alt: "Side profile of a fresh fade haircut" } },
+    { id: "photo-kid-fade-chair", tone: "ink", variant: "photo", image: { src: heroKidFadeChair, alt: "Smiling boy in the barber chair with a fresh fade and line design" } },
     { id: "photo-short-curls", tone: "ink", variant: "photo", image: { src: heroShortCurls, alt: "Smiling client with short curls" } },
     { id: "photo-dreadlocks", tone: "ink", variant: "photo", image: { src: heroDreadlocks, alt: "Barbershop portrait of a client with dreadlocks" } },
     { id: "photo-fade-closeup", tone: "ink", variant: "photo", image: { src: heroFadeCloseup, alt: "Close-up of a skin fade" } },
