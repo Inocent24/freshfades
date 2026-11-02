@@ -79,7 +79,7 @@ export function TryOn() {
                         Try a style<br />before the cut.
                     </h2>
                     <p className="mx-auto max-w-[60ch] text-base leading-[1.75] text-foreground">
-                        Upload a clear, front-facing photo, then pick one of the six styles below to see it on you.
+                        Upload a clear, front-facing photo then pick one of the six styles below to see it on you.
                     </p>
                     <button
                         onClick={() => navigate("try-on")}
