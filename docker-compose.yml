@@ -1,0 +1,39 @@
+# Dev services: Postgres + forecast. The web app and API still run natively
+# (npm run dev) for fast hot reload. Postgres is on 5433 so it can run alongside
+# a Homebrew Postgres on 5432.
+#
+#   docker compose up -d --build     # start
+#   docker compose down              # stop (data kept in the pgdata volume)
+#   docker compose down -v           # stop AND wipe the database
+name: freshfades
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: freshfades
+      POSTGRES_PASSWORD: freshfades
+      POSTGRES_DB: freshfades_dev
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U freshfades -d freshfades_dev"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  forecast:
+    build: ./apps/forecast
+    environment:
+      DATABASE_URL: postgresql://freshfades:freshfades@db:5432/freshfades_dev
+    ports:
+      # Override when a native forecast already holds 5001: FORECAST_HOST_PORT=5002 docker compose up -d
+      - "127.0.0.1:${FORECAST_HOST_PORT:-5001}:5001"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

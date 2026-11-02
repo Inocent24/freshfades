@@ -9,6 +9,8 @@ DATABASE_URL: Optional[str] = os.getenv("DATABASE_URL")
 # 5001 by default — macOS AirPlay Receiver listens on 5000 and answers 403,
 # which made the dashboard report "Forecast service error" instead of the truth.
 PORT: int = int(os.getenv("FORECAST_PORT", "5001"))
+# 127.0.0.1 for local runs; the Docker image sets 0.0.0.0 so the port can be published.
+HOST: str = os.getenv("FORECAST_HOST", "127.0.0.1")
 
 
 def _parse_payday_anchors(raw: str) -> list[int | str]:

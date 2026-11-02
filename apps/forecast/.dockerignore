@@ -1,0 +1,10 @@
+venv/
+.venv/
+lightning_logs/
+__pycache__/
+**/__pycache__/
+.env
+*.csv
+tests/
+backtest.py
+evaluate.py

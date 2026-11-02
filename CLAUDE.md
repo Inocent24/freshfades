@@ -39,6 +39,15 @@ venv/bin/python -m unittest discover -s tests   # feature tests
 venv/bin/python backtest.py <branch> [--include-seed]   # holdout backtest
 ```
 
+Docker (optional, repo root — Postgres 16 on 127.0.0.1:5433 + forecast container; web and API stay native):
+
+```bash
+docker compose up -d --build                       # start (FORECAST_HOST_PORT=5002 if a native forecast holds 5001)
+docker compose down                                # stop, keep data (pgdata volume); add -v to wipe
+pg_dump --no-owner --no-privileges -d freshfades_dev | docker compose exec -T db psql -q -U freshfades -d freshfades_dev   # copy native dev data in (empty DB only)
+# point the API at it: DATABASE_URL=postgresql://freshfades:freshfades@127.0.0.1:5433/freshfades_dev
+```
+
 ## Workflow — Plan, Delegate, Review
 
 For every non-trivial task (anything beyond a single file edit):

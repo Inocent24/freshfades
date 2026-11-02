@@ -2,7 +2,7 @@ import time
 
 from flask import Flask, jsonify, request
 
-from .config import PORT
+from .config import HOST, PORT
 from .db import fetch_branch_days, fetch_daily_split
 from .features import build_daily_table
 from .forecast import revenue_forecast
@@ -52,4 +52,4 @@ def forecast(branch_id: str):
 
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=PORT)
+    app.run(host=HOST, port=PORT)
