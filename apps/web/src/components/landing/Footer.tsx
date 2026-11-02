@@ -12,6 +12,15 @@ const FOOTER_LINKS: { label: string; target: NavTarget }[] = [
     { label: "Shop", target: { route: "shop" } },
 ]
 
+// Footer links take the button colour (Hyper Cobalt) on hover/focus as a highlight behind porcelain
+// text: cobalt as text on ink is only ~2.3:1, so it is used as a background instead. -mx-2/px-2
+// keeps the label aligned with the column while giving the highlight some breathing room.
+const LINK_BASE =
+    "relative -mx-2 -my-0.5 w-fit cursor-pointer rounded-[8px] bg-transparent px-2 py-0.5 text-left text-sm transition-colors duration-150 before:absolute before:-top-3 before:-bottom-3 before:inset-x-0 before:content-['']"
+const LINK_IDLE =
+    "text-ff-beige/80 hover:bg-ff-cobalt hover:text-ff-porcelain focus-visible:bg-ff-cobalt focus-visible:text-ff-porcelain"
+const LINK_ACTIVE = "bg-ff-cobalt text-ff-porcelain"
+
 const LEGAL_LINKS: { label: string; route: Route }[] = [
     { label: "Privacy Policy", route: "privacy-policy" },
     { label: "Terms of Service", route: "terms" },
@@ -31,7 +40,7 @@ export function Footer() {
                                 <button
                                     key={link.label}
                                     onClick={() => goToTarget(link.target)}
-                                    className="relative cursor-pointer bg-transparent p-0 text-left text-sm text-ff-beige/80 transition-colors hover:text-ff-porcelain hover:underline hover:decoration-ff-electric-violet hover:underline-offset-4 before:absolute before:-top-3 before:-bottom-3 before:inset-x-0 before:content-['']"
+                                    className={cn(LINK_BASE, LINK_IDLE)}
                                 >
                                     {link.label}
                                 </button>
@@ -48,25 +57,15 @@ export function Footer() {
                                 <button
                                     key={link.label}
                                     onClick={() => navigate(link.route)}
-                                    className={cn(
-                                        "relative cursor-pointer bg-transparent p-0 text-left text-sm transition-colors before:absolute before:-top-3 before:-bottom-3 before:inset-x-0 before:content-['']",
-                                        link.route === route
-                                            ? "text-ff-beige underline decoration-ff-electric-violet underline-offset-4"
-                                            : "text-ff-beige/80 hover:text-ff-porcelain hover:underline hover:decoration-ff-electric-violet hover:underline-offset-4",
-                                    )}
+                                    className={cn(LINK_BASE, link.route === route ? LINK_ACTIVE : LINK_IDLE)}
                                 >
                                     {link.label}
                                 </button>
                             ))}
-                            <ContactModal />
+                            <ContactModal className={cn(LINK_BASE, LINK_IDLE)} />
                             <button
                                 onClick={() => navigate("about")}
-                                className={cn(
-                                    "relative cursor-pointer bg-transparent p-0 text-left text-sm transition-colors before:absolute before:-top-3 before:-bottom-3 before:inset-x-0 before:content-['']",
-                                    route === "about"
-                                        ? "text-ff-beige underline decoration-ff-electric-violet underline-offset-4"
-                                        : "text-ff-beige/80 hover:text-ff-porcelain hover:underline hover:decoration-ff-electric-violet hover:underline-offset-4",
-                                )}
+                                className={cn(LINK_BASE, route === "about" ? LINK_ACTIVE : LINK_IDLE)}
                             >
                                 About Us
                             </button>

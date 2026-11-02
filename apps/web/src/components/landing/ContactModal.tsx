@@ -3,10 +3,10 @@ import { X } from "lucide-react"
 import { BRANCHES } from "@/constants/branches"
 
 /** Footer "Contact" link that opens branch contact details in a modal without leaving the page. */
-export function ContactModal() {
+export function ContactModal({ className }: { className?: string }) {
     return (
         <Dialog.Root>
-            <Dialog.Trigger className="relative cursor-pointer bg-transparent p-0 text-left text-sm text-ff-beige/80 hover:text-ff-porcelain hover:underline hover:decoration-ff-electric-violet hover:underline-offset-4 before:absolute before:-top-3 before:-bottom-3 before:inset-x-0 before:content-['']">
+            <Dialog.Trigger className={className}>
                 Contact Us
             </Dialog.Trigger>
             <Dialog.Portal>
