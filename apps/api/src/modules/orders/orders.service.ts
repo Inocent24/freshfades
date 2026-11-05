@@ -117,21 +117,30 @@ export async function updateOrderStatus(id: number, status: OrderStatus, cashier
         }
 
         for (const item of existing.items) {
-            const stockResult = await client.query(
-                `UPDATE inventory_items SET stock = stock - $3, updated_at = now()
-                 WHERE branch_id = $1 AND name = $2 AND stock >= $3
-                 RETURNING id`,
-                [existing.branchId, item.name, item.quantity],
+            // Look the item up once by name, then decrement and link by id.
+            const found = await client.query<{ id: number }>(
+                "SELECT id FROM inventory_items WHERE branch_id = $1 AND name = $2",
+                [existing.branchId, item.name],
             )
-            if (stockResult.rowCount === 0) {
+            const inventoryItemId = found.rows[0]?.id ?? null
+            const stockResult =
+                inventoryItemId === null
+                    ? null
+                    : await client.query(
+                          `UPDATE inventory_items SET stock = stock - $2, updated_at = now()
+                           WHERE id = $1 AND stock >= $2
+                           RETURNING id`,
+                          [inventoryItemId, item.quantity],
+                      )
+            if (!stockResult || stockResult.rowCount === 0) {
                 await client.query("ROLLBACK")
                 throw new ApiError(400, `Insufficient stock for "${item.name}" — cannot mark this order collected`)
             }
 
             await client.query(
                 `INSERT INTO payments
-                    (branch_id, cashier, customer_name, type, product_name, quantity, unit_price, total_amount, payment_method, notes, order_id)
-                 VALUES ($1, $2, $3, 'product', $4, $5, $6, $7, 'cash', $8, $9)`,
+                    (branch_id, cashier, customer_name, type, product_name, quantity, unit_price, total_amount, payment_method, notes, order_id, inventory_item_id)
+                 VALUES ($1, $2, $3, 'product', $4, $5, $6, $7, 'cash', $8, $9, $10)`,
                 [
                     existing.branchId,
                     cashier,
@@ -142,6 +151,7 @@ export async function updateOrderStatus(id: number, status: OrderStatus, cashier
                     item.unitPrice * item.quantity,
                     `Order #${existing.id} — reserved for collection`,
                     existing.id,
+                    inventoryItemId,
                 ],
             )
         }

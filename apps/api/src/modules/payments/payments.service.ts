@@ -43,6 +43,8 @@ interface PaymentRow {
     reference_number: string | null
     notes: string | null
     created_at: string
+    order_id: number | null
+    inventory_item_id: number | null
 }
 
 function toPayment(row: PaymentRow): Payment {
@@ -98,13 +100,22 @@ export async function createPayment(input: CreatePaymentInput): Promise<Payment>
         try {
             await client.query("BEGIN")
 
-            const stockResult = await client.query(
-                `UPDATE inventory_items SET stock = stock - $3, updated_at = now()
-                 WHERE branch_id = $1 AND name = $2 AND stock >= $3
-                 RETURNING id`,
-                [input.branchId, input.productName, input.quantity ?? 0],
+            // Look the item up once by name, then work by id from here on.
+            const item = await client.query<{ id: number }>(
+                "SELECT id FROM inventory_items WHERE branch_id = $1 AND name = $2",
+                [input.branchId, input.productName],
             )
-            if (stockResult.rowCount === 0) {
+            const inventoryItemId = item.rows[0]?.id ?? null
+            const stockResult =
+                inventoryItemId === null
+                    ? null
+                    : await client.query(
+                          `UPDATE inventory_items SET stock = stock - $2, updated_at = now()
+                           WHERE id = $1 AND stock >= $2
+                           RETURNING id`,
+                          [inventoryItemId, input.quantity ?? 0],
+                      )
+            if (!stockResult || stockResult.rowCount === 0) {
                 await client.query("ROLLBACK")
                 throw new ApiError(400, "Insufficient stock at this branch")
             }
@@ -112,8 +123,8 @@ export async function createPayment(input: CreatePaymentInput): Promise<Payment>
             const result = await client.query<PaymentRow>(
                 `INSERT INTO payments
                     (branch_id, cashier, customer_name, type, service_name, product_name, barber_id,
-                     quantity, unit_price, total_amount, payment_method, reference_number, notes)
-                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+                     quantity, unit_price, total_amount, payment_method, reference_number, notes, inventory_item_id)
+                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
                  RETURNING *`,
                 [
                     input.branchId,
@@ -129,6 +140,7 @@ export async function createPayment(input: CreatePaymentInput): Promise<Payment>
                     input.method,
                     input.referenceNumber ?? null,
                     input.notes ?? null,
+                    inventoryItemId,
                 ],
             )
 
@@ -212,7 +224,7 @@ type Db = Pick<typeof pool, "query">
 
 /** Builds what deleting `id` would do. Pass a transaction client to lock the order row first. */
 async function planPaymentDeletion(db: Db, id: number, lock: boolean): Promise<{ plan: DeletePreview; rows: PaymentRow[] }> {
-    const found = await db.query<PaymentRow & { order_id: number | null }>("SELECT * FROM payments WHERE id = $1", [id])
+    const found = await db.query<PaymentRow>("SELECT * FROM payments WHERE id = $1", [id])
     const first = found.rows[0]
     if (!first) throw new ApiError(404, "Payment not found")
 
@@ -226,16 +238,13 @@ async function planPaymentDeletion(db: Db, id: number, lock: boolean): Promise<{
         if (!rows.some((row) => row.id === id)) throw new ApiError(404, "Payment not found")
     }
 
-    // Aggregate the stock each product line puts back, one entry per inventory item.
+    // Aggregate the stock each product line puts back, one entry per inventory item. Only the stored
+    // inventory_item_id counts: a sale without one (legacy, or its item was deleted) restores nothing.
     const stock = new Map<string, DeletePreview["stock"][number]>()
     for (const row of rows) {
         if (row.type !== "product" || !row.product_name || !row.quantity) continue
-        const item = await db.query<{ id: number }>(
-            "SELECT id FROM inventory_items WHERE branch_id = $1 AND name = $2",
-            [row.branch_id, row.product_name],
-        )
-        const inventoryItemId = item.rows[0]?.id ?? null
-        const key = inventoryItemId === null ? `name:${row.product_name}` : `id:${inventoryItemId}`
+        const inventoryItemId = row.inventory_item_id
+        const key = inventoryItemId === null ? `name:${row.branch_id}:${row.product_name}` : `id:${inventoryItemId}`
         const entry = stock.get(key)
         if (entry) entry.quantity += row.quantity
         else stock.set(key, { inventoryItemId, name: row.product_name, quantity: row.quantity, restored: inventoryItemId !== null })
@@ -273,6 +282,12 @@ function describeDeletion(plan: DeletePreview): string {
     }
     const restored = plan.stock.filter((line) => line.restored)
     if (restored.length > 0) parts.push(`stock restored: ${restored.map((l) => `${l.quantity}× ${l.name}`).join(", ")}`)
+    const unrestored = plan.stock.filter((line) => !line.restored)
+    if (unrestored.length > 0) {
+        parts.push(
+            `stock NOT restored (no linked inventory item): ${unrestored.map((l) => `${l.quantity}× ${l.name}`).join(", ")} — adjust manually`,
+        )
+    }
     return parts.join("; ")
 }
 

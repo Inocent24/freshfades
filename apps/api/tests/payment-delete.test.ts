@@ -118,3 +118,40 @@ describe("deleting an order's payment", () => {
         expect((await request(app).get(`/api/payments/${id}/delete-preview`).set(as("owner"))).status).toBe(200)
     })
 })
+
+describe("stock restoration follows the inventory item id", () => {
+    it("restores the item even after it was renamed", async () => {
+        const sale = await sell("Pomade", 2, 15000)
+        expect(sale.status).toBe(201)
+        const itemId = (await pool.query("SELECT id FROM inventory_items WHERE name = 'Pomade'")).rows[0].id
+        expect(sale.body.payment).toBeDefined()
+        expect((await pool.query("SELECT inventory_item_id FROM payments")).rows[0].inventory_item_id).toBe(itemId)
+
+        const rename = await request(app).patch(`/api/inventory/${itemId}`).set(as("mgr-mulanje")).send({ name: "Matte Pomade" })
+        expect(rename.status).toBe(200)
+
+        const del = await request(app).delete(`/api/payments/${sale.body.payment.id}`).set(as("mgr-mulanje"))
+        expect(del.status).toBe(200)
+        expect((await pool.query("SELECT stock FROM inventory_items WHERE id = $1", [itemId])).rows[0].stock).toBe(5)
+    })
+
+    it("an unlinked sale restores nothing: the preview and the single audit entry say so", async () => {
+        const inserted = await pool.query(
+            `INSERT INTO payments (branch_id, cashier, customer_name, type, product_name, quantity, unit_price, total_amount, payment_method)
+             VALUES ('mulanje', 'mgr-mulanje', 'Old', 'product', 'Old Pomade name', 1, 9000, 9000, 'cash') RETURNING id`,
+        )
+        const id = inserted.rows[0].id
+        const preview = await request(app).get(`/api/payments/${id}/delete-preview`).set(as("mgr-mulanje"))
+        expect(preview.body.stock).toEqual([{ inventoryItemId: null, name: "Old Pomade name", quantity: 1, restored: false }])
+
+        expect((await request(app).delete(`/api/payments/${id}`).set(as("mgr-mulanje"))).status).toBe(200)
+        expect(await stockOf("Pomade")).toBe(5)
+        const audit = await pool.query("SELECT action, description FROM audit_log")
+        expect(audit.rows).toEqual([
+            {
+                action: "payment_deleted",
+                description: `Payment #${id} deleted; stock NOT restored (no linked inventory item): 1× Old Pomade name — adjust manually`,
+            },
+        ])
+    })
+})

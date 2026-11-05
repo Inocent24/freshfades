@@ -56,4 +56,26 @@ export async function migratePayments() {
           AND o.id = substring(p.notes from '^Order #([0-9]{1,9})')::int
     `)
     if (backfill.rowCount) console.log(`payments: linked ${backfill.rowCount} order payments to their orders`)
+
+    // Product sales point at the inventory item they sold (by id), so renaming an item no
+    // longer breaks stock restoration on delete. Requires inventory_items (see migrations.ts order).
+    await pool.query(
+        "ALTER TABLE payments ADD COLUMN IF NOT EXISTS inventory_item_id INTEGER REFERENCES inventory_items(id) ON DELETE SET NULL",
+    )
+    // Exact branch + name match only; sales that don't match stay NULL (their stock is never auto-restored).
+    await pool.query(`
+        UPDATE payments p SET inventory_item_id = i.id
+        FROM inventory_items i
+        WHERE p.inventory_item_id IS NULL
+          AND p.type = 'product'
+          AND i.branch_id = p.branch_id
+          AND i.name = p.product_name
+    `)
+    const unmatched = await pool.query<{ id: number; branch_id: string; product_name: string | null }>(
+        "SELECT id, branch_id, product_name FROM payments WHERE type = 'product' AND inventory_item_id IS NULL ORDER BY id",
+    )
+    if (unmatched.rows.length > 0) {
+        console.log(`payments: ${unmatched.rows.length} product sales could not be matched to an inventory item`)
+        for (const row of unmatched.rows.slice(0, 20)) console.log(`${row.id} | ${row.branch_id} | ${row.product_name}`)
+    }
 }
