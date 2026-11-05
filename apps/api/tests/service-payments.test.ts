@@ -84,6 +84,39 @@ describe("service payment pricing", () => {
     })
 })
 
+describe("tips never change a ranged or quoted service price", () => {
+    it("stores price and tip separately and commissions on the price only", async () => {
+        const res = await pay({ services: [GREY], servicePrice: 15000, tip: 3000 })
+        expect(res.status).toBe(201)
+        expect(res.body.payment).toMatchObject({ totalAmount: 18000, tipAmount: 3000 })
+        expect(await stored()).toMatchObject([{ total_amount: 18000, tip_amount: 3000 }])
+
+        const report = await request(app)
+            .get(`/api/payments/commissions/report?${WEEK}&branchId=mulanje`)
+            .set("Authorization", `Bearer ${tokenFor("owner")}`)
+        expect(report.body.totals).toMatchObject({ revenue: 15000, tips: 3000 })
+    })
+
+    it("accepts the range maximum plus a tip (the tip does not count toward the max)", async () => {
+        const res = await pay({ services: [GREY], servicePrice: 19000, tip: 3000 })
+        expect(res.status).toBe(201)
+        expect(res.body.payment).toMatchObject({ totalAmount: 22000, tipAmount: 3000 })
+    })
+
+    it("rejects a below-minimum price even when the tip would lift the total over it", async () => {
+        const res = await pay({ services: [GREY], servicePrice: 9000, tip: 3000 })
+        expect(res.status).toBe(400)
+        expect(res.body.error).toBe("Service price must be between MK10000 and MK20000")
+        expect(await stored()).toEqual([])
+    })
+
+    it("adds the tip on top of a quoted Travel Fees price", async () => {
+        const res = await pay({ services: ["Travel Fees"], servicePrice: 7000, tip: 1000 })
+        expect(res.status).toBe(201)
+        expect(res.body.payment).toMatchObject({ totalAmount: 8000, tipAmount: 1000 })
+    })
+})
+
 describe("commission excludes tips", () => {
     it("computes revenue and commission on service price only and reports tips", async () => {
         await pay({ tip: 2000 }) // 10000 service + 2000 tip
