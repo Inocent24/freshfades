@@ -44,7 +44,8 @@ export function OwnerOrdersSummary() {
     return (
         <Card className="p-6">
             <h3 className="mb-1 font-sans text-sm font-bold text-foreground">Product Orders — All Branches</h3>
-            <p className="mb-6 text-[11px] text-muted-foreground">Reserved-for-collection orders across every branch</p>
+            <p className="mb-1 text-[11px] text-muted-foreground">Reserved-for-collection orders across every branch</p>
+            <p className="mb-6 text-[11px] text-muted-foreground">Customer reservations are no longer offered — historical records only.</p>
             <div className="mb-5 grid grid-cols-4 gap-3.5 max-md:grid-cols-2">
                 {cards.map((item) => (
                     <div key={item.label} className="rounded-lg border border-border bg-muted/40 px-4 py-3.5">

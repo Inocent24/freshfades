@@ -37,7 +37,10 @@ export function ManagerOrders({
     return (
         <Card className="overflow-hidden">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
-                <h3 className="font-sans text-sm font-bold text-foreground">Product Orders</h3>
+                <div>
+                    <h3 className="font-sans text-sm font-bold text-foreground">Product Orders</h3>
+                    <p className="mt-0.5 text-[11px] text-muted-foreground">Customer reservations are no longer offered — historical records only.</p>
+                </div>
                 <select
                     value={statusFilter}
                     onChange={(event) => setStatusFilter(event.target.value as "all" | OrderStatus)}
