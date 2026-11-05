@@ -1,7 +1,7 @@
 import { Router } from "express"
 import { z } from "zod"
 import { validate } from "../../middleware/validate"
-import { requireAuth } from "../../middleware/auth"
+import { requireAuth, requireAuthAllowingPasswordChange } from "../../middleware/auth"
 import {
     changePasswordHandler,
     checkResetToken,
@@ -33,7 +33,7 @@ export const authRoutes = Router()
 
 authRoutes.post("/login", validate(loginSchema), login)
 authRoutes.get("/me", requireAuth, me)
-authRoutes.patch("/change-password", requireAuth, validate(changePasswordSchema), changePasswordHandler)
+authRoutes.patch("/change-password", requireAuthAllowingPasswordChange, validate(changePasswordSchema), changePasswordHandler)
 authRoutes.post("/forgot-password", validate(forgotPasswordSchema), forgotPassword)
 authRoutes.get("/reset-password/:token", checkResetToken)
 authRoutes.post("/reset-password/:token", validate(resetPasswordSchema), resetPassword)
