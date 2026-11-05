@@ -34,11 +34,19 @@ export function TimeStep({
     // A typed date can be unreal (31 Feb), past, or years away; only a valid one loads times.
     const dateError = date ? bookingDateError(date, today) : "Please choose a date."
 
+    const slotsKey = branchId && barberName && date && !dateError ? `${branchId}|${barberName}|${date}` : null
+    const [slotsRequestedFor, setSlotsRequestedFor] = useState<string | null>(null)
+    if (slotsRequestedFor !== slotsKey) {
+        setSlotsRequestedFor(slotsKey)
+        if (slotsKey) {
+            setLoading(true)
+            setError(null)
+        }
+    }
+
     useEffect(() => {
         if (!branchId || !barberName || !date || dateError) return
         let cancelled = false
-        setLoading(true)
-        setError(null)
         fetchAvailableSlots({ branchId, barber: barberName, date })
             .then((result) => {
                 if (cancelled) return

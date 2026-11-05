@@ -33,14 +33,18 @@ export function NewBookingModal({
 
     // Available times are barber-specific — refetch whenever the assigned barber changes,
     // and drop any previously chosen time slot since it may no longer be valid.
-    useEffect(() => {
+    const slotsKey = `${branchId}|${barber}`
+    const [slotsLoadedFor, setSlotsLoadedFor] = useState(slotsKey)
+    if (slotsLoadedFor !== slotsKey) {
+        setSlotsLoadedFor(slotsKey)
         setTimeSlot("")
-        if (!barber) {
-            setSlots([])
-            return
-        }
+        if (!barber) setSlots([])
+        else setSlotsLoading(true)
+    }
+
+    useEffect(() => {
+        if (!barber) return
         let cancelled = false
-        setSlotsLoading(true)
         fetchAvailableSlots({ branchId, barber, date: todayInBlantyre() })
             .then((result) => {
                 if (cancelled) return

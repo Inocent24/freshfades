@@ -65,14 +65,19 @@ export function OwnerOverview({
     const [queue, setQueue] = useState<QueueEntry[] | null>(null)
     const [error, setError] = useState<string | null>(null)
 
+    const [loadedBranchId, setLoadedBranchId] = useState(branchId)
+    if (loadedBranchId !== branchId) {
+        setLoadedBranchId(branchId)
+        setRevenueToday(null)
+        setWeekPayments(null)
+        setBookings(null)
+    }
+
     useEffect(() => {
         let cancelled = false
         const fail = (err: unknown, fallback: string) => {
             if (!cancelled) setError(err instanceof ApiRequestError ? err.message : fallback)
         }
-        setRevenueToday(null)
-        setWeekPayments(null)
-        setBookings(null)
 
         fetchPaymentSummary(branchId)
             .then((summary) => {

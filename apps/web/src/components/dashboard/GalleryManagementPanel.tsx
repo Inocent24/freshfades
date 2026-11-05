@@ -47,7 +47,6 @@ export function GalleryManagementPanel() {
 
     useEffect(() => {
         refetch()
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
 
     const confirmDelete = async () => {

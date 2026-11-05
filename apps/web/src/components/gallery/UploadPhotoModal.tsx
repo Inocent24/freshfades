@@ -37,21 +37,21 @@ export function UploadPhotoModal({
     const canSubmit = file !== null && category !== "" && !submitting && (!isBeforeAfter || afterFile !== null)
 
     // Live side-by-side preview once both images are chosen for a Before & After upload.
+    const showPreview = isBeforeAfter && file !== null && afterFile !== null
     useEffect(() => {
-        if (!isBeforeAfter || !file || !afterFile) {
-            setBeforePreviewUrl(null)
-            setAfterPreviewUrl(null)
-            return
-        }
+        if (!showPreview || !file || !afterFile) return
         const beforeUrl = URL.createObjectURL(file)
         const afterUrl = URL.createObjectURL(afterFile)
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- object URLs are created here so the cleanup can revoke them
         setBeforePreviewUrl(beforeUrl)
         setAfterPreviewUrl(afterUrl)
         return () => {
             URL.revokeObjectURL(beforeUrl)
             URL.revokeObjectURL(afterUrl)
+            setBeforePreviewUrl(null)
+            setAfterPreviewUrl(null)
         }
-    }, [isBeforeAfter, file, afterFile])
+    }, [showPreview, file, afterFile])
 
     const validateAndSetFile = (
         selected: File | null,
@@ -183,7 +183,7 @@ export function UploadPhotoModal({
                     </>
                 )}
 
-                {isBeforeAfter && beforePreviewUrl && afterPreviewUrl && (
+                {showPreview && beforePreviewUrl && afterPreviewUrl && (
                     <div className="mb-[22px] flex gap-3">
                         <div className="flex-1">
                             <p className="mb-1.5 text-[11px] font-bold tracking-[1.5px] text-muted-foreground">BEFORE</p>

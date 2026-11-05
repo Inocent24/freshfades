@@ -20,7 +20,6 @@ export default function ShopPage() {
 
     useEffect(() => {
         let cancelled = false
-        setLoadError(null)
         fetchShopProducts()
             .then((products) => {
                 if (!cancelled) setAllProducts(products)
@@ -68,7 +67,10 @@ export default function ShopPage() {
                                 <p className="mb-2.5 font-condensed text-3xl uppercase leading-[0.92] text-foreground">Couldn't load products</p>
                                 <p className="mb-6 text-sm text-muted-foreground">{loadError}</p>
                                 <button
-                                    onClick={() => setReloadKey((key) => key + 1)}
+                                    onClick={() => {
+                                        setLoadError(null)
+                                        setReloadKey((key) => key + 1)
+                                    }}
                                     className="min-h-[44px] cursor-pointer rounded-[14px] border-2 border-ff-ink bg-ff-cobalt px-[26px] py-3 font-condensed text-base uppercase tracking-[0.06em] text-ff-porcelain transition-transform duration-150 hover:-translate-y-0.5"
                                 >
                                     TRY AGAIN
