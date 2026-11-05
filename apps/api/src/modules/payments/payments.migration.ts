@@ -78,4 +78,15 @@ export async function migratePayments() {
         console.log(`payments: ${unmatched.rows.length} product sales could not be matched to an inventory item`)
         for (const row of unmatched.rows.slice(0, 20)) console.log(`${row.id} | ${row.branch_id} | ${row.product_name}`)
     }
+
+    // Tips are stored apart from the service price: total_amount = price + tip, and commission
+    // is computed on total_amount - tip_amount only.
+    await pool.query("ALTER TABLE payments ADD COLUMN IF NOT EXISTS tip_amount INTEGER NOT NULL DEFAULT 0")
+    await pool.query(`
+        DO $$ BEGIN
+            IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'payments_tip_amount_check' AND conrelid = 'payments'::regclass) THEN
+                ALTER TABLE payments ADD CONSTRAINT payments_tip_amount_check CHECK (tip_amount >= 0);
+            END IF;
+        END $$;
+    `)
 }

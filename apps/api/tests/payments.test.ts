@@ -22,7 +22,7 @@ const servicePayment = (barberId: string) =>
         .set("Authorization", `Bearer ${tokenFor("mgr-mulanje")}`)
         .send({
             type: "service",
-            serviceName: "Haircut",
+            services: ["Haircut & Shave"],
             barberId,
             totalAmount: 10000,
             customerName: "Customer",

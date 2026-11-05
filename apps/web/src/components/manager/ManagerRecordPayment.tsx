@@ -25,6 +25,29 @@ import { toast } from "@/lib/toast"
 import type { StaffMember } from "@/components/manager/manager-data"
 import { formatAmount } from "@/lib/money"
 
+/**
+ * Price bounds of the selected services, mirroring the API: fixed services cost their list price,
+ * ranged ones (priceMax) add up to a range, quoted ones (price 0, no max) have no upper bound (max null).
+ * Before the API list loads, the constants' prices are treated as fixed.
+ */
+function servicePriceBounds(names: string[], apiServices: ApiService[] | null): { min: number; max: number | null } {
+    let min = 0
+    let max: number | null = 0
+    for (const name of names) {
+        const found = apiServices?.find((s) => s.name === name)
+        if (!found) {
+            const fallback = priceFor(name) ?? 0
+            min += fallback
+            if (max !== null) max += fallback
+            continue
+        }
+        min += found.price
+        if (found.price === 0 && found.priceMax === null) max = null
+        else if (max !== null) max += found.priceMax ?? found.price
+    }
+    return { min, max }
+}
+
 /** Display price of a service, parsed to a number ("MK10000" → 10000). */
 function priceFor(serviceName: string): number | null {
     const price = [...BOOKABLE_SERVICES, ...BOOKABLE_OUTDOOR_SERVICES].find((s) => s.name === serviceName)?.price
@@ -75,10 +98,9 @@ export function ManagerRecordPayment({
     // Service sale
     const [selectedServices, setSelectedServices] = useState<string[]>(initial?.service ? [initial.service] : [])
     const [barber, setBarber] = useState(initial?.barber ?? "")
-    const [amount, setAmount] = useState(() => {
-        const parsed = initial?.service ? priceFor(initial.service) : null
-        return parsed !== null ? String(parsed) : ""
-    })
+    // Only used when a selected service is ranged or quoted; fixed services are priced from the list.
+    const [servicePrice, setServicePrice] = useState("")
+    const [tip, setTip] = useState("")
     // Product sale
     const [product, setProduct] = useState("")
     const [quantity, setQuantity] = useState("1")
@@ -104,9 +126,23 @@ export function ManagerRecordPayment({
     const customerOk = walkIn || customer.trim().length > 0
     const referenceOk = refLabel === null || reference.trim().length > 0
 
-    // Service-mode derived values
-    const amountValue = parseInt(amount, 10) || 0
-    const serviceReady = customerOk && selectedServices.length > 0 && barber !== "" && amountValue > 0 && referenceOk
+    // Service-mode derived values: the price comes from the list; only ranged/quoted services take an entered price.
+    const priceBounds = servicePriceBounds(selectedServices, apiServices)
+    const needsEnteredPrice = priceBounds.max === null || priceBounds.min !== priceBounds.max
+    const enteredPrice = parseInt(servicePrice, 10)
+    const enteredPriceOk =
+        Number.isInteger(enteredPrice) &&
+        enteredPrice >= priceBounds.min &&
+        (priceBounds.max === null || enteredPrice <= priceBounds.max)
+    const tipValue = Math.max(0, parseInt(tip, 10) || 0)
+    const listPrice = needsEnteredPrice ? (enteredPriceOk ? enteredPrice : 0) : priceBounds.min
+    const serviceTotal = listPrice + tipValue
+    const serviceReady =
+        customerOk &&
+        selectedServices.length > 0 &&
+        barber !== "" &&
+        (needsEnteredPrice ? enteredPriceOk : listPrice > 0) &&
+        referenceOk
 
     // Product-mode derived values
     // Priced from this branch's live inventory — the same source the API validates against.
@@ -127,22 +163,12 @@ export function ManagerRecordPayment({
         ? apiServices.filter((s) => s.category === "outdoor").map((s) => ({ name: s.name, price: formatServicePrice(s) }))
         : BOOKABLE_OUTDOOR_SERVICES.map((s) => ({ name: s.name, price: s.price }))
 
-    /** Numeric price for a service name — API price when available, else the constants-based fallback. */
-    const amountFor = (name: string): number => {
-        if (apiServices) {
-            const found = apiServices.find((s) => s.name === name)
-            if (found) return found.price
-        }
-        return priceFor(name) ?? 0
-    }
-
-    /** Toggling a service recomputes the amount to the sum of all selected services' prices — the amount stays manually editable afterward. */
     const toggleService = (name: string) => {
         const next = selectedServices.includes(name)
             ? selectedServices.filter((s) => s !== name)
             : [...selectedServices, name]
         setSelectedServices(next)
-        setAmount(String(next.reduce((total, n) => total + amountFor(n), 0)))
+        setServicePrice("")
     }
 
     const selectProduct = (name: string) => {
@@ -167,7 +193,12 @@ export function ManagerRecordPayment({
         }
         const input: Omit<Payment, "id" | "timestamp"> =
             mode === "service"
-                ? { ...base, type: "service", service: selectedServices.join(" + "), barber, amount: amountValue }
+                ? { ...base, type: "service", service: selectedServices.join(" + "),
+                      barber,
+                      amount: serviceTotal,
+                      tip: tipValue,
+                      servicePrice: needsEnteredPrice ? enteredPrice : undefined,
+                  }
                 : {
                       ...base,
                       type: "product",
@@ -192,7 +223,8 @@ export function ManagerRecordPayment({
             setWalkIn(false)
             setSelectedServices([])
             setBarber("")
-            setAmount("")
+            setServicePrice("")
+            setTip("")
             setProduct("")
             setQuantity("1")
             setMethod("Mpamba")
@@ -350,17 +382,52 @@ export function ManagerRecordPayment({
                                     ))}
                                 </select>
                             </div>
+                            {needsEnteredPrice ? (
+                                <div>
+                                    <FieldLabel>Service price (MK)</FieldLabel>
+                                    <input
+                                        type="number"
+                                        min={priceBounds.min}
+                                        max={priceBounds.max ?? undefined}
+                                        value={servicePrice}
+                                        onChange={(event) => setServicePrice(event.target.value)}
+                                        className={inputClass}
+                                    />
+                                    <p className="mt-1 text-[11px] text-muted-foreground/60">
+                                        {priceBounds.max === null
+                                            ? `At least MK${priceBounds.min}`
+                                            : `Between MK${priceBounds.min} and MK${priceBounds.max}`}
+                                    </p>
+                                </div>
+                            ) : (
+                                <div>
+                                    <FieldLabel>Service price (MK)</FieldLabel>
+                                    <input
+                                        value={selectedServices.length > 0 ? formatAmount(priceBounds.min) : ""}
+                                        readOnly
+                                        className={`${inputClass} bg-muted text-muted-foreground`}
+                                    />
+                                    <p className="mt-1 text-[11px] text-muted-foreground/60">From the price list</p>
+                                </div>
+                            )}
                             <div>
-                                <FieldLabel>Amount paid (MK)</FieldLabel>
+                                <FieldLabel>Tip (optional)</FieldLabel>
                                 <input
                                     type="number"
                                     min="0"
-                                    value={amount}
-                                    onChange={(event) => setAmount(event.target.value)}
-                                    placeholder="Auto-fills from service price"
+                                    value={tip}
+                                    onChange={(event) => setTip(event.target.value)}
                                     className={inputClass}
                                 />
-                                <p className="mt-1 text-[11px] text-muted-foreground/60">Editable for tips or discounts</p>
+                            </div>
+                            <div>
+                                <FieldLabel>Total charged (MK)</FieldLabel>
+                                <input
+                                    value={selectedServices.length > 0 ? formatAmount(serviceTotal) : ""}
+                                    readOnly
+                                    className={`${inputClass} bg-muted font-bold text-foreground`}
+                                />
+                                <p className="mt-1 text-[11px] text-muted-foreground/60">Service price + tip</p>
                             </div>
                         </>
                     ) : (
@@ -504,7 +571,12 @@ export function ManagerRecordPayment({
                             {payment.service}
                         </span>
                         <span className="truncate text-xs text-muted-foreground">{payment.barber || "—"}</span>
-                        <span className="text-[13px] font-bold tabular-nums text-foreground">{formatMk(payment.amount)}</span>
+                        <span className="text-[13px] font-bold tabular-nums text-foreground">
+                            {formatMk(payment.amount)}
+                            {payment.tip ? (
+                                <span className="block text-[10px] font-normal text-muted-foreground">incl. {formatMk(payment.tip)} tip</span>
+                            ) : null}
+                        </span>
                         <span className="truncate text-xs text-muted-foreground">{payment.method}</span>
                         <span className="truncate text-xs tabular-nums text-muted-foreground">{payment.reference || "—"}</span>
                         <button

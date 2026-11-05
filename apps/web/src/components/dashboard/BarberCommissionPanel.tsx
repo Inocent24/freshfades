@@ -27,7 +27,7 @@ const PERIOD_OPTIONS: { value: CommissionPeriod; label: string }[] = [
 const inputClass =
     "rounded-md border border-border bg-card px-3 py-2 text-[13px] text-foreground outline-none focus:border-primary"
 
-const TABLE_GRID = "md:grid md:grid-cols-[1.6fr_1.4fr_0.8fr_1.1fr_0.7fr_1.1fr] md:items-center md:gap-2"
+const TABLE_GRID = "md:grid md:grid-cols-[1.6fr_1.4fr_0.8fr_1.1fr_0.7fr_1.1fr_0.9fr] md:items-center md:gap-2"
 
 /** Dates arrive as YYYY-MM-DD; parse and format in UTC so the viewer's time zone can't shift them. */
 function formatRange(from: string, to: string): string {
@@ -59,11 +59,13 @@ function ReportRow({ row }: { row: CommissionReportRow }) {
                 <Stat label="Revenue" value={formatMk(row.revenue)} />
                 <Stat label="Rate" value={`${row.rate}%`} />
                 <Stat label="Commission" value={formatMk(row.commission)} className="text-primary" />
+                <Stat label="Tips" value={formatMk(row.tips)} />
             </div>
             <span className="hidden text-[13px] tabular-nums text-foreground md:block">{row.services}</span>
             <span className="hidden text-[13px] tabular-nums text-foreground md:block">{formatMk(row.revenue)}</span>
             <span className="hidden text-[13px] tabular-nums text-muted-foreground md:block">{row.rate}%</span>
             <span className="hidden text-[13px] font-semibold tabular-nums text-primary md:block">{formatMk(row.commission)}</span>
+            <span className="hidden text-[13px] tabular-nums text-muted-foreground md:block">{formatMk(row.tips)}</span>
         </div>
     )
 }
@@ -79,11 +81,13 @@ function SummaryRow({ label, sub, totals, strong }: { label: string; sub?: strin
                 <Stat label="Services" value={totals.services} />
                 <Stat label="Revenue" value={formatMk(totals.revenue)} />
                 <Stat label="Commission" value={formatMk(totals.commission)} className="text-primary" />
+                <Stat label="Tips" value={formatMk(totals.tips)} />
             </div>
             <span className="hidden text-[13px] tabular-nums text-foreground md:block">{totals.services}</span>
             <span className="hidden text-[13px] tabular-nums text-foreground md:block">{formatMk(totals.revenue)}</span>
             <span className="hidden md:block" />
             <span className="hidden text-[13px] tabular-nums text-primary md:block">{formatMk(totals.commission)}</span>
+            <span className="hidden text-[13px] tabular-nums text-muted-foreground md:block">{formatMk(totals.tips)}</span>
         </div>
     )
 }
@@ -249,7 +253,7 @@ export function BarberCommissionPanel({ allowBranchFilter = false }: { allowBran
                 {report && report.rows.length > 0 && (
                     <>
                         <div className={cn("hidden rounded-t-lg bg-muted px-4 py-2.5", TABLE_GRID)}>
-                            {["Barber", "Branch", "Services", "Revenue", "Rate", "Commission"].map((header) => (
+                            {["Barber", "Branch", "Services", "Revenue", "Rate", "Commission", "Tips"].map((header) => (
                                 <span key={header} className="text-xs font-medium text-muted-foreground">
                                     {header}
                                 </span>

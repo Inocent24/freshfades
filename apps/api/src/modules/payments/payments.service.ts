@@ -21,6 +21,8 @@ export interface Payment {
     quantity: number | null
     unitPrice: number | null
     totalAmount: number
+    /** Part of totalAmount that is a tip (service payments); excluded from commission. */
+    tipAmount: number
     method: PaymentMethod
     referenceNumber: string | null
     notes: string | null
@@ -39,6 +41,7 @@ interface PaymentRow {
     quantity: number | null
     unit_price: number | null
     total_amount: number
+    tip_amount: number
     payment_method: PaymentMethod
     reference_number: string | null
     notes: string | null
@@ -60,6 +63,7 @@ function toPayment(row: PaymentRow): Payment {
         quantity: row.quantity,
         unitPrice: row.unit_price,
         totalAmount: row.total_amount,
+        tipAmount: row.tip_amount,
         method: row.payment_method,
         referenceNumber: row.reference_number,
         notes: row.notes,
@@ -78,14 +82,63 @@ export interface CreatePaymentInput {
     quantity?: number
     /** Ignored for product sales: the amounts come from the inventory item's price. */
     unitPrice?: number
-    /** Required for service payments; ignored for product sales. */
+    /** Service payments: names from the services table. Falls back to splitting serviceName on " + ". */
+    services?: string[]
+    /** Service payments: only used for ranged or quoted services. */
+    servicePrice?: number
+    /** Service payments: optional tip, stored separately from the service price. */
+    tip?: number
+    /** Ignored: service payments are priced from the services table and product sales from inventory. */
     totalAmount?: number
     method: PaymentMethod
     referenceNumber?: string
     notes?: string
 }
 
+/**
+ * Prices a service payment from the services table — the client never sets the amount.
+ * Fixed services cost their list price; ranged (price_max) or quoted (price 0, no max) services
+ * accept a client servicePrice within [min, max] (unbounded above for quoted ones).
+ */
+async function priceServicePayment(input: CreatePaymentInput): Promise<{ serviceName: string; total: number; tip: number }> {
+    const names = input.services ?? (input.serviceName ?? "").split(" + ").map((name) => name.trim()).filter(Boolean)
+    if (names.length === 0) throw new ApiError(400, "At least one service is required")
+    const tip = input.tip ?? 0
+    if (!Number.isInteger(tip) || tip < 0) throw new ApiError(400, "Tip cannot be negative")
+
+    const result = await pool.query<{ name: string; price: number; price_max: number | null }>(
+        "SELECT name, price, price_max FROM services WHERE active = true AND name = ANY($1::text[])",
+        [names],
+    )
+    const byName = new Map(result.rows.map((row) => [row.name, row]))
+    let min = 0
+    let max = 0
+    let unbounded = false
+    for (const name of names) {
+        const row = byName.get(name)
+        if (!row) throw new ApiError(400, `Unknown service: ${name}`)
+        min += row.price
+        max += row.price_max ?? row.price
+        if (row.price === 0 && row.price_max === null) unbounded = true
+    }
+
+    let servicePrice = min
+    if (unbounded || min !== max) {
+        const given = input.servicePrice
+        const tooHigh = !unbounded && given !== undefined && given > max
+        if (given === undefined || !Number.isInteger(given) || given < min || tooHigh) {
+            throw new ApiError(
+                400,
+                unbounded ? `Service price must be at least MK${min}` : `Service price must be between MK${min} and MK${max}`,
+            )
+        }
+        servicePrice = given
+    }
+    return { serviceName: names.join(" + "), total: servicePrice + tip, tip }
+}
+
 export async function createPayment(input: CreatePaymentInput): Promise<Payment> {
+    let tip = 0
     if (input.type === "service") {
         // Barbers work across branches and deactivated ones keep valid history, so only existence is checked.
         // The web app sends a barber's name for barbers added after launch; store their real id instead.
@@ -96,6 +149,9 @@ export async function createPayment(input: CreatePaymentInput): Promise<Payment>
         )
         if (!barber.rows[0]) throw new ApiError(400, "Unknown barber")
         input = { ...input, barberId: barber.rows[0].id }
+        const priced = await priceServicePayment(input)
+        input = { ...input, serviceName: priced.serviceName, totalAmount: priced.total }
+        tip = priced.tip
     }
     if (input.type === "product") {
         const client = await pool.connect()
@@ -166,8 +222,8 @@ export async function createPayment(input: CreatePaymentInput): Promise<Payment>
     const result = await pool.query<PaymentRow>(
         `INSERT INTO payments
             (branch_id, cashier, customer_name, type, service_name, product_name, barber_id,
-             quantity, unit_price, total_amount, payment_method, reference_number, notes)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+             quantity, unit_price, total_amount, tip_amount, payment_method, reference_number, notes)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
          RETURNING *`,
         [
             input.branchId,
@@ -180,6 +236,7 @@ export async function createPayment(input: CreatePaymentInput): Promise<Payment>
             input.quantity ?? null,
             input.unitPrice ?? null,
             input.totalAmount!,
+            tip,
             input.method,
             input.referenceNumber ?? null,
             input.notes ?? null,
@@ -348,10 +405,12 @@ export interface BarberCommission {
     barberId: string
     branchId: string
     services: number
+    /** Service prices only — tips are excluded. */
     revenue: number
     /** The commission rate (0-100) of the branch this row's payments were recorded against. */
     rate: number
     commission: number
+    tips: number
 }
 
 export interface WeeklyCommissions {
@@ -366,6 +425,7 @@ interface CommissionRow {
     revenue: number
     rate: number
     commission: number
+    tips: number
 }
 
 /** Per-barber, per-branch commission on service payments. Commission rate is a branch policy
@@ -398,9 +458,10 @@ async function aggregateCommissions(filter: { branchId?: string; from?: string; 
     const result = await pool.query<CommissionRow>(
         `SELECT p.barber_id, p.branch_id,
             COUNT(*)::int AS services,
-            SUM(p.total_amount)::int AS revenue,
+            SUM(p.total_amount - p.tip_amount)::int AS revenue,
             rates.rate AS rate,
-            ROUND(SUM(p.total_amount) * rates.rate / 100.0)::int AS commission
+            ROUND(SUM(p.total_amount - p.tip_amount) * rates.rate / 100.0)::int AS commission,
+            SUM(p.tip_amount)::int AS tips
          FROM payments p
          JOIN (VALUES ${rateValuesSql}) AS rates(branch_id, rate) ON rates.branch_id = p.branch_id
          WHERE p.type = 'service' AND p.barber_id IS NOT NULL
@@ -425,6 +486,7 @@ export async function weeklyCommissions(branchId?: string): Promise<WeeklyCommis
             revenue: row.revenue,
             rate: row.rate,
             commission: row.commission,
+            tips: row.tips,
         })),
     }
 }
@@ -438,12 +500,14 @@ export interface CommissionReportRow {
     revenue: number
     rate: number
     commission: number
+    tips: number
 }
 
 export interface CommissionTotals {
     services: number
     revenue: number
     commission: number
+    tips: number
 }
 
 export interface CommissionBranchSubtotal extends CommissionTotals {
@@ -484,6 +548,7 @@ export async function commissionReport(filter: { branchId?: string; from: string
         revenue: row.revenue,
         rate: row.rate,
         commission: row.commission,
+        tips: row.tips,
     }))
 
     const seen = new Set(rows.map((row) => `${row.barberId}|${row.branchId}`))
@@ -499,6 +564,7 @@ export async function commissionReport(filter: { branchId?: string; from: string
             revenue: 0,
             rate,
             commission: 0,
+            tips: 0,
         })
     }
 
@@ -509,18 +575,19 @@ export async function commissionReport(filter: { branchId?: string; from: string
             a.barberName.localeCompare(b.barberName),
     )
 
-    const totals: CommissionTotals = { services: 0, revenue: 0, commission: 0 }
+    const totals: CommissionTotals = { services: 0, revenue: 0, commission: 0, tips: 0 }
     const subtotals = new Map<string, CommissionBranchSubtotal>()
     for (const row of rows) {
         let subtotal = subtotals.get(row.branchId)
         if (!subtotal) {
-            subtotal = { branchId: row.branchId, branchName: row.branchName, services: 0, revenue: 0, commission: 0 }
+            subtotal = { branchId: row.branchId, branchName: row.branchName, services: 0, revenue: 0, commission: 0, tips: 0 }
             subtotals.set(row.branchId, subtotal)
         }
         for (const target of [subtotal, totals]) {
             target.services += row.services
             target.revenue += row.revenue
             target.commission += row.commission
+            target.tips += row.tips
         }
     }
     return { rows, branches: [...subtotals.values()], totals }

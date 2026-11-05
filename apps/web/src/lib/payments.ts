@@ -27,7 +27,12 @@ export interface Payment {
     service: string
     /** Empty for product sales. */
     barber: string
+    /** Amount charged (service price + tip). */
     amount: number
+    /** Service payments: the tip included in amount. */
+    tip?: number
+    /** Service payments: price of the services, sent only for ranged or quoted ones. */
+    servicePrice?: number
     /** Product sales only. */
     quantity?: number
     unitPrice?: number
@@ -84,6 +89,7 @@ interface ApiPayment {
     quantity: number | null
     unitPrice: number | null
     totalAmount: number
+    tipAmount?: number
     method: ApiPaymentMethod
     referenceNumber: string | null
     notes: string | null
@@ -102,6 +108,7 @@ function fromApiPayment(payment: ApiPayment): Payment {
         service: (payment.type === "service" ? payment.serviceName : payment.productName) ?? "",
         barber: payment.type === "service" ? barberName : "",
         amount: payment.totalAmount,
+        tip: payment.tipAmount || undefined,
         quantity: payment.quantity ?? undefined,
         unitPrice: payment.unitPrice ?? undefined,
         method: METHOD_FROM_API[payment.method],
@@ -134,19 +141,21 @@ export async function recordPaymentApi(input: Omit<Payment, "id" | "timestamp">)
         method: METHOD_TO_API[input.method],
         referenceNumber: input.reference || undefined,
         notes: input.notes || undefined,
-        totalAmount: input.amount,
     }
     const body =
         input.type === "service"
             ? {
                   ...shared,
                   type: "service",
-                  serviceName: input.service,
+                  services: input.service.split(" + "),
+                  servicePrice: input.servicePrice,
+                  tip: input.tip ?? 0,
                   barberId: BARBERS.find((barber) => barber.name === input.barber)?.id ?? input.barber,
               }
             : {
                   ...shared,
                   type: "product",
+                  totalAmount: input.amount,
                   productName: input.service,
                   quantity: input.quantity ?? 1,
                   unitPrice: input.unitPrice ?? input.amount,

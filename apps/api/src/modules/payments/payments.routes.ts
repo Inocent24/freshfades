@@ -15,9 +15,15 @@ const baseFields = {
 const createSchema = z.discriminatedUnion("type", [
     z.object({
         type: z.literal("service"),
-        serviceName: z.string().min(1, "serviceName is required"),
+        services: z.array(z.string().min(1)).min(1, "At least one service is required").optional(),
+        // Legacy: names joined with " + ". Used only when `services` is absent.
+        serviceName: z.string().min(1, "serviceName is required").optional(),
         barberId: z.string().min(1, "barberId is required"),
-        totalAmount: z.number().int().positive("totalAmount must be a positive integer"),
+        // Only used for ranged or quoted services; fixed services are priced from the list.
+        servicePrice: z.number().int().optional(),
+        tip: z.number().int().optional(),
+        // Ignored: the server prices service payments from the services table.
+        totalAmount: z.number().optional(),
         ...baseFields,
     }),
     z.object({

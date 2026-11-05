@@ -146,13 +146,13 @@ export async function commissionsCsv(req: Request, res: Response, next: NextFunc
         const body: (string | number)[][] = []
         for (const branch of report.branches) {
             for (const row of report.rows.filter((r) => r.branchId === branch.branchId)) {
-                body.push([row.barberName, row.branchName, row.services, row.revenue, row.rate, row.commission])
+                body.push([row.barberName, row.branchName, row.services, row.revenue, row.rate, row.commission, row.tips])
             }
-            if (!branchId) body.push(["Subtotal", branch.branchName, branch.services, branch.revenue, "", branch.commission])
+            if (!branchId) body.push(["Subtotal", branch.branchName, branch.services, branch.revenue, "", branch.commission, branch.tips])
         }
-        body.push(["Total", "", report.totals.services, report.totals.revenue, "", report.totals.commission])
+        body.push(["Total", "", report.totals.services, report.totals.revenue, "", report.totals.commission, report.totals.tips])
 
-        const csv = toCsv(["Barber", "Branch", "Services", "Revenue (MK)", "Rate (%)", "Commission (MK)"], body)
+        const csv = toCsv(["Barber", "Branch", "Services", "Revenue (MK)", "Rate (%)", "Commission (MK)", "Tips (MK)"], body)
         sendCsv(res, `freshfades-commission-${period.from}-to-${period.to}.csv`, csv)
     } catch (error) {
         next(error)
