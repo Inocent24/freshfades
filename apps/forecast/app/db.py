@@ -10,12 +10,12 @@ def fetch_daily_revenue(branch_id: Optional[str] = None) -> list[tuple[str, int]
     """Daily revenue totals from the payments table, oldest first.
 
     Returns a list of (date, total) tuples where date is "YYYY-MM-DD" and
-    total is the summed total_amount (MK, integer) recorded that day.
+    total is the summed total_amount minus tip_amount (MK, integer; tips are not shop revenue) recorded that day.
     """
     where = "WHERE branch_id = %s" if branch_id else ""
     params = (branch_id,) if branch_id else ()
     query = f"""
-        SELECT created_at::date AS day, SUM(total_amount) AS total
+        SELECT created_at::date AS day, SUM(total_amount - tip_amount) AS total
         FROM payments
         {where}
         GROUP BY 1
@@ -42,8 +42,8 @@ def fetch_daily_split(branch_id: str, include_seed: bool = False) -> list[tuple[
     seed_filter = "" if include_seed else "AND cashier <> 'seed'"
     query = f"""
         SELECT (created_at AT TIME ZONE 'Africa/Blantyre')::date AS day,
-               COALESCE(SUM(total_amount) FILTER (WHERE type = 'service'), 0) AS haircut_total,
-               COALESCE(SUM(total_amount) FILTER (WHERE type = 'product'), 0) AS cosmetics_total
+               COALESCE(SUM(total_amount - tip_amount) FILTER (WHERE type = 'service'), 0) AS haircut_total,
+               COALESCE(SUM(total_amount - tip_amount) FILTER (WHERE type = 'product'), 0) AS cosmetics_total
         FROM payments
         WHERE branch_id = %s {seed_filter}
         GROUP BY 1

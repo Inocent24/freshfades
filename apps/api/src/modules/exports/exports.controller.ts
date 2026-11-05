@@ -69,7 +69,7 @@ export async function revenueCsv(req: Request, res: Response, next: NextFunction
         const filter = resolveFilter(req)
         const payments = await listPayments(filter)
         const csv = toCsv(
-            ["Date", "Time", "Branch", "Type", "Customer", "Item", "Barber", "Amount (MK)", "Method", "Reference", "Notes"],
+            ["Date", "Time", "Branch", "Type", "Customer", "Item", "Barber", "Amount (MK)", "Tip (MK)", "Method", "Reference", "Notes"],
             payments.map((payment) => {
                 const date = new Date(payment.createdAt)
                 const item = (payment.type === "service" ? payment.serviceName : payment.productName) ?? ""
@@ -81,7 +81,8 @@ export async function revenueCsv(req: Request, res: Response, next: NextFunction
                     payment.customerName,
                     payment.quantity ? `${payment.quantity}× ${item}` : item,
                     barberName(payment.barberId) || "—",
-                    payment.totalAmount,
+                    payment.totalAmount - payment.tipAmount,
+                    payment.tipAmount,
                     METHOD_LABELS[payment.method] ?? payment.method,
                     payment.referenceNumber || "—",
                     payment.notes ?? "",

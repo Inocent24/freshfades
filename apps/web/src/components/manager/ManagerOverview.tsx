@@ -45,6 +45,7 @@ export function ManagerOverview({
     paymentsLoaded,
     servicesToday,
     paymentsToday,
+    tipsToday,
     walkInQueue,
     dailyTarget,
     appointments,
@@ -62,6 +63,8 @@ export function ManagerOverview({
     paymentsLoaded: boolean
     servicesToday: number
     paymentsToday: number
+    /** Tips received today; not part of revenue. */
+    tipsToday: number
     /** Walk-in queue panel, composed by the page. */
     walkInQueue?: React.ReactNode
     /** Branch's daily revenue target from settings; null = no target set (banner hidden). */
@@ -89,7 +92,7 @@ export function ManagerOverview({
         {
             label: "Revenue today",
             value: paymentsLoaded ? <AnimatedMoney value={revenueToday} /> : null,
-            note: `${paymentsToday} ${paymentsToday === 1 ? "payment" : "payments"} recorded`,
+            note: `${paymentsToday} ${paymentsToday === 1 ? "payment" : "payments"} recorded · Tips ${formatMk(tipsToday)}`,
             noteUp: revenueToday > 0,
             delta: paymentsLoaded ? (
                 <Delta current={revenueToday} previous={revenueSameDayLastWeek} compareLabel={`last ${lastWeekday}`} />

@@ -43,8 +43,19 @@ export interface Payment {
     timestamp: string
 }
 
+/** Shop revenue of a payment: the amount charged minus the tip (tips are not revenue). */
+export function revenueOf(payment: Payment): number {
+    return payment.amount - (payment.tip ?? 0)
+}
+
+/** Total shop revenue of payments, tips excluded. */
 export function sumAmount(payments: Payment[]): number {
-    return payments.reduce((sum, payment) => sum + payment.amount, 0)
+    return payments.reduce((sum, payment) => sum + revenueOf(payment), 0)
+}
+
+/** Total tips of payments, reported separately from revenue. */
+export function sumTips(payments: Payment[]): number {
+    return payments.reduce((sum, payment) => sum + (payment.tip ?? 0), 0)
 }
 
 export function isToday(iso: string): boolean {
@@ -194,6 +205,8 @@ export interface BranchPaymentSummary {
     month: number
     countMonth: number
     product: { today: number; week: number; month: number }
+    /** Tips are excluded from every revenue figure and reported here. */
+    tips: { today: number; week: number; month: number }
     methods: Record<ApiPaymentMethod, MethodSummary>
 }
 

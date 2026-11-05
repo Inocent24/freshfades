@@ -605,6 +605,8 @@ export interface BranchSummary {
     month: number
     countMonth: number
     product: { today: number; week: number; month: number }
+    /** Tips are not shop revenue; reported separately. */
+    tips: { today: number; week: number; month: number }
     methods: Record<PaymentMethod, MethodSummary>
 }
 
@@ -617,6 +619,9 @@ interface SummaryRow {
     product_today: number
     product_week: number
     product_month: number
+    tips_today: number
+    tips_week: number
+    tips_month: number
     mpamba_amount: number
     mpamba_count: number
     airtel_amount: number
@@ -635,19 +640,22 @@ export async function summarizePayments(branchId?: string): Promise<BranchSummar
     // PAYMENT_METHODS constant, never by request input.
     const methodColumns = PAYMENT_METHODS.map(
         (method, i) => `
-            COALESCE(SUM(total_amount) FILTER (WHERE payment_method = $${i + 2} AND created_at >= date_trunc('month', now())), 0)::int AS ${method}_amount,
+            COALESCE(SUM(total_amount - tip_amount) FILTER (WHERE payment_method = $${i + 2} AND created_at >= date_trunc('month', now())), 0)::int AS ${method}_amount,
             COUNT(*) FILTER (WHERE payment_method = $${i + 2} AND created_at >= date_trunc('month', now()))::int AS ${method}_count`,
     ).join(",")
 
     const result = await pool.query<SummaryRow>(
         `SELECT branch_id,
-            COALESCE(SUM(total_amount) FILTER (WHERE created_at >= CURRENT_DATE), 0)::int AS today,
-            COALESCE(SUM(total_amount) FILTER (WHERE created_at >= date_trunc('week', now())), 0)::int AS week,
-            COALESCE(SUM(total_amount) FILTER (WHERE created_at >= date_trunc('month', now())), 0)::int AS month,
+            COALESCE(SUM(total_amount - tip_amount) FILTER (WHERE created_at >= CURRENT_DATE), 0)::int AS today,
+            COALESCE(SUM(total_amount - tip_amount) FILTER (WHERE created_at >= date_trunc('week', now())), 0)::int AS week,
+            COALESCE(SUM(total_amount - tip_amount) FILTER (WHERE created_at >= date_trunc('month', now())), 0)::int AS month,
             COUNT(*) FILTER (WHERE created_at >= date_trunc('month', now()))::int AS count_month,
-            COALESCE(SUM(total_amount) FILTER (WHERE type = 'product' AND created_at >= CURRENT_DATE), 0)::int AS product_today,
-            COALESCE(SUM(total_amount) FILTER (WHERE type = 'product' AND created_at >= date_trunc('week', now())), 0)::int AS product_week,
-            COALESCE(SUM(total_amount) FILTER (WHERE type = 'product' AND created_at >= date_trunc('month', now())), 0)::int AS product_month,
+            COALESCE(SUM(total_amount - tip_amount) FILTER (WHERE type = 'product' AND created_at >= CURRENT_DATE), 0)::int AS product_today,
+            COALESCE(SUM(total_amount - tip_amount) FILTER (WHERE type = 'product' AND created_at >= date_trunc('week', now())), 0)::int AS product_week,
+            COALESCE(SUM(total_amount - tip_amount) FILTER (WHERE type = 'product' AND created_at >= date_trunc('month', now())), 0)::int AS product_month,
+            COALESCE(SUM(tip_amount) FILTER (WHERE created_at >= CURRENT_DATE), 0)::int AS tips_today,
+            COALESCE(SUM(tip_amount) FILTER (WHERE created_at >= date_trunc('week', now())), 0)::int AS tips_week,
+            COALESCE(SUM(tip_amount) FILTER (WHERE created_at >= date_trunc('month', now())), 0)::int AS tips_month,
             ${methodColumns}
          FROM payments
          WHERE ($1::text IS NULL OR branch_id = $1)
@@ -663,6 +671,7 @@ export async function summarizePayments(branchId?: string): Promise<BranchSummar
         month: row.month,
         countMonth: row.count_month,
         product: { today: row.product_today, week: row.product_week, month: row.product_month },
+        tips: { today: row.tips_today, week: row.tips_week, month: row.tips_month },
         methods: {
             mpamba: { amount: row.mpamba_amount, count: row.mpamba_count },
             airtel: { amount: row.airtel_amount, count: row.airtel_count },
@@ -737,8 +746,8 @@ async function topByRevenue(
     const result = await pool.query<RevenueBreakdownRow>(
         `SELECT ${nameColumn} AS name,
             ${countExpr} AS count,
-            SUM(total_amount)::int AS revenue,
-            ROUND(SUM(total_amount) * 100.0 / SUM(SUM(total_amount)) OVER (), 1) AS percentage
+            SUM(total_amount - tip_amount)::int AS revenue,
+            ROUND(SUM(total_amount - tip_amount) * 100.0 / SUM(SUM(total_amount - tip_amount)) OVER (), 1) AS percentage
          FROM payments
          WHERE type = $1 AND ${nameColumn} IS NOT NULL
             AND ($2::text IS NULL OR branch_id = $2)
@@ -773,7 +782,7 @@ export async function topItemsByPeriod(type: PaymentType, branchId?: string): Pr
             ? `COUNT(*) FILTER (WHERE ${TOP_ITEM_PERIOD_CONDITION[period]})::int`
             : `COALESCE(SUM(quantity) FILTER (WHERE ${TOP_ITEM_PERIOD_CONDITION[period]}), 0)::int`
     const revenueExpr = (period: TopItemPeriod) =>
-        `COALESCE(SUM(total_amount) FILTER (WHERE ${TOP_ITEM_PERIOD_CONDITION[period]}), 0)::int`
+        `COALESCE(SUM(total_amount - tip_amount) FILTER (WHERE ${TOP_ITEM_PERIOD_CONDITION[period]}), 0)::int`
 
     const result = await pool.query<TopItemRow>(
         `SELECT ${nameColumn} AS name,

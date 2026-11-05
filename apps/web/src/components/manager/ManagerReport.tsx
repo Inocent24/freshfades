@@ -27,6 +27,7 @@ export function ManagerReport({
     clockedIn,
     commissions,
     revenueToday,
+    tipsToday,
     clientsToday,
     noShowsToday,
 }: {
@@ -39,13 +40,15 @@ export function ManagerReport({
     commissions: BarberCommission[]
     /** Today's totals from recorded payments and bookings. */
     revenueToday: number
+    /** Tips received today; shown apart from revenue. */
+    tipsToday: number
     clientsToday: number
     noShowsToday: number
 }) {
     const [sent, setSent] = useState(false)
 
     const kpis = [
-        { label: "Total revenue", value: formatMk(revenueToday), note: "from recorded payments" },
+        { label: "Total revenue", value: formatMk(revenueToday), note: `from recorded payments · Tips ${formatMk(tipsToday)}` },
         { label: "Total clients", value: String(clientsToday), note: "payments recorded today" },
         { label: "No-shows", value: String(noShowsToday), note: "from today's bookings" },
         {
@@ -59,6 +62,7 @@ export function ManagerReport({
         { label: "Branch", value: branchName, className: "text-xs font-semibold text-foreground" },
         { label: "Date", value: today, className: "text-xs text-muted-foreground" },
         { label: "Total revenue", value: formatMk(revenueToday), className: "text-[13px] font-bold tabular-nums text-primary" },
+        { label: "Tips (not in revenue)", value: formatMk(tipsToday), className: "text-xs tabular-nums text-muted-foreground" },
         { label: "Clients served", value: String(clientsToday), className: "text-[13px] font-bold text-foreground" },
         {
             label: "No-shows",

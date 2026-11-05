@@ -143,6 +143,7 @@ export async function summary(req: Request, res: Response, next: NextFunction) {
             month: 0,
             countMonth: 0,
             product: { today: 0, week: 0, month: 0 },
+            tips: { today: 0, week: 0, month: 0 },
             methods: emptyMethods(),
         }
         for (const branch of branches) {
@@ -153,6 +154,9 @@ export async function summary(req: Request, res: Response, next: NextFunction) {
             totals.product.today += branch.product.today
             totals.product.week += branch.product.week
             totals.product.month += branch.product.month
+            totals.tips.today += branch.tips.today
+            totals.tips.week += branch.tips.week
+            totals.tips.month += branch.tips.month
             for (const method of Object.keys(totals.methods) as PaymentMethod[]) {
                 totals.methods[method].amount += branch.methods[method].amount
                 totals.methods[method].count += branch.methods[method].count

@@ -60,6 +60,7 @@ export function OwnerOverview({
     onNav: (view: OwnerView) => void
 }) {
     const [revenueToday, setRevenueToday] = useState<number | null>(null)
+    const [tipsToday, setTipsToday] = useState(0)
     const [weekPayments, setWeekPayments] = useState<Payment[] | null>(null)
     const [bookings, setBookings] = useState<Booking[] | null>(null)
     const [queue, setQueue] = useState<QueueEntry[] | null>(null)
@@ -84,6 +85,7 @@ export function OwnerOverview({
                 if (cancelled) return
                 const row = summary.branches.find((entry) => entry.branchId === branchId)
                 setRevenueToday(row?.today ?? 0)
+                setTipsToday(row?.tips.today ?? 0)
             })
             .catch((err: unknown) => fail(err, "Could not load the revenue summary."))
 
@@ -137,7 +139,7 @@ export function OwnerOverview({
         {
             label: "Revenue today",
             value: revenueToday === null ? null : <AnimatedMoney value={revenueToday} />,
-            note: "from recorded payments",
+            note: `from recorded payments · Tips ${formatMk(tipsToday)}`,
             delta:
                 revenueToday !== null && weekPayments !== null ? (
                     <Delta current={revenueToday} previous={sameDayLastWeek} compareLabel={`last ${weekdayLabel}`} />

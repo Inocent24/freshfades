@@ -13,6 +13,7 @@ import {
     priceToAmount,
     recordPaymentApi,
     sumAmount,
+    sumTips,
     type DeletePreview,
     type Payment,
     type PaymentMethod,
@@ -544,6 +545,7 @@ export function ManagerRecordPayment({
                     <div className="flex items-baseline gap-2">
                         <span className="text-xs font-medium text-muted-foreground">Daily total</span>
                         <span className="font-sans text-xl font-semibold tabular-nums tracking-[-0.02em] text-primary">{formatMk(sumAmount(todays))}</span>
+                        <span className="text-[11px] text-muted-foreground">· Tips {formatMk(sumTips(todays))}</span>
                     </div>
                 </div>
                 <div className={`${TABLE_GRID} border-b border-border bg-muted px-5 py-3`}>
