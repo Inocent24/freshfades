@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from "express"
 import { ApiError } from "../../middleware/errorHandler"
-import { resolveListBranch, resolveWriteBranch } from "../../lib/scope"
+import { resolveStrictListBranch, resolveWriteBranch } from "../../lib/scope"
 import {
     adjustStock,
     createItem,
@@ -41,7 +41,7 @@ async function loadOwnedItem(req: Request, id: number): Promise<InventoryItem> {
 
 export async function list(req: Request, res: Response, next: NextFunction) {
     try {
-        res.json({ items: await listItems(resolveListBranch(req, req.query.branchId)) })
+        res.json({ items: await listItems(resolveStrictListBranch(req, req.query.branchId)) })
     } catch (error) {
         next(error)
     }

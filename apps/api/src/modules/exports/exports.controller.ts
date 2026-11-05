@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from "express"
 import { ApiError } from "../../middleware/errorHandler"
-import { resolveListBranch } from "../../lib/scope"
+import { resolveStrictListBranch } from "../../lib/scope"
 import { barberName, branchName, METHOD_LABELS } from "../../constants/directory"
 import { commissionReport, listPayments } from "../payments/payments.service"
 import { logCommissionAccess, resolveCommissionRequest } from "../payments/commission-request"
@@ -37,7 +37,7 @@ interface ExportFilter {
 }
 
 function resolveFilter(req: Request): ExportFilter {
-    const branchId = resolveListBranch(req, req.query.branchId)
+    const branchId = resolveStrictListBranch(req, req.query.branchId)
     const from = typeof req.query.from === "string" ? req.query.from : undefined
     const to = typeof req.query.to === "string" ? req.query.to : undefined
     for (const value of [from, to]) {

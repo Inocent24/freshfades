@@ -24,20 +24,11 @@ export function resolveWriteBranch(req: Request, bodyBranchId?: string): string 
 }
 
 /**
- * Branch filter for a list/report — managers always their own branch (a
- * manager without a branch gets 403, never an unscoped view), owners all
- * branches or a single valid one via query param.
+ * Branch filter for a list/report. A manager is always scoped to their own
+ * branch (without one: 403, never an unscoped view) and naming another branch is
+ * a 403 rather than being silently pinned; owners get all branches, or one valid
+ * branch via query param.
  */
-export function resolveListBranch(req: Request, queryBranchId?: unknown): string | undefined {
-    const user = req.user!
-    if (user.role === "manager") {
-        if (!user.branchId) throw new ApiError(403, "Manager account has no branch assigned")
-        return user.branchId
-    }
-    return typeof queryBranchId === "string" && queryBranchId !== "" ? assertKnownBranch(queryBranchId) : undefined
-}
-
-/** Like resolveListBranch, but a manager naming another branch gets 403 instead of being silently pinned. */
 export function resolveStrictListBranch(req: Request, queryBranchId?: unknown): string | undefined {
     const user = req.user!
     if (user.role === "manager") {

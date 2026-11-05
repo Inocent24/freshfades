@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from "express"
 import { ApiError } from "../../middleware/errorHandler"
-import { resolveListBranch } from "../../lib/scope"
+import { resolveStrictListBranch } from "../../lib/scope"
 import {
     findOrderById,
     listOrders,
@@ -11,7 +11,7 @@ import {
 /** Staff — managers see their branch only; owners see all (optional ?branchId=, ?status=). */
 export async function list(req: Request, res: Response, next: NextFunction) {
     try {
-        const branchId = resolveListBranch(req, req.query.branchId)
+        const branchId = resolveStrictListBranch(req, req.query.branchId)
         const status = typeof req.query.status === "string" ? (req.query.status as OrderStatus) : undefined
         res.json({ orders: await listOrders({ branchId, status }) })
     } catch (error) {

@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from "express"
 import { ApiError } from "../../middleware/errorHandler"
-import { resolveListBranch, resolveWriteBranch } from "../../lib/scope"
+import { resolveStrictListBranch, resolveWriteBranch } from "../../lib/scope"
 import { resolveCommissionRequest, logCommissionAccess } from "./commission-request"
 import {
     commissionReport,
@@ -35,7 +35,7 @@ export async function create(req: Request, res: Response, next: NextFunction) {
 
 export async function list(req: Request, res: Response, next: NextFunction) {
     try {
-        const branchId = resolveListBranch(req, req.query.branchId)
+        const branchId = resolveStrictListBranch(req, req.query.branchId)
         const from = typeof req.query.from === "string" ? req.query.from : undefined
         const to = typeof req.query.to === "string" ? req.query.to : undefined
         for (const value of [from, to]) {
@@ -86,7 +86,7 @@ export async function remove(req: Request, res: Response, next: NextFunction) {
 /** This week's per-barber commissions — managers scoped to their branch, owners all (optional ?branchId=). */
 export async function commissions(req: Request, res: Response, next: NextFunction) {
     try {
-        const branchId = resolveListBranch(req, req.query.branchId)
+        const branchId = resolveStrictListBranch(req, req.query.branchId)
         res.json(await weeklyCommissions(branchId))
     } catch (error) {
         next(error)
@@ -108,7 +108,7 @@ export async function commissionsReport(req: Request, res: Response, next: NextF
 /** Top services/products by revenue since ?since= (YYYY-MM-DD, default month start) — managers scoped to their branch, owners all (optional ?branchId=). */
 export async function breakdown(req: Request, res: Response, next: NextFunction) {
     try {
-        const branchId = resolveListBranch(req, req.query.branchId)
+        const branchId = resolveStrictListBranch(req, req.query.branchId)
         const since = typeof req.query.since === "string" ? req.query.since : undefined
         if (since && !/^\d{4}-\d{2}-\d{2}$/.test(since)) {
             throw new ApiError(400, "since must be YYYY-MM-DD")
@@ -130,7 +130,7 @@ function emptyMethods(): Record<PaymentMethod, MethodSummary> {
 
 export async function summary(req: Request, res: Response, next: NextFunction) {
     try {
-        const branchId = resolveListBranch(req, req.query.branchId)
+        const branchId = resolveStrictListBranch(req, req.query.branchId)
         const [branches, topServices, topProducts] = await Promise.all([
             summarizePayments(branchId),
             topItemsByPeriod("service", branchId),

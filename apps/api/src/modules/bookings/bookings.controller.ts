@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from "express"
 import { ApiError } from "../../middleware/errorHandler"
-import { resolveListBranch } from "../../lib/scope"
+import { resolveStrictListBranch } from "../../lib/scope"
 import { bookingDateError, isRealDate } from "../../lib/booking-date"
 import { nowInBlantyre } from "./bookings.slots"
 import { createAuditEntry } from "../audit/audit.service"
@@ -53,7 +53,7 @@ export async function create(req: Request, res: Response, next: NextFunction) {
 /** Staff — managers see their branch only; owners see all (optional ?branchId= and ?date=). */
 export async function list(req: Request, res: Response, next: NextFunction) {
     try {
-        const branchId = resolveListBranch(req, req.query.branchId)
+        const branchId = resolveStrictListBranch(req, req.query.branchId)
         const date = typeof req.query.date === "string" ? req.query.date : undefined
         if (date && !isRealDate(date)) throw new ApiError(400, "date must be YYYY-MM-DD")
         res.json({ bookings: await listBookings({ branchId, date }) })
