@@ -130,7 +130,8 @@ export default function BookingPage() {
         }
         setSubmitting(true)
         setSubmitError(null)
-        const serviceNames = services.map((s) => s.name)
+        // Outdoor services are priced under their "(Mobile)" names in the services table.
+        const serviceNames = services.map((s) => (mobile ? `${s.name} (Mobile)` : s.name))
         const payload: BookingPayload = {
             branchId: branch?.id ?? "",
             services: serviceNames,
