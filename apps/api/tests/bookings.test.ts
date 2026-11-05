@@ -32,7 +32,7 @@ const slots = generateBranchSlots("mulanje")
 function body(overrides: Record<string, unknown> = {}) {
     return {
         branchId: "mulanje",
-        services: ["Haircut"],
+        services: ["Haircut & Shave"],
         barber: "Chisomo Phiri",
         customerName: "Customer",
         customerPhone: "+265999123456",
@@ -78,7 +78,7 @@ describe("booking creation", () => {
         const { createBooking } = await import("../src/modules/bookings/bookings.service")
         const created = await createBooking({
             branchId: "mulanje",
-            services: ["Haircut"],
+            services: ["Haircut & Shave"],
             barber: "Chisomo Phiri",
             customerName: "Customer",
             customerPhone: "+265999123456",
@@ -126,13 +126,39 @@ describe("booking price", () => {
         expect(free.body.booking.price).toBe("From MK5000")
     })
 
-    it("counts unknown service names as 0 and marks the price as From", async () => {
-        const res = await book({ services: ["Haircut & Shave", "Kid's Haircut"], timeSlot: slots[2], price: "MK1" })
-        expect(res.body.booking.price).toBe("From MK10000")
+    it("prices in-shop and (Mobile) names from the table", async () => {
+        const res = await book({ services: ["Haircut & Shave (Mobile)", "Beard Trim (Mobile)"], timeSlot: slots[2] })
+        expect(res.status).toBe(201)
+        expect(res.body.booking.price).toBe("MK35000")
     })
 
     it("prices the legacy single service field", async () => {
         const res = await book({ services: undefined, service: "Facial Steaming", timeSlot: slots[3], price: "MK1" })
         expect(res.body.booking.price).toBe("MK15000")
+    })
+})
+
+describe("booking unknown services", () => {
+    it("rejects an unknown service name with 400 and stores nothing", async () => {
+        const res = await book({ services: ["Haircut & Shave", "Kid's Haircut"] })
+        expect(res.status).toBe(400)
+        expect(res.body.error).toBe("Unknown service: Kid's Haircut. Please choose from the price list.")
+        expect((await pool.query("SELECT 1 FROM bookings")).rowCount).toBe(0)
+    })
+
+    it("rejects an unknown legacy single service", async () => {
+        const res = await book({ services: undefined, service: "Nonsense" })
+        expect(res.status).toBe(400)
+        expect((await pool.query("SELECT 1 FROM bookings")).rowCount).toBe(0)
+    })
+
+    it("rejects an inactive service", async () => {
+        await pool.query("UPDATE services SET active = false WHERE name = 'Beard Trim'")
+        try {
+            const res = await book({ services: ["Beard Trim"] })
+            expect(res.status).toBe(400)
+        } finally {
+            await pool.query("UPDATE services SET active = true WHERE name = 'Beard Trim'")
+        }
     })
 })

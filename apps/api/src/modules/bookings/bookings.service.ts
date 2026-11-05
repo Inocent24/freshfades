@@ -80,13 +80,17 @@ export async function assertBarberAtBranch(branchId: string, barber: string): Pr
 
 export class BarberBranchMismatchError extends Error {}
 
+export class UnknownServiceError extends Error {
+    constructor(name: string) {
+        super(`Unknown service: ${name}. Please choose from the price list.`)
+    }
+}
+
 /**
  * The booking price, derived from the services table — never from the client.
  * Format matches the web's formatTotal: "MK10000", prefixed "From " when any
  * service is a range (price_max set) or has no fixed price (0).
- * Names missing from the active services table contribute 0 and force the
- * "From " prefix: the mobile (outdoor) flow still sends names that are not
- * table names (e.g. "Kid's Haircut"), and rejecting them would break booking.
+ * Every name must be an active service — unknown names throw UnknownServiceError.
  */
 export async function priceForServices(names: string[]): Promise<string> {
     const result = await pool.query<{ name: string; price: number; price_max: number | null }>(
@@ -98,10 +102,7 @@ export async function priceForServices(names: string[]): Promise<string> {
     let approximate = false
     for (const name of names) {
         const row = byName.get(name)
-        if (!row) {
-            approximate = true
-            continue
-        }
+        if (!row) throw new UnknownServiceError(name)
         sum += row.price
         if (row.price === 0 || row.price_max !== null) approximate = true
     }

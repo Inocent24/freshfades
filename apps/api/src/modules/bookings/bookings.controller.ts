@@ -6,6 +6,7 @@ import { nowInBlantyre } from "./bookings.slots"
 import { createAuditEntry } from "../audit/audit.service"
 import {
     BarberBranchMismatchError,
+    UnknownServiceError,
     createBooking,
     findBookingById,
     getAvailableSlots,
@@ -38,7 +39,7 @@ export async function create(req: Request, res: Response, next: NextFunction) {
         }).catch(() => {})
         res.status(201).json({ booking })
     } catch (error) {
-        if (error instanceof BarberBranchMismatchError) {
+        if (error instanceof BarberBranchMismatchError || error instanceof UnknownServiceError) {
             next(new ApiError(400, error.message))
             return
         }
