@@ -24,8 +24,9 @@ const createSchema = z.discriminatedUnion("type", [
         type: z.literal("product"),
         productName: z.string().min(1, "productName is required"),
         quantity: z.number().int().min(1, "quantity must be at least 1"),
-        unitPrice: z.number().int().nonnegative(),
-        totalAmount: z.number().int().positive("totalAmount must be a positive integer"),
+        // Accepted for older clients but ignored: the server prices the sale from inventory.
+        unitPrice: z.number().int().nonnegative().optional(),
+        totalAmount: z.number().int().positive().optional(),
         ...baseFields,
     }),
 ])

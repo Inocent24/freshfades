@@ -76,8 +76,10 @@ export interface CreatePaymentInput {
     productName?: string
     barberId?: string
     quantity?: number
+    /** Ignored for product sales: the amounts come from the inventory item's price. */
     unitPrice?: number
-    totalAmount: number
+    /** Required for service payments; ignored for product sales. */
+    totalAmount?: number
     method: PaymentMethod
     referenceNumber?: string
     notes?: string
@@ -101,11 +103,18 @@ export async function createPayment(input: CreatePaymentInput): Promise<Payment>
             await client.query("BEGIN")
 
             // Look the item up once by name, then work by id from here on.
-            const item = await client.query<{ id: number }>(
-                "SELECT id FROM inventory_items WHERE branch_id = $1 AND name = $2",
+            const item = await client.query<{ id: number; price: number }>(
+                "SELECT id, price FROM inventory_items WHERE branch_id = $1 AND name = $2",
                 [input.branchId, input.productName],
             )
-            const inventoryItemId = item.rows[0]?.id ?? null
+            if (!item.rows[0]) {
+                await client.query("ROLLBACK")
+                throw new ApiError(400, "Unknown product at this branch")
+            }
+            const inventoryItemId = item.rows[0].id
+            // The client never sets the amount: it is quantity × the branch's inventory price.
+            const unitPrice = item.rows[0].price
+            const totalAmount = (input.quantity ?? 0) * unitPrice
             const stockResult =
                 inventoryItemId === null
                     ? null
@@ -135,8 +144,8 @@ export async function createPayment(input: CreatePaymentInput): Promise<Payment>
                     input.productName ?? null,
                     input.barberId ?? null,
                     input.quantity ?? null,
-                    input.unitPrice ?? null,
-                    input.totalAmount,
+                    unitPrice,
+                    totalAmount,
                     input.method,
                     input.referenceNumber ?? null,
                     input.notes ?? null,
@@ -170,7 +179,7 @@ export async function createPayment(input: CreatePaymentInput): Promise<Payment>
             input.barberId ?? null,
             input.quantity ?? null,
             input.unitPrice ?? null,
-            input.totalAmount,
+            input.totalAmount!,
             input.method,
             input.referenceNumber ?? null,
             input.notes ?? null,
