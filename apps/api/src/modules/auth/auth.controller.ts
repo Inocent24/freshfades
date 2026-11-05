@@ -4,7 +4,7 @@ import { env } from "../../config/env"
 import { sendPasswordResetEmail } from "../../lib/mailer"
 import {
     changePassword,
-    consumeResetToken,
+    claimResetToken,
     createResetToken,
     findUserByEmail,
     findUserById,
@@ -91,10 +91,9 @@ export async function resetPassword(req: Request, res: Response, next: NextFunct
     try {
         const { token } = req.params as { token: string }
         const { password } = req.body as { password: string }
-        const row = await findValidResetToken(token)
+        const row = await claimResetToken(token)
         if (!row) throw new ApiError(400, "This reset link is invalid or has expired")
         await changePassword(row.user_id, password)
-        await consumeResetToken(row.id)
         res.json({ ok: true })
     } catch (error) {
         next(error)

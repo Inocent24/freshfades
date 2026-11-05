@@ -107,6 +107,14 @@ export async function findValidResetToken(rawToken: string): Promise<PasswordRes
     return result.rows[0] ?? null
 }
 
-export async function consumeResetToken(id: number): Promise<void> {
-    await pool.query("UPDATE password_reset_tokens SET used_at = now() WHERE id = $1", [id])
+/** Atomically claims a valid token (single use): only one concurrent caller gets the row. */
+export async function claimResetToken(rawToken: string): Promise<PasswordResetTokenRow | null> {
+    const tokenHash = crypto.createHash("sha256").update(rawToken).digest("hex")
+    const result = await pool.query<PasswordResetTokenRow>(
+        `UPDATE password_reset_tokens SET used_at = now()
+         WHERE token_hash = $1 AND used_at IS NULL AND expires_at > now()
+         RETURNING id, user_id`,
+        [tokenHash],
+    )
+    return result.rows[0] ?? null
 }
