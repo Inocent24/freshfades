@@ -59,3 +59,25 @@ describe("order status", () => {
         expect(res.status).toBe(400)
     })
 })
+
+describe("public ordering is removed", () => {
+    const orderBody = {
+        branchId: "mulanje",
+        customerName: "Customer",
+        customerPhone: "+265999123456",
+        items: [{ name: "Pomade", quantity: 1 }],
+        collectionTime: new Date(Date.now() + 86_400_000).toISOString(),
+    }
+
+    it("rejects unauthenticated and manager POST /api/orders and creates no row", async () => {
+        const anon = await request(app).post("/api/orders").send(orderBody)
+        expect(anon.status).toBe(404)
+        const manager = await request(app)
+            .post("/api/orders")
+            .set("Authorization", `Bearer ${tokenFor("mgr-mulanje")}`)
+            .send(orderBody)
+        expect(manager.status).toBe(404)
+        const count = await pool.query("SELECT count(*)::int AS n FROM product_orders")
+        expect(count.rows[0].n).toBe(0)
+    })
+})
