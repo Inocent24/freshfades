@@ -103,6 +103,17 @@ const NAV_GROUPS: { groupLabel: string; items: NavItem[] }[] = [
                     </svg>
                 ),
             },
+            {
+                view: "commission",
+                label: "Barber Commission",
+                icon: (
+                    <svg width="15" height="15" viewBox="0 0 16 16" fill="none" className="shrink-0">
+                        <circle cx="4.5" cy="4.5" r="2" stroke="currentColor" strokeWidth="1.4" />
+                        <circle cx="11.5" cy="11.5" r="2" stroke="currentColor" strokeWidth="1.4" />
+                        <path d="M12 3L4 13" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+                    </svg>
+                ),
+            },
         ],
     },
     {

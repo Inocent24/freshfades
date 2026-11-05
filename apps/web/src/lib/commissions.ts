@@ -31,3 +31,70 @@ export async function fetchWeeklyCommissions(): Promise<BarberCommission[]> {
         rate: entry.rate,
     }))
 }
+
+// ── Commission report (GET /api/payments/commissions/report) ─────────
+// Rates and pay-week dates are resolved by the API; the web app only passes the chosen
+// period through and displays what comes back.
+
+export type CommissionPeriod = "today" | "this_week" | "last_week" | "this_month" | "custom"
+
+export interface CommissionReportRow {
+    barberId: string
+    barberName: string
+    branchId: string
+    branchName: string
+    services: number
+    revenue: number
+    rate: number
+    commission: number
+}
+
+export interface CommissionTotals {
+    services: number
+    revenue: number
+    commission: number
+}
+
+export interface CommissionBranchSubtotal extends CommissionTotals {
+    branchId: string
+    branchName: string
+}
+
+export interface CommissionReport {
+    period: CommissionPeriod
+    /** Inclusive YYYY-MM-DD, resolved by the API. */
+    from: string
+    to: string
+    branchId: string | null
+    rows: CommissionReportRow[]
+    branches: CommissionBranchSubtotal[]
+    totals: CommissionTotals
+}
+
+export interface CommissionQueryParams {
+    /** Omit to let the API pick its default period. */
+    period?: CommissionPeriod
+    from?: string
+    to?: string
+    branchId?: string
+    /** Ask the API to record a "commission viewed" audit entry. */
+    logView?: boolean
+}
+
+/** Query string shared by the report and the CSV export ("" when there are no params). */
+export function commissionQuery(params: CommissionQueryParams): string {
+    const search = new URLSearchParams()
+    if (params.period) search.set("period", params.period)
+    if (params.period === "custom") {
+        if (params.from) search.set("from", params.from)
+        if (params.to) search.set("to", params.to)
+    }
+    if (params.branchId) search.set("branchId", params.branchId)
+    if (params.logView) search.set("logView", "1")
+    const query = search.toString()
+    return query ? `?${query}` : ""
+}
+
+export function fetchCommissionReport(params: CommissionQueryParams): Promise<CommissionReport> {
+    return api<CommissionReport>(`/payments/commissions/report${commissionQuery(params)}`)
+}

@@ -36,13 +36,14 @@ import {
 } from "@/lib/inventory"
 import { addToQueueApi, fetchQueue, removeQueueEntryApi, seatQueueEntryApi, type QueueEntry } from "@/lib/queue"
 import { clockApi, fetchClockStatuses, type ClockStatus } from "@/lib/staff"
+import { BarberCommissionPanel } from "@/components/dashboard/BarberCommissionPanel"
 import { fetchAudit, logAudit, type AuditEntry } from "@/lib/audit"
 import { fetchWeeklyCommissions, type BarberCommission } from "@/lib/commissions"
 import { fetchRestockRequests, type RestockRequest } from "@/lib/restock"
 import { fetchBranchSettings } from "@/lib/settings"
 import { fetchBranchDayToday, setBranchDayToday, type BranchDay } from "@/lib/branch-days"
 
-export type ManagerView = "overview" | "appts" | "payments" | "staff" | "barbers" | "inventory" | "gallery" | "shopPhotos" | "report" | "audit"
+export type ManagerView = "overview" | "appts" | "payments" | "staff" | "barbers" | "inventory" | "gallery" | "shopPhotos" | "report" | "commission" | "audit"
 
 const VIEW_TITLES: Record<ManagerView, string> = {
     overview: "Today's Overview",
@@ -54,6 +55,7 @@ const VIEW_TITLES: Record<ManagerView, string> = {
     gallery: "Gallery",
     shopPhotos: "Product Photos",
     report: "Shift Report",
+    commission: "Barber Commission",
     audit: "Audit Log",
 }
 
@@ -510,6 +512,7 @@ export default function ManagerDashboardPage() {
                                 noShowsToday={noShowsToday}
                             />
                         )}
+                        {view === "commission" && <BarberCommissionPanel />}
                         {view === "audit" && <AuditLogPanel entries={auditEntries} />}
                     </motion.div>
                 </div>

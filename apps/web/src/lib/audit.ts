@@ -18,6 +18,8 @@ export type AuditAction =
     | "shift_opened"
     | "shift_closed"
     | "shop_closed"
+    | "commission_viewed"
+    | "commission_exported"
 
 export const AUDIT_ACTION_LABEL: Record<AuditAction, string> = {
     payment_recorded: "Payment recorded",
@@ -34,6 +36,8 @@ export const AUDIT_ACTION_LABEL: Record<AuditAction, string> = {
     shift_opened: "Shift opened",
     shift_closed: "Shift closed",
     shop_closed: "Shop closed",
+    commission_viewed: "Commission viewed",
+    commission_exported: "Commission exported",
 }
 
 export interface AuditEntry {

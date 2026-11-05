@@ -27,6 +27,7 @@ cd apps/api
 npm run dev        # dev server (ts-node-dev, auto-restart)
 npm run migrate    # run all module migrations (idempotent)
 npm run seed:demo  # seed 60 days of demo payment history (idempotent)
+npm test           # vitest against a separate freshfades_test database
 ```
 
 Forecast service (`apps/forecast/`, Flask + XGBoost; naive / weekday average / XGBoost chosen by real-day count):

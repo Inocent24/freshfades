@@ -2,7 +2,8 @@ import type { NextFunction, Request, Response } from "express"
 import { ApiError } from "../../middleware/errorHandler"
 import { resolveListBranch } from "../../lib/scope"
 import { barberName, branchName, METHOD_LABELS } from "../../constants/directory"
-import { listPayments } from "../payments/payments.service"
+import { commissionReport, listPayments } from "../payments/payments.service"
+import { logCommissionAccess, resolveCommissionRequest } from "../payments/commission-request"
 import { listBookings } from "../bookings/bookings.service"
 import { listItems } from "../inventory/inventory.service"
 
@@ -130,6 +131,29 @@ export async function inventoryCsv(req: Request, res: Response, next: NextFuncti
             items.map((item) => [branchName(item.branchId), item.name, item.category, item.stock, item.price]),
         )
         sendCsv(res, "freshfades-inventory.csv", csv)
+    } catch (error) {
+        next(error)
+    }
+}
+
+/** Barber commission for a pay period as CSV; owners viewing all branches get per-branch subtotals. */
+export async function commissionsCsv(req: Request, res: Response, next: NextFunction) {
+    try {
+        const { branchId, period } = resolveCommissionRequest(req)
+        const report = await commissionReport({ branchId, from: period.from, to: period.to })
+        await logCommissionAccess(req, "commission_exported", branchId, period)
+
+        const body: (string | number)[][] = []
+        for (const branch of report.branches) {
+            for (const row of report.rows.filter((r) => r.branchId === branch.branchId)) {
+                body.push([row.barberName, row.branchName, row.services, row.revenue, row.rate, row.commission])
+            }
+            if (!branchId) body.push(["Subtotal", branch.branchName, branch.services, branch.revenue, "", branch.commission])
+        }
+        body.push(["Total", "", report.totals.services, report.totals.revenue, "", report.totals.commission])
+
+        const csv = toCsv(["Barber", "Branch", "Services", "Revenue (MK)", "Rate (%)", "Commission (MK)"], body)
+        sendCsv(res, `freshfades-commission-${period.from}-to-${period.to}.csv`, csv)
     } catch (error) {
         next(error)
     }

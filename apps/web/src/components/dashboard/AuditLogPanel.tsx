@@ -20,9 +20,12 @@ const ACTION_TONE: Record<AuditAction, BadgeTone> = {
     shift_opened: "green",
     shift_closed: "neutral",
     shop_closed: "neutral",
+    commission_viewed: "neutral",
+    commission_exported: "blue",
 }
 
 function branchName(branchId: string): string {
+    if (branchId === "all") return "All branches"
     return BRANCHES.find((branch) => branch.id === branchId)?.name ?? branchId
 }
 

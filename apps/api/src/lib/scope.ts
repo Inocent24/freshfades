@@ -36,3 +36,19 @@ export function resolveListBranch(req: Request, queryBranchId?: unknown): string
     }
     return typeof queryBranchId === "string" && queryBranchId !== "" ? assertKnownBranch(queryBranchId) : undefined
 }
+
+/** Like resolveListBranch, but a manager naming another branch gets 403 instead of being silently pinned. */
+export function resolveStrictListBranch(req: Request, queryBranchId?: unknown): string | undefined {
+    const user = req.user!
+    if (user.role === "manager") {
+        if (!user.branchId) throw new ApiError(403, "Manager account has no branch assigned")
+        if (queryBranchId === undefined || queryBranchId === "" || queryBranchId === user.branchId) return user.branchId
+        throw new ApiError(403, "Cannot access another branch")
+    }
+    if (user.role === "owner") {
+        if (queryBranchId === undefined || queryBranchId === "") return undefined
+        if (typeof queryBranchId !== "string") throw new ApiError(400, "Unknown branch")
+        return assertKnownBranch(queryBranchId)
+    }
+    throw new ApiError(403, "Access denied")
+}

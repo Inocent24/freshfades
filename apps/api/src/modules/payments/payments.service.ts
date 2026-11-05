@@ -1,6 +1,7 @@
 import { pool } from "../../config/db"
 import { ApiError } from "../../middleware/errorHandler"
-import { BRANCH_COMMISSION_RATES } from "../../constants/directory"
+import { BRANCH_COMMISSION_RATES, barberName, branchName } from "../../constants/directory"
+import { resolveCommissionPeriod } from "../../lib/commission-period"
 
 export type PaymentType = "service" | "product"
 export type PaymentMethod = "mpamba" | "airtel" | "bank" | "cash"
@@ -235,16 +236,25 @@ interface CommissionRow {
     commission: number
 }
 
-/** Per-barber, per-branch commission on this week's service payments. Commission rate is a
- *  branch policy (BRANCH_COMMISSION_RATES) applied to wherever the payment was recorded —
- *  a barber working shifts at more than one branch earns each branch's own rate, not a
- *  personal rate that follows them. */
-export async function weeklyCommissions(branchId?: string): Promise<WeeklyCommissions> {
+/** Per-barber, per-branch commission on service payments. Commission rate is a branch policy
+ *  (BRANCH_COMMISSION_RATES) applied to wherever the payment was recorded — a barber working
+ *  shifts at more than one branch earns each branch's own rate, not a personal rate that follows
+ *  them. `from`/`to` are inclusive Blantyre calendar dates; the bounds are explicit so the result
+ *  never depends on the database session time zone. */
+async function aggregateCommissions(filter: { branchId?: string; from?: string; to?: string }): Promise<CommissionRow[]> {
     const params: (string | number)[] = []
-    let branchClause = ""
-    if (branchId) {
-        params.push(branchId)
-        branchClause = `AND p.branch_id = $${params.length}`
+    const clauses: string[] = []
+    if (filter.branchId) {
+        params.push(filter.branchId)
+        clauses.push(`AND p.branch_id = $${params.length}`)
+    }
+    if (filter.from) {
+        params.push(filter.from)
+        clauses.push(`AND p.created_at >= ($${params.length}::date)::timestamp AT TIME ZONE 'Africa/Blantyre'`)
+    }
+    if (filter.to) {
+        params.push(filter.to)
+        clauses.push(`AND p.created_at < ($${params.length}::date + 1)::timestamp AT TIME ZONE 'Africa/Blantyre'`)
     }
     const rateValuesSql = Object.entries(BRANCH_COMMISSION_RATES)
         .map(([id, rate]) => {
@@ -262,18 +272,21 @@ export async function weeklyCommissions(branchId?: string): Promise<WeeklyCommis
          FROM payments p
          JOIN (VALUES ${rateValuesSql}) AS rates(branch_id, rate) ON rates.branch_id = p.branch_id
          WHERE p.type = 'service' AND p.barber_id IS NOT NULL
-            AND p.created_at >= date_trunc('week', now())
-            ${branchClause}
+            ${clauses.join(" ")}
          GROUP BY p.barber_id, p.branch_id, rates.rate
          ORDER BY commission DESC`,
         params,
     )
-    const weekStart = await pool.query<{ week_start: string }>(
-        "SELECT to_char(date_trunc('week', now()), 'YYYY-MM-DD') AS week_start",
-    )
+    return result.rows
+}
+
+/** This pay week's (Monday, Blantyre) per-barber commissions. */
+export async function weeklyCommissions(branchId?: string): Promise<WeeklyCommissions> {
+    const weekStart = resolveCommissionPeriod({ period: "this_week" }).from
+    const rows = await aggregateCommissions({ branchId, from: weekStart })
     return {
-        weekStart: weekStart.rows[0].week_start,
-        commissions: result.rows.map((row) => ({
+        weekStart,
+        commissions: rows.map((row) => ({
             barberId: row.barber_id,
             branchId: row.branch_id,
             services: row.services,
@@ -282,6 +295,103 @@ export async function weeklyCommissions(branchId?: string): Promise<WeeklyCommis
             commission: row.commission,
         })),
     }
+}
+
+export interface CommissionReportRow {
+    barberId: string
+    barberName: string
+    branchId: string
+    branchName: string
+    services: number
+    revenue: number
+    rate: number
+    commission: number
+}
+
+export interface CommissionTotals {
+    services: number
+    revenue: number
+    commission: number
+}
+
+export interface CommissionBranchSubtotal extends CommissionTotals {
+    branchId: string
+    branchName: string
+}
+
+export interface CommissionReport {
+    rows: CommissionReportRow[]
+    branches: CommissionBranchSubtotal[]
+    totals: CommissionTotals
+}
+
+/** Commission for an inclusive Blantyre date range. Active barbers with no payments still get a
+ *  zero row at their home branch; barbers with payments always appear, active or not. Subtotals
+ *  and totals are summed from the rows so they always match what is shown. */
+export async function commissionReport(filter: { branchId?: string; from: string; to: string }): Promise<CommissionReport> {
+    const aggregated = await aggregateCommissions(filter)
+
+    const barberParams: string[] = filter.branchId ? [filter.branchId] : []
+    const barberScope = filter.branchId ? "AND branch_id = $1" : ""
+    const [active, all] = await Promise.all([
+        pool.query<{ id: string; branch_id: string; name: string }>(
+            `SELECT id, branch_id, name FROM barbers WHERE active = true ${barberScope}`,
+            barberParams,
+        ),
+        pool.query<{ id: string; name: string }>("SELECT id, name FROM barbers"),
+    ])
+    const names = new Map(all.rows.map((row) => [row.id, row.name]))
+    const displayName = (id: string) => names.get(id) ?? barberName(id)
+
+    const rows: CommissionReportRow[] = aggregated.map((row) => ({
+        barberId: row.barber_id,
+        barberName: displayName(row.barber_id),
+        branchId: row.branch_id,
+        branchName: branchName(row.branch_id),
+        services: row.services,
+        revenue: row.revenue,
+        rate: row.rate,
+        commission: row.commission,
+    }))
+
+    const seen = new Set(rows.map((row) => `${row.barberId}|${row.branchId}`))
+    for (const barber of active.rows) {
+        const rate = BRANCH_COMMISSION_RATES[barber.branch_id]
+        if (rate === undefined || seen.has(`${barber.id}|${barber.branch_id}`)) continue
+        rows.push({
+            barberId: barber.id,
+            barberName: displayName(barber.id),
+            branchId: barber.branch_id,
+            branchName: branchName(barber.branch_id),
+            services: 0,
+            revenue: 0,
+            rate,
+            commission: 0,
+        })
+    }
+
+    rows.sort(
+        (a, b) =>
+            a.branchName.localeCompare(b.branchName) ||
+            b.commission - a.commission ||
+            a.barberName.localeCompare(b.barberName),
+    )
+
+    const totals: CommissionTotals = { services: 0, revenue: 0, commission: 0 }
+    const subtotals = new Map<string, CommissionBranchSubtotal>()
+    for (const row of rows) {
+        let subtotal = subtotals.get(row.branchId)
+        if (!subtotal) {
+            subtotal = { branchId: row.branchId, branchName: row.branchName, services: 0, revenue: 0, commission: 0 }
+            subtotals.set(row.branchId, subtotal)
+        }
+        for (const target of [subtotal, totals]) {
+            target.services += row.services
+            target.revenue += row.revenue
+            target.commission += row.commission
+        }
+    }
+    return { rows, branches: [...subtotals.values()], totals }
 }
 
 export interface MethodSummary {

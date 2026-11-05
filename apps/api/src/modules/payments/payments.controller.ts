@@ -1,7 +1,9 @@
 import type { NextFunction, Request, Response } from "express"
 import { ApiError } from "../../middleware/errorHandler"
 import { resolveListBranch, resolveWriteBranch } from "../../lib/scope"
+import { resolveCommissionRequest, logCommissionAccess } from "./commission-request"
 import {
+    commissionReport,
     createPayment,
     deletePayment,
     findPaymentById,
@@ -71,6 +73,18 @@ export async function commissions(req: Request, res: Response, next: NextFunctio
     try {
         const branchId = resolveListBranch(req, req.query.branchId)
         res.json(await weeklyCommissions(branchId))
+    } catch (error) {
+        next(error)
+    }
+}
+
+/** Commission report for a pay period; ?logView=1 records a deduped "viewed" audit entry. */
+export async function commissionsReport(req: Request, res: Response, next: NextFunction) {
+    try {
+        const { branchId, period } = resolveCommissionRequest(req)
+        const report = await commissionReport({ branchId, from: period.from, to: period.to })
+        if (req.query.logView === "1") await logCommissionAccess(req, "commission_viewed", branchId, period)
+        res.json({ period: period.period, from: period.from, to: period.to, branchId: branchId ?? null, ...report })
     } catch (error) {
         next(error)
     }

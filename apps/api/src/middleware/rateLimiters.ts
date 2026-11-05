@@ -1,10 +1,12 @@
 import rateLimit from "express-rate-limit"
+import { env } from "../config/env"
 
 // General API limit, plus stricter ones on auth (credential guessing) and on
 // public, unauthenticated write endpoints (booking/order spam).
 export const apiLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: 300,
+    skip: () => env.NODE_ENV === "test", // the integration suite fires far more than 300 requests
     standardHeaders: "draft-8",
     legacyHeaders: false,
 })
