@@ -73,7 +73,7 @@ export interface CreateBookingInput {
  */
 export async function assertBarberAtBranch(branchId: string, barber: string): Promise<void> {
     if (barber === "Any Available") return
-    const result = await pool.query("SELECT 1 FROM barbers WHERE branch_id = $1 AND name = $2", [branchId, barber])
+    const result = await pool.query("SELECT 1 FROM barbers WHERE branch_id = $1 AND name = $2 AND active = true", [branchId, barber])
     if (result.rowCount === 0) {
         throw new BarberBranchMismatchError(`${barber} does not work at this branch`)
     }
@@ -85,7 +85,7 @@ export async function createBooking(input: CreateBookingInput): Promise<Booking>
     await assertBarberAtBranch(input.branchId, input.barber)
     const result = await pool.query<BookingRow>(
         `INSERT INTO bookings (branch_id, services, barber, customer_name, customer_phone, booking_date, time_slot, price, notes)
-         VALUES ($1, $2, $3, $4, $5, COALESCE($6::date, CURRENT_DATE), $7, $8, $9)
+         VALUES ($1, $2, $3, $4, $5, $6::date, $7, $8, $9)
          RETURNING *`,
         [
             input.branchId,
@@ -93,7 +93,7 @@ export async function createBooking(input: CreateBookingInput): Promise<Booking>
             input.barber,
             input.customerName,
             input.customerPhone ?? "",
-            input.bookingDate ?? null,
+            input.bookingDate ?? nowInBlantyre().date,
             input.timeSlot,
             input.price ?? "",
             input.notes ?? null,

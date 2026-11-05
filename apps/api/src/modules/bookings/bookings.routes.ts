@@ -6,7 +6,7 @@ import { publicWriteLimiter } from "../../middleware/rateLimiters"
 import { MALAWI_PHONE_ERROR, normalizeMalawiPhone } from "../../lib/phone"
 import { BRANCH_IDS } from "../../constants/directory"
 import { bookingDateError, bookingTimeError } from "../../lib/booking-date"
-import { nowInBlantyre } from "./bookings.slots"
+import { generateBranchSlots, nowInBlantyre } from "./bookings.slots"
 import { availableSlots, create, list, setStatus } from "./bookings.controller"
 
 const createSchema = z
@@ -41,6 +41,10 @@ const createSchema = z
         const dateError = bookingDateError(date, now.date)
         if (dateError) {
             ctx.addIssue({ code: "custom", path: ["bookingDate"], message: dateError })
+            return
+        }
+        if (!generateBranchSlots(d.branchId).includes(d.timeSlot)) {
+            ctx.addIssue({ code: "custom", path: ["timeSlot"], message: "Please choose one of the available times." })
             return
         }
         const timeError = bookingTimeError(date, d.timeSlot, now)

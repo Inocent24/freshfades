@@ -1,7 +1,7 @@
 import type { NextFunction, Request, Response } from "express"
 import { ApiError } from "../../middleware/errorHandler"
 import { resolveListBranch } from "../../lib/scope"
-import { bookingDateError } from "../../lib/booking-date"
+import { bookingDateError, isRealDate } from "../../lib/booking-date"
 import { nowInBlantyre } from "./bookings.slots"
 import { createAuditEntry } from "../audit/audit.service"
 import {
@@ -55,6 +55,7 @@ export async function list(req: Request, res: Response, next: NextFunction) {
     try {
         const branchId = resolveListBranch(req, req.query.branchId)
         const date = typeof req.query.date === "string" ? req.query.date : undefined
+        if (date && !isRealDate(date)) throw new ApiError(400, "date must be YYYY-MM-DD")
         res.json({ bookings: await listBookings({ branchId, date }) })
     } catch (error) {
         next(error)
@@ -78,7 +79,11 @@ export async function setStatus(req: Request, res: Response, next: NextFunction)
         const { status } = req.body as { status: BookingStatus }
         res.json({ booking: await updateBookingStatus(id, status) })
     } catch (error) {
-        next(error)
+        next(
+            isUniqueViolation(error)
+                ? new ApiError(409, "This time slot has been taken by another booking.")
+                : error,
+        )
     }
 }
 
