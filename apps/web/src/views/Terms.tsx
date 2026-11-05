@@ -17,19 +17,12 @@ const SECTIONS: Section[] = [
         ],
     },
     {
-        heading: "Reserve & Collect (Shop)",
-        items: [
-            "Orders are reserved for 48 hours after confirmation",
-            "Collection only — no delivery",
-            "Payment is made at the branch on collection",
-        ],
-    },
-    {
         heading: "Pricing",
         items: [
             "Prices are in Malawian Kwacha (MWK)",
             "Prices may change without notice",
             "Final price is confirmed at the branch",
+            "Products shown in the Shop are for viewing only — buy them in person at any branch",
         ],
     },
     {
