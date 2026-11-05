@@ -75,12 +75,17 @@ export async function findOrderById(id: number): Promise<ProductOrder | null> {
     return result.rows[0] ? toOrder(result.rows[0]) : null
 }
 
+const FINALIZED_MESSAGE = "This order is already finalized and cannot be changed"
+
+/** Atomic: only moves an order that is not already collected/cancelled. */
 async function setStatusOnly(id: number, status: OrderStatus): Promise<ProductOrder> {
     const result = await pool.query<OrderRow>(
-        "UPDATE product_orders SET status = $2 WHERE id = $1 RETURNING *",
+        "UPDATE product_orders SET status = $2 WHERE id = $1 AND status NOT IN ('collected','cancelled') RETURNING *",
         [id, status],
     )
-    return toOrder(result.rows[0])
+    if (result.rows[0]) return toOrder(result.rows[0])
+    if (!(await findOrderById(id))) throw new ApiError(404, "Order not found")
+    throw new ApiError(400, FINALIZED_MESSAGE)
 }
 
 /**
@@ -95,13 +100,6 @@ async function setStatusOnly(id: number, status: OrderStatus): Promise<ProductOr
  * mid-order stock shortfall rolls back the whole thing instead of partially charging.
  */
 export async function updateOrderStatus(id: number, status: OrderStatus, cashier: string): Promise<ProductOrder> {
-    const existing = await findOrderById(id)
-    if (!existing) throw new ApiError(404, "Order not found")
-
-    if (existing.status === "collected" || existing.status === "cancelled") {
-        throw new ApiError(400, "This order is already finalized and cannot be changed")
-    }
-
     if (status !== "collected") {
         return setStatusOnly(id, status)
     }
@@ -109,6 +107,14 @@ export async function updateOrderStatus(id: number, status: OrderStatus, cashier
     const client = await pool.connect()
     try {
         await client.query("BEGIN")
+
+        // Lock the row so a concurrent "collected" waits here, then sees the terminal status.
+        const locked = await client.query<OrderRow>("SELECT * FROM product_orders WHERE id = $1 FOR UPDATE", [id])
+        if (!locked.rows[0]) throw new ApiError(404, "Order not found")
+        const existing = toOrder(locked.rows[0])
+        if (existing.status === "collected" || existing.status === "cancelled") {
+            throw new ApiError(400, FINALIZED_MESSAGE)
+        }
 
         for (const item of existing.items) {
             const stockResult = await client.query(
