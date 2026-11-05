@@ -130,8 +130,8 @@ export async function updateOrderStatus(id: number, status: OrderStatus, cashier
 
             await client.query(
                 `INSERT INTO payments
-                    (branch_id, cashier, customer_name, type, product_name, quantity, unit_price, total_amount, payment_method, notes)
-                 VALUES ($1, $2, $3, 'product', $4, $5, $6, $7, 'cash', $8)`,
+                    (branch_id, cashier, customer_name, type, product_name, quantity, unit_price, total_amount, payment_method, notes, order_id)
+                 VALUES ($1, $2, $3, 'product', $4, $5, $6, $7, 'cash', $8, $9)`,
                 [
                     existing.branchId,
                     cashier,
@@ -141,6 +141,7 @@ export async function updateOrderStatus(id: number, status: OrderStatus, cashier
                     item.unitPrice,
                     item.unitPrice * item.quantity,
                     `Order #${existing.id} — reserved for collection`,
+                    existing.id,
                 ],
             )
         }

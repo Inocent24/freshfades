@@ -9,6 +9,7 @@ const ACTION_TONE: Record<AuditAction, BadgeTone> = {
     payment_recorded: "green",
     product_sale_recorded: "gold",
     payment_deleted: "red",
+    order_reverted: "red",
     inventory_updated: "amber",
     clock_in: "blue",
     clock_out: "neutral",

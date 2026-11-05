@@ -18,10 +18,11 @@ import { migrateBranchDays } from "./modules/branch-days/branch-days.migration"
 export async function runMigrations() {
     await migrateAuth()
     await migrateBookings()
-    await migratePayments()
     await migrateInventory()
     await migrateRestock()
     await migrateOrders()
+    // After orders (and inventory): payments reference product_orders / inventory_items.
+    await migratePayments()
     await migrateStaff()
     await migrateBarbers()
     await migrateQueue()

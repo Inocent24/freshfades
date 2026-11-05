@@ -8,6 +8,7 @@ import {
     deletePayment,
     findPaymentById,
     listPayments,
+    previewPaymentDeletion,
     revenueBreakdown,
     summarizePayments,
     topItemsByPeriod,
@@ -48,20 +49,34 @@ export async function list(req: Request, res: Response, next: NextFunction) {
     }
 }
 
+/** Parses :id and applies the 404 / manager-branch 403 rules shared by delete and delete-preview. */
+async function loadDeletablePayment(req: Request): Promise<number> {
+    const id = Number(req.params.id)
+    if (!Number.isInteger(id) || id <= 0) throw new ApiError(400, "Invalid payment id")
+
+    const existing = await findPaymentById(id)
+    if (!existing) throw new ApiError(404, "Payment not found")
+
+    const user = req.user!
+    if (user.role === "manager" && existing.branchId !== user.branchId) {
+        throw new ApiError(403, "Cannot delete payments for another branch")
+    }
+    return id
+}
+
+/** Describes exactly what DELETE /:id will reverse (payments, order, stock), without changing anything. */
+export async function deletePreview(req: Request, res: Response, next: NextFunction) {
+    try {
+        res.json(await previewPaymentDeletion(await loadDeletablePayment(req)))
+    } catch (error) {
+        next(error)
+    }
+}
+
 export async function remove(req: Request, res: Response, next: NextFunction) {
     try {
-        const id = Number(req.params.id)
-        if (!Number.isInteger(id) || id <= 0) throw new ApiError(400, "Invalid payment id")
-
-        const existing = await findPaymentById(id)
-        if (!existing) throw new ApiError(404, "Payment not found")
-
-        const user = req.user!
-        if (user.role === "manager" && existing.branchId !== user.branchId) {
-            throw new ApiError(403, "Cannot delete payments for another branch")
-        }
-
-        await deletePayment(id)
+        const id = await loadDeletablePayment(req)
+        await deletePayment(id, req.user!.username)
         res.json({ ok: true })
     } catch (error) {
         next(error)

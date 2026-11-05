@@ -7,6 +7,7 @@ export type AuditAction =
     | "payment_recorded"
     | "product_sale_recorded"
     | "payment_deleted"
+    | "order_reverted"
     | "inventory_updated"
     | "clock_in"
     | "clock_out"
@@ -25,6 +26,7 @@ export const AUDIT_ACTION_LABEL: Record<AuditAction, string> = {
     payment_recorded: "Payment recorded",
     product_sale_recorded: "Product sale",
     payment_deleted: "Payment deleted",
+    order_reverted: "Order reverted",
     inventory_updated: "Inventory updated",
     clock_in: "Clock in",
     clock_out: "Clock out",

@@ -33,13 +33,17 @@ function toEntry(row: AuditRow): AuditEntry {
     }
 }
 
-export async function createAuditEntry(input: {
-    branchId: string
-    actor: string
-    action: string
-    description: string
-}): Promise<AuditEntry> {
-    const result = await pool.query<AuditRow>(
+export async function createAuditEntry(
+    input: {
+        branchId: string
+        actor: string
+        action: string
+        description: string
+    },
+    /** Pass a transaction client to write the entry atomically with other changes. */
+    db: Pick<typeof pool, "query"> = pool,
+): Promise<AuditEntry> {
+    const result = await db.query<AuditRow>(
         `INSERT INTO audit_log (branch_id, actor, action, description)
          VALUES ($1, $2, $3, $4) RETURNING *`,
         [input.branchId, input.actor, input.action, input.description],

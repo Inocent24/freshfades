@@ -2,6 +2,7 @@ import { pool } from "../../config/db"
 import { ApiError } from "../../middleware/errorHandler"
 import { BRANCH_COMMISSION_RATES, barberName, branchName } from "../../constants/directory"
 import { resolveCommissionPeriod } from "../../lib/commission-period"
+import { createAuditEntry } from "../audit/audit.service"
 
 export type PaymentType = "service" | "product"
 export type PaymentMethod = "mpamba" | "airtel" | "bank" | "cash"
@@ -198,23 +199,119 @@ export async function findPaymentById(id: number): Promise<Payment | null> {
     return result.rows[0] ? toPayment(result.rows[0]) : null
 }
 
-/** Deletes the payment; a deleted product sale restores the sold quantity to branch stock. */
-export async function deletePayment(id: number): Promise<void> {
+export interface DeletePreview {
+    payment: Payment
+    /** Set when the payment belongs to a collected order: deleting it reverses the whole order. */
+    orderId: number | null
+    /** Every payment the delete will remove (the payment itself, plus its order's other payments). */
+    payments: { id: number; productName: string | null; serviceName: string | null; quantity: number | null; totalAmount: number }[]
+    stock: { inventoryItemId: number | null; name: string; quantity: number; restored: boolean }[]
+}
+
+type Db = Pick<typeof pool, "query">
+
+/** Builds what deleting `id` would do. Pass a transaction client to lock the order row first. */
+async function planPaymentDeletion(db: Db, id: number, lock: boolean): Promise<{ plan: DeletePreview; rows: PaymentRow[] }> {
+    const found = await db.query<PaymentRow & { order_id: number | null }>("SELECT * FROM payments WHERE id = $1", [id])
+    const first = found.rows[0]
+    if (!first) throw new ApiError(404, "Payment not found")
+
+    let rows: PaymentRow[] = [first]
+    const orderId = first.order_id
+    if (orderId !== null) {
+        // Locking the order serialises concurrent deletes of sibling payments.
+        if (lock) await db.query("SELECT 1 FROM product_orders WHERE id = $1 FOR UPDATE", [orderId])
+        const siblings = await db.query<PaymentRow>("SELECT * FROM payments WHERE order_id = $1 ORDER BY id", [orderId])
+        rows = siblings.rows
+        if (!rows.some((row) => row.id === id)) throw new ApiError(404, "Payment not found")
+    }
+
+    // Aggregate the stock each product line puts back, one entry per inventory item.
+    const stock = new Map<string, DeletePreview["stock"][number]>()
+    for (const row of rows) {
+        if (row.type !== "product" || !row.product_name || !row.quantity) continue
+        const item = await db.query<{ id: number }>(
+            "SELECT id FROM inventory_items WHERE branch_id = $1 AND name = $2",
+            [row.branch_id, row.product_name],
+        )
+        const inventoryItemId = item.rows[0]?.id ?? null
+        const key = inventoryItemId === null ? `name:${row.product_name}` : `id:${inventoryItemId}`
+        const entry = stock.get(key)
+        if (entry) entry.quantity += row.quantity
+        else stock.set(key, { inventoryItemId, name: row.product_name, quantity: row.quantity, restored: inventoryItemId !== null })
+    }
+
+    return {
+        rows,
+        plan: {
+            payment: toPayment(first),
+            orderId,
+            payments: rows.map((row) => ({
+                id: row.id,
+                productName: row.product_name,
+                serviceName: row.service_name,
+                quantity: row.quantity,
+                totalAmount: row.total_amount,
+            })),
+            stock: [...stock.values()],
+        },
+    }
+}
+
+/** Read-only description of exactly what deletePayment(id) will do. */
+export async function previewPaymentDeletion(id: number): Promise<DeletePreview> {
+    return (await planPaymentDeletion(pool, id, false)).plan
+}
+
+function describeDeletion(plan: DeletePreview): string {
+    const parts = [`Payment #${plan.payment.id} deleted`]
+    if (plan.orderId !== null) {
+        parts.push(`order #${plan.orderId} set back to pending`)
+        parts.push(`reversed payments ${plan.payments.map((p) => `#${p.id}`).join(", ")}`)
+    } else if (plan.payment.type === "service") {
+        parts.push(`${plan.payment.serviceName ?? "service"}, MK${plan.payment.totalAmount}`)
+    }
+    const restored = plan.stock.filter((line) => line.restored)
+    if (restored.length > 0) parts.push(`stock restored: ${restored.map((l) => `${l.quantity}× ${l.name}`).join(", ")}`)
+    return parts.join("; ")
+}
+
+/**
+ * Deletes the payment and everything that depends on it, in one transaction.
+ * A payment that belongs to a collected order reverses the WHOLE order: every payment
+ * of that order is deleted, all their stock is restored and the order goes back to
+ * 'pending' (leaving siblings behind would double-charge on the next collection).
+ * Exactly one audit entry describes what was reversed.
+ */
+export async function deletePayment(id: number, actor: string): Promise<DeletePreview> {
     const client = await pool.connect()
     try {
         await client.query("BEGIN")
 
-        const result = await client.query<PaymentRow>("DELETE FROM payments WHERE id = $1 RETURNING *", [id])
-        const deleted = result.rows[0]
-        if (deleted && deleted.type === "product" && deleted.product_name && deleted.quantity) {
-            await client.query(
-                `UPDATE inventory_items SET stock = stock + $3, updated_at = now()
-                 WHERE branch_id = $1 AND name = $2`,
-                [deleted.branch_id, deleted.product_name, deleted.quantity],
-            )
+        const { plan, rows } = await planPaymentDeletion(client, id, true)
+        await client.query("DELETE FROM payments WHERE id = ANY($1::int[])", [rows.map((row) => row.id)])
+        for (const line of plan.stock) {
+            if (line.inventoryItemId === null) continue
+            await client.query("UPDATE inventory_items SET stock = stock + $2, updated_at = now() WHERE id = $1", [
+                line.inventoryItemId,
+                line.quantity,
+            ])
         }
+        if (plan.orderId !== null) {
+            await client.query("UPDATE product_orders SET status = 'pending' WHERE id = $1", [plan.orderId])
+        }
+        await createAuditEntry(
+            {
+                branchId: plan.payment.branchId,
+                actor,
+                action: plan.orderId !== null ? "order_reverted" : "payment_deleted",
+                description: describeDeletion(plan),
+            },
+            client,
+        )
 
         await client.query("COMMIT")
+        return plan
     } catch (error) {
         await client.query("ROLLBACK").catch(() => undefined)
         throw error

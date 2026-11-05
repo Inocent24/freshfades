@@ -155,6 +155,18 @@ export async function recordPaymentApi(input: Omit<Payment, "id" | "timestamp">)
     return fromApiPayment(payment)
 }
 
+/** What DELETE /payments/:id will reverse — shown in the confirmation before anything is deleted. */
+export interface DeletePreview {
+    orderId: number | null
+    payments: { id: number; productName: string | null; serviceName: string | null; quantity: number | null; totalAmount: number }[]
+    stock: { inventoryItemId: number | null; name: string; quantity: number; restored: boolean }[]
+}
+
+export async function fetchDeletePreview(id: string): Promise<DeletePreview> {
+    return api<DeletePreview>(`/payments/${id}/delete-preview`)
+}
+
+/** The API writes the single audit entry for the delete itself. */
 export async function deletePaymentApi(id: string): Promise<void> {
     await api(`/payments/${id}`, { method: "DELETE" })
 }

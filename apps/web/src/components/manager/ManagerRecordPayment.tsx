@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { cn } from "@/lib/utils"
-import { Badge, Card } from "@/components/dashboard/primitives"
+import { Badge, Card, Modal } from "@/components/dashboard/primitives"
 import { BOOKABLE_OUTDOOR_SERVICES, BOOKABLE_SERVICES } from "@/constants/services"
 import { formatMk } from "@/components/dashboard/dashboard-data"
 import type { InventoryItem } from "@/lib/inventory"
@@ -8,10 +8,12 @@ import {
     METHOD_REF_LABEL,
     PAYMENT_METHODS,
     deletePaymentApi,
+    fetchDeletePreview,
     isToday,
     priceToAmount,
     recordPaymentApi,
     sumAmount,
+    type DeletePreview,
     type Payment,
     type PaymentMethod,
     type PaymentType,
@@ -81,7 +83,10 @@ export function ManagerRecordPayment({
     const [product, setProduct] = useState("")
     const [quantity, setQuantity] = useState("1")
 
-    const [confirmingDelete, setConfirmingDelete] = useState<string | null>(null)
+    // Delete flow: fetch the server's preview, confirm in a modal, then delete.
+    const [loadingDeleteId, setLoadingDeleteId] = useState<string | null>(null)
+    const [deleteTarget, setDeleteTarget] = useState<{ payment: Payment; preview: DeletePreview } | null>(null)
+    const [deleting, setDeleting] = useState(false)
     const [saving, setSaving] = useState(false)
 
     // Service list, sourced from the API; falls back to the constants-based lists on fetch failure.
@@ -201,23 +206,35 @@ export function ManagerRecordPayment({
         }
     }
 
-    const deletePayment = async (payment: Payment) => {
+    const startDelete = async (payment: Payment) => {
+        setLoadingDeleteId(payment.id)
+        try {
+            setDeleteTarget({ payment, preview: await fetchDeletePreview(payment.id) })
+        } catch (error) {
+            toast.error(error instanceof ApiRequestError ? error.message : "Could not check what deleting this would do — try again.")
+        } finally {
+            setLoadingDeleteId(null)
+        }
+    }
+
+    const confirmDelete = async () => {
+        if (!deleteTarget || deleting) return
+        const { payment, preview } = deleteTarget
+        setDeleting(true)
         try {
             await deletePaymentApi(payment.id)
         } catch (error) {
             toast.error(error instanceof ApiRequestError ? error.message : "Could not delete the payment — try again.")
-            setConfirmingDelete(null)
+            setDeleting(false)
+            setDeleteTarget(null)
             return
         }
-        onChange(payments.filter((p) => p.id !== payment.id))
-        // A deleted product sale puts the sold quantity back into branch stock (server-side).
-        if (payment.type === "product" && payment.quantity) onInventoryRefresh()
-        logAudit(
-            branchId,
-            "payment_deleted",
-            `Deleted ${payment.type} payment ${formatMk(payment.amount)} · ${payment.service} — ${payment.customer}${payment.type === "product" && payment.quantity ? ` (stock restored +${payment.quantity})` : ""}`,
-        )
-        setConfirmingDelete(null)
+        // The server removes every payment listed in the preview (a whole order, if it belongs to one) and audits it.
+        const removed = new Set(preview.payments.map((p) => String(p.id)))
+        onChange(payments.filter((p) => !removed.has(p.id)))
+        if (preview.stock.some((line) => line.restored)) onInventoryRefresh()
+        setDeleting(false)
+        setDeleteTarget(null)
     }
 
     const todays = payments
@@ -490,30 +507,14 @@ export function ManagerRecordPayment({
                         <span className="text-[13px] font-bold tabular-nums text-foreground">{formatMk(payment.amount)}</span>
                         <span className="truncate text-xs text-muted-foreground">{payment.method}</span>
                         <span className="truncate text-xs tabular-nums text-muted-foreground">{payment.reference || "—"}</span>
-                        {confirmingDelete === payment.id ? (
-                            <span className="flex gap-1">
-                                <button
-                                    onClick={() => void deletePayment(payment)}
-                                    className="cursor-pointer rounded-[4px] border-none bg-red-500 px-2 py-1 text-[11px] font-bold text-white"
-                                >
-                                    Yes
-                                </button>
-                                <button
-                                    onClick={() => setConfirmingDelete(null)}
-                                    className="neu-btn cursor-pointer rounded-xl px-2 py-1 text-[11px] text-muted-foreground"
-                                >
-                                    No
-                                </button>
-                            </span>
-                        ) : (
-                            <button
-                                onClick={() => setConfirmingDelete(payment.id)}
-                                title="Delete entry"
-                                className="flex cursor-pointer items-center justify-center rounded-[4px] bg-transparent p-1 text-base text-muted-foreground/40 hover:text-red-500"
-                            >
-                                ✕
-                            </button>
-                        )}
+                        <button
+                            onClick={() => void startDelete(payment)}
+                            disabled={loadingDeleteId === payment.id}
+                            title="Delete entry"
+                            className="flex cursor-pointer items-center justify-center rounded-[4px] bg-transparent p-1 text-base text-muted-foreground/40 hover:text-red-500 disabled:opacity-50"
+                        >
+                            ✕
+                        </button>
                     </div>
                 ))}
                 {todays.length === 0 && (
@@ -522,6 +523,63 @@ export function ManagerRecordPayment({
                     </p>
                 )}
             </Card>
+
+            {deleteTarget && (
+                <Modal title="Delete payment" onClose={() => setDeleteTarget(null)}>
+                    <p className="mb-3 text-[13px] leading-relaxed text-muted-foreground">
+                        {deleteTarget.preview.orderId !== null
+                            ? `This payment belongs to order #${deleteTarget.preview.orderId}. Deleting it reverses the whole order and sets it back to pending.`
+                            : "This payment will be deleted."}
+                    </p>
+                    <p className="mb-1 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Payments to be deleted</p>
+                    <ul className="mb-3 space-y-1 text-[13px] text-foreground">
+                        {deleteTarget.preview.payments.map((p) => (
+                            <li key={p.id} className="flex justify-between gap-3">
+                                <span className="truncate">
+                                    #{p.id} · {p.quantity ? `${p.quantity}× ` : ""}
+                                    {p.productName ?? p.serviceName ?? "Payment"}
+                                </span>
+                                <span className="font-bold tabular-nums">{formatMk(p.totalAmount)}</span>
+                            </li>
+                        ))}
+                    </ul>
+                    {deleteTarget.preview.stock.length > 0 && (
+                        <>
+                            <p className="mb-1 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Stock</p>
+                            <ul className="mb-3 space-y-1 text-[13px] text-foreground">
+                                {deleteTarget.preview.stock.map((line) => (
+                                    <li key={`${line.inventoryItemId ?? "none"}-${line.name}`}>
+                                        {line.restored ? (
+                                            <>
+                                                +{line.quantity} {line.name} returned to stock
+                                            </>
+                                        ) : (
+                                            <span className="font-semibold text-red-500">
+                                                Stock will not be restored for {line.name} — adjust it manually in Inventory.
+                                            </span>
+                                        )}
+                                    </li>
+                                ))}
+                            </ul>
+                        </>
+                    )}
+                    <div className="mt-5 flex justify-end gap-2">
+                        <button
+                            onClick={() => setDeleteTarget(null)}
+                            className="neu-btn cursor-pointer rounded-xl px-4 py-2 text-xs font-semibold text-muted-foreground"
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            onClick={() => void confirmDelete()}
+                            disabled={deleting}
+                            className="neu-btn cursor-pointer rounded-xl px-4 py-2 text-xs font-bold text-red-500 disabled:opacity-50"
+                        >
+                            {deleting ? "Deleting…" : deleteTarget.preview.payments.length > 1 ? `Delete ${deleteTarget.preview.payments.length} payments` : "Delete payment"}
+                        </button>
+                    </div>
+                </Modal>
+            )}
         </div>
     )
 }
