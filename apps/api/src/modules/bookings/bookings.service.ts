@@ -62,7 +62,6 @@ export interface CreateBookingInput {
     customerPhone?: string
     bookingDate?: string
     timeSlot: string
-    price?: string
     notes?: string
 }
 
@@ -81,8 +80,37 @@ export async function assertBarberAtBranch(branchId: string, barber: string): Pr
 
 export class BarberBranchMismatchError extends Error {}
 
+/**
+ * The booking price, derived from the services table — never from the client.
+ * Format matches the web's formatTotal: "MK10000", prefixed "From " when any
+ * service is a range (price_max set) or has no fixed price (0).
+ * Names missing from the active services table contribute 0 and force the
+ * "From " prefix: the mobile (outdoor) flow still sends names that are not
+ * table names (e.g. "Kid's Haircut"), and rejecting them would break booking.
+ */
+export async function priceForServices(names: string[]): Promise<string> {
+    const result = await pool.query<{ name: string; price: number; price_max: number | null }>(
+        "SELECT name, price, price_max FROM services WHERE active = true AND name = ANY($1::text[])",
+        [names],
+    )
+    const byName = new Map(result.rows.map((row) => [row.name, row]))
+    let sum = 0
+    let approximate = false
+    for (const name of names) {
+        const row = byName.get(name)
+        if (!row) {
+            approximate = true
+            continue
+        }
+        sum += row.price
+        if (row.price === 0 || row.price_max !== null) approximate = true
+    }
+    return `${approximate ? "From " : ""}MK${sum}`
+}
+
 export async function createBooking(input: CreateBookingInput): Promise<Booking> {
     await assertBarberAtBranch(input.branchId, input.barber)
+    const price = await priceForServices(input.services)
     const result = await pool.query<BookingRow>(
         `INSERT INTO bookings (branch_id, services, barber, customer_name, customer_phone, booking_date, time_slot, price, notes)
          VALUES ($1, $2, $3, $4, $5, $6::date, $7, $8, $9)
@@ -95,7 +123,7 @@ export async function createBooking(input: CreateBookingInput): Promise<Booking>
             input.customerPhone ?? "",
             input.bookingDate ?? nowInBlantyre().date,
             input.timeSlot,
-            input.price ?? "",
+            price,
             input.notes ?? null,
         ],
     )

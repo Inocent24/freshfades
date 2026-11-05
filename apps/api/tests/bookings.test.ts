@@ -111,3 +111,28 @@ describe("booking list", () => {
         expect(res.status).toBe(400)
     })
 })
+
+describe("booking price", () => {
+    it("ignores the client price and derives it from the services table", async () => {
+        const res = await book({ services: ["Haircut & Shave", "Beard Trim"], price: "MK1" })
+        expect(res.status).toBe(201)
+        expect(res.body.booking.price).toBe("MK15000")
+    })
+
+    it("prefixes From for ranges and unpriced services", async () => {
+        const range = await book({ services: ["Grey Hair Coverage / Colour Touch-Up"], price: "MK1" })
+        expect(range.body.booking.price).toBe("From MK10000")
+        const free = await book({ services: ["Beard Trim", "Travel Fees"], timeSlot: slots[1], price: "MK1" })
+        expect(free.body.booking.price).toBe("From MK5000")
+    })
+
+    it("counts unknown service names as 0 and marks the price as From", async () => {
+        const res = await book({ services: ["Haircut & Shave", "Kid's Haircut"], timeSlot: slots[2], price: "MK1" })
+        expect(res.body.booking.price).toBe("From MK10000")
+    })
+
+    it("prices the legacy single service field", async () => {
+        const res = await book({ services: undefined, service: "Facial Steaming", timeSlot: slots[3], price: "MK1" })
+        expect(res.body.booking.price).toBe("MK15000")
+    })
+})
