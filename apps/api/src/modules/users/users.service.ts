@@ -137,7 +137,8 @@ export async function resetPassword(id: number): Promise<{ user: ManagedUser; te
     const tempPassword = generateTempPassword()
     const passwordHash = await bcrypt.hash(tempPassword, 10)
     const result = await pool.query<ManagedUserRow>(
-        `UPDATE users SET password_hash = $1, must_change_password = true
+        `UPDATE users SET password_hash = $1, must_change_password = true,
+             token_version = token_version + 1
          WHERE id = $2 RETURNING ${MANAGED_USER_COLUMNS}`,
         [passwordHash, id],
     )

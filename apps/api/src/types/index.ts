@@ -16,6 +16,8 @@ export interface AuthTokenPayload {
     username: string
     role: Role
     branchId: string | null
+    /** users.token_version at sign time; a missing claim counts as 0. */
+    ver?: number
 }
 
 declare global {

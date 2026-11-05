@@ -21,13 +21,17 @@ export async function requireAuth(req: Request, _res: Response, next: NextFuncti
         const payload = jwt.verify(header.slice("Bearer ".length), env.JWT_SECRET, {
             algorithms: ["HS256"],
         }) as unknown as AuthTokenPayload
-        const result = await pool.query<{ is_active: boolean; role: AuthTokenPayload["role"]; branch_id: string | null }>(
-            "SELECT is_active, role, branch_id FROM users WHERE id = $1",
+        const result = await pool.query<{ is_active: boolean; role: AuthTokenPayload["role"]; branch_id: string | null; token_version: number }>(
+            "SELECT is_active, role, branch_id, token_version FROM users WHERE id = $1",
             [payload.sub],
         )
         const row = result.rows[0]
         if (!row?.is_active) {
             next(new ApiError(401, "Invalid or expired token"))
+            return
+        }
+        if ((payload.ver ?? 0) !== row.token_version) {
+            next(new ApiError(401, "Session expired — please sign in again"))
             return
         }
         req.user = { ...payload, role: row.role, branchId: row.branch_id }

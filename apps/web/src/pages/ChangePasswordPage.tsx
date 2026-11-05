@@ -34,7 +34,12 @@ export default function ChangePasswordPage() {
         }
         setLoading(true)
         try {
-            await api("/auth/change-password", { method: "PATCH", body: { currentPassword, newPassword } })
+            // The old token stops working once the password changes; the response carries a fresh one.
+            const { token } = await api<{ ok: boolean; token: string }>("/auth/change-password", {
+                method: "PATCH",
+                body: { currentPassword, newPassword },
+            })
+            localStorage.setItem("ff_token", token)
             localStorage.setItem("ff_must_change", "")
             navigate(dashboardRoute())
         } catch (err) {

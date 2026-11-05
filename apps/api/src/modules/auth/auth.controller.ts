@@ -51,8 +51,9 @@ export async function changePasswordHandler(req: Request, res: Response, next: N
         if (!user || !(await verifyPassword(currentPassword, user.password_hash))) {
             throw new ApiError(401, "Current password is incorrect")
         }
-        await changePassword(user.id, newPassword)
-        res.json({ ok: true })
+        const updated = await changePassword(user.id, newPassword)
+        // Older tokens are now invalid; hand back a fresh one so the caller stays signed in.
+        res.json({ ok: true, token: signToken(updated) })
     } catch (error) {
         next(error)
     }

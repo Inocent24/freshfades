@@ -15,10 +15,11 @@ export interface UserRow {
     must_change_password: boolean
     is_active: boolean
     last_login_at: string | null
+    token_version: number
 }
 
 const USER_COLUMNS =
-    "id, username, password_hash, role, branch_id, email, must_change_password, is_active, last_login_at"
+    "id, username, password_hash, role, branch_id, email, must_change_password, is_active, last_login_at, token_version"
 
 export async function findUserByUsername(username: string): Promise<UserRow | null> {
     const result = await pool.query<UserRow>(`SELECT ${USER_COLUMNS} FROM users WHERE username = $1`, [username])
@@ -60,6 +61,7 @@ export function signToken(user: UserRow): string {
         username: user.username,
         role: user.role,
         branchId: user.branch_id,
+        ver: user.token_version,
     }
     return jwt.sign(payload, env.JWT_SECRET, { expiresIn: "1d", algorithm: "HS256" })
 }
@@ -68,12 +70,15 @@ export async function updateLastLogin(id: number): Promise<void> {
     await pool.query("UPDATE users SET last_login_at = now() WHERE id = $1", [id])
 }
 
-export async function changePassword(userId: number, newPassword: string): Promise<void> {
+/** Sets a new password and bumps token_version so every token issued earlier is rejected. Returns the updated row. */
+export async function changePassword(userId: number, newPassword: string): Promise<UserRow> {
     const passwordHash = await bcrypt.hash(newPassword, 10)
-    await pool.query(
-        "UPDATE users SET password_hash = $1, must_change_password = false WHERE id = $2",
+    const result = await pool.query<UserRow>(
+        `UPDATE users SET password_hash = $1, must_change_password = false, token_version = token_version + 1
+         WHERE id = $2 RETURNING ${USER_COLUMNS}`,
         [passwordHash, userId],
     )
+    return result.rows[0]
 }
 
 interface PasswordResetTokenRow {
