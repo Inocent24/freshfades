@@ -287,7 +287,10 @@ export function ManagerSidebar({
                                 return (
                                     <button
                                         key={item.view}
-                                        onClick={() => onNav(item.view)}
+                                        onClick={() => {
+                                            onNav(item.view)
+                                            onCloseMobile()
+                                        }}
                                         className={cn(
                                             "relative flex w-full cursor-pointer items-center gap-[9px] rounded-xl bg-transparent px-[11px] py-[9px] text-left text-[13px]",
                                             active
