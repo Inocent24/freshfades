@@ -81,6 +81,17 @@ export interface CreatePaymentInput {
 }
 
 export async function createPayment(input: CreatePaymentInput): Promise<Payment> {
+    if (input.type === "service") {
+        // Barbers work across branches and deactivated ones keep valid history, so only existence is checked.
+        // The web app sends a barber's name for barbers added after launch; store their real id instead.
+        const barber = await pool.query<{ id: string }>(
+            `SELECT id FROM barbers WHERE id = $1 OR lower(name) = lower($1)
+             ORDER BY (id = $1) DESC, (branch_id = $2) DESC, active DESC LIMIT 1`,
+            [input.barberId ?? null, input.branchId],
+        )
+        if (!barber.rows[0]) throw new ApiError(400, "Unknown barber")
+        input = { ...input, barberId: barber.rows[0].id }
+    }
     if (input.type === "product") {
         const client = await pool.connect()
         try {
