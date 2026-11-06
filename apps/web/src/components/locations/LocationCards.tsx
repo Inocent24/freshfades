@@ -3,6 +3,7 @@ import { navigate } from "@/lib/router"
 import { BRANCHES, type Branch } from "@/constants/branches"
 import { LOCATION_CARD_IMAGE } from "@/constants/images"
 import { useQueueSummary, WAIT_PER_CLIENT_MIN } from "@/lib/queue"
+import { isOpenNow } from "@/lib/hours"
 
 function DetailLabel({ children }: { children: React.ReactNode }) {
     return <p className="mb-1.5 text-[11px] font-semibold tracking-[2px] text-muted-foreground">{children}</p>
@@ -10,6 +11,7 @@ function DetailLabel({ children }: { children: React.ReactNode }) {
 
 function LocationCard({ branch, waitingAhead }: { branch: Branch; waitingAhead: number | null }) {
     const busy = (waitingAhead ?? 0) >= 4
+    const open = isOpenNow(branch.hours)
 
     return (
         <div className="overflow-hidden rounded-[20px] border-2 border-ff-ink bg-ff-paper">
@@ -24,8 +26,13 @@ function LocationCard({ branch, waitingAhead }: { branch: Branch; waitingAhead: 
                         height: "110%",
                     }}
                 />
-                <span className="absolute right-3.5 top-3.5 rounded-full bg-ff-lime px-2.5 py-[5px] text-[11px] font-bold tracking-[1.2px] text-ff-ink">
-                    OPEN NOW
+                <span
+                    className={cn(
+                        "absolute right-3.5 top-3.5 rounded-full px-2.5 py-[5px] text-[11px] font-bold tracking-[1.2px]",
+                        open ? "bg-ff-lime text-ff-ink" : "bg-ff-ink text-ff-beige",
+                    )}
+                >
+                    {open ? "OPEN NOW" : "CLOSED"}
                 </span>
             </div>
             <div className="p-[26px] text-center">
