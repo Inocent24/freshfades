@@ -123,7 +123,6 @@ export function ManagerRecordPayment({
     }, [])
 
     const refLabel = METHOD_REF_LABEL[method]
-    const customerOk = customer.trim().length > 0
     const referenceOk = refLabel === null || reference.trim().length > 0
 
     // Service-mode derived values: the price comes from the list; only ranged/quoted services take an entered price.
@@ -138,7 +137,6 @@ export function ManagerRecordPayment({
     const listPrice = needsEnteredPrice ? (enteredPriceOk ? enteredPrice : 0) : priceBounds.min
     const serviceTotal = listPrice + tipValue
     const serviceReady =
-        customerOk &&
         selectedServices.length > 0 &&
         barber !== "" &&
         (needsEnteredPrice ? enteredPriceOk : listPrice > 0) &&
@@ -151,7 +149,7 @@ export function ManagerRecordPayment({
     const stock = selectedItem?.stock ?? 0
     const quantityValue = parseInt(quantity, 10) || 0
     const total = quantityValue * unitPrice
-    const productReady = customerOk && product !== "" && quantityValue >= 1 && quantityValue <= stock && referenceOk
+    const productReady = product !== "" && quantityValue >= 1 && quantityValue <= stock && referenceOk
 
     const ready = mode === "service" ? serviceReady : productReady
 
@@ -210,7 +208,7 @@ export function ManagerRecordPayment({
             logAudit(
                 branchId,
                 payment.type === "product" ? "product_sale_recorded" : "payment_recorded",
-                `${formatMk(payment.amount)} · ${payment.quantity ? `${payment.quantity}× ` : ""}${payment.service}${payment.barber ? ` · ${payment.barber}` : ""} · ${payment.method} — ${payment.customer}`,
+                `${formatMk(payment.amount)} · ${payment.quantity ? `${payment.quantity}× ` : ""}${payment.service}${payment.barber ? ` · ${payment.barber}` : ""} · ${payment.method}${payment.customer ? ` — ${payment.customer}` : ""}`,
             )
             toast.success(`${payment.type === "product" ? "Product sale" : "Payment"} recorded — ${formatMk(payment.amount)}`)
             // Reset for the next entry
@@ -299,7 +297,7 @@ export function ManagerRecordPayment({
 
                 <div className="grid grid-cols-2 gap-4 max-md:grid-cols-1">
                     <div>
-                        <FieldLabel htmlFor={`${fieldId}-customer-name`}>Customer name</FieldLabel>
+                        <FieldLabel htmlFor={`${fieldId}-customer-name`}>Customer name (optional)</FieldLabel>
                         <input id={`${fieldId}-customer-name`}
                             value={customer}
                             onChange={(event) => setCustomer(event.target.value)}
@@ -547,7 +545,7 @@ export function ManagerRecordPayment({
                             </Badge>
                         </span>
                         <span className="truncate text-[13px] font-semibold text-foreground" title={payment.notes || undefined}>
-                            {payment.customer}
+                            {payment.customer || "—"}
                         </span>
                         <span className="truncate text-xs text-muted-foreground">
                             {payment.type === "product" && payment.quantity ? `${payment.quantity}× ` : ""}

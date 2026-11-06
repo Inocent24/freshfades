@@ -6,7 +6,8 @@ import { breakdown, commissions, commissionsReport, create, deletePreview, list,
 
 const baseFields = {
     branchId: z.string().min(1).optional(),
-    customerName: z.string().min(1, "customerName is required"),
+    // Optional: staff may record a payment without asking the customer's name.
+    customerName: z.string().trim().max(120).default(""),
     method: z.enum(["mpamba", "airtel", "bank", "cash"]),
     referenceNumber: z.string().optional(),
     notes: z.string().optional(),

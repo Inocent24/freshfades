@@ -40,6 +40,12 @@ describe("product sale amounts come from inventory", () => {
         expect(await stock()).toBe(3)
     })
 
+    it.each([undefined, "", "   "])("records a sale with no customer name (%s)", async (customerName) => {
+        const res = await sell({ customerName })
+        expect(res.status).toBe(201)
+        expect(res.body.payment.customerName).toBe("")
+    })
+
     it("works without client amounts", async () => {
         const res = await sell({ quantity: 1 })
         expect(res.status).toBe(201)
