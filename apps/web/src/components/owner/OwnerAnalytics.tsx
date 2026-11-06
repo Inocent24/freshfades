@@ -44,6 +44,11 @@ export function OwnerAnalytics() {
     // Tags data with the period it was loaded for, so type-narrowing (and the loading/error
     // state derivation below) is a plain null check rather than a separate boolean flag.
     const current = data && data.period === period ? data : null
+    const stages = current?.funnel.stages ?? []
+    const startedUsers = stages[0]?.users ?? 0
+    const completedUsers = stages[stages.length - 1]?.users ?? 0
+    const errorCount = current?.errors.recentErrors.reduce((sum, e) => sum + e.count, 0) ?? 0
+    const highErrorRate = (current?.errors.errorRate ?? 0) > 5
 
     return (
         <div>
@@ -83,35 +88,37 @@ export function OwnerAnalytics() {
             {current && (
                 <>
                     <div className="mb-[18px] grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3.5">
-                        <Card className="p-5">
-                            <p className="mb-2.5 text-xs font-medium text-muted-foreground">Page views</p>
-                            <p className="font-sans text-[26px] font-semibold tabular-nums tracking-[-0.02em] text-foreground">{current.summary.pageViews.totalViews}</p>
-                            <p className="mt-1.5 text-[11px] text-muted-foreground">{current.summary.pageViews.uniqueUsers} unique visitors</p>
-                        </Card>
-                        <Card className="p-5">
-                            <p className="mb-2.5 text-xs font-medium text-muted-foreground">Booking completion</p>
-                            <p className="font-sans text-[26px] font-semibold tabular-nums tracking-[-0.02em] text-foreground">{current.funnel.completionRate}%</p>
-                            <p className="mt-1.5 text-[11px] text-muted-foreground">
-                                {current.funnel.stages[current.funnel.stages.length - 1].users} of {current.funnel.stages[0].users} starters finished
-                            </p>
-                        </Card>
-                        <Card className={cn("p-5", current.errors.errorRate > 5 && "border-destructive/40 bg-destructive/5")}>
-                            <p className="mb-2.5 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                                Error rate
-                                {current.errors.errorRate > 5 && <span className="text-destructive">⚠</span>}
-                            </p>
-                            <p className={cn("font-sans text-[26px] font-semibold tabular-nums tracking-[-0.02em]", current.errors.errorRate > 5 ? "text-destructive" : "text-foreground")}>
-                                {current.errors.errorRate}%
-                            </p>
-                            <p className="mt-1.5 text-[11px] text-muted-foreground">
-                                {current.errors.recentErrors.reduce((sum, e) => sum + e.count, 0)} errors logged
-                            </p>
-                        </Card>
-                        <Card className="p-5">
-                            <p className="mb-2.5 text-xs font-medium text-muted-foreground">Total events</p>
-                            <p className="font-sans text-[26px] font-semibold tabular-nums tracking-[-0.02em] text-foreground">{current.summary.totalEvents}</p>
-                            <p className="mt-1.5 text-[11px] text-muted-foreground">across {current.summary.byType.length} event types</p>
-                        </Card>
+                        {[
+                            {
+                                label: "Visitors",
+                                value: String(current.summary.pageViews.uniqueUsers),
+                                note: `${current.summary.pageViews.totalViews} page views`,
+                            },
+                            {
+                                label: "Bookings started",
+                                value: String(startedUsers),
+                                note:
+                                    current.summary.pageViews.uniqueUsers > 0
+                                        ? `${Math.round((startedUsers / current.summary.pageViews.uniqueUsers) * 100)}% of visitors`
+                                        : "No visitors yet",
+                            },
+                            {
+                                label: "Booking completion",
+                                value: `${current.funnel.completionRate}%`,
+                                note: `${completedUsers} of ${startedUsers} starters finished`,
+                            },
+                            {
+                                label: "Bookings completed",
+                                value: String(completedUsers),
+                                note: "Visitors who finished booking online",
+                            },
+                        ].map((kpi) => (
+                            <Card key={kpi.label} className="p-5">
+                                <p className="mb-2.5 text-xs font-medium text-muted-foreground">{kpi.label}</p>
+                                <p className="font-sans text-[26px] font-semibold tabular-nums tracking-[-0.02em] text-foreground">{kpi.value}</p>
+                                <p className="mt-1.5 text-[11px] text-muted-foreground">{kpi.note}</p>
+                            </Card>
+                        ))}
                     </div>
 
                     <div className="mb-4">
@@ -171,8 +178,22 @@ export function OwnerAnalytics() {
                     <summary className="w-fit cursor-pointer list-none rounded-lg px-1 py-1 text-xs font-medium text-muted-foreground hover:text-foreground">
                         <span className="inline-block transition-transform group-open:rotate-90" aria-hidden="true">›</span>{" "}
                         Technical details (for your developer)
+                        {highErrorRate && <span className="ml-1.5 font-semibold text-destructive">⚠ high error rate</span>}
                     </summary>
                     <Card className="mt-2 overflow-hidden">
+                        <div className="grid grid-cols-3 border-b border-border max-sm:grid-cols-1">
+                            {[
+                                { label: "Error rate", value: `${current.errors.errorRate}%`, note: `${errorCount} errors logged`, alert: highErrorRate },
+                                { label: "Total events", value: String(current.summary.totalEvents), note: `across ${current.summary.byType.length} event types`, alert: false },
+                                { label: "Page views", value: String(current.summary.pageViews.totalViews), note: `${current.summary.pageViews.uniqueUsers} unique visitors`, alert: false },
+                            ].map((stat) => (
+                                <div key={stat.label} className="border-r border-border px-5 py-3.5 last:border-r-0 max-sm:border-b max-sm:border-r-0 max-sm:last:border-b-0">
+                                    <p className="text-[11px] font-medium text-muted-foreground">{stat.label}</p>
+                                    <p className={cn("mt-1 text-lg font-semibold tabular-nums", stat.alert ? "text-destructive" : "text-foreground")}>{stat.value}</p>
+                                    <p className="text-[11px] text-muted-foreground">{stat.note}</p>
+                                </div>
+                            ))}
+                        </div>
                         <div className="border-b border-border px-5 py-3.5">
                             <h3 className="text-xs font-medium text-muted-foreground">Recent errors</h3>
                         </div>
