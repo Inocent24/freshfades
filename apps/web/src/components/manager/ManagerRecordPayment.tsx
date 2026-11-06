@@ -3,7 +3,6 @@ import { cn } from "@/lib/utils"
 import { Badge, Card, Modal } from "@/components/dashboard/primitives"
 import { BOOKABLE_OUTDOOR_SERVICES, BOOKABLE_SERVICES } from "@/constants/services"
 import { formatMk } from "@/components/dashboard/dashboard-data"
-import type { InventoryItem } from "@/lib/inventory"
 import {
     METHOD_REF_LABEL,
     PAYMENT_METHODS,
@@ -17,7 +16,6 @@ import {
     type DeletePreview,
     type Payment,
     type PaymentMethod,
-    type PaymentType,
 } from "@/lib/payments"
 import { ApiRequestError } from "@/lib/api"
 import { fetchServices, formatServicePrice, type ApiService } from "@/lib/services"
@@ -75,38 +73,25 @@ export function ManagerRecordPayment({
     staff,
     payments,
     onChange,
-    inventory,
-    onInventoryRefresh,
-    initial,
 }: {
     branchId: string
     staff: StaffMember[]
     payments: Payment[]
     onChange: (payments: Payment[]) => void
-    /** Branch stock — product sales deduct from it. The API enforces stock server-side. */
-    inventory: InventoryItem[]
-    /** Called after a product sale or delete so the parent can refetch stock. */
-    onInventoryRefresh: () => void
-    /** Pre-fill from a seated walk-in (remount with a new key to apply). */
-    initial?: { customer: string; service: string; barber: string }
 }) {
     const fieldId = useId()
-    const [mode, setMode] = useState<PaymentType>("service")
     // Shared fields
-    const [customer, setCustomer] = useState(initial && initial.customer !== "Walk-in" ? initial.customer : "")
+    const [customer, setCustomer] = useState("")
     const [method, setMethod] = useState<PaymentMethod>("Mpamba")
     const [reference, setReference] = useState("")
     const [notes, setNotes] = useState("")
     const [nowLabel, setNowLabel] = useState(nowDisplay)
     // Service sale
-    const [selectedServices, setSelectedServices] = useState<string[]>(initial?.service ? [initial.service] : [])
-    const [barber, setBarber] = useState(initial?.barber ?? "")
+    const [selectedServices, setSelectedServices] = useState<string[]>([])
+    const [barber, setBarber] = useState("")
     // Only used when a selected service is ranged or quoted; fixed services are priced from the list.
     const [servicePrice, setServicePrice] = useState("")
     const [tip, setTip] = useState("")
-    // Product sale
-    const [product, setProduct] = useState("")
-    const [quantity, setQuantity] = useState("1")
 
     // Delete flow: fetch the server's preview, confirm in a modal, then delete.
     const [loadingDeleteId, setLoadingDeleteId] = useState<string | null>(null)
@@ -129,7 +114,7 @@ export function ManagerRecordPayment({
     const customerOk = customer.trim().length > 0
     const referenceOk = refLabel === null || reference.trim().length > 0
 
-    // Service-mode derived values: the price comes from the list; only ranged/quoted services take an entered price.
+    // Derived values: the price comes from the list; only ranged/quoted services take an entered price.
     const priceBounds = servicePriceBounds(selectedServices, apiServices)
     const needsEnteredPrice = priceBounds.max === null || priceBounds.min !== priceBounds.max
     const enteredPrice = parseInt(servicePrice, 10)
@@ -140,23 +125,12 @@ export function ManagerRecordPayment({
     const tipValue = Math.max(0, parseInt(tip, 10) || 0)
     const listPrice = needsEnteredPrice ? (enteredPriceOk ? enteredPrice : 0) : priceBounds.min
     const serviceTotal = listPrice + tipValue
-    const serviceReady =
+    const ready =
         customerOk &&
         selectedServices.length > 0 &&
         barber !== "" &&
         (needsEnteredPrice ? enteredPriceOk : listPrice > 0) &&
         referenceOk
-
-    // Product-mode derived values
-    // Priced from this branch's live inventory — the same source the API validates against.
-    const selectedItem = inventory.find((item) => item.name === product)
-    const unitPrice = selectedItem?.price ?? 0
-    const stock = selectedItem?.stock ?? 0
-    const quantityValue = parseInt(quantity, 10) || 0
-    const total = quantityValue * unitPrice
-    const productReady = customerOk && product !== "" && quantityValue >= 1 && quantityValue <= stock && referenceOk
-
-    const ready = mode === "service" ? serviceReady : productReady
 
     // Service checkbox options: API-sourced when available, else the constants-based fallback lists.
     const inShopOptions = apiServices
@@ -174,11 +148,6 @@ export function ManagerRecordPayment({
         setServicePrice("")
     }
 
-    const selectProduct = (name: string) => {
-        setProduct(name)
-        setQuantity("1")
-    }
-
     const record = async () => {
         if (!ready || saving) return
         setSaving(true)
@@ -189,41 +158,30 @@ export function ManagerRecordPayment({
             reference: refLabel === null ? "" : reference.trim(),
             notes: notes.trim(),
         }
-        const input: Omit<Payment, "id" | "timestamp"> =
-            mode === "service"
-                ? { ...base, type: "service", service: selectedServices.join(" + "),
-                      barber,
-                      amount: serviceTotal,
-                      tip: tipValue,
-                      servicePrice: needsEnteredPrice ? enteredPrice : undefined,
-                  }
-                : {
-                      ...base,
-                      type: "product",
-                      service: product,
-                      barber: "",
-                      amount: total,
-                      quantity: quantityValue,
-                      unitPrice,
-                  }
+        const input: Omit<Payment, "id" | "timestamp"> = {
+            ...base,
+            type: "service",
+            service: selectedServices.join(" + "),
+            barber,
+            amount: serviceTotal,
+            tip: tipValue,
+            servicePrice: needsEnteredPrice ? enteredPrice : undefined,
+        }
         try {
             const payment = await recordPaymentApi(input)
             onChange([...payments, payment])
-            if (mode === "product") onInventoryRefresh()
             logAudit(
                 branchId,
-                payment.type === "product" ? "product_sale_recorded" : "payment_recorded",
+                "payment_recorded",
                 `${formatMk(payment.amount)} · ${payment.quantity ? `${payment.quantity}× ` : ""}${payment.service}${payment.barber ? ` · ${payment.barber}` : ""} · ${payment.method} — ${payment.customer}`,
             )
-            toast.success(`${payment.type === "product" ? "Product sale" : "Payment"} recorded — ${formatMk(payment.amount)}`)
+            toast.success(`Payment recorded — ${formatMk(payment.amount)}`)
             // Reset for the next entry
             setCustomer("")
             setSelectedServices([])
             setBarber("")
             setServicePrice("")
             setTip("")
-            setProduct("")
-            setQuantity("1")
             setMethod("Mpamba")
             setReference("")
             setNotes("")
@@ -261,7 +219,6 @@ export function ManagerRecordPayment({
         // The server removes every payment listed in the preview (a whole order, if it belongs to one) and audits it.
         const removed = new Set(preview.payments.map((p) => String(p.id)))
         onChange(payments.filter((p) => !removed.has(p.id)))
-        if (preview.stock.some((line) => line.restored)) onInventoryRefresh()
         setDeleting(false)
         setDeleteTarget(null)
     }
@@ -281,23 +238,6 @@ export function ManagerRecordPayment({
                             Customers pay after grooming via Mpamba, Airtel Money, bank transfer, or cash — record each payment here.
                         </p>
                     </div>
-                    {/* Payment type toggle */}
-                    <div className="flex rounded-lg border border-border bg-muted p-1">
-                        {(["service", "product"] as const).map((option) => (
-                            <button
-                                key={option}
-                                onClick={() => setMode(option)}
-                                className={cn(
-                                    "cursor-pointer rounded-md border-none px-4 py-2 text-xs font-semibold",
-                                    mode === option
-                                        ? "bg-card text-foreground neu-raised-sm"
-                                        : "bg-transparent text-muted-foreground hover:text-foreground",
-                                )}
-                            >
-                                {option === "service" ? "Service" : "Product Sale"}
-                            </button>
-                        ))}
-                    </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4 max-md:grid-cols-1">
@@ -311,156 +251,107 @@ export function ManagerRecordPayment({
                         />
                     </div>
 
-                    {mode === "service" ? (
-                        <>
-                            <div>
-                                <FieldLabel>Services rendered</FieldLabel>
-                                <div className="max-h-[220px] overflow-y-auto rounded-xl neu-inset bg-card">
-                                    <p className="border-b border-border bg-muted px-3 py-1.5 text-[11px] font-bold text-muted-foreground">
-                                        In-shop
-                                    </p>
-                                    {inShopOptions.map((option) => (
-                                        <label
-                                            key={option.name}
-                                            className="flex cursor-pointer items-center justify-between gap-2 border-b border-muted px-3 py-2 last:border-b-0 hover:bg-muted/50"
-                                        >
-                                            <span className="flex items-center gap-2 text-[13px] text-foreground">
-                                                <input
-                                                    type="checkbox"
-                                                    checked={selectedServices.includes(option.name)}
-                                                    onChange={() => toggleService(option.name)}
-                                                    className="accent-primary"
-                                                />
-                                                {option.name}
-                                            </span>
-                                            <span className="whitespace-nowrap text-xs text-muted-foreground">{option.price}</span>
-                                        </label>
-                                    ))}
-                                    <p className="border-b border-t border-border bg-muted px-3 py-1.5 text-[11px] font-bold text-muted-foreground">
-                                        Outdoor / mobile
-                                    </p>
-                                    {outdoorOptions.map((option) => (
-                                        <label
-                                            key={`outdoor-${option.name}`}
-                                            className="flex cursor-pointer items-center justify-between gap-2 border-b border-muted px-3 py-2 last:border-b-0 hover:bg-muted/50"
-                                        >
-                                            <span className="flex items-center gap-2 text-[13px] text-foreground">
-                                                <input
-                                                    type="checkbox"
-                                                    checked={selectedServices.includes(option.name)}
-                                                    onChange={() => toggleService(option.name)}
-                                                    className="accent-primary"
-                                                />
-                                                {option.name}
-                                            </span>
-                                            <span className="whitespace-nowrap text-xs text-muted-foreground">{option.price}</span>
-                                        </label>
-                                    ))}
-                                </div>
-                            </div>
-                            <div>
-                                <FieldLabel htmlFor={`${fieldId}-barber`}>Barber</FieldLabel>
-                                <select id={`${fieldId}-barber`} value={barber} onChange={(event) => setBarber(event.target.value)} className={`${inputClass} cursor-pointer`}>
-                                    <option value="" disabled>Select a barber…</option>
-                                    {staff.map((member) => (
-                                        <option key={member.id} value={member.name}>{member.name}</option>
-                                    ))}
-                                </select>
-                            </div>
-                            {needsEnteredPrice ? (
-                                <div>
-                                    <FieldLabel htmlFor={`${fieldId}-service-price`}>Service price (MK)</FieldLabel>
-                                    <input id={`${fieldId}-service-price`}
-                                        type="number"
-                                        min={priceBounds.min}
-                                        max={priceBounds.max ?? undefined}
-                                        value={servicePrice}
-                                        onChange={(event) => setServicePrice(event.target.value)}
-                                        className={inputClass}
-                                    />
-                                    <p className="mt-1 text-[11px] text-muted-foreground/60">
-                                        {priceBounds.max === null
-                                            ? `At least MK${priceBounds.min}`
-                                            : `Between MK${priceBounds.min} and MK${priceBounds.max}`}
-                                    </p>
-                                </div>
-                            ) : (
-                                <div>
-                                    <FieldLabel htmlFor={`${fieldId}-service-price`}>Service price (MK)</FieldLabel>
-                                    <input id={`${fieldId}-service-price`}
-                                        value={selectedServices.length > 0 ? formatAmount(priceBounds.min) : ""}
-                                        readOnly
-                                        className={`${inputClass} bg-muted text-muted-foreground`}
-                                    />
-                                    <p className="mt-1 text-[11px] text-muted-foreground/60">From the price list</p>
-                                </div>
-                            )}
-                            <div>
-                                <FieldLabel htmlFor={`${fieldId}-tip`}>Tip (optional)</FieldLabel>
-                                <input id={`${fieldId}-tip`}
-                                    type="number"
-                                    min="0"
-                                    value={tip}
-                                    onChange={(event) => setTip(event.target.value)}
-                                    className={inputClass}
-                                />
-                            </div>
-                            <div>
-                                <FieldLabel htmlFor={`${fieldId}-total-charged`}>Total charged (MK)</FieldLabel>
-                                <input id={`${fieldId}-total-charged`}
-                                    value={selectedServices.length > 0 ? formatAmount(serviceTotal) : ""}
-                                    readOnly
-                                    className={`${inputClass} bg-muted font-bold text-foreground`}
-                                />
-                                <p className="mt-1 text-[11px] text-muted-foreground/60">Service price + tip</p>
-                            </div>
-                        </>
+                    <div>
+                        <FieldLabel>Services rendered</FieldLabel>
+                        <div className="max-h-[220px] overflow-y-auto rounded-xl neu-inset bg-card">
+                            <p className="border-b border-border bg-muted px-3 py-1.5 text-[11px] font-bold text-muted-foreground">
+                                In-shop
+                            </p>
+                            {inShopOptions.map((option) => (
+                                <label
+                                    key={option.name}
+                                    className="flex cursor-pointer items-center justify-between gap-2 border-b border-muted px-3 py-2 last:border-b-0 hover:bg-muted/50"
+                                >
+                                    <span className="flex items-center gap-2 text-[13px] text-foreground">
+                                        <input
+                                            type="checkbox"
+                                            checked={selectedServices.includes(option.name)}
+                                            onChange={() => toggleService(option.name)}
+                                            className="accent-primary"
+                                        />
+                                        {option.name}
+                                    </span>
+                                    <span className="whitespace-nowrap text-xs text-muted-foreground">{option.price}</span>
+                                </label>
+                            ))}
+                            <p className="border-b border-t border-border bg-muted px-3 py-1.5 text-[11px] font-bold text-muted-foreground">
+                                Outdoor / mobile
+                            </p>
+                            {outdoorOptions.map((option) => (
+                                <label
+                                    key={`outdoor-${option.name}`}
+                                    className="flex cursor-pointer items-center justify-between gap-2 border-b border-muted px-3 py-2 last:border-b-0 hover:bg-muted/50"
+                                >
+                                    <span className="flex items-center gap-2 text-[13px] text-foreground">
+                                        <input
+                                            type="checkbox"
+                                            checked={selectedServices.includes(option.name)}
+                                            onChange={() => toggleService(option.name)}
+                                            className="accent-primary"
+                                        />
+                                        {option.name}
+                                    </span>
+                                    <span className="whitespace-nowrap text-xs text-muted-foreground">{option.price}</span>
+                                </label>
+                            ))}
+                        </div>
+                    </div>
+                    <div>
+                        <FieldLabel htmlFor={`${fieldId}-barber`}>Barber</FieldLabel>
+                        <select id={`${fieldId}-barber`} value={barber} onChange={(event) => setBarber(event.target.value)} className={`${inputClass} cursor-pointer`}>
+                            <option value="" disabled>Select a barber…</option>
+                            {staff.map((member) => (
+                                <option key={member.id} value={member.name}>{member.name}</option>
+                            ))}
+                        </select>
+                    </div>
+                    {needsEnteredPrice ? (
+                        <div>
+                            <FieldLabel htmlFor={`${fieldId}-service-price`}>Service price (MK)</FieldLabel>
+                            <input id={`${fieldId}-service-price`}
+                                type="number"
+                                min={priceBounds.min}
+                                max={priceBounds.max ?? undefined}
+                                value={servicePrice}
+                                onChange={(event) => setServicePrice(event.target.value)}
+                                className={inputClass}
+                            />
+                            <p className="mt-1 text-[11px] text-muted-foreground/60">
+                                {priceBounds.max === null
+                                    ? `At least MK${priceBounds.min}`
+                                    : `Between MK${priceBounds.min} and MK${priceBounds.max}`}
+                            </p>
+                        </div>
                     ) : (
-                        <>
-                            <div>
-                                <FieldLabel htmlFor={`${fieldId}-product`}>Product</FieldLabel>
-                                <select id={`${fieldId}-product`} value={product} onChange={(event) => selectProduct(event.target.value)} className={`${inputClass} cursor-pointer`}>
-                                    <option value="" disabled>Select a product…</option>
-                                    {inventory.map((option) => (
-                                        <option key={option.id} value={option.name}>{option.name} — {formatMk(option.price)}</option>
-                                    ))}
-                                </select>
-                                {product && (
-                                    <p className={cn("mt-1 text-[11px]", stock > 0 ? "text-muted-foreground/60" : "font-semibold text-red-500")}>
-                                        {stock > 0 ? `${stock} in stock at this branch` : "Out of stock at this branch"}
-                                    </p>
-                                )}
-                            </div>
-                            <div>
-                                <FieldLabel htmlFor={`${fieldId}-quantity`}>Quantity</FieldLabel>
-                                <input id={`${fieldId}-quantity`}
-                                    type="number"
-                                    min="1"
-                                    max={Math.max(1, stock)}
-                                    value={quantity}
-                                    onChange={(event) => setQuantity(event.target.value)}
-                                    disabled={product === "" || stock === 0}
-                                    className={inputClass}
-                                />
-                                {quantityValue > stock && stock > 0 && (
-                                    <p className="mt-1 text-[11px] font-semibold text-red-500">Only {stock} in stock</p>
-                                )}
-                            </div>
-                            <div>
-                                <FieldLabel htmlFor={`${fieldId}-unit-price`}>Unit price (MK)</FieldLabel>
-                                <input id={`${fieldId}-unit-price`} value={product ? formatAmount(unitPrice) : ""} readOnly className={`${inputClass} bg-muted text-muted-foreground`} />
-                            </div>
-                            <div>
-                                <FieldLabel htmlFor={`${fieldId}-total-amount`}>Total amount (MK)</FieldLabel>
-                                <input id={`${fieldId}-total-amount`}
-                                    value={product ? formatAmount(total) : ""}
-                                    readOnly
-                                    className={`${inputClass} bg-muted font-bold text-foreground`}
-                                />
-                                <p className="mt-1 text-[11px] text-muted-foreground/60">Quantity × unit price</p>
-                            </div>
-                        </>
+                        <div>
+                            <FieldLabel htmlFor={`${fieldId}-service-price`}>Service price (MK)</FieldLabel>
+                            <input id={`${fieldId}-service-price`}
+                                value={selectedServices.length > 0 ? formatAmount(priceBounds.min) : ""}
+                                readOnly
+                                className={`${inputClass} bg-muted text-muted-foreground`}
+                            />
+                            <p className="mt-1 text-[11px] text-muted-foreground/60">From the price list</p>
+                        </div>
                     )}
+                    <div>
+                        <FieldLabel htmlFor={`${fieldId}-tip`}>Tip (optional)</FieldLabel>
+                        <input id={`${fieldId}-tip`}
+                            type="number"
+                            min="0"
+                            value={tip}
+                            onChange={(event) => setTip(event.target.value)}
+                            className={inputClass}
+                        />
+                    </div>
+                    <div>
+                        <FieldLabel htmlFor={`${fieldId}-total-charged`}>Total charged (MK)</FieldLabel>
+                        <input id={`${fieldId}-total-charged`}
+                            value={selectedServices.length > 0 ? formatAmount(serviceTotal) : ""}
+                            readOnly
+                            className={`${inputClass} bg-muted font-bold text-foreground`}
+                        />
+                        <p className="mt-1 text-[11px] text-muted-foreground/60">Service price + tip</p>
+                    </div>
 
                     <div>
                         <FieldLabel>Payment method</FieldLabel>
@@ -518,7 +409,7 @@ export function ManagerRecordPayment({
                             : "cursor-not-allowed bg-border text-muted-foreground",
                     )}
                 >
-                    {saving ? "Recording…" : mode === "service" ? "Record payment" : "Record product sale"}
+                    {saving ? "Recording…" : "Record payment"}
                 </button>
             </Card>
 

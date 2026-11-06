@@ -12,7 +12,6 @@ const SECTIONS: Section[] = [
         heading: "Bookings",
         items: [
             "Appointments must be cancelled at least 2 hours in advance",
-            "Walk-ins are welcome subject to availability",
             "FreshFades reserves the right to refuse service",
         ],
     },

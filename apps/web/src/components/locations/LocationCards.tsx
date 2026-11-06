@@ -2,15 +2,13 @@ import { cn } from "@/lib/utils"
 import { navigate } from "@/lib/router"
 import { BRANCHES, type Branch } from "@/constants/branches"
 import { LOCATION_CARD_IMAGE } from "@/constants/images"
-import { useQueueSummary, WAIT_PER_CLIENT_MIN } from "@/lib/queue"
 import { isOpenNow } from "@/lib/hours"
 
 function DetailLabel({ children }: { children: React.ReactNode }) {
     return <p className="mb-1.5 text-[11px] font-semibold tracking-[2px] text-muted-foreground">{children}</p>
 }
 
-function LocationCard({ branch, waitingAhead }: { branch: Branch; waitingAhead: number | null }) {
-    const busy = (waitingAhead ?? 0) >= 4
+function LocationCard({ branch }: { branch: Branch }) {
     const open = isOpenNow(branch.hours)
 
     return (
@@ -50,27 +48,6 @@ function LocationCard({ branch, waitingAhead }: { branch: Branch; waitingAhead: 
                     ))}
                 </p>
 
-                {/* Live queue chip — only when the public summary has loaded */}
-                {waitingAhead !== null && (
-                    <div
-                        className={cn(
-                            "mx-auto mb-5 flex w-fit items-center gap-2 rounded-[20px] border-2 px-[13px] py-[9px]",
-                            busy ? "border-ff-ink bg-ff-orange" : "border-ff-ink bg-ff-lime",
-                        )}
-                    >
-                        <div className={"h-[7px] w-[7px] shrink-0 rounded-full bg-ff-ink"} />
-                        <span className="text-xs text-ff-ink">Walk-in queue:</span>
-                        <span className="text-xs font-bold text-ff-ink">
-                            {waitingAhead === 0 ? "no wait" : `${waitingAhead} ahead`}
-                        </span>
-                        {waitingAhead > 0 && (
-                            <span className="text-[11px] text-ff-ink">
-                                · ~{waitingAhead * WAIT_PER_CLIENT_MIN} min
-                            </span>
-                        )}
-                    </div>
-                )}
-
                 <button
                     onClick={() => navigate("book")}
                     className="mx-auto block w-fit cursor-pointer min-h-[44px] rounded-[14px] bg-ff-cobalt px-6 py-3 font-condensed text-base uppercase tracking-[0.06em] text-ff-porcelain transition-colors hover:brightness-95"
@@ -83,17 +60,11 @@ function LocationCard({ branch, waitingAhead }: { branch: Branch; waitingAhead: 
 }
 
 export function LocationCards() {
-    const waiting = useQueueSummary()
-
     return (
         <section className="bg-card px-12 py-16 max-md:px-6">
             <div className="mx-auto grid max-w-[1100px] grid-cols-[repeat(auto-fit,minmax(300px,1fr))] items-start gap-5">
                 {BRANCHES.map((branch) => (
-                    <LocationCard
-                        key={branch.id}
-                        branch={branch}
-                        waitingAhead={waiting === null ? null : (waiting[branch.id] ?? 0)}
-                    />
+                    <LocationCard key={branch.id} branch={branch} />
                 ))}
             </div>
         </section>

@@ -4,7 +4,6 @@ import { Navbar } from "@/components/landing/Navbar"
 import { Hero } from "@/components/landing/Hero"
 import { FeaturedServices } from "@/components/landing/FeaturedServices"
 import { BranchesSection } from "@/components/landing/BranchesSection"
-import { LiveQueue } from "@/components/landing/LiveQueue"
 import { BarberOnTheGo } from "@/components/landing/BarberOnTheGo"
 import { TryOn } from "@/components/landing/TryOn"
 import { Footer } from "@/components/landing/Footer"
@@ -22,7 +21,6 @@ export default function LandingPage() {
                 <Hero />
                 <FeaturedServices />
                 <BranchesSection />
-                <LiveQueue />
                 <BarberOnTheGo />
                 <TryOn />
             </main>

@@ -16,7 +16,6 @@ import {
 } from "@/components/dashboard/QuickActions"
 import { fetchPaymentsFiltered, fetchPaymentSummary, sumAmount, type Payment } from "@/lib/payments"
 import { BOOKING_STATUS_LABEL, fetchBookings, todayInBlantyre, type Booking } from "@/lib/bookings"
-import { fetchQueue, type QueueEntry } from "@/lib/queue"
 import { ApiRequestError } from "@/lib/api"
 import type { OwnerView } from "@/pages/OwnerDashboardPage"
 
@@ -69,7 +68,6 @@ export function OwnerOverview({
     const [tipsToday, setTipsToday] = useState(0)
     const [weekPayments, setWeekPayments] = useState<Payment[] | null>(null)
     const [bookings, setBookings] = useState<Booking[] | null>(null)
-    const [queue, setQueue] = useState<QueueEntry[] | null>(null)
     const [error, setError] = useState<string | null>(null)
     const [hoverDay, setHoverDay] = useState<number | null>(null)
 
@@ -110,12 +108,6 @@ export function OwnerOverview({
                 if (!cancelled) setBookings(all.filter((booking) => booking.branchId === branchId))
             })
             .catch((err: unknown) => fail(err, "Could not load today's bookings."))
-
-        fetchQueue()
-            .then((entries) => {
-                if (!cancelled) setQueue(entries.filter((entry) => entry.branchId === branchId))
-            })
-            .catch((err: unknown) => fail(err, "Could not load the walk-in queue."))
 
         return () => {
             cancelled = true
@@ -159,11 +151,6 @@ export function OwnerOverview({
             note: "scheduled at this branch",
         },
         {
-            label: "Walk-ins waiting",
-            value: queue === null ? null : <AnimatedCount value={queue.length} />,
-            note: "in the queue now",
-        },
-        {
             label: "No-shows today",
             value: bookings === null ? null : <AnimatedCount value={noShows.length} />,
             note: "from today's bookings",
@@ -190,7 +177,7 @@ export function OwnerOverview({
             )}
 
             {/* KPI strip */}
-            <Card className="mb-6 grid grid-cols-4 overflow-hidden max-md:grid-cols-2">
+            <Card className="mb-6 grid grid-cols-3 overflow-hidden max-md:grid-cols-2">
                 {kpis.map((kpi, index) => (
                     <div
                         key={kpi.label}
@@ -199,6 +186,7 @@ export function OwnerOverview({
                             index > 0 && "md:border-l md:border-border",
                             index % 2 === 1 && "max-md:border-l max-md:border-border",
                             index >= 2 && "max-md:border-t max-md:border-border",
+                            index === kpis.length - 1 && kpis.length % 2 === 1 && "max-md:col-span-2",
                         )}
                     >
                         <p className="text-xs text-muted-foreground">{kpi.label}</p>

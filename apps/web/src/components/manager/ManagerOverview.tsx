@@ -10,7 +10,6 @@ import {
     GalleryIcon,
     ProductIcon,
     QuickActions,
-    WalkInIcon,
 } from "@/components/dashboard/QuickActions"
 import type { StaffMember } from "@/components/manager/manager-data"
 import { BOOKING_STATUS_LABEL, type Booking } from "@/lib/bookings"
@@ -46,10 +45,8 @@ export function ManagerOverview({
     servicesToday,
     paymentsToday,
     tipsToday,
-    walkInQueue,
     dailyTarget,
     appointments,
-    walkInsWaiting,
     noShowsToday,
 }: {
     staff: StaffMember[]
@@ -65,14 +62,10 @@ export function ManagerOverview({
     paymentsToday: number
     /** Tips received today; not part of revenue. */
     tipsToday: number
-    /** Walk-in queue panel, composed by the page. */
-    walkInQueue?: React.ReactNode
     /** Branch's daily revenue target from settings; null = no target set (banner hidden). */
     dailyTarget: number | null
     /** Today's bookings for this branch, from the API. */
     appointments: Booking[]
-    /** Walk-ins currently waiting in the queue. */
-    walkInsWaiting: number
     /** Today's bookings marked no-show. */
     noShowsToday: number
 }) {
@@ -99,12 +92,10 @@ export function ManagerOverview({
             ) : null,
         },
         { label: "Services today", value: <AnimatedCount value={servicesToday} />, note: "from recorded payments", noteUp: servicesToday > 0, delta: null },
-        { label: "Walk-ins waiting", value: <AnimatedCount value={walkInsWaiting} />, note: "in the queue now", noteUp: walkInsWaiting > 0, delta: null },
         { label: "No-shows today", value: <AnimatedCount value={noShowsToday} />, note: "from today's bookings", noteUp: false, delta: null },
     ]
 
     const quickActions = [
-        { label: "Add Walk-in", icon: <WalkInIcon />, onClick: () => onNav("overview") },
         { label: "New Appointment", icon: <CalendarIcon />, onClick: () => onNav("appts") },
         { label: "Upload Gallery Photo", icon: <GalleryIcon />, onClick: () => onNav("gallery") },
         { label: "Add Product", icon: <ProductIcon />, onClick: () => onNav("inventory") },
@@ -148,7 +139,7 @@ export function ManagerOverview({
             )}
 
             {/* KPI strip */}
-            <Card className="mb-5 grid grid-cols-4 overflow-hidden max-md:grid-cols-2">
+            <Card className="mb-5 grid grid-cols-3 overflow-hidden max-md:grid-cols-2">
                 {kpis.map((kpi, index) => (
                     <div
                         key={kpi.label}
@@ -157,6 +148,7 @@ export function ManagerOverview({
                             index > 0 && "md:border-l md:border-border",
                             index % 2 === 1 && "max-md:border-l max-md:border-border",
                             index >= 2 && "max-md:border-t max-md:border-border",
+                            index === kpis.length - 1 && kpis.length % 2 === 1 && "max-md:col-span-2",
                         )}
                     >
                         <p className="text-xs text-muted-foreground">{kpi.label}</p>
@@ -172,8 +164,6 @@ export function ManagerOverview({
                     </div>
                 ))}
             </Card>
-
-            {walkInQueue}
 
             <div className="mb-5">
                 <TopSellersPanels defaultPeriod="today" />

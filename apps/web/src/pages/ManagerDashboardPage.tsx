@@ -13,7 +13,6 @@ import { GalleryManagementPanel } from "@/components/dashboard/GalleryManagement
 import { ProductPhotosPanel } from "@/components/dashboard/ProductPhotosPanel"
 import { ManagerReport } from "@/components/manager/ManagerReport"
 import { ManagerRecordPayment } from "@/components/manager/ManagerRecordPayment"
-import { ManagerWalkInQueue } from "@/components/manager/ManagerWalkInQueue"
 import { RestockRequestModal } from "@/components/manager/RestockRequestModal"
 import { ConfirmDialog } from "@/components/dashboard/ConfirmDialog"
 import { ManagerRestockRequests } from "@/components/manager/ManagerRestockRequests"
@@ -34,7 +33,6 @@ import {
     updateInventoryItem,
     type InventoryItem,
 } from "@/lib/inventory"
-import { addToQueueApi, fetchQueue, removeQueueEntryApi, seatQueueEntryApi, type QueueEntry } from "@/lib/queue"
 import { clockApi, fetchClockStatuses, type ClockStatus } from "@/lib/staff"
 import { BarberCommissionPanel } from "@/components/dashboard/BarberCommissionPanel"
 import { fetchAudit, logAudit, type AuditEntry } from "@/lib/audit"
@@ -59,13 +57,6 @@ const VIEW_TITLES: Record<ManagerView, string> = {
     audit: "Audit Log",
 }
 
-interface PaymentPrefill {
-    id: number
-    customer: string
-    service: string
-    barber: string
-}
-
 export default function ManagerDashboardPage() {
     // Branch is locked to the signed-in manager's branch (set at login).
     const branch = BRANCHES.find((b) => b.id === localStorage.getItem("ff_branch")) ?? BRANCHES[1]
@@ -79,11 +70,9 @@ export default function ManagerDashboardPage() {
     const [payments, setPayments] = useState<Payment[]>([])
     const [paymentsLoaded, setPaymentsLoaded] = useState(false)
     const [todaysBookings, setTodaysBookings] = useState<Booking[]>([])
-    const [queue, setQueue] = useState<QueueEntry[]>([])
     const [commissions, setCommissions] = useState<BarberCommission[]>([])
     const [restockRequests, setRestockRequests] = useState<RestockRequest[]>([])
     const [restockModalItem, setRestockModalItem] = useState<InventoryItem | null>(null)
-    const [paymentPrefill, setPaymentPrefill] = useState<PaymentPrefill | null>(null)
     const [apiError, setApiError] = useState<string | null>(null)
     const [dailyTarget, setDailyTarget] = useState<number | null>(null)
     const [mobileNavOpen, setMobileNavOpen] = useState(false)
@@ -144,12 +133,6 @@ export default function ManagerDashboardPage() {
     useEffect(() => {
         refreshInventory()
     }, [refreshInventory])
-
-    useEffect(() => {
-        fetchQueue()
-            .then(setQueue)
-            .catch((error: unknown) => handleLoadError(error, "Could not load the walk-in queue."))
-    }, [])
 
     useEffect(() => {
         fetchBookings(todayInBlantyre())
@@ -232,11 +215,6 @@ export default function ManagerDashboardPage() {
         year: "numeric",
     })
 
-    // Clear a stale walk-in prefill when leaving the payment form.
-    const nav = (next: ManagerView) => {
-        setView(next)
-        if (next !== "payments") setPaymentPrefill(null)
-    }
 
     const toggleClock = async (index: number) => {
         const member = staff[index]
@@ -322,39 +300,6 @@ export default function ManagerDashboardPage() {
         }
     }
 
-    const addWalkIn = async (customer: string, service: string, barber: string) => {
-        try {
-            const entry = await addToQueueApi({ customer, service, barber })
-            setQueue((current) => [...current, entry])
-            logAudit(branch.id, "walkin_added", `${entry.customer} · ${entry.service} · ${entry.barber}`)
-        } catch (error) {
-            handleLoadError(error, "Could not add the walk-in.")
-        }
-    }
-
-    const seatWalkIn = async (entry: QueueEntry) => {
-        try {
-            const seated = await seatQueueEntryApi(entry.id)
-            setQueue((current) => current.filter((item) => item.id !== entry.id))
-            logAudit(branch.id, "walkin_seated", `${seated.customer} · ${seated.service} · ${seated.barber}`)
-            setPaymentPrefill({ id: seated.id, customer: seated.customer, service: seated.service, barber: seated.barber })
-            setView("payments")
-            window.scrollTo(0, 0)
-        } catch (error) {
-            handleLoadError(error, "Could not seat the walk-in.")
-        }
-    }
-
-    const removeWalkIn = async (entry: QueueEntry) => {
-        try {
-            await removeQueueEntryApi(entry.id)
-            setQueue((current) => current.filter((item) => item.id !== entry.id))
-            logAudit(branch.id, "walkin_removed", `${entry.customer} · ${entry.service} · ${entry.barber}`)
-        } catch (error) {
-            handleLoadError(error, "Could not remove the walk-in.")
-        }
-    }
-
     function saveBranchDay(status: "open" | "closed", shiftEnded = false) {
         setBranchDayToday(branch.id, status, shiftEnded)
             .then(setBranchDay)
@@ -369,7 +314,7 @@ export default function ManagerDashboardPage() {
             <ManagerSidebar
                 branchName={branch.name}
                 view={view}
-                onNav={nav}
+                onNav={setView}
                 shiftOpen={shiftOpen}
                 shopClosed={branchDay?.status === "closed"}
                 shiftNotStarted={branchDay !== null && branchDay.status === null}
@@ -405,7 +350,7 @@ export default function ManagerDashboardPage() {
                         <NotificationBell branchId={branch.id} />
                         </div>
                         <button
-                            onClick={() => nav("report")}
+                            onClick={() => setView("report")}
                             className="neu-btn-primary col-start-3 row-start-2 cursor-pointer whitespace-nowrap rounded-xl px-4 py-2 text-[13px] font-semibold sm:text-xs"
                         >
                             <span className="sm:hidden">Day report</span>
@@ -437,7 +382,7 @@ export default function ManagerDashboardPage() {
                             <ManagerOverview
                                 staff={staff}
                                 clockedIn={clockedIn}
-                                onNav={nav}
+                                onNav={setView}
                                 revenueToday={revenueToday}
                                 revenueSameDayLastWeek={revenueSameDayLastWeek}
                                 paymentsLoaded={paymentsLoaded}
@@ -446,30 +391,16 @@ export default function ManagerDashboardPage() {
                                 tipsToday={tipsToday}
                                 dailyTarget={dailyTarget}
                                 appointments={todaysBookings}
-                                walkInsWaiting={queue.length}
                                 noShowsToday={noShowsToday}
-                                walkInQueue={
-                                    <ManagerWalkInQueue
-                                        queue={queue}
-                                        staff={staff}
-                                        onAdd={(customer, service, barber) => void addWalkIn(customer, service, barber)}
-                                        onSeat={(entry) => void seatWalkIn(entry)}
-                                        onRemove={(entry) => void removeWalkIn(entry)}
-                                    />
-                                }
                             />
                         )}
                         {view === "appts" && <ManagerAppointments branchId={branch.id} />}
                         {view === "payments" && (
                             <ManagerRecordPayment
-                                key={paymentPrefill?.id ?? "blank"}
                                 branchId={branch.id}
                                 staff={staff}
                                 payments={payments}
                                 onChange={setPayments}
-                                inventory={inventory}
-                                onInventoryRefresh={refreshInventory}
-                                initial={paymentPrefill ?? undefined}
                             />
                         )}
                         {view === "staff" && (

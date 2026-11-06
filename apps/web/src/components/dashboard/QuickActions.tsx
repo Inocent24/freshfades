@@ -1,15 +1,4 @@
 /** Simple stroke-based icon set for Quick Actions cards, matching the hand-drawn-SVG style used elsewhere. */
-export function WalkInIcon() {
-    return (
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-            <path d="M4 20V4h7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-            <path d="M11 4h9v16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-            <path d="M15 12h1.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-            <path d="M4 20h16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-        </svg>
-    )
-}
-
 export function CalendarIcon() {
     return (
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
