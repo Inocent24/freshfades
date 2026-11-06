@@ -183,7 +183,7 @@ export function OwnerAnalytics() {
                     <Card className="mt-2 overflow-hidden">
                         <div className="grid grid-cols-3 border-b border-border max-sm:grid-cols-1">
                             {[
-                                { label: "Error rate", value: `${current.errors.errorRate}%`, note: `${errorCount} errors logged`, alert: highErrorRate },
+                                { label: "Error rate", value: `${current.errors.errorRate}%`, note: `${errorCount} ${errorCount === 1 ? "error" : "errors"} logged`, alert: highErrorRate },
                                 { label: "Total events", value: String(current.summary.totalEvents), note: `across ${current.summary.byType.length} event types`, alert: false },
                                 { label: "Page views", value: String(current.summary.pageViews.totalViews), note: `${current.summary.pageViews.uniqueUsers} unique visitors`, alert: false },
                             ].map((stat) => (
