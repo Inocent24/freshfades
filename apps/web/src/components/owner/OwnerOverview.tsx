@@ -35,6 +35,12 @@ function last7Days(endOffset = 0): string[] {
     return days
 }
 
+/** "Mon 2 Nov" for a YYYY-MM-DD string. */
+function formatDayLabel(day: string): string {
+    const date = new Date(`${day}T12:00:00`)
+    return `${WEEK_DAY_LABELS[date.getDay()]} ${date.getDate()} ${date.toLocaleDateString("en-GB", { month: "short" })}`
+}
+
 function localDateOf(iso: string): string {
     const date = new Date(iso)
     return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`
@@ -65,6 +71,7 @@ export function OwnerOverview({
     const [bookings, setBookings] = useState<Booking[] | null>(null)
     const [queue, setQueue] = useState<QueueEntry[] | null>(null)
     const [error, setError] = useState<string | null>(null)
+    const [hoverDay, setHoverDay] = useState<number | null>(null)
 
     const [loadedBranchId, setLoadedBranchId] = useState(branchId)
     if (loadedBranchId !== branchId) {
@@ -120,6 +127,7 @@ export function OwnerOverview({
         weekPayments ? sumAmount(weekPayments.filter((payment) => localDateOf(payment.timestamp) === day)) : 0,
     )
     const maxWeekly = Math.max(1, ...weeklyRevenue)
+    const maxIndex = Math.max(...weeklyRevenue) > 0 ? weeklyRevenue.indexOf(Math.max(...weeklyRevenue)) : -1
     const weekTotal = weeklyRevenue.reduce((sum, value) => sum + value, 0)
     const prevDays = last7Days(7)
     const prevWeekTotal = weekPayments
@@ -222,23 +230,61 @@ export function OwnerOverview({
                     ) : weekTotal === 0 ? (
                         <p className="py-2 text-[13px] text-muted-foreground">No payments recorded in the last 7 days.</p>
                     ) : (
-                        <div className="flex h-[130px] items-end gap-2 border-b border-muted pb-2">
-                            {weeklyRevenue.map((value, index) => (
-                                <div key={days[index]} className="flex h-full flex-1 flex-col items-center gap-[5px]">
-                                    <div className="flex w-full flex-1 items-end">
-                                        <div
-                                            className={cn(
-                                                "w-full rounded-t-[3px] transition-all duration-300",
-                                                index === days.length - 1 ? "bg-primary" : "bg-border",
+                        <div
+                            role="group"
+                            aria-label={`Revenue per day, last 7 days, ${branchName}`}
+                            className="flex h-[130px] items-end gap-2 border-b border-muted pb-2"
+                        >
+                            {weeklyRevenue.map((value, index) => {
+                                const dayText = formatDayLabel(days[index])
+                                const barHeight = value === 0 ? "2px" : `${Math.round((value / maxWeekly) * 100)}%`
+                                const isMax = index === maxIndex
+                                return (
+                                    <div
+                                        key={days[index]}
+                                        tabIndex={0}
+                                        aria-label={`${dayText}: ${formatMk(value)}`}
+                                        className="flex h-full flex-1 flex-col items-center gap-[5px] rounded-md outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                                        onMouseEnter={() => setHoverDay(index)}
+                                        onMouseLeave={() => setHoverDay(null)}
+                                        onFocus={() => setHoverDay(index)}
+                                        onBlur={() => setHoverDay(null)}
+                                    >
+                                        <div className="relative flex w-full flex-1 items-end">
+                                            <div
+                                                className={cn(
+                                                    "w-full rounded-t-[3px] transition-all duration-300",
+                                                    value === 0
+                                                        ? "bg-border"
+                                                        : index === days.length - 1
+                                                          ? "bg-primary"
+                                                          : "bg-primary/60",
+                                                )}
+                                                style={{ height: barHeight }}
+                                            />
+                                            {isMax && (
+                                                <span
+                                                    className="pointer-events-none absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-[11px] font-semibold tabular-nums text-foreground"
+                                                    style={{ bottom: `calc(${barHeight} + 3px)` }}
+                                                >
+                                                    {formatMk(value)}
+                                                </span>
                                             )}
-                                            style={{ height: `${Math.round((value / maxWeekly) * 100)}%` }}
-                                        />
+                                            {hoverDay === index && (
+                                                <div
+                                                    className="pointer-events-none absolute left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-md bg-foreground px-2 py-1 text-[11px] font-semibold text-background shadow-lg"
+                                                    style={{ bottom: `calc(${barHeight} + ${isMax ? 22 : 6}px)` }}
+                                                >
+                                                    {dayText}: {formatMk(value)}
+                                                </div>
+                                            )}
+                                        </div>
+                                        <span className="text-[11px] text-muted-foreground">
+                                            {WEEK_DAY_LABELS[new Date(`${days[index]}T12:00:00`).getDay()]}
+                                        </span>
                                     </div>
-                                    <span className="text-[11px] text-muted-foreground">
-                                        {WEEK_DAY_LABELS[new Date(`${days[index]}T12:00:00`).getDay()]}
-                                    </span>
-                                </div>
-                            ))}
+                                )
+                            })}
                         </div>
                     )}
                     <div className="mt-3.5 flex items-center justify-between">
