@@ -116,11 +116,13 @@ export function OwnerBranchStock() {
                                             <button
                                                 onClick={() => toggleFlag(branch.id, name)}
                                                 title={flagged ? "Restock requested — click to clear" : "Flag for restock"}
+                                                aria-label={flagged ? `Clear restock flag: ${name}` : `Flag ${name} for restock`}
+                                                aria-pressed={flagged}
                                                 className={cn(
-                                                    "cursor-pointer rounded-[4px] border-none px-1.5 py-0.5 text-[11px] font-bold",
+                                                    "inline-flex min-h-6 min-w-6 cursor-pointer items-center justify-center rounded-[4px] border-none px-1.5 py-0.5 text-[11px] font-bold",
                                                     flagged
                                                         ? "bg-amber-500 text-white"
-                                                        : "bg-muted text-muted-foreground/50 hover:text-amber-600",
+                                                        : "bg-muted text-muted-foreground/70 hover:text-amber-600",
                                                 )}
                                             >
                                                 ⚑

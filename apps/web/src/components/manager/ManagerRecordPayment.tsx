@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useId, useState } from "react"
 import { cn } from "@/lib/utils"
 import { Badge, Card, Modal } from "@/components/dashboard/primitives"
 import { BOOKABLE_OUTDOOR_SERVICES, BOOKABLE_SERVICES } from "@/constants/services"
@@ -58,8 +58,10 @@ function priceFor(serviceName: string): number | null {
 const inputClass =
     "w-full rounded-md border border-border bg-card px-3 py-2.5 text-[13px] text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary disabled:bg-muted disabled:text-muted-foreground"
 
-function FieldLabel({ children }: { children: React.ReactNode }) {
-    return <p className="mb-[5px] text-xs font-medium text-muted-foreground">{children}</p>
+function FieldLabel({ children, htmlFor }: { children: React.ReactNode; htmlFor?: string }) {
+    const className = "mb-[5px] block text-xs font-medium text-muted-foreground"
+    // A real <label> when it names a single control, so screen readers announce it.
+    return htmlFor ? <label htmlFor={htmlFor} className={className}>{children}</label> : <p className={className}>{children}</p>
 }
 
 const TABLE_GRID = "grid grid-cols-[56px_74px_1.1fr_1.3fr_0.9fr_0.9fr_0.9fr_1fr_56px] items-center gap-2"
@@ -88,6 +90,7 @@ export function ManagerRecordPayment({
     /** Pre-fill from a seated walk-in (remount with a new key to apply). */
     initial?: { customer: string; service: string; barber: string }
 }) {
+    const fieldId = useId()
     const [mode, setMode] = useState<PaymentType>("service")
     // Shared fields
     const [customer, setCustomer] = useState(initial && initial.customer !== "Walk-in" ? initial.customer : "")
@@ -307,7 +310,7 @@ export function ManagerRecordPayment({
                 <div className="grid grid-cols-2 gap-4 max-md:grid-cols-1">
                     <div>
                         <div className="mb-[5px] flex items-center justify-between">
-                            <FieldLabel>Customer name</FieldLabel>
+                            <FieldLabel htmlFor={`${fieldId}-customer-name`}>Customer name</FieldLabel>
                             <label className="flex cursor-pointer items-center gap-1.5 text-[11px] text-muted-foreground">
                                 <input
                                     type="checkbox"
@@ -318,7 +321,7 @@ export function ManagerRecordPayment({
                                 Walk-in
                             </label>
                         </div>
-                        <input
+                        <input id={`${fieldId}-customer-name`}
                             value={customer}
                             disabled={walkIn}
                             onChange={(event) => setCustomer(event.target.value)}
@@ -375,8 +378,8 @@ export function ManagerRecordPayment({
                                 </div>
                             </div>
                             <div>
-                                <FieldLabel>Barber</FieldLabel>
-                                <select value={barber} onChange={(event) => setBarber(event.target.value)} className={`${inputClass} cursor-pointer`}>
+                                <FieldLabel htmlFor={`${fieldId}-barber`}>Barber</FieldLabel>
+                                <select id={`${fieldId}-barber`} value={barber} onChange={(event) => setBarber(event.target.value)} className={`${inputClass} cursor-pointer`}>
                                     <option value="" disabled>Select a barber…</option>
                                     {staff.map((member) => (
                                         <option key={member.id} value={member.name}>{member.name}</option>
@@ -385,8 +388,8 @@ export function ManagerRecordPayment({
                             </div>
                             {needsEnteredPrice ? (
                                 <div>
-                                    <FieldLabel>Service price (MK)</FieldLabel>
-                                    <input
+                                    <FieldLabel htmlFor={`${fieldId}-service-price`}>Service price (MK)</FieldLabel>
+                                    <input id={`${fieldId}-service-price`}
                                         type="number"
                                         min={priceBounds.min}
                                         max={priceBounds.max ?? undefined}
@@ -402,8 +405,8 @@ export function ManagerRecordPayment({
                                 </div>
                             ) : (
                                 <div>
-                                    <FieldLabel>Service price (MK)</FieldLabel>
-                                    <input
+                                    <FieldLabel htmlFor={`${fieldId}-service-price`}>Service price (MK)</FieldLabel>
+                                    <input id={`${fieldId}-service-price`}
                                         value={selectedServices.length > 0 ? formatAmount(priceBounds.min) : ""}
                                         readOnly
                                         className={`${inputClass} bg-muted text-muted-foreground`}
@@ -412,8 +415,8 @@ export function ManagerRecordPayment({
                                 </div>
                             )}
                             <div>
-                                <FieldLabel>Tip (optional)</FieldLabel>
-                                <input
+                                <FieldLabel htmlFor={`${fieldId}-tip`}>Tip (optional)</FieldLabel>
+                                <input id={`${fieldId}-tip`}
                                     type="number"
                                     min="0"
                                     value={tip}
@@ -422,8 +425,8 @@ export function ManagerRecordPayment({
                                 />
                             </div>
                             <div>
-                                <FieldLabel>Total charged (MK)</FieldLabel>
-                                <input
+                                <FieldLabel htmlFor={`${fieldId}-total-charged`}>Total charged (MK)</FieldLabel>
+                                <input id={`${fieldId}-total-charged`}
                                     value={selectedServices.length > 0 ? formatAmount(serviceTotal) : ""}
                                     readOnly
                                     className={`${inputClass} bg-muted font-bold text-foreground`}
@@ -434,8 +437,8 @@ export function ManagerRecordPayment({
                     ) : (
                         <>
                             <div>
-                                <FieldLabel>Product</FieldLabel>
-                                <select value={product} onChange={(event) => selectProduct(event.target.value)} className={`${inputClass} cursor-pointer`}>
+                                <FieldLabel htmlFor={`${fieldId}-product`}>Product</FieldLabel>
+                                <select id={`${fieldId}-product`} value={product} onChange={(event) => selectProduct(event.target.value)} className={`${inputClass} cursor-pointer`}>
                                     <option value="" disabled>Select a product…</option>
                                     {inventory.map((option) => (
                                         <option key={option.id} value={option.name}>{option.name} — {formatMk(option.price)}</option>
@@ -448,8 +451,8 @@ export function ManagerRecordPayment({
                                 )}
                             </div>
                             <div>
-                                <FieldLabel>Quantity</FieldLabel>
-                                <input
+                                <FieldLabel htmlFor={`${fieldId}-quantity`}>Quantity</FieldLabel>
+                                <input id={`${fieldId}-quantity`}
                                     type="number"
                                     min="1"
                                     max={Math.max(1, stock)}
@@ -463,12 +466,12 @@ export function ManagerRecordPayment({
                                 )}
                             </div>
                             <div>
-                                <FieldLabel>Unit price (MK)</FieldLabel>
-                                <input value={product ? formatAmount(unitPrice) : ""} readOnly className={`${inputClass} bg-muted text-muted-foreground`} />
+                                <FieldLabel htmlFor={`${fieldId}-unit-price`}>Unit price (MK)</FieldLabel>
+                                <input id={`${fieldId}-unit-price`} value={product ? formatAmount(unitPrice) : ""} readOnly className={`${inputClass} bg-muted text-muted-foreground`} />
                             </div>
                             <div>
-                                <FieldLabel>Total amount (MK)</FieldLabel>
-                                <input
+                                <FieldLabel htmlFor={`${fieldId}-total-amount`}>Total amount (MK)</FieldLabel>
+                                <input id={`${fieldId}-total-amount`}
                                     value={product ? formatAmount(total) : ""}
                                     readOnly
                                     className={`${inputClass} bg-muted font-bold text-foreground`}
@@ -499,8 +502,8 @@ export function ManagerRecordPayment({
                     </div>
                     {refLabel !== null && (
                         <div>
-                            <FieldLabel>{refLabel}</FieldLabel>
-                            <input
+                            <FieldLabel htmlFor={`${fieldId}-reference`}>{refLabel}</FieldLabel>
+                            <input id={`${fieldId}-reference`}
                                 value={reference}
                                 onChange={(event) => setReference(event.target.value)}
                                 placeholder="Transaction reference"
@@ -509,8 +512,8 @@ export function ManagerRecordPayment({
                         </div>
                     )}
                     <div className={refLabel === null ? "" : "col-span-2 max-md:col-span-1"}>
-                        <FieldLabel>Notes (optional)</FieldLabel>
-                        <textarea
+                        <FieldLabel htmlFor={`${fieldId}-notes`}>Notes (optional)</FieldLabel>
+                        <textarea id={`${fieldId}-notes`}
                             value={notes}
                             onChange={(event) => setNotes(event.target.value)}
                             placeholder="Any remarks…"
@@ -518,8 +521,8 @@ export function ManagerRecordPayment({
                         />
                     </div>
                     <div>
-                        <FieldLabel>Timestamp</FieldLabel>
-                        <input value={nowLabel} readOnly className={`${inputClass} bg-muted text-muted-foreground`} />
+                        <FieldLabel htmlFor={`${fieldId}-timestamp`}>Timestamp</FieldLabel>
+                        <input id={`${fieldId}-timestamp`} value={nowLabel} readOnly className={`${inputClass} bg-muted text-muted-foreground`} />
                         <p className="mt-1 text-[11px] text-muted-foreground/60">Captured automatically at submission</p>
                     </div>
                 </div>

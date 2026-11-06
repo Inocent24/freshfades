@@ -282,7 +282,8 @@ export function InventoryPanel({
                                     <button
                                         onClick={() => onRequestRestock(item)}
                                         title="Request restock"
-                                        className="flex cursor-pointer items-center justify-center rounded-[4px] bg-transparent p-1 text-sm text-muted-foreground/50 hover:text-primary"
+                                        aria-label={`Request restock: ${item.name}`}
+                                        className="flex min-h-7 min-w-7 cursor-pointer items-center justify-center rounded-[4px] bg-transparent p-1 text-sm text-muted-foreground/70 hover:text-primary"
                                     >
                                         ↑
                                     </button>
@@ -290,7 +291,8 @@ export function InventoryPanel({
                                 <button
                                     onClick={() => openEdit(item)}
                                     title="Edit"
-                                    className="flex cursor-pointer items-center justify-center rounded-[4px] bg-transparent p-1 text-muted-foreground/50 hover:text-foreground"
+                                    aria-label={`Edit ${item.name}`}
+                                    className="flex min-h-7 min-w-7 cursor-pointer items-center justify-center rounded-[4px] bg-transparent p-1 text-muted-foreground/70 hover:text-foreground"
                                 >
                                     <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
                                         <path
@@ -305,7 +307,8 @@ export function InventoryPanel({
                                 <button
                                     onClick={() => setDeleteTarget(item)}
                                     title="Remove"
-                                    className="flex cursor-pointer items-center justify-center rounded-[4px] bg-transparent p-1 text-base text-muted-foreground/40 hover:text-red-500"
+                                    aria-label={`Remove ${item.name}`}
+                                    className="flex min-h-7 min-w-7 cursor-pointer items-center justify-center rounded-[4px] bg-transparent p-1 text-base text-muted-foreground/70 hover:text-red-500"
                                 >
                                     ✕
                                 </button>

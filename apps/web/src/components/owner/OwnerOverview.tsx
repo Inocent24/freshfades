@@ -348,7 +348,7 @@ export function OwnerOverview({
                         <h3 className="font-sans text-sm font-bold text-foreground">Today's bookings</h3>
                         <button
                             onClick={() => onNav("appts")}
-                            className="cursor-pointer bg-transparent text-xs font-semibold text-primary"
+                            className="-my-2 cursor-pointer bg-transparent py-2 text-xs font-semibold text-primary"
                         >
                             View all →
                         </button>
