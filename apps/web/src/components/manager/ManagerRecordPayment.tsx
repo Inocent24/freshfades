@@ -94,7 +94,6 @@ export function ManagerRecordPayment({
     const [mode, setMode] = useState<PaymentType>("service")
     // Shared fields
     const [customer, setCustomer] = useState(initial && initial.customer !== "Walk-in" ? initial.customer : "")
-    const [walkIn, setWalkIn] = useState(initial?.customer === "Walk-in")
     const [method, setMethod] = useState<PaymentMethod>("Mpamba")
     const [reference, setReference] = useState("")
     const [notes, setNotes] = useState("")
@@ -127,7 +126,7 @@ export function ManagerRecordPayment({
     }, [])
 
     const refLabel = METHOD_REF_LABEL[method]
-    const customerOk = walkIn || customer.trim().length > 0
+    const customerOk = customer.trim().length > 0
     const referenceOk = refLabel === null || reference.trim().length > 0
 
     // Service-mode derived values: the price comes from the list; only ranged/quoted services take an entered price.
@@ -180,17 +179,12 @@ export function ManagerRecordPayment({
         setQuantity("1")
     }
 
-    const toggleWalkIn = (checked: boolean) => {
-        setWalkIn(checked)
-        if (checked) setCustomer("")
-    }
-
     const record = async () => {
         if (!ready || saving) return
         setSaving(true)
         const base = {
             branchId,
-            customer: walkIn ? "Walk-in" : customer.trim(),
+            customer: customer.trim(),
             method,
             reference: refLabel === null ? "" : reference.trim(),
             notes: notes.trim(),
@@ -224,7 +218,6 @@ export function ManagerRecordPayment({
             toast.success(`${payment.type === "product" ? "Product sale" : "Payment"} recorded — ${formatMk(payment.amount)}`)
             // Reset for the next entry
             setCustomer("")
-            setWalkIn(false)
             setSelectedServices([])
             setBarber("")
             setServicePrice("")
@@ -309,23 +302,11 @@ export function ManagerRecordPayment({
 
                 <div className="grid grid-cols-2 gap-4 max-md:grid-cols-1">
                     <div>
-                        <div className="mb-[5px] flex items-center justify-between">
-                            <FieldLabel htmlFor={`${fieldId}-customer-name`}>Customer name</FieldLabel>
-                            <label className="flex cursor-pointer items-center gap-1.5 text-[11px] text-muted-foreground">
-                                <input
-                                    type="checkbox"
-                                    checked={walkIn}
-                                    onChange={(event) => toggleWalkIn(event.target.checked)}
-                                    className="accent-primary"
-                                />
-                                Walk-in
-                            </label>
-                        </div>
+                        <FieldLabel htmlFor={`${fieldId}-customer-name`}>Customer name</FieldLabel>
                         <input id={`${fieldId}-customer-name`}
                             value={customer}
-                            disabled={walkIn}
                             onChange={(event) => setCustomer(event.target.value)}
-                            placeholder={walkIn ? "Walk-in customer" : "e.g. Chisomo Banda"}
+                            placeholder="e.g. Chisomo Banda"
                             className={inputClass}
                         />
                     </div>
