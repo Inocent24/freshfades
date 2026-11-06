@@ -14,9 +14,11 @@ import {
     type PaymentSummaryResponse,
 } from "@/lib/payments"
 
+// Validated with the dataviz palette checker on the card surface (#f8f7ff): every colour
+// >= 3:1 contrast and Mpamba/Airtel stay distinguishable for colour-blind readers.
 const METHOD_BAR_CLASS: Record<ApiPaymentMethod, string> = {
-    mpamba: "bg-green-500",
-    airtel: "bg-red-500",
+    mpamba: "bg-green-700",
+    airtel: "bg-red-600",
     bank: "bg-blue-500",
     cash: "bg-primary",
 }

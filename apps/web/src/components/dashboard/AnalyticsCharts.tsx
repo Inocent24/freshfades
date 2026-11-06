@@ -176,22 +176,6 @@ export function AnalyticsLineChart({
                                 strokeLinejoin="round"
                                 vectorEffect="non-scaling-stroke"
                             />
-                            {points.map(
-                                (p, i) =>
-                                    (showAllDots || i === hoverIndex || i === lastIndex || (showPeak && i === peakIndex)) && (
-                                        <circle
-                                            key={p.date}
-                                            cx={p.x}
-                                            cy={p.y}
-                                            r={hoverIndex === i ? 5 : 4}
-                                            className="fill-primary"
-                                            stroke="var(--card)"
-                                            strokeWidth={2}
-                                            vectorEffect="non-scaling-stroke"
-                                            style={{ pointerEvents: "none" }}
-                                        />
-                                    ),
-                            )}
                             {points.map((p, i) => (
                                 <rect
                                     key={`hit-${p.date}`}
@@ -205,6 +189,21 @@ export function AnalyticsLineChart({
                                 />
                             ))}
                         </svg>
+                        {/* Dots are HTML too, so they stay 8px (10px hovered) on every screen width. */}
+                        {points.map(
+                            (p, i) =>
+                                (showAllDots || i === hoverIndex || i === lastIndex || (showPeak && i === peakIndex)) && (
+                                    <span
+                                        key={`dot-${p.date}`}
+                                        aria-hidden="true"
+                                        className={cn(
+                                            "pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary ring-2 ring-card",
+                                            hoverIndex === i ? "h-2.5 w-2.5" : "h-2 w-2",
+                                        )}
+                                        style={{ left: `${(p.x / width) * 100}%`, top: `${(p.y / height) * 100}%` }}
+                                    />
+                                ),
+                        )}
                         {/* Labels are HTML, not SVG text, so they stay 11px at every chart width. */}
                         {[lastIndex, ...(showPeak ? [peakIndex] : [])].map((i) => (
                             <span
