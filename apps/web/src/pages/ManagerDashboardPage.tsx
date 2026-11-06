@@ -401,6 +401,8 @@ export default function ManagerDashboardPage() {
                                 staff={staff}
                                 payments={payments}
                                 onChange={setPayments}
+                                inventory={inventory}
+                                onInventoryRefresh={refreshInventory}
                             />
                         )}
                         {view === "staff" && (
