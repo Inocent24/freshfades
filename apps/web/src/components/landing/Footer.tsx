@@ -70,6 +70,14 @@ export function Footer() {
                             >
                                 About Us
                             </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="flex flex-col">
+                    <h4 className="mb-3 pl-1 font-condensed text-base text-ff-porcelain">Follow Us</h4>
+                    <div className="box-border min-h-[200px] flex-1 rounded-[20px] bg-ff-beige/[0.06] p-6">
+                        <div className="flex flex-col gap-3">
                             {SOCIAL_LINKS.map((link) => (
                                 <a
                                     key={link.label}
