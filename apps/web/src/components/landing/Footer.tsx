@@ -1,5 +1,6 @@
 import { ContactModal } from "@/components/landing/ContactModal"
 import { goToTarget, type NavTarget } from "@/components/landing/nav-targets"
+import { SOCIAL_LINKS } from "@/constants/social"
 import { navigate, useRoute, type Route } from "@/lib/router"
 import { cn } from "@/lib/utils"
 
@@ -69,6 +70,17 @@ export function Footer() {
                             >
                                 About Us
                             </button>
+                            {SOCIAL_LINKS.map((link) => (
+                                <a
+                                    key={link.label}
+                                    href={link.href}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className={cn(LINK_BASE, LINK_IDLE)}
+                                >
+                                    {link.label}
+                                </a>
+                            ))}
                         </div>
                     </div>
                 </div>

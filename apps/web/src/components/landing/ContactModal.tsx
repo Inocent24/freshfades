@@ -1,6 +1,7 @@
 import { Dialog } from "@base-ui/react/dialog"
 import { X } from "lucide-react"
 import { BRANCHES } from "@/constants/branches"
+import { SOCIAL_LINKS } from "@/constants/social"
 
 /** Footer "Contact" link that opens branch contact details in a modal without leaving the page. */
 export function ContactModal({ className }: { className?: string }) {
@@ -45,6 +46,23 @@ export function ContactModal({ className }: { className?: string }) {
                                 </p>
                             </div>
                         ))}
+                    </div>
+
+                    <div className="mt-6 border-t border-ff-ink/15 pt-5">
+                        <h3 className="mb-2 text-[13px] font-medium text-foreground">Follow us</h3>
+                        <div className="flex flex-wrap gap-x-5 gap-y-2">
+                            {SOCIAL_LINKS.map((link) => (
+                                <a
+                                    key={link.label}
+                                    href={link.href}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-[15px] font-bold text-foreground underline-offset-4 hover:underline"
+                                >
+                                    {link.label}
+                                </a>
+                            ))}
+                        </div>
                     </div>
                 </Dialog.Popup>
             </Dialog.Portal>
