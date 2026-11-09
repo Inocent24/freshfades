@@ -7,7 +7,7 @@ import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar"
 import { OWNER_NAV } from "@/components/owner/owner-nav"
 import { OwnerSidebarTop } from "@/components/owner/OwnerSidebarTop"
 import { OwnerOverview } from "@/components/owner/OwnerOverview"
-import { OwnerAppointments } from "@/components/owner/OwnerAppointments"
+import { AppointmentsPanel } from "@/components/dashboard/AppointmentsPanel"
 import { OwnerStaff } from "@/components/owner/OwnerStaff"
 import { OwnerBarbers } from "@/components/owner/OwnerBarbers"
 import { OwnerRevenue } from "@/components/owner/OwnerRevenue"
@@ -244,7 +244,7 @@ export default function OwnerDashboardPage() {
                         transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
                     >
                         {view === "overview" && <OwnerOverview branchId={branch.id} branchName={branch.name} onNav={setView} />}
-                        {view === "appts" && <OwnerAppointments />}
+                        {view === "appts" && <AppointmentsPanel />}
                         {view === "staff" && <OwnerStaff />}
                         {view === "barbers" && <OwnerBarbers />}
                         {view === "revenue" && <OwnerRevenue monthLabel={monthLabel} />}

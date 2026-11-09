@@ -1,14 +1,19 @@
 import { useEffect, useState } from "react"
 import { cn } from "@/lib/utils"
+import { navigate } from "@/lib/router"
 import { Badge, Card } from "@/components/dashboard/primitives"
 import { TableRow, EmptyState } from "@/components/dashboard/table"
 import { APPT_STATUS_TONE, apptStatusText } from "@/components/dashboard/dashboard-data"
-import { BOOKING_STATUS_LABEL, fetchBookings, type Booking } from "@/lib/bookings"
+import { BOOKING_STATUS_LABEL, fetchBookings, setBookingStatusApi, type Booking } from "@/lib/bookings"
 import { ApiRequestError } from "@/lib/api"
+import { toast } from "@/lib/toast"
 import { BARBERS } from "@/constants/barbers"
 import { BRANCHES } from "@/constants/branches"
+import { NewBookingModal } from "@/components/manager/NewBookingModal"
 
-const GRID = "grid grid-cols-[1fr_1.4fr_1fr_1fr_0.8fr_0.8fr] items-center gap-2"
+// The manager's table has a time column of fixed width and an action column; the owner's spans all branches.
+const MANAGER_GRID = "grid grid-cols-[80px_1fr_1.2fr_1fr_0.8fr_0.8fr_100px] items-center gap-2"
+const OWNER_GRID = "grid grid-cols-[1fr_1.4fr_1fr_1fr_0.8fr_0.8fr] items-center gap-2"
 
 const STATUS_OPTIONS = ["All Statuses", "Confirmed", "In Progress", "Completed", "No-show", "Cancelled"]
 
@@ -25,20 +30,46 @@ function branchName(branchId: string): string {
     return BRANCHES.find((branch) => branch.id === branchId)?.name ?? branchId
 }
 
-export function OwnerAppointments() {
+/**
+ * Today's bookings. The manager passes their `branchId` (the API already scopes the list to it) and may create
+ * bookings and mark them done; the owner leaves it out and sees every branch, with the branch next to each client.
+ */
+export function AppointmentsPanel({
+    branchId,
+    canCreate = false,
+    canMarkDone = false,
+}: {
+    branchId?: string
+    canCreate?: boolean
+    canMarkDone?: boolean
+}) {
+    const showBranch = branchId === undefined
+    const grid = canMarkDone ? MANAGER_GRID : OWNER_GRID
+    const headers = canMarkDone
+        ? ["Time", "Client", "Service", "Barber", "Price", "Status", "Action"]
+        : ["Time", "Client", "Service", "Barber", "Price", "Status"]
     const [bookings, setBookings] = useState<Booking[]>([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
     const [statusFilter, setStatusFilter] = useState("All Statuses")
     const [barberFilter, setBarberFilter] = useState("All Barbers")
+    const [showModal, setShowModal] = useState(false)
 
-    useEffect(() => {
+    const refreshBookings = () => {
         fetchBookings(todayIso())
             .then(setBookings)
-            .catch((err: unknown) =>
-                setError(err instanceof ApiRequestError ? err.message : "Could not load today's bookings."),
-            )
+            .catch((err: unknown) => {
+                if (err instanceof ApiRequestError && err.status === 401) {
+                    navigate("login")
+                    return
+                }
+                setError(err instanceof ApiRequestError ? err.message : "Could not load today's bookings.")
+            })
             .finally(() => setLoading(false))
+    }
+
+    useEffect(() => {
+        refreshBookings()
     }, [])
 
     const filtered = bookings.filter(
@@ -46,6 +77,15 @@ export function OwnerAppointments() {
             (statusFilter === "All Statuses" || BOOKING_STATUS_LABEL[booking.status] === statusFilter.toUpperCase()) &&
             (barberFilter === "All Barbers" || booking.barber === barberFilter),
     )
+
+    const markDone = async (booking: Booking) => {
+        try {
+            const updated = await setBookingStatusApi(booking.id, "completed")
+            setBookings((current) => current.map((entry) => (entry.id === updated.id ? updated : entry)))
+        } catch (err) {
+            setError(err instanceof ApiRequestError ? err.message : "Could not update the booking.")
+        }
+    }
 
     if (error) {
         return (
@@ -76,23 +116,34 @@ export function OwnerAppointments() {
                         <option key={barber.id}>{barber.name}</option>
                     ))}
                 </select>
+                {canCreate && (
+                    <>
+                        <div className="flex-1" />
+                        <button
+                            onClick={() => setShowModal(true)}
+                            className="neu-btn-primary cursor-pointer rounded-xl px-5 py-2 text-xs font-bold"
+                        >
+                            New booking
+                        </button>
+                    </>
+                )}
             </Card>
 
             <Card className="overflow-hidden">
-                <div className={cn(GRID, "sticky top-0 z-10 border-b border-border bg-muted px-5 py-3")}>
-                    {["Time", "Client", "Service", "Barber", "Price", "Status"].map((header) => (
+                <div className={cn(grid, "sticky top-0 z-10 border-b border-border bg-muted px-5 py-3")}>
+                    {headers.map((header) => (
                         <span key={header} className="text-xs font-medium text-muted-foreground">
                             {header}
                         </span>
                     ))}
                 </div>
                 {filtered.map((booking, index) => (
-                    <TableRow key={booking.id} index={index} className={GRID}>
+                    <TableRow key={booking.id} index={index} className={grid}>
                         <span className="text-[13px] font-semibold text-foreground">{booking.timeSlot}</span>
                         <div className="min-w-0">
                             <p className="truncate text-[13px] font-semibold text-foreground">{booking.customerName}</p>
                             <p className="truncate text-[11px] text-muted-foreground">
-                                {booking.customerPhone || "—"} · {branchName(booking.branchId)}
+                                {showBranch ? `${booking.customerPhone || "—"} · ${branchName(booking.branchId)}` : booking.customerPhone || "—"}
                             </p>
                         </div>
                         <span className="truncate text-xs text-muted-foreground">{booking.service}</span>
@@ -103,10 +154,30 @@ export function OwnerAppointments() {
                                 {apptStatusText(BOOKING_STATUS_LABEL[booking.status])}
                             </Badge>
                         </span>
+                        {canMarkDone && (
+                            <button
+                                onClick={() => void markDone(booking)}
+                                disabled={booking.status === "completed" || booking.status === "cancelled"}
+                                className="neu-btn cursor-pointer rounded-xl px-2.5 py-[5px] text-[11px] font-medium text-muted-foreground hover:text-foreground disabled:cursor-default disabled:opacity-40"
+                            >
+                                Mark done
+                            </button>
+                        )}
                     </TableRow>
                 ))}
                 {filtered.length === 0 && <EmptyState message="No bookings for today." />}
             </Card>
+
+            {canCreate && branchId !== undefined && showModal && (
+                <NewBookingModal
+                    branchId={branchId}
+                    onClose={() => setShowModal(false)}
+                    onCreated={() => {
+                        refreshBookings()
+                        toast.success("Booking created")
+                    }}
+                />
+            )}
         </div>
     )
 }

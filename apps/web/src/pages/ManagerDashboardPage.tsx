@@ -7,7 +7,7 @@ import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar"
 import { MANAGER_NAV } from "@/components/manager/manager-nav"
 import { ManagerSidebarTop } from "@/components/manager/ManagerSidebarTop"
 import { ManagerOverview } from "@/components/manager/ManagerOverview"
-import { ManagerAppointments } from "@/components/manager/ManagerAppointments"
+import { AppointmentsPanel } from "@/components/dashboard/AppointmentsPanel"
 import { ManagerStaff } from "@/components/manager/ManagerStaff"
 import { ManagerBarbers } from "@/components/manager/ManagerBarbers"
 import { InventoryPanel } from "@/components/dashboard/InventoryPanel"
@@ -411,7 +411,7 @@ export default function ManagerDashboardPage() {
                                 noShowsToday={noShowsToday}
                             />
                         )}
-                        {view === "appts" && <ManagerAppointments branchId={branch.id} />}
+                        {view === "appts" && <AppointmentsPanel branchId={branch.id} canCreate canMarkDone />}
                         {view === "payments" && (
                             <ManagerRecordPayment
                                 branchId={branch.id}
