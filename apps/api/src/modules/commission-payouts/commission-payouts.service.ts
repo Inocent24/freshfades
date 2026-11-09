@@ -88,6 +88,13 @@ export async function markPaid(
     if (block === "before_tracking") throw new ApiError(400, "This week is before tracking started")
     if (block === "not_finished") throw new ApiError(400, "This pay week hasn't finished yet")
 
+    // Commission is only paid at a barber's home branch. A barber who isn't in the table
+    // falls through to "Nothing to pay" below.
+    const barber = await pool.query<{ branch_id: string }>("SELECT branch_id FROM barbers WHERE id = $1", [barberId])
+    if (barber.rows[0] && barber.rows[0].branch_id !== branchId) {
+        throw new ApiError(403, "This barber belongs to another branch")
+    }
+
     const sunday = addDays(weekStart, 6)
     const report = await commissionReport({ branchId, from: weekStart, to: sunday })
     const row = report.rows.find((r) => r.barberId === barberId && r.branchId === branchId)

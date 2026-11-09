@@ -164,6 +164,32 @@ describe("commission payouts", () => {
         expect((await voidIt("abc" as unknown as number)).status).toBe(400)
     })
 
+    it("only pays a barber at their home branch, owners included", async () => {
+        // An old cross-branch record: Kondwani (home: kamuzu) was credited a service at mulanje.
+        await pay("mulanje", "kondwani", 10000)
+        await pay("salima-kamuzu", "kondwani", 10000)
+
+        // Manager's own branch is resolved (mulanje), but the barber lives elsewhere.
+        const manager = await post({ barberId: "kondwani", weekStart: WEEK }, "mgr-mulanje")
+        expect(manager.status).toBe(403)
+        expect(manager.body.error).toBe("This barber belongs to another branch")
+
+        // Checked before the amount comparison, so a wrong expectedAmount is still a 403.
+        const owner = await post({ barberId: "kondwani", weekStart: WEEK, branchId: "mulanje", expectedAmount: 1 })
+        expect(owner.status).toBe(403)
+        expect((await pool.query("SELECT 1 FROM commission_payouts")).rowCount).toBe(0)
+
+        // Home branch works for the manager and the owner.
+        expect((await post({ barberId: "kondwani", weekStart: WEEK, expectedAmount: 3500 }, "mgr-kamuzu")).status).toBe(201)
+        await pool.query("DELETE FROM commission_payouts")
+        expect((await post({ barberId: "kondwani", weekStart: WEEK, branchId: "salima-kamuzu", expectedAmount: 3500 })).status).toBe(201)
+
+        // A barber missing from the table still gets "Nothing to pay".
+        const missing = await post({ barberId: "ghost", weekStart: WEEK, branchId: "mulanje" })
+        expect(missing.status).toBe(400)
+        expect(missing.body.error).toBe("Nothing to pay for this week")
+    })
+
     it("voids without deleting, allows paying again, and audits", async () => {
         await pay("mulanje", "chisomo", 10000)
         const body = { barberId: "chisomo", weekStart: WEEK, branchId: "mulanje" }
