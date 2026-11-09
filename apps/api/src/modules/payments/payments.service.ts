@@ -18,6 +18,8 @@ export interface Payment {
     serviceName: string | null
     productName: string | null
     barberId: string | null
+    /** The barber's display name from the barbers table (falls back to the directory). */
+    barberName: string
     quantity: number | null
     unitPrice: number | null
     totalAmount: number
@@ -38,6 +40,7 @@ interface PaymentRow {
     service_name: string | null
     product_name: string | null
     barber_id: string | null
+    barber_name?: string | null
     quantity: number | null
     unit_price: number | null
     total_amount: number
@@ -60,6 +63,7 @@ function toPayment(row: PaymentRow): Payment {
         serviceName: row.service_name,
         productName: row.product_name,
         barberId: row.barber_id,
+        barberName: row.barber_name ?? barberName(row.barber_id),
         quantity: row.quantity,
         unitPrice: row.unit_price,
         totalAmount: row.total_amount,
@@ -224,7 +228,7 @@ export async function createPayment(input: CreatePaymentInput): Promise<Payment>
             (branch_id, cashier, customer_name, type, service_name, product_name, barber_id,
              quantity, unit_price, total_amount, tip_amount, payment_method, reference_number, notes)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
-         RETURNING *`,
+         RETURNING *, (SELECT name FROM barbers WHERE barbers.id = payments.barber_id) AS barber_name`,
         [
             input.branchId,
             input.cashier,
@@ -254,19 +258,19 @@ export async function listPayments(filter: {
     const params: string[] = []
     if (filter.branchId) {
         params.push(filter.branchId)
-        clauses.push(`branch_id = $${params.length}`)
+        clauses.push(`p.branch_id = $${params.length}`)
     }
     if (filter.from) {
         params.push(filter.from)
-        clauses.push(`created_at >= $${params.length}::date`)
+        clauses.push(`p.created_at >= ($${params.length}::date)::timestamp AT TIME ZONE 'Africa/Blantyre'`)
     }
     if (filter.to) {
         params.push(filter.to)
-        clauses.push(`created_at < $${params.length}::date + interval '1 day'`)
+        clauses.push(`p.created_at < ($${params.length}::date + 1)::timestamp AT TIME ZONE 'Africa/Blantyre'`)
     }
     const where = clauses.length > 0 ? `WHERE ${clauses.join(" AND ")}` : ""
     const result = await pool.query<PaymentRow>(
-        `SELECT * FROM payments ${where} ORDER BY created_at DESC`,
+        `SELECT p.*, b.name AS barber_name FROM payments p LEFT JOIN barbers b ON b.id = p.barber_id ${where} ORDER BY p.created_at DESC`,
         params,
     )
     return result.rows.map(toPayment)
@@ -411,6 +415,7 @@ export async function deletePayment(id: number, actor: string): Promise<DeletePr
 
 export interface BarberCommission {
     barberId: string
+    barberName: string
     branchId: string
     services: number
     /** Service prices only — tips are excluded. */
@@ -484,11 +489,16 @@ async function aggregateCommissions(filter: { branchId?: string; from?: string; 
 /** This pay week's (Monday, Blantyre) per-barber commissions. */
 export async function weeklyCommissions(branchId?: string): Promise<WeeklyCommissions> {
     const weekStart = resolveCommissionPeriod({ period: "this_week" }).from
-    const rows = await aggregateCommissions({ branchId, from: weekStart })
+    const [rows, barbers] = await Promise.all([
+        aggregateCommissions({ branchId, from: weekStart }),
+        pool.query<{ id: string; name: string }>("SELECT id, name FROM barbers"),
+    ])
+    const names = new Map(barbers.rows.map((row) => [row.id, row.name]))
     return {
         weekStart,
         commissions: rows.map((row) => ({
             barberId: row.barber_id,
+            barberName: names.get(row.barber_id) ?? barberName(row.barber_id),
             branchId: row.branch_id,
             services: row.services,
             revenue: row.revenue,
@@ -640,6 +650,13 @@ interface SummaryRow {
     cash_count: number
 }
 
+/** Start of the current day/week/month on Blantyre's calendar, so totals never depend on the database session time zone. */
+const blantyreStartOf = (unit: "day" | "week" | "month") =>
+    `(date_trunc('${unit}', now() AT TIME ZONE 'Africa/Blantyre') AT TIME ZONE 'Africa/Blantyre')`
+const TODAY_START = blantyreStartOf("day")
+const WEEK_START = blantyreStartOf("week")
+const MONTH_START = blantyreStartOf("month")
+
 /** Daily/weekly/monthly totals and this month's payment-method breakdown, grouped by branch. */
 export async function summarizePayments(branchId?: string): Promise<BranchSummary[]> {
     // $1 is reserved for branchId — method placeholders start at $2. The column
@@ -648,22 +665,22 @@ export async function summarizePayments(branchId?: string): Promise<BranchSummar
     // PAYMENT_METHODS constant, never by request input.
     const methodColumns = PAYMENT_METHODS.map(
         (method, i) => `
-            COALESCE(SUM(total_amount - tip_amount) FILTER (WHERE payment_method = $${i + 2} AND created_at >= date_trunc('month', now())), 0)::int AS ${method}_amount,
-            COUNT(*) FILTER (WHERE payment_method = $${i + 2} AND created_at >= date_trunc('month', now()))::int AS ${method}_count`,
+            COALESCE(SUM(total_amount - tip_amount) FILTER (WHERE payment_method = $${i + 2} AND created_at >= ${MONTH_START}), 0)::int AS ${method}_amount,
+            COUNT(*) FILTER (WHERE payment_method = $${i + 2} AND created_at >= ${MONTH_START})::int AS ${method}_count`,
     ).join(",")
 
     const result = await pool.query<SummaryRow>(
         `SELECT branch_id,
-            COALESCE(SUM(total_amount - tip_amount) FILTER (WHERE created_at >= CURRENT_DATE), 0)::int AS today,
-            COALESCE(SUM(total_amount - tip_amount) FILTER (WHERE created_at >= date_trunc('week', now())), 0)::int AS week,
-            COALESCE(SUM(total_amount - tip_amount) FILTER (WHERE created_at >= date_trunc('month', now())), 0)::int AS month,
-            COUNT(*) FILTER (WHERE created_at >= date_trunc('month', now()))::int AS count_month,
-            COALESCE(SUM(total_amount - tip_amount) FILTER (WHERE type = 'product' AND created_at >= CURRENT_DATE), 0)::int AS product_today,
-            COALESCE(SUM(total_amount - tip_amount) FILTER (WHERE type = 'product' AND created_at >= date_trunc('week', now())), 0)::int AS product_week,
-            COALESCE(SUM(total_amount - tip_amount) FILTER (WHERE type = 'product' AND created_at >= date_trunc('month', now())), 0)::int AS product_month,
-            COALESCE(SUM(tip_amount) FILTER (WHERE created_at >= CURRENT_DATE), 0)::int AS tips_today,
-            COALESCE(SUM(tip_amount) FILTER (WHERE created_at >= date_trunc('week', now())), 0)::int AS tips_week,
-            COALESCE(SUM(tip_amount) FILTER (WHERE created_at >= date_trunc('month', now())), 0)::int AS tips_month,
+            COALESCE(SUM(total_amount - tip_amount) FILTER (WHERE created_at >= ${TODAY_START}), 0)::int AS today,
+            COALESCE(SUM(total_amount - tip_amount) FILTER (WHERE created_at >= ${WEEK_START}), 0)::int AS week,
+            COALESCE(SUM(total_amount - tip_amount) FILTER (WHERE created_at >= ${MONTH_START}), 0)::int AS month,
+            COUNT(*) FILTER (WHERE created_at >= ${MONTH_START})::int AS count_month,
+            COALESCE(SUM(total_amount - tip_amount) FILTER (WHERE type = 'product' AND created_at >= ${TODAY_START}), 0)::int AS product_today,
+            COALESCE(SUM(total_amount - tip_amount) FILTER (WHERE type = 'product' AND created_at >= ${WEEK_START}), 0)::int AS product_week,
+            COALESCE(SUM(total_amount - tip_amount) FILTER (WHERE type = 'product' AND created_at >= ${MONTH_START}), 0)::int AS product_month,
+            COALESCE(SUM(tip_amount) FILTER (WHERE created_at >= ${TODAY_START}), 0)::int AS tips_today,
+            COALESCE(SUM(tip_amount) FILTER (WHERE created_at >= ${WEEK_START}), 0)::int AS tips_week,
+            COALESCE(SUM(tip_amount) FILTER (WHERE created_at >= ${MONTH_START}), 0)::int AS tips_month,
             ${methodColumns}
          FROM payments
          WHERE ($1::text IS NULL OR branch_id = $1)
@@ -707,9 +724,9 @@ export interface TopItemsByPeriod {
 type TopItemPeriod = "today" | "week" | "month"
 
 const TOP_ITEM_PERIOD_CONDITION: Record<TopItemPeriod, string> = {
-    today: "created_at >= CURRENT_DATE",
-    week: "created_at >= date_trunc('week', now())",
-    month: "created_at >= date_trunc('month', now())",
+    today: `created_at >= ${TODAY_START}`,
+    week: `created_at >= ${WEEK_START}`,
+    month: `created_at >= ${MONTH_START}`,
 }
 
 interface TopItemRow {
@@ -759,7 +776,7 @@ async function topByRevenue(
          FROM payments
          WHERE type = $1 AND ${nameColumn} IS NOT NULL
             AND ($2::text IS NULL OR branch_id = $2)
-            AND created_at >= $3::date
+            AND created_at >= ($3::date)::timestamp AT TIME ZONE 'Africa/Blantyre'
          GROUP BY ${nameColumn}
          ORDER BY revenue DESC
          LIMIT 5`,
@@ -773,7 +790,7 @@ export async function revenueBreakdown(branchId?: string, since?: string): Promi
     const cutoff =
         since ??
         (await pool.query<{ since: string }>(
-            "SELECT to_char(date_trunc('month', now()), 'YYYY-MM-DD') AS since",
+            "SELECT to_char(date_trunc('month', now() AT TIME ZONE 'Africa/Blantyre'), 'YYYY-MM-DD') AS since",
         )).rows[0].since
     const [services, products] = await Promise.all([
         topByRevenue("service", cutoff, branchId),
@@ -799,7 +816,7 @@ export async function topItemsByPeriod(type: PaymentType, branchId?: string): Pr
             ${countExpr("month")} AS count_month, ${revenueExpr("month")} AS revenue_month
          FROM payments
          WHERE type = $1 AND ${nameColumn} IS NOT NULL
-            AND created_at >= LEAST(date_trunc('week', now()), date_trunc('month', now()))
+            AND created_at >= LEAST(${WEEK_START}, ${MONTH_START})
             AND ($2::text IS NULL OR branch_id = $2)
          GROUP BY ${nameColumn}`,
         [type, branchId ?? null],

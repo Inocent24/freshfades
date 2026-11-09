@@ -1,4 +1,3 @@
-import { BARBERS } from "@/constants/barbers"
 import { api } from "@/lib/api"
 
 // Barber wages: commission on recorded service payments, at the rate of the branch each
@@ -17,14 +16,14 @@ export interface BarberCommission {
 
 interface ApiWeeklyCommissions {
     weekStart: string
-    commissions: { barberId: string; branchId: string; services: number; revenue: number; commission: number; rate: number; tips: number }[]
+    commissions: { barberId: string; barberName: string; branchId: string; services: number; revenue: number; commission: number; rate: number; tips: number }[]
 }
 
 /** This week's per-barber, per-branch commissions from GET /api/payments/commissions (all branches for owners). */
 export async function fetchWeeklyCommissions(): Promise<BarberCommission[]> {
     const { commissions } = await api<ApiWeeklyCommissions>("/payments/commissions")
     return commissions.map((entry) => ({
-        barber: BARBERS.find((barber) => barber.id === entry.barberId)?.name ?? entry.barberId,
+        barber: entry.barberName,
         branchId: entry.branchId,
         services: entry.services,
         revenue: entry.revenue,

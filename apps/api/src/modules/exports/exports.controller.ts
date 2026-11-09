@@ -1,7 +1,7 @@
 import type { NextFunction, Request, Response } from "express"
 import { ApiError } from "../../middleware/errorHandler"
 import { resolveStrictListBranch } from "../../lib/scope"
-import { barberName, branchName, METHOD_LABELS } from "../../constants/directory"
+import { branchName, METHOD_LABELS } from "../../constants/directory"
 import { commissionReport, listPayments } from "../payments/payments.service"
 import { logCommissionAccess, resolveCommissionRequest } from "../payments/commission-request"
 import { listBookings } from "../bookings/bookings.service"
@@ -9,6 +9,9 @@ import { listItems } from "../inventory/inventory.service"
 
 // Owner-facing CSV reports, generated from the payments and bookings tables.
 // Managers are scoped to their own branch; owners may pass ?branchId=.
+
+/** Revenue export dates and times are shown on the shop's clock, whatever the server's time zone. */
+const SHOP_TIME_ZONE = "Africa/Blantyre"
 
 function toCsv(header: string[], rows: (string | number)[][]): string {
     const escape = (cell: string | number) => {
@@ -74,13 +77,13 @@ export async function revenueCsv(req: Request, res: Response, next: NextFunction
                 const date = new Date(payment.createdAt)
                 const item = (payment.type === "service" ? payment.serviceName : payment.productName) ?? ""
                 return [
-                    date.toLocaleDateString("en-GB"),
-                    date.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }),
+                    date.toLocaleDateString("en-GB", { timeZone: SHOP_TIME_ZONE }),
+                    date.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: SHOP_TIME_ZONE }),
                     branchName(payment.branchId),
                     payment.type,
                     payment.customerName,
                     payment.quantity ? `${payment.quantity}× ${item}` : item,
-                    barberName(payment.barberId) || "—",
+                    payment.barberName || "—",
                     payment.totalAmount - payment.tipAmount,
                     payment.tipAmount,
                     METHOD_LABELS[payment.method] ?? payment.method,

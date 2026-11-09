@@ -97,6 +97,7 @@ interface ApiPayment {
     serviceName: string | null
     productName: string | null
     barberId: string | null
+    barberName?: string | null
     quantity: number | null
     unitPrice: number | null
     totalAmount: number
@@ -108,9 +109,7 @@ interface ApiPayment {
 }
 
 function fromApiPayment(payment: ApiPayment): Payment {
-    const barberName = payment.barberId
-        ? (BARBERS.find((barber) => barber.id === payment.barberId)?.name ?? payment.barberId)
-        : ""
+    const barberName = payment.barberName || payment.barberId || ""
     return {
         id: String(payment.id),
         branchId: payment.branchId,
