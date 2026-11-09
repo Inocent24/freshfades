@@ -145,3 +145,46 @@ export async function resetPassword(id: number): Promise<{ user: ManagedUser; te
     if (!result.rows[0]) throw new ApiError(404, "User not found")
     return { user: toManagedUser(result.rows[0]), tempPassword }
 }
+
+/** Same minimum the app enforces on password changes and resets (see auth.routes). */
+const MIN_PASSWORD_LENGTH = 8
+
+export interface CreateFirstOwnerInput {
+    username: string
+    password: string
+    email?: string
+}
+
+/**
+ * Creates the very first owner account. Serialised with an advisory lock so two
+ * concurrent runs can't both succeed; refuses once any owner exists.
+ */
+export async function createFirstOwner(input: CreateFirstOwnerInput): Promise<ManagedUser> {
+    if (input.password.length < MIN_PASSWORD_LENGTH) {
+        throw new Error(`Password must be at least ${MIN_PASSWORD_LENGTH} characters`)
+    }
+    const passwordHash = await bcrypt.hash(input.password, 10)
+
+    const client = await pool.connect()
+    try {
+        await client.query("BEGIN")
+        await client.query("SELECT pg_advisory_xact_lock(hashtext('first-owner'))")
+        const existing = await client.query("SELECT 1 FROM users WHERE role = 'owner' LIMIT 1")
+        if (existing.rowCount !== 0) {
+            throw new Error("An owner account already exists; refusing to create another")
+        }
+        const result = await client.query<ManagedUserRow>(
+            `INSERT INTO users (username, password_hash, role, branch_id, email, must_change_password)
+             VALUES ($1, $2, 'owner', NULL, $3, true)
+             RETURNING ${MANAGED_USER_COLUMNS}`,
+            [input.username, passwordHash, input.email ?? null],
+        )
+        await client.query("COMMIT")
+        return toManagedUser(result.rows[0])
+    } catch (error) {
+        await client.query("ROLLBACK")
+        throw error
+    } finally {
+        client.release()
+    }
+}
