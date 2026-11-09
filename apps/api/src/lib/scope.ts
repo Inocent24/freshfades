@@ -12,11 +12,15 @@ function assertKnownBranch(branchId: string): string {
     return branchId
 }
 
-/** Branch for a write — managers their own, owners must name a valid one. */
+/**
+ * Branch for a write — managers their own (naming a different branch is a 403,
+ * never silently pinned), owners must name a valid one.
+ */
 export function resolveWriteBranch(req: Request, bodyBranchId?: string): string {
     const user = req.user!
     if (user.role === "manager") {
         if (!user.branchId) throw new ApiError(403, "Manager account has no branch assigned")
+        if (bodyBranchId && bodyBranchId !== user.branchId) throw new ApiError(403, "Cannot access another branch")
         return user.branchId
     }
     if (!bodyBranchId) throw new ApiError(400, "branchId is required for owner accounts")

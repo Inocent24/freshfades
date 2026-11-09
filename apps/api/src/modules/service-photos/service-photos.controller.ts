@@ -14,11 +14,12 @@ function deleteUploadedFile(url: string) {
     fs.unlink(path.join(UPLOAD_DIR, match[1]), () => {})
 }
 
-/** Managers always upload to their own branch; owners may specify one, or leave it unset for a branch-agnostic photo. */
+/** Managers upload to their own branch (naming another is a 403); owners may specify one, or leave it unset for a branch-agnostic photo. */
 function resolveBranchId(req: Request, bodyBranchId?: string): string | null {
     const user = req.user!
     if (user.role === "manager") {
         if (!user.branchId) throw new ApiError(403, "Manager account has no branch assigned")
+        if (bodyBranchId && bodyBranchId !== user.branchId) throw new ApiError(403, "Cannot access another branch")
         return user.branchId
     }
     if (bodyBranchId && !BRANCH_IDS.includes(bodyBranchId)) throw new ApiError(400, "Unknown branch")

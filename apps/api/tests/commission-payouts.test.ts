@@ -147,9 +147,9 @@ describe("commission payouts", () => {
         await pay("mulanje", "chisomo", 10000)
         await pay("salima-kamuzu", "kondwani", 10000)
 
-        // The manager's body branchId is ignored: this marks nothing at kamuzu.
+        // A manager naming another branch is refused outright: nothing is marked at kamuzu.
         const forced = await post({ barberId: "kondwani", weekStart: WEEK, branchId: "salima-kamuzu" }, "mgr-mulanje")
-        expect(forced.status).toBe(400)
+        expect(forced.status).toBe(403)
 
         const own = await post({ barberId: "chisomo", weekStart: WEEK }, "mgr-mulanje")
         expect(own.status).toBe(201)
