@@ -110,6 +110,21 @@ describe("deleting an order's payment", () => {
         ])
     })
 
+    it("two concurrent deletes of one plain sale restore its stock once", async () => {
+        const sale = await sell("Pomade", 2, 15000)
+        expect(sale.status).toBe(201)
+        expect(await stockOf("Pomade")).toBe(3)
+        const id = sale.body.payment.id
+        const results = await Promise.all([
+            request(app).delete(`/api/payments/${id}`).set(as("mgr-mulanje")),
+            request(app).delete(`/api/payments/${id}`).set(as("mgr-mulanje")),
+        ])
+        expect(results.map((res) => res.status).sort()).toEqual([200, 404])
+        expect(await stockOf("Pomade")).toBe(5)
+        const audit = await pool.query("SELECT 1 FROM audit_log WHERE action = 'payment_deleted'")
+        expect(audit.rowCount).toBe(1)
+    })
+
     it("applies the manager branch rule to the preview and the delete", async () => {
         await collectedOrder()
         const id = (await pool.query("SELECT id FROM payments LIMIT 1")).rows[0].id

@@ -288,7 +288,10 @@ export interface DeletePreview {
 
 type Db = Pick<typeof pool, "query">
 
-/** Builds what deleting `id` would do. Pass a transaction client to lock the order row first. */
+/**
+ * Builds what deleting `id` would do. Pass a transaction client to lock the order row first
+ * or, for a plain sale with no order, the payment row itself.
+ */
 async function planPaymentDeletion(db: Db, id: number, lock: boolean): Promise<{ plan: DeletePreview; rows: PaymentRow[] }> {
     const found = await db.query<PaymentRow>("SELECT * FROM payments WHERE id = $1", [id])
     const first = found.rows[0]
@@ -296,6 +299,11 @@ async function planPaymentDeletion(db: Db, id: number, lock: boolean): Promise<{
 
     let rows: PaymentRow[] = [first]
     const orderId = first.order_id
+    if (orderId === null && lock) {
+        // Serialises concurrent deletes of one sale: the loser finds the row gone and restores nothing.
+        const locked = await db.query("SELECT 1 FROM payments WHERE id = $1 FOR UPDATE", [id])
+        if (locked.rowCount === 0) throw new ApiError(404, "Payment not found")
+    }
     if (orderId !== null) {
         // Locking the order serialises concurrent deletes of sibling payments.
         if (lock) await db.query("SELECT 1 FROM product_orders WHERE id = $1 FOR UPDATE", [orderId])
