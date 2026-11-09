@@ -543,7 +543,7 @@ export function ManagerRecordPayment({
                                     disabled={loadingDeleteId === payment.id}
                                     title="Delete entry"
                                     aria-label={`Delete ${payment.service} payment of ${formatMk(payment.amount)}${payment.customer ? ` for ${payment.customer}` : ""}`}
-                                    className="flex cursor-pointer items-center justify-center rounded-[4px] bg-transparent p-1 text-base text-muted-foreground hover:text-destructive disabled:opacity-50"
+                                    className="flex min-h-6 min-w-6 cursor-pointer items-center justify-center rounded-[4px] bg-transparent p-1 text-base text-muted-foreground hover:text-destructive disabled:opacity-50"
                                 >
                                     <span aria-hidden="true">✕</span>
                                 </button>
