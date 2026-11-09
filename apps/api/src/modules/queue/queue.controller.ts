@@ -23,12 +23,12 @@ export async function list(req: Request, res: Response, next: NextFunction) {
 
 export async function create(req: Request, res: Response, next: NextFunction) {
     try {
-        const body = req.body as { customer?: string; service: string; barber: string; branchId?: string }
+        const body = req.body as { customer?: string; service: string; barberId: string; branchId?: string }
         const entry = await addToQueue({
             branchId: resolveWriteBranch(req, body.branchId),
             customer: body.customer,
             service: body.service,
-            barber: body.barber,
+            barberId: body.barberId,
         })
         res.status(201).json({ entry })
     } catch (error) {

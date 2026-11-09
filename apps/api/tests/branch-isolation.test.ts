@@ -120,7 +120,7 @@ describe("branch isolation: write endpoints", () => {
     })
 
     it("queue", async () => {
-        const entry = (branchId?: string) => ({ service: "Haircut", barber: "Chisomo Phiri", ...(branchId ? { branchId } : {}) })
+        const entry = (branchId?: string) => ({ service: "Haircut", barberId: branchId === "mulanje" ? "chisomo" : "kondwani", ...(branchId ? { branchId } : {}) })
         expect((await send("/api/queue", "mgr-kamuzu", entry("mulanje"))).status).toBe(403)
         expect(await countRows("walkin_queue")).toBe(0)
         expect((await send("/api/queue", "mgr-kamuzu", entry("salima-kamuzu"))).status).toBe(201)

@@ -7,7 +7,7 @@ import { create, list, publicSummary, remove, seat } from "./queue.controller"
 const createSchema = z.object({
     customer: z.string().max(100).optional(),
     service: z.string().min(1, "service is required").max(100),
-    barber: z.string().min(1, "barber is required").max(100),
+    barberId: z.string().min(1, "barberId is required").max(100),
     branchId: z.string().min(1).optional(),
 })
 
