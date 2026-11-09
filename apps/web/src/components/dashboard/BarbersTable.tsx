@@ -7,15 +7,11 @@ import type { Barber } from "@/lib/staff"
 export function BarbersTable({
     title,
     barbers,
-    readOnly = false,
-    emptyMessage = "No barbers yet.",
     onEdit,
     onDelete,
 }: {
     title: string
     barbers: Barber[]
-    readOnly?: boolean
-    emptyMessage?: string
     onEdit?: (barber: Barber) => void
     onDelete?: (barber: Barber) => void
 }) {
@@ -25,7 +21,7 @@ export function BarbersTable({
                 <h3 className="text-xs font-medium text-muted-foreground">{title}</h3>
             </div>
             {barbers.length === 0 ? (
-                <EmptyState message={emptyMessage} />
+                <EmptyState message="No barbers yet." />
             ) : (
                 barbers.map((barber, index) => {
                     const branchName = BRANCHES.find((b) => b.id === barber.branchId)?.name ?? barber.branchId
@@ -41,16 +37,14 @@ export function BarbersTable({
                                     </div>
                                     <p className="mt-0.5 truncate text-[11px] text-muted-foreground">{branchName}</p>
                                 </div>
-                                {!readOnly && (
-                                    <div className="flex shrink-0 gap-1.5">
-                                        <Button variant="outline" size="sm" onClick={() => onEdit?.(barber)}>
-                                            Edit
-                                        </Button>
-                                        <Button variant="ghost" size="sm" onClick={() => onDelete?.(barber)}>
-                                            Delete
-                                        </Button>
-                                    </div>
-                                )}
+                                <div className="flex shrink-0 gap-1.5">
+                                    <Button variant="outline" size="sm" onClick={() => onEdit?.(barber)}>
+                                        Edit
+                                    </Button>
+                                    <Button variant="ghost" size="sm" onClick={() => onDelete?.(barber)}>
+                                        Delete
+                                    </Button>
+                                </div>
                             </div>
                         </TableRow>
                     )

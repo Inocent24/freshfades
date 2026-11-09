@@ -6,38 +6,26 @@ import { BarberFormModal } from "@/components/dashboard/BarberFormModal"
 import { BRANCHES } from "@/constants/branches"
 import { ApiRequestError } from "@/lib/api"
 import { toast } from "@/lib/toast"
-import { deleteBarberApi, fetchActiveBarbersForBranch, fetchBarbers, type Barber } from "@/lib/staff"
+import { deleteBarberApi, fetchBarbers, type Barber } from "@/lib/staff"
 
 /**
- * Barber management. The manager passes their `branchId`: they edit that branch's barbers (new ones are locked to
- * it) and also see the other branches' active barbers, read-only. The owner leaves it out and manages one list of
- * every branch's barbers.
+ * Barber management. The manager passes their `branchId`: they see and edit only that branch's barbers (new ones are
+ * locked to it). The owner leaves it out and manages one list of every branch's barbers.
  */
 export function BarbersPanel({ branchId }: { branchId?: string }) {
     const branch = BRANCHES.find((b) => b.id === branchId)
     const [barbers, setBarbers] = useState<Barber[]>([])
-    const [otherBarbers, setOtherBarbers] = useState<Record<string, Barber[]>>({})
     const [loading, setLoading] = useState(true)
     const [showForm, setShowForm] = useState(false)
     const [editTarget, setEditTarget] = useState<Barber | null>(null)
 
-    const otherBranches = branchId === undefined ? [] : BRANCHES.filter((b) => b.id !== branchId)
-
     const refetch = () => {
-        Promise.all([
+        const request =
             branchId === undefined
                 ? Promise.all(BRANCHES.map((b) => fetchBarbers(b.id))).then((results) => results.flat())
-                : fetchBarbers(branchId),
-            Promise.all(otherBranches.map((b) => fetchActiveBarbersForBranch(b.id))),
-        ])
-            .then(([own, others]) => {
-                setBarbers(own)
-                const map: Record<string, Barber[]> = {}
-                otherBranches.forEach((b, index) => {
-                    map[b.id] = others[index]
-                })
-                setOtherBarbers(map)
-            })
+                : fetchBarbers(branchId)
+        request
+            .then(setBarbers)
             .catch((error: unknown) => {
                 toast.error(error instanceof ApiRequestError ? error.message : "Could not load barbers.")
             })
@@ -81,23 +69,12 @@ export function BarbersPanel({ branchId }: { branchId?: string }) {
                     ))}
                 </div>
             ) : (
-                <>
-                    <BarbersTable
-                        title={branch ? branch.name : "All barbers"}
-                        barbers={barbers}
-                        onEdit={setEditTarget}
-                        onDelete={(barber) => void remove(barber)}
-                    />
-                    {otherBranches.map((b) => (
-                        <BarbersTable
-                            key={b.id}
-                            title={`${b.name} (view only)`}
-                            barbers={otherBarbers[b.id] ?? []}
-                            readOnly
-                            emptyMessage="No active barbers."
-                        />
-                    ))}
-                </>
+                <BarbersTable
+                    title={branch ? branch.name : "All barbers"}
+                    barbers={barbers}
+                    onEdit={setEditTarget}
+                    onDelete={(barber) => void remove(barber)}
+                />
             )}
 
             {showForm && (
