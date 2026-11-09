@@ -102,6 +102,20 @@ export async function createResetToken(userId: number): Promise<string> {
     return rawToken
 }
 
+/** True when a reset token (used or not) was issued for this user in the last 5 minutes. */
+export async function hasRecentResetToken(userId: number): Promise<boolean> {
+    const result = await pool.query(
+        "SELECT 1 FROM password_reset_tokens WHERE user_id = $1 AND created_at > now() - interval '5 minutes' LIMIT 1",
+        [userId],
+    )
+    return result.rows.length > 0
+}
+
+/** Bumps token_version so every token issued so far (including the caller's) stops working. */
+export async function revokeTokens(userId: number): Promise<void> {
+    await pool.query("UPDATE users SET token_version = token_version + 1 WHERE id = $1", [userId])
+}
+
 export async function findValidResetToken(rawToken: string): Promise<PasswordResetTokenRow | null> {
     const tokenHash = crypto.createHash("sha256").update(rawToken).digest("hex")
     const result = await pool.query<PasswordResetTokenRow>(

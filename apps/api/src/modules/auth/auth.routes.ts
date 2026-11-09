@@ -2,11 +2,14 @@ import { Router } from "express"
 import { z } from "zod"
 import { validate } from "../../middleware/validate"
 import { requireAuth, requireAuthAllowingPasswordChange } from "../../middleware/auth"
+import { forgotPasswordLimiter, loginUsernameLimiter } from "../../middleware/rateLimiters"
+import { passwordSchema } from "../../lib/password-rules"
 import {
     changePasswordHandler,
     checkResetToken,
     forgotPassword,
     login,
+    logout,
     me,
     resetPassword,
 } from "./auth.controller"
@@ -18,7 +21,7 @@ const loginSchema = z.object({
 
 const changePasswordSchema = z.object({
     currentPassword: z.string().min(1, "currentPassword is required"),
-    newPassword: z.string().min(8, "newPassword must be at least 8 characters"),
+    newPassword: passwordSchema,
 })
 
 const forgotPasswordSchema = z.object({
@@ -26,14 +29,15 @@ const forgotPasswordSchema = z.object({
 })
 
 const resetPasswordSchema = z.object({
-    password: z.string().min(8, "password must be at least 8 characters"),
+    password: passwordSchema,
 })
 
 export const authRoutes = Router()
 
-authRoutes.post("/login", validate(loginSchema), login)
+authRoutes.post("/login", validate(loginSchema), loginUsernameLimiter, login)
+authRoutes.post("/logout", requireAuth, logout)
 authRoutes.get("/me", requireAuth, me)
 authRoutes.patch("/change-password", requireAuthAllowingPasswordChange, validate(changePasswordSchema), changePasswordHandler)
-authRoutes.post("/forgot-password", validate(forgotPasswordSchema), forgotPassword)
+authRoutes.post("/forgot-password", forgotPasswordLimiter, validate(forgotPasswordSchema), forgotPassword)
 authRoutes.get("/reset-password/:token", checkResetToken)
 authRoutes.post("/reset-password/:token", validate(resetPasswordSchema), resetPassword)

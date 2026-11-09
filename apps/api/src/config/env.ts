@@ -28,6 +28,9 @@ const envSchema = z.object({
     PAYOUT_TRACKING_START: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).default("2026-11-09"),
 })
 
+// The placeholder shipped in .env.example; it must never sign production tokens.
+const EXAMPLE_JWT_SECRET = "local-dev-only-change-me-before-deploying-anywhere-else"
+
 /** Parses the environment; in production, refuses to start when launch-critical values are missing or point at localhost. */
 export function parseEnv(raw: NodeJS.ProcessEnv) {
     const parsed = envSchema.parse(raw)
@@ -42,6 +45,9 @@ export function parseEnv(raw: NodeJS.ProcessEnv) {
         }
         if (raw.TRUST_PROXY_HOPS === undefined || raw.TRUST_PROXY_HOPS === "") {
             problems.push("TRUST_PROXY_HOPS must be set explicitly (number of proxies in front of the API)")
+        }
+        if (parsed.JWT_SECRET === EXAMPLE_JWT_SECRET || parsed.JWT_SECRET.startsWith("local-dev")) {
+            problems.push("JWT_SECRET must be a freshly generated secret, not the example or a local-dev value")
         }
         if (problems.length > 0) {
             throw new Error(`Invalid production environment:\n- ${problems.join("\n- ")}`)

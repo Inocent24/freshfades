@@ -46,4 +46,11 @@ describe("parseEnv", () => {
         const parsed = parseEnv({ ...base, NODE_ENV: "development" })
         expect(parsed.TRUST_PROXY_HOPS).toBe(0)
     })
+
+    it.each([
+        "local-dev-only-change-me-before-deploying-anywhere-else",
+        "local-dev-another-secret-that-is-long-enough-1234",
+    ])("rejects a placeholder production JWT_SECRET %s", (secret) => {
+        expect(() => parseEnv({ ...validProduction, JWT_SECRET: secret })).toThrow(/JWT_SECRET/)
+    })
 })

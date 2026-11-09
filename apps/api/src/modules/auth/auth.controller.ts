@@ -10,17 +10,26 @@ import {
     findUserById,
     findUserByUsername,
     findValidResetToken,
+    hasRecentResetToken,
+    revokeTokens,
     signToken,
     toAuthUser,
     updateLastLogin,
     verifyPassword,
 } from "./auth.service"
 
+// bcrypt hash of a throwaway string, compared when the username is unknown so a miss takes as long as a wrong password.
+const DUMMY_PASSWORD_HASH = "$2b$10$5eBzV6P9njVb3p6HJ2KnyeDm1/Tg.xIDDdNtBp595B/O3JuvXrAHC"
+
 export async function login(req: Request, res: Response, next: NextFunction) {
     try {
         const { username, password } = req.body as { username: string; password: string }
         const user = await findUserByUsername(username.trim().toLowerCase())
-        if (!user || !(await verifyPassword(password, user.password_hash))) {
+        if (!user) {
+            await verifyPassword(password, DUMMY_PASSWORD_HASH)
+            throw new ApiError(401, "Incorrect username or password")
+        }
+        if (!(await verifyPassword(password, user.password_hash))) {
             throw new ApiError(401, "Incorrect username or password")
         }
         if (!user.is_active) {
@@ -28,6 +37,15 @@ export async function login(req: Request, res: Response, next: NextFunction) {
         }
         await updateLastLogin(user.id)
         res.json({ token: signToken(user), user: toAuthUser(user) })
+    } catch (error) {
+        next(error)
+    }
+}
+
+export async function logout(req: Request, res: Response, next: NextFunction) {
+    try {
+        await revokeTokens(req.user!.sub)
+        res.json({ ok: true })
     } catch (error) {
         next(error)
     }
@@ -63,7 +81,8 @@ export async function forgotPassword(req: Request, res: Response, next: NextFunc
     try {
         const { email } = req.body as { email: string }
         const user = await findUserByEmail(email)
-        if (user && user.email) {
+        // A link was issued moments ago: do nothing, so earlier links stay valid and no one can flood an inbox.
+        if (user && user.email && !(await hasRecentResetToken(user.id))) {
             try {
                 const token = await createResetToken(user.id)
                 await sendPasswordResetEmail(user.email, `${env.WEB_URL}/#/reset-password/${token}`)

@@ -23,7 +23,7 @@ interface LatestInRow {
 
 /** Barber ids valid for clocking in/out — excludes the "Any Available" placeholder. */
 export function isValidBarberId(barberId: string): boolean {
-    return barberId !== "any" && barberId in BARBER_NAMES
+    return barberId !== "any" && Object.hasOwn(BARBER_NAMES, barberId)
 }
 
 /** One derived status per barber with clock events today at this branch. */

@@ -1,53 +1,37 @@
 import type { NextFunction, Request, Response } from "express"
 import { Router } from "express"
-import multer from "multer"
 import path from "path"
 import fs from "fs"
 import { z } from "zod"
 import { validate } from "../../middleware/validate"
 import { requireAuth } from "../../middleware/auth"
 import { ApiError } from "../../middleware/errorHandler"
-import { extensionForMime } from "../../lib/upload"
+import { assertImageBytes, createImageUpload } from "../../lib/upload"
 import { create, list, remove } from "./gallery.controller"
 
 const UPLOAD_DIR = path.join(__dirname, "../../../uploads/gallery")
 
-const storage = multer.diskStorage({
-    destination: (_req, _file, cb) => cb(null, UPLOAD_DIR),
-    filename: (_req, file, cb) => {
-        const safeBase = path
-            .basename(file.originalname, path.extname(file.originalname))
-            .replace(/[^a-zA-Z0-9_-]/g, "_")
-            .slice(0, 60)
-        cb(null, `${Date.now()}-${safeBase}${extensionForMime(file.mimetype)}`)
-    },
-})
+const upload = createImageUpload(UPLOAD_DIR, 5 * 1024 * 1024)
 
-const ALLOWED_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"]
-
-const upload = multer({
-    storage,
-    limits: { fileSize: 5 * 1024 * 1024 },
-    fileFilter: (_req, file, cb) => {
-        if (!ALLOWED_MIME_TYPES.includes(file.mimetype)) {
-            cb(new Error("Only JPG, PNG, and WEBP images are allowed"))
-            return
-        }
-        cb(null, true)
-    },
-})
-
-/** Wraps multer's multi-field upload so its errors (bad type, too large) surface as clean 400s. */
+/** Wraps multer's multi-field upload so its errors (bad type, too large, not a real image) surface as clean 400s. */
 function uploadFields(req: Request, res: Response, next: NextFunction) {
     upload.fields([
         { name: "image", maxCount: 1 },
         { name: "afterImage", maxCount: 1 },
-    ])(req, res, (err) => {
+    ])(req, res, async (err) => {
         if (err) {
             next(new ApiError(400, err instanceof Error ? err.message : "Upload failed"))
             return
         }
-        next()
+        try {
+            const files = req.files as Record<string, Express.Multer.File[]> | undefined
+            for (const file of Object.values(files ?? {}).flat()) {
+                await assertImageBytes(file.path, file.mimetype)
+            }
+            next()
+        } catch (error) {
+            next(error)
+        }
     })
 }
 

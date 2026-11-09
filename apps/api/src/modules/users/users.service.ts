@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs"
 import crypto from "crypto"
 import { pool } from "../../config/db"
 import { ApiError } from "../../middleware/errorHandler"
+import { passwordProblem } from "../../lib/password-rules"
 import type { Role } from "../../types"
 
 export interface ManagedUser {
@@ -146,9 +147,6 @@ export async function resetPassword(id: number): Promise<{ user: ManagedUser; te
     return { user: toManagedUser(result.rows[0]), tempPassword }
 }
 
-/** Same minimum the app enforces on password changes and resets (see auth.routes). */
-const MIN_PASSWORD_LENGTH = 8
-
 export interface CreateFirstOwnerInput {
     username: string
     password: string
@@ -160,9 +158,8 @@ export interface CreateFirstOwnerInput {
  * concurrent runs can't both succeed; refuses once any owner exists.
  */
 export async function createFirstOwner(input: CreateFirstOwnerInput): Promise<ManagedUser> {
-    if (input.password.length < MIN_PASSWORD_LENGTH) {
-        throw new Error(`Password must be at least ${MIN_PASSWORD_LENGTH} characters`)
-    }
+    const problem = passwordProblem(input.password)
+    if (problem) throw new Error(problem)
     const passwordHash = await bcrypt.hash(input.password, 10)
 
     const client = await pool.connect()

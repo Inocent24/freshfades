@@ -7,7 +7,7 @@ import { BRANCH_NAMES } from "../../constants/directory"
 export async function getForecast(req: Request, res: Response, next: NextFunction) {
     try {
         const branchId = String(req.params.branchId)
-        if (!(branchId in BRANCH_NAMES)) throw new ApiError(404, "Unknown branch")
+        if (!Object.hasOwn(BRANCH_NAMES, branchId)) throw new ApiError(404, "Unknown branch")
 
         const user = req.user!
         if (user.role === "manager" && user.branchId !== branchId) {

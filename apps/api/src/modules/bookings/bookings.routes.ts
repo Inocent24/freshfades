@@ -15,10 +15,10 @@ const createSchema = z
         // Legacy single-service shape (still sent by NewBookingModal), and the new
         // multi-service array shape (sent by the customer booking wizard). At least
         // one must be present — see the refine() below.
-        service: z.string().min(1).optional(),
-        services: z.array(z.string().min(1)).min(1).optional(),
-        barber: z.string().min(1, "barber is required"),
-        customerName: z.string().min(1, "customerName is required"),
+        service: z.string().min(1).max(100).optional(),
+        services: z.array(z.string().min(1).max(100)).min(1).max(10).optional(),
+        barber: z.string().min(1, "barber is required").max(100),
+        customerName: z.string().min(1, "customerName is required").max(100),
         customerPhone: z.string({ error: MALAWI_PHONE_ERROR }).transform((value, ctx) => {
             const normalised = normalizeMalawiPhone(value)
             if (!normalised) {
@@ -31,7 +31,7 @@ const createSchema = z
         bookingDate: z.string().optional(),
         timeSlot: z.string().min(1, "timeSlot is required"),
         price: z.string().optional(),
-        notes: z.string().optional(),
+        notes: z.string().max(500).optional(),
     })
     .refine((d) => (d.services && d.services.length > 0) || !!d.service, { message: "services is required" })
     .superRefine((d, ctx) => {

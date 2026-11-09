@@ -14,18 +14,22 @@ import { listItems } from "../inventory/inventory.service"
 /** Revenue export dates and times are shown on the shop's clock, whatever the server's time zone. */
 const SHOP_TIME_ZONE = "Africa/Blantyre"
 
-function toCsv(header: string[], rows: (string | number)[][]): string {
-    const escape = (cell: string | number) => {
-        let value = String(cell)
-        // Neutralize formula injection: several exported fields (customer name,
-        // notes, service, barber) originate from public, unauthenticated booking
-        // endpoints, and spreadsheet apps execute a leading =/+/-/@ as a formula.
-        if (/^[=+\-@]/.test(value)) {
-            value = `'${value}`
-        }
-        return `"${value.replace(/"/g, '""')}"`
+/**
+ * Neutralize formula injection: several exported fields (customer name, notes, service, barber)
+ * originate from public, unauthenticated booking endpoints, and spreadsheet apps execute a
+ * leading =/+/-/@ (or a tab/carriage return that hides one) as a formula. Strings only, so
+ * genuine negative numbers keep their sign.
+ */
+export function csvCell(cell: string | number): string {
+    let value = String(cell)
+    if (typeof cell === "string" && /^[=+\-@\t\r]/.test(value)) {
+        value = `'${value}`
     }
-    return [header, ...rows].map((row) => row.map(escape).join(",")).join("\r\n")
+    return `"${value.replace(/"/g, '""')}"`
+}
+
+function toCsv(header: string[], rows: (string | number)[][]): string {
+    return [header, ...rows].map((row) => row.map(csvCell).join(",")).join("\r\n")
 }
 
 function sendCsv(res: Response, filename: string, csv: string) {

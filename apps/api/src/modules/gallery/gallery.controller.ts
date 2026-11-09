@@ -17,7 +17,9 @@ function deleteUploadedFile(url: string) {
 export async function list(req: Request, res: Response, next: NextFunction) {
     try {
         const category = typeof req.query.category === "string" ? req.query.category : undefined
-        res.json({ photos: await listPhotos({ category }) })
+        // uploadedBy is an internal user id; the public listing doesn't need it.
+        const photos = (await listPhotos({ category })).map(({ uploadedBy: _uploadedBy, ...photo }) => photo)
+        res.json({ photos })
     } catch (error) {
         next(error)
     }

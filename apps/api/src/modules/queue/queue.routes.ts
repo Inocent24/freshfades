@@ -5,9 +5,9 @@ import { requireAuth } from "../../middleware/auth"
 import { create, list, publicSummary, remove, seat } from "./queue.controller"
 
 const createSchema = z.object({
-    customer: z.string().optional(),
-    service: z.string().min(1, "service is required"),
-    barber: z.string().min(1, "barber is required"),
+    customer: z.string().max(100).optional(),
+    service: z.string().min(1, "service is required").max(100),
+    barber: z.string().min(1, "barber is required").max(100),
     branchId: z.string().min(1).optional(),
 })
 
