@@ -42,7 +42,9 @@ export async function list(req: Request, res: Response, next: NextFunction) {
     try {
         const serviceName = typeof req.query.service === "string" ? req.query.service : undefined
         const branchId = typeof req.query.branch === "string" ? req.query.branch : undefined
-        res.json({ photos: await listPhotos({ serviceName, branchId }) })
+        // uploadedBy is an internal user id; the public listing doesn't need it.
+        const photos = (await listPhotos({ serviceName, branchId })).map(({ uploadedBy: _uploadedBy, ...photo }) => photo)
+        res.json({ photos })
     } catch (error) {
         next(error)
     }
