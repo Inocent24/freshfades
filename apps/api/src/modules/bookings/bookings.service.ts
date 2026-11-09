@@ -74,17 +74,25 @@ export interface CreateBookingInput {
 /**
  * The barber must actually work at the chosen branch (or be the "Any
  * Available" placeholder) — otherwise cross-branch bookings slip in and the
- * per-barber double-booking guard can't do its job.
+ * per-barber double-booking guard can't do its job. A barber who exists only at
+ * another branch is a 403; an unknown or inactive one is a 400.
  */
 export async function assertBarberAtBranch(branchId: string, barber: string): Promise<void> {
     if (barber === ANY_BARBER) return
-    const result = await pool.query("SELECT 1 FROM barbers WHERE branch_id = $1 AND name = $2 AND active = true", [branchId, barber])
-    if (result.rowCount === 0) {
-        throw new BarberBranchMismatchError(`${barber} does not work at this branch`)
-    }
+    const result = await pool.query<{ branch_id: string; active: boolean }>(
+        "SELECT branch_id, active FROM barbers WHERE name = $1",
+        [barber],
+    )
+    const here = result.rows.filter((row) => row.branch_id === branchId)
+    if (here.some((row) => row.active)) return
+    if (here.length === 0 && result.rows.length > 0) throw new BarberForbiddenError("This barber belongs to another branch")
+    throw new BarberBranchMismatchError(`${barber} does not work at this branch`)
 }
 
 export class BarberBranchMismatchError extends Error {}
+
+/** The named barber exists, but at a different branch. */
+export class BarberForbiddenError extends Error {}
 
 export class UnknownServiceError extends Error {
     constructor(name: string) {

@@ -6,6 +6,7 @@ import { nowInBlantyre } from "./bookings.slots"
 import { createAuditEntry } from "../audit/audit.service"
 import {
     BarberBranchMismatchError,
+    BarberForbiddenError,
     SlotFullError,
     UnknownServiceError,
     createBooking,
@@ -22,12 +23,18 @@ function isUniqueViolation(error: unknown): boolean {
     return typeof error === "object" && error !== null && (error as { code?: string }).code === "23505"
 }
 
-/** Public — the customer booking wizard posts here. */
+/**
+ * Public — the customer booking wizard posts here. A signed-in manager (optionalAuth)
+ * may only book their own branch; owners and anonymous customers may book anywhere.
+ */
 export async function create(req: Request, res: Response, next: NextFunction) {
     try {
         // Accepts both the new `services: string[]` shape and the legacy single
         // `service: string` shape (still sent by NewBookingModal) — normalize to an array.
         const body = req.body as Omit<CreateBookingInput, "services"> & { services?: string[]; service?: string }
+        if (req.user?.role === "manager" && body.branchId !== req.user.branchId) {
+            throw new ApiError(403, "Cannot access another branch")
+        }
         const services = body.services ?? [body.service!]
         const booking = await createBooking({ ...body, services })
         // Bookings arrive unauthenticated, so the audit entry is written
@@ -40,6 +47,10 @@ export async function create(req: Request, res: Response, next: NextFunction) {
         }).catch(() => {})
         res.status(201).json({ booking })
     } catch (error) {
+        if (error instanceof BarberForbiddenError) {
+            next(new ApiError(403, error.message))
+            return
+        }
         if (error instanceof BarberBranchMismatchError || error instanceof UnknownServiceError) {
             next(new ApiError(400, error.message))
             return

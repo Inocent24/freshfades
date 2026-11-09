@@ -1,7 +1,7 @@
 import { Router } from "express"
 import { z } from "zod"
 import { validate } from "../../middleware/validate"
-import { requireAuth } from "../../middleware/auth"
+import { optionalAuth, requireAuth } from "../../middleware/auth"
 import { publicWriteLimiter } from "../../middleware/rateLimiters"
 import { MALAWI_PHONE_ERROR, normalizeMalawiPhone } from "../../lib/phone"
 import { BRANCH_IDS } from "../../constants/directory"
@@ -57,7 +57,7 @@ const statusSchema = z.object({
 
 export const bookingRoutes = Router()
 
-bookingRoutes.post("/", publicWriteLimiter, validate(createSchema), create)
+bookingRoutes.post("/", publicWriteLimiter, optionalAuth, validate(createSchema), create)
 bookingRoutes.get("/", requireAuth, list)
 bookingRoutes.get("/available-slots", availableSlots)
 bookingRoutes.patch("/:id/status", requireAuth, validate(statusSchema), setStatus)
