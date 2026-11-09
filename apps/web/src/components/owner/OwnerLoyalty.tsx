@@ -32,8 +32,7 @@ export function OwnerLoyalty() {
                 <div>
                     <h3 className="mb-2 font-sans text-sm font-bold text-foreground">How points work</h3>
                     <p className="text-[13px] leading-[1.7] text-muted-foreground">
-                        Every visit = <span className="font-semibold text-foreground">10 points</span> · Every MK1000 tip ={" "}
-                        <span className="font-semibold text-foreground">1 point</span>
+                        Every visit = <span className="font-semibold text-foreground">10 points</span>
                         <br />
                         10 visits = <span className="font-semibold text-primary">1 free haircut</span> redeemed at any branch
                     </p>

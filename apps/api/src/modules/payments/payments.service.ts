@@ -23,8 +23,6 @@ export interface Payment {
     quantity: number | null
     unitPrice: number | null
     totalAmount: number
-    /** Part of totalAmount that is a tip (service payments); excluded from commission. */
-    tipAmount: number
     method: PaymentMethod
     referenceNumber: string | null
     notes: string | null
@@ -44,7 +42,6 @@ interface PaymentRow {
     quantity: number | null
     unit_price: number | null
     total_amount: number
-    tip_amount: number
     payment_method: PaymentMethod
     reference_number: string | null
     notes: string | null
@@ -67,7 +64,6 @@ function toPayment(row: PaymentRow): Payment {
         quantity: row.quantity,
         unitPrice: row.unit_price,
         totalAmount: row.total_amount,
-        tipAmount: row.tip_amount,
         method: row.payment_method,
         referenceNumber: row.reference_number,
         notes: row.notes,
@@ -90,8 +86,6 @@ export interface CreatePaymentInput {
     services?: string[]
     /** Service payments: only used for ranged or quoted services. */
     servicePrice?: number
-    /** Service payments: optional tip, stored separately from the service price. */
-    tip?: number
     /** Ignored: service payments are priced from the services table and product sales from inventory. */
     totalAmount?: number
     method: PaymentMethod
@@ -104,11 +98,9 @@ export interface CreatePaymentInput {
  * Fixed services cost their list price; ranged (price_max) or quoted (price 0, no max) services
  * accept a client servicePrice within [min, max] (unbounded above for quoted ones).
  */
-async function priceServicePayment(input: CreatePaymentInput): Promise<{ serviceName: string; total: number; tip: number }> {
+async function priceServicePayment(input: CreatePaymentInput): Promise<{ serviceName: string; total: number }> {
     const names = input.services ?? (input.serviceName ?? "").split(" + ").map((name) => name.trim()).filter(Boolean)
     if (names.length === 0) throw new ApiError(400, "At least one service is required")
-    const tip = input.tip ?? 0
-    if (!Number.isInteger(tip) || tip < 0) throw new ApiError(400, "Tip cannot be negative")
 
     const result = await pool.query<{ name: string; price: number; price_max: number | null }>(
         "SELECT name, price, price_max FROM services WHERE active = true AND name = ANY($1::text[])",
@@ -138,11 +130,10 @@ async function priceServicePayment(input: CreatePaymentInput): Promise<{ service
         }
         servicePrice = given
     }
-    return { serviceName: names.join(" + "), total: servicePrice + tip, tip }
+    return { serviceName: names.join(" + "), total: servicePrice }
 }
 
 export async function createPayment(input: CreatePaymentInput): Promise<Payment> {
-    let tip = 0
     if (input.type === "service") {
         // Barbers work across branches and deactivated ones keep valid history, so only existence is checked.
         // The web app sends a barber's name for barbers added after launch; store their real id instead.
@@ -155,7 +146,6 @@ export async function createPayment(input: CreatePaymentInput): Promise<Payment>
         input = { ...input, barberId: barber.rows[0].id }
         const priced = await priceServicePayment(input)
         input = { ...input, serviceName: priced.serviceName, totalAmount: priced.total }
-        tip = priced.tip
     }
     if (input.type === "product") {
         const client = await pool.connect()
@@ -226,8 +216,8 @@ export async function createPayment(input: CreatePaymentInput): Promise<Payment>
     const result = await pool.query<PaymentRow>(
         `INSERT INTO payments
             (branch_id, cashier, customer_name, type, service_name, product_name, barber_id,
-             quantity, unit_price, total_amount, tip_amount, payment_method, reference_number, notes)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
+             quantity, unit_price, total_amount, payment_method, reference_number, notes)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
          RETURNING *, (SELECT name FROM barbers WHERE barbers.id = payments.barber_id) AS barber_name`,
         [
             input.branchId,
@@ -240,7 +230,6 @@ export async function createPayment(input: CreatePaymentInput): Promise<Payment>
             input.quantity ?? null,
             input.unitPrice ?? null,
             input.totalAmount!,
-            tip,
             input.method,
             input.referenceNumber ?? null,
             input.notes ?? null,
@@ -418,12 +407,10 @@ export interface BarberCommission {
     barberName: string
     branchId: string
     services: number
-    /** Service prices only — tips are excluded. */
     revenue: number
     /** The commission rate (0-100) of the branch this row's payments were recorded against. */
     rate: number
     commission: number
-    tips: number
 }
 
 export interface WeeklyCommissions {
@@ -438,7 +425,6 @@ interface CommissionRow {
     revenue: number
     rate: number
     commission: number
-    tips: number
 }
 
 /** Per-barber, per-branch commission on service payments. Commission rate is a branch policy
@@ -471,10 +457,9 @@ async function aggregateCommissions(filter: { branchId?: string; from?: string; 
     const result = await pool.query<CommissionRow>(
         `SELECT p.barber_id, p.branch_id,
             COUNT(*)::int AS services,
-            SUM(p.total_amount - p.tip_amount)::int AS revenue,
+            SUM(p.total_amount)::int AS revenue,
             rates.rate AS rate,
-            ROUND(SUM(p.total_amount - p.tip_amount) * rates.rate / 100.0)::int AS commission,
-            SUM(p.tip_amount)::int AS tips
+            ROUND(SUM(p.total_amount) * rates.rate / 100.0)::int AS commission
          FROM payments p
          JOIN (VALUES ${rateValuesSql}) AS rates(branch_id, rate) ON rates.branch_id = p.branch_id
          WHERE p.type = 'service' AND p.barber_id IS NOT NULL
@@ -504,7 +489,6 @@ export async function weeklyCommissions(branchId?: string): Promise<WeeklyCommis
             revenue: row.revenue,
             rate: row.rate,
             commission: row.commission,
-            tips: row.tips,
         })),
     }
 }
@@ -518,14 +502,12 @@ export interface CommissionReportRow {
     revenue: number
     rate: number
     commission: number
-    tips: number
 }
 
 export interface CommissionTotals {
     services: number
     revenue: number
     commission: number
-    tips: number
 }
 
 export interface CommissionBranchSubtotal extends CommissionTotals {
@@ -566,7 +548,6 @@ export async function commissionReport(filter: { branchId?: string; from: string
         revenue: row.revenue,
         rate: row.rate,
         commission: row.commission,
-        tips: row.tips,
     }))
 
     const seen = new Set(rows.map((row) => `${row.barberId}|${row.branchId}`))
@@ -582,7 +563,6 @@ export async function commissionReport(filter: { branchId?: string; from: string
             revenue: 0,
             rate,
             commission: 0,
-            tips: 0,
         })
     }
 
@@ -593,19 +573,18 @@ export async function commissionReport(filter: { branchId?: string; from: string
             a.barberName.localeCompare(b.barberName),
     )
 
-    const totals: CommissionTotals = { services: 0, revenue: 0, commission: 0, tips: 0 }
+    const totals: CommissionTotals = { services: 0, revenue: 0, commission: 0 }
     const subtotals = new Map<string, CommissionBranchSubtotal>()
     for (const row of rows) {
         let subtotal = subtotals.get(row.branchId)
         if (!subtotal) {
-            subtotal = { branchId: row.branchId, branchName: row.branchName, services: 0, revenue: 0, commission: 0, tips: 0 }
+            subtotal = { branchId: row.branchId, branchName: row.branchName, services: 0, revenue: 0, commission: 0 }
             subtotals.set(row.branchId, subtotal)
         }
         for (const target of [subtotal, totals]) {
             target.services += row.services
             target.revenue += row.revenue
             target.commission += row.commission
-            target.tips += row.tips
         }
     }
     return { rows, branches: [...subtotals.values()], totals }
@@ -623,8 +602,6 @@ export interface BranchSummary {
     month: number
     countMonth: number
     product: { today: number; week: number; month: number }
-    /** Tips are not shop revenue; reported separately. */
-    tips: { today: number; week: number; month: number }
     methods: Record<PaymentMethod, MethodSummary>
 }
 
@@ -637,9 +614,6 @@ interface SummaryRow {
     product_today: number
     product_week: number
     product_month: number
-    tips_today: number
-    tips_week: number
-    tips_month: number
     mpamba_amount: number
     mpamba_count: number
     airtel_amount: number
@@ -665,22 +639,19 @@ export async function summarizePayments(branchId?: string): Promise<BranchSummar
     // PAYMENT_METHODS constant, never by request input.
     const methodColumns = PAYMENT_METHODS.map(
         (method, i) => `
-            COALESCE(SUM(total_amount - tip_amount) FILTER (WHERE payment_method = $${i + 2} AND created_at >= ${MONTH_START}), 0)::int AS ${method}_amount,
+            COALESCE(SUM(total_amount) FILTER (WHERE payment_method = $${i + 2} AND created_at >= ${MONTH_START}), 0)::int AS ${method}_amount,
             COUNT(*) FILTER (WHERE payment_method = $${i + 2} AND created_at >= ${MONTH_START})::int AS ${method}_count`,
     ).join(",")
 
     const result = await pool.query<SummaryRow>(
         `SELECT branch_id,
-            COALESCE(SUM(total_amount - tip_amount) FILTER (WHERE created_at >= ${TODAY_START}), 0)::int AS today,
-            COALESCE(SUM(total_amount - tip_amount) FILTER (WHERE created_at >= ${WEEK_START}), 0)::int AS week,
-            COALESCE(SUM(total_amount - tip_amount) FILTER (WHERE created_at >= ${MONTH_START}), 0)::int AS month,
+            COALESCE(SUM(total_amount) FILTER (WHERE created_at >= ${TODAY_START}), 0)::int AS today,
+            COALESCE(SUM(total_amount) FILTER (WHERE created_at >= ${WEEK_START}), 0)::int AS week,
+            COALESCE(SUM(total_amount) FILTER (WHERE created_at >= ${MONTH_START}), 0)::int AS month,
             COUNT(*) FILTER (WHERE created_at >= ${MONTH_START})::int AS count_month,
-            COALESCE(SUM(total_amount - tip_amount) FILTER (WHERE type = 'product' AND created_at >= ${TODAY_START}), 0)::int AS product_today,
-            COALESCE(SUM(total_amount - tip_amount) FILTER (WHERE type = 'product' AND created_at >= ${WEEK_START}), 0)::int AS product_week,
-            COALESCE(SUM(total_amount - tip_amount) FILTER (WHERE type = 'product' AND created_at >= ${MONTH_START}), 0)::int AS product_month,
-            COALESCE(SUM(tip_amount) FILTER (WHERE created_at >= ${TODAY_START}), 0)::int AS tips_today,
-            COALESCE(SUM(tip_amount) FILTER (WHERE created_at >= ${WEEK_START}), 0)::int AS tips_week,
-            COALESCE(SUM(tip_amount) FILTER (WHERE created_at >= ${MONTH_START}), 0)::int AS tips_month,
+            COALESCE(SUM(total_amount) FILTER (WHERE type = 'product' AND created_at >= ${TODAY_START}), 0)::int AS product_today,
+            COALESCE(SUM(total_amount) FILTER (WHERE type = 'product' AND created_at >= ${WEEK_START}), 0)::int AS product_week,
+            COALESCE(SUM(total_amount) FILTER (WHERE type = 'product' AND created_at >= ${MONTH_START}), 0)::int AS product_month,
             ${methodColumns}
          FROM payments
          WHERE ($1::text IS NULL OR branch_id = $1)
@@ -696,7 +667,6 @@ export async function summarizePayments(branchId?: string): Promise<BranchSummar
         month: row.month,
         countMonth: row.count_month,
         product: { today: row.product_today, week: row.product_week, month: row.product_month },
-        tips: { today: row.tips_today, week: row.tips_week, month: row.tips_month },
         methods: {
             mpamba: { amount: row.mpamba_amount, count: row.mpamba_count },
             airtel: { amount: row.airtel_amount, count: row.airtel_count },
@@ -771,8 +741,8 @@ async function topByRevenue(
     const result = await pool.query<RevenueBreakdownRow>(
         `SELECT ${nameColumn} AS name,
             ${countExpr} AS count,
-            SUM(total_amount - tip_amount)::int AS revenue,
-            ROUND(SUM(total_amount - tip_amount) * 100.0 / SUM(SUM(total_amount - tip_amount)) OVER (), 1) AS percentage
+            SUM(total_amount)::int AS revenue,
+            ROUND(SUM(total_amount) * 100.0 / SUM(SUM(total_amount)) OVER (), 1) AS percentage
          FROM payments
          WHERE type = $1 AND ${nameColumn} IS NOT NULL
             AND ($2::text IS NULL OR branch_id = $2)
@@ -807,7 +777,7 @@ export async function topItemsByPeriod(type: PaymentType, branchId?: string): Pr
             ? `COUNT(*) FILTER (WHERE ${TOP_ITEM_PERIOD_CONDITION[period]})::int`
             : `COALESCE(SUM(quantity) FILTER (WHERE ${TOP_ITEM_PERIOD_CONDITION[period]}), 0)::int`
     const revenueExpr = (period: TopItemPeriod) =>
-        `COALESCE(SUM(total_amount - tip_amount) FILTER (WHERE ${TOP_ITEM_PERIOD_CONDITION[period]}), 0)::int`
+        `COALESCE(SUM(total_amount) FILTER (WHERE ${TOP_ITEM_PERIOD_CONDITION[period]}), 0)::int`
 
     const result = await pool.query<TopItemRow>(
         `SELECT ${nameColumn} AS name,

@@ -73,7 +73,7 @@ export async function revenueCsv(req: Request, res: Response, next: NextFunction
         const filter = resolveFilter(req)
         const payments = await listPayments(filter)
         const csv = toCsv(
-            ["Date", "Time", "Branch", "Type", "Customer", "Item", "Barber", "Amount (MK)", "Tip (MK)", "Method", "Reference", "Notes"],
+            ["Date", "Time", "Branch", "Type", "Customer", "Item", "Barber", "Amount (MK)", "Method", "Reference", "Notes"],
             payments.map((payment) => {
                 const date = new Date(payment.createdAt)
                 const item = (payment.type === "service" ? payment.serviceName : payment.productName) ?? ""
@@ -85,8 +85,7 @@ export async function revenueCsv(req: Request, res: Response, next: NextFunction
                     payment.customerName,
                     payment.quantity ? `${payment.quantity}× ${item}` : item,
                     payment.barberName || "—",
-                    payment.totalAmount - payment.tipAmount,
-                    payment.tipAmount,
+                    payment.totalAmount,
                     METHOD_LABELS[payment.method] ?? payment.method,
                     payment.referenceNumber || "—",
                     payment.notes ?? "",
@@ -151,13 +150,13 @@ export async function commissionsCsv(req: Request, res: Response, next: NextFunc
         const body: (string | number)[][] = []
         for (const branch of report.branches) {
             for (const row of report.rows.filter((r) => r.branchId === branch.branchId)) {
-                body.push([row.barberName, row.branchName, row.services, row.revenue, row.rate, row.commission, row.tips])
+                body.push([row.barberName, row.branchName, row.services, row.revenue, row.rate, row.commission])
             }
-            if (!branchId) body.push(["Subtotal", branch.branchName, branch.services, branch.revenue, "", branch.commission, branch.tips])
+            if (!branchId) body.push(["Subtotal", branch.branchName, branch.services, branch.revenue, "", branch.commission])
         }
-        body.push(["Total", "", report.totals.services, report.totals.revenue, "", report.totals.commission, report.totals.tips])
+        body.push(["Total", "", report.totals.services, report.totals.revenue, "", report.totals.commission])
 
-        const csv = toCsv(["Barber", "Branch", "Services", "Revenue (MK)", "Rate (%)", "Commission (MK)", "Tips (MK)"], body)
+        const csv = toCsv(["Barber", "Branch", "Services", "Revenue (MK)", "Rate (%)", "Commission (MK)"], body)
         sendCsv(res, `freshfades-commission-${period.from}-to-${period.to}.csv`, csv)
     } catch (error) {
         next(error)

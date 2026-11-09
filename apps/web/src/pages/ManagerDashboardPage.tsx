@@ -23,7 +23,7 @@ import { NotificationBell } from "@/components/dashboard/NotificationBell"
 import { formatMk } from "@/components/dashboard/dashboard-data"
 import type { StaffMember } from "@/components/manager/manager-data"
 import { toDisplayBarber } from "@/constants/barbers"
-import { fetchBranchPayments, isToday, sumAmount, sumTips, type Payment } from "@/lib/payments"
+import { fetchBranchPayments, isToday, sumAmount, type Payment } from "@/lib/payments"
 import { fetchBookings, todayInBlantyre, type Booking } from "@/lib/bookings"
 import { ApiRequestError } from "@/lib/api"
 import { toast } from "@/lib/toast"
@@ -180,7 +180,6 @@ export default function ManagerDashboardPage() {
 
     const todaysPayments = payments.filter((payment) => isToday(payment.timestamp))
     const revenueToday = sumAmount(todaysPayments)
-    const tipsToday = sumTips(todaysPayments)
     const lastWeekSameDay = new Date()
     lastWeekSameDay.setDate(lastWeekSameDay.getDate() - 7)
     const revenueSameDayLastWeek = sumAmount(
@@ -405,7 +404,6 @@ export default function ManagerDashboardPage() {
                                 paymentsLoaded={paymentsLoaded}
                                 servicesToday={servicesToday}
                                 paymentsToday={todaysPayments.length}
-                                tipsToday={tipsToday}
                                 dailyTarget={dailyTarget}
                                 appointments={todaysBookings}
                                 noShowsToday={noShowsToday}
@@ -460,7 +458,6 @@ export default function ManagerDashboardPage() {
                                 clockedIn={clockedIn}
                                 commissions={commissions}
                                 revenueToday={revenueToday}
-                                tipsToday={tipsToday}
                                 clientsToday={todaysPayments.length}
                                 noShowsToday={noShowsToday}
                             />

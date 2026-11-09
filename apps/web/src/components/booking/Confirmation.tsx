@@ -1,17 +1,9 @@
-import { useState } from "react"
 import { cn } from "@/lib/utils"
 import { navigate } from "@/lib/router"
 
 // Placeholder loyalty balance until accounts are wired.
 const POINTS_EARNED = 10
 const POINTS_TOTAL = 40
-
-const TIP_OPTIONS = [
-    { value: 0, label: "No tip" },
-    { value: 1000, label: "MK1000" },
-    { value: 2000, label: "MK2000" },
-    { value: 3000, label: "MK3000" },
-]
 
 function DetailRow({ label, value, gold = false, last = false }: { label: string; value: string; gold?: boolean; last?: boolean }) {
     return (
@@ -31,8 +23,6 @@ export function Confirmation({
     firstName: string
     summary: { branch: string; services: { name: string; price: string }[]; barber: string; time: string; total: string }
 }) {
-    const [tip, setTip] = useState(0)
-
     return (
         <section className="min-h-[400px] bg-card px-12 py-20 text-center max-md:px-6">
             <div className="mx-auto max-w-[480px]">
@@ -68,28 +58,6 @@ export function Confirmation({
                         <DetailRow label="Barber" value={summary.barber} />
                         <DetailRow label="Time" value={summary.time} />
                         <DetailRow label="Total" value={summary.total} gold last />
-                    </div>
-                </div>
-
-                <div className="mb-7 rounded-[20px] border-2 border-ff-ink bg-card px-[22px] py-5">
-                    <p className="mb-3.5 text-left text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
-                        ADD A TIP FOR YOUR BARBER
-                    </p>
-                    <div className="flex flex-wrap gap-2">
-                        {TIP_OPTIONS.map((option) => (
-                            <button
-                                key={option.value}
-                                onClick={() => setTip(option.value)}
-                                className={cn(
-                                    "min-h-[44px] cursor-pointer rounded-[14px] px-[18px] py-[9px] font-condensed text-base uppercase tracking-[0.06em]",
-                                    tip === option.value
-                                        ? "border-2 border-ff-ink bg-ff-ink text-ff-beige"
-                                        : "border-2 border-ff-ink/20 bg-card text-foreground hover:border-ff-ink",
-                                )}
-                            >
-                                {option.label}
-                            </button>
-                        ))}
                     </div>
                 </div>
 

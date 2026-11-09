@@ -11,12 +11,11 @@ export interface BarberCommission {
     revenue: number
     commission: number
     rate: number
-    tips: number
 }
 
 interface ApiWeeklyCommissions {
     weekStart: string
-    commissions: { barberId: string; barberName: string; branchId: string; services: number; revenue: number; commission: number; rate: number; tips: number }[]
+    commissions: { barberId: string; barberName: string; branchId: string; services: number; revenue: number; commission: number; rate: number }[]
 }
 
 /** This week's per-barber, per-branch commissions from GET /api/payments/commissions (all branches for owners). */
@@ -29,7 +28,6 @@ export async function fetchWeeklyCommissions(): Promise<BarberCommission[]> {
         revenue: entry.revenue,
         commission: entry.commission,
         rate: entry.rate,
-        tips: entry.tips,
     }))
 }
 
@@ -48,14 +46,12 @@ export interface CommissionReportRow {
     revenue: number
     rate: number
     commission: number
-    tips: number
 }
 
 export interface CommissionTotals {
     services: number
     revenue: number
     commission: number
-    tips: number
 }
 
 export interface CommissionBranchSubtotal extends CommissionTotals {

@@ -56,12 +56,12 @@ export function OwnerRevenue({ monthLabel }: { monthLabel: string }) {
     const { totals, branches } = summary
 
     const cards = [
-        { label: "Revenue today", value: <AnimatedMoney value={totals.today} />, note: `services + product sales · Tips ${formatMk(totals.tips.today)}` },
-        { label: "This week", value: <AnimatedMoney value={totals.week} />, note: `from recorded payments · Tips ${formatMk(totals.tips.week)}` },
+        { label: "Revenue today", value: <AnimatedMoney value={totals.today} />, note: `services + product sales` },
+        { label: "This week", value: <AnimatedMoney value={totals.week} />, note: `from recorded payments` },
         {
             label: "This month",
             value: <AnimatedMoney value={totals.month} />,
-            note: `${totals.countMonth} ${totals.countMonth === 1 ? "payment" : "payments"} recorded · Tips ${formatMk(totals.tips.month)}`,
+            note: `${totals.countMonth} ${totals.countMonth === 1 ? "payment" : "payments"} recorded`,
         },
         {
             label: "Product sales",

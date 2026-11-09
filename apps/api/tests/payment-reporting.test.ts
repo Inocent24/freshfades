@@ -115,3 +115,58 @@ describe("revenue CSV time zone", () => {
         }
     })
 })
+
+describe("revenue figures for services and product sales", () => {
+    // Haircut & Shave (10000) paid by cash; Pomade (15000) paid by airtel.
+    async function seedSales() {
+        await pool.query(
+            "INSERT INTO inventory_items (branch_id, name, category, stock, price) VALUES ('mulanje', 'Pomade', 'Hair', 5, 15000)",
+        )
+        const service = await request(app)
+            .post("/api/payments")
+            .set(as("mgr-mulanje"))
+            .send({ type: "service", services: ["Haircut & Shave"], barberId: "chisomo", customerName: "A", method: "cash" })
+        expect(service.status).toBe(201)
+        const product = await request(app)
+            .post("/api/payments")
+            .set(as("mgr-mulanje"))
+            .send({ type: "product", productName: "Pomade", quantity: 1, customerName: "B", method: "airtel" })
+        expect(product.status).toBe(201)
+    }
+
+    it("summary totals, product sales and method breakdown add up", async () => {
+        await seedSales()
+        const res = await request(app).get("/api/payments/summary").set(as("mgr-mulanje"))
+        expect(res.status).toBe(200)
+        const { totals } = res.body
+        expect(totals).toMatchObject({
+            today: 25000,
+            week: 25000,
+            month: 25000,
+            product: { today: 15000, week: 15000, month: 15000 },
+        })
+        expect(totals.methods.cash.amount).toBe(10000)
+        expect(totals.methods.airtel.amount).toBe(15000)
+        expect(res.body.topServices.today[0].revenue).toBe(10000)
+    })
+
+    it("revenue breakdown lists the service revenue", async () => {
+        await seedSales()
+        const res = await request(app).get("/api/payments/revenue-breakdown").set(as("mgr-mulanje"))
+        expect(res.status).toBe(200)
+        expect(res.body.services[0]).toMatchObject({ name: "Haircut & Shave", revenue: 10000, percentage: 100 })
+    })
+
+    it("revenue CSV Amount is the charged total", async () => {
+        await seedSales()
+        const day = today()
+        const res = await request(app).get(`/api/exports/revenue?period=custom&from=${day}&to=${day}`).set(as("mgr-mulanje"))
+        expect(res.status).toBe(200)
+        const [header, ...rows] = res.text.trim().split(/\r?\n/)
+        const split = (line: string) => line.split(",").map((cell) => cell.replace(/^"|"$/g, ""))
+        const cols = split(header)
+        const amount = cols.indexOf("Amount (MK)")
+        expect(cols).not.toContain("Tip (MK)")
+        expect(split(rows.find((row) => row.includes("Haircut & Shave"))!)[amount]).toBe("10000")
+    })
+})

@@ -109,10 +109,10 @@ async function seed() {
       ('mulanje', ARRAY['Haircut'], 'Mphatso Banda', 'Smoke Customer Two', '+265991000002', (now() AT TIME ZONE 'Africa/Blantyre')::date, '11:30', 'MK 7,000', 'confirmed'),
       ('salima-kamuzu', ARRAY['Haircut'], 'Kondwani Mwale', 'Smoke Customer Three', '+265991000003', (now() AT TIME ZONE 'Africa/Blantyre')::date, '10:00', 'MK 7,000', 'confirmed'),
       ('salima-town', ARRAY['Beard Trim'], 'Takondwa Banda', 'Smoke Customer Four', '+265991000004', (now() AT TIME ZONE 'Africa/Blantyre')::date, '14:00', 'MK 5,000', 'confirmed')`)
-    await db.query(`INSERT INTO payments (branch_id, cashier, customer_name, type, service_name, barber_id, total_amount, tip_amount, payment_method, created_at) VALUES
-      ('mulanje', 'mgr-mulanje', 'Smoke Payer Mulanje', 'service', 'Haircut & Shave', 'mphatso-banda', 10000, 500, 'cash', now() - interval '2 minutes'),
-      ('salima-kamuzu', 'owner', 'Smoke Payer Kamuzu', 'service', 'Haircut', 'kondwani', 7000, 0, 'cash', now() - interval '3 minutes'),
-      ('salima-town', 'owner', 'Smoke Payer Town', 'service', 'Beard Trim', 'takondwa', 5000, 0, 'cash', now() - interval '4 minutes')`)
+    await db.query(`INSERT INTO payments (branch_id, cashier, customer_name, type, service_name, barber_id, total_amount, payment_method, created_at) VALUES
+      ('mulanje', 'mgr-mulanje', 'Smoke Payer Mulanje', 'service', 'Haircut & Shave', 'mphatso-banda', 10000, 'cash', now() - interval '2 minutes'),
+      ('salima-kamuzu', 'owner', 'Smoke Payer Kamuzu', 'service', 'Haircut', 'kondwani', 7000, 'cash', now() - interval '3 minutes'),
+      ('salima-town', 'owner', 'Smoke Payer Town', 'service', 'Beard Trim', 'takondwa', 5000, 'cash', now() - interval '4 minutes')`)
     await db.query(`INSERT INTO inventory_items (branch_id, name, category, stock, price) VALUES
       ('mulanje', 'Smoke Pomade', 'Hair', 6, 15000), ('mulanje', 'Smoke Beard Oil', 'Beard', 2, 18000),
       ('salima-kamuzu', 'Smoke Pomade', 'Hair', 9, 15000), ('salima-town', 'Smoke Clippers', 'Tools', 4, 85000)`)

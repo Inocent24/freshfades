@@ -79,8 +79,7 @@ export async function migratePayments() {
         for (const row of unmatched.rows.slice(0, 20)) console.log(`${row.id} | ${row.branch_id} | ${row.product_name}`)
     }
 
-    // Tips are stored apart from the service price: total_amount = price + tip, and commission
-    // is computed on total_amount - tip_amount only.
+    // Legacy tip column: tips are no longer recorded (customers tip barbers directly), so new rows keep the default 0.
     await pool.query("ALTER TABLE payments ADD COLUMN IF NOT EXISTS tip_amount INTEGER NOT NULL DEFAULT 0")
     await pool.query(`
         DO $$ BEGIN

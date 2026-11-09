@@ -27,10 +27,8 @@ export interface Payment {
     service: string
     /** Empty for product sales. */
     barber: string
-    /** Amount charged (service price + tip). */
+    /** Amount charged (the service price, or quantity x unit price for products). */
     amount: number
-    /** Service payments: the tip included in amount. */
-    tip?: number
     /** Service payments: price of the services, sent only for ranged or quoted ones. */
     servicePrice?: number
     /** Product sales only. */
@@ -43,19 +41,9 @@ export interface Payment {
     timestamp: string
 }
 
-/** Shop revenue of a payment: the amount charged minus the tip (tips are not revenue). */
-export function revenueOf(payment: Payment): number {
-    return payment.amount - (payment.tip ?? 0)
-}
-
-/** Total shop revenue of payments, tips excluded. */
+/** Total shop revenue of payments. */
 export function sumAmount(payments: Payment[]): number {
-    return payments.reduce((sum, payment) => sum + revenueOf(payment), 0)
-}
-
-/** Total tips of payments, reported separately from revenue. */
-export function sumTips(payments: Payment[]): number {
-    return payments.reduce((sum, payment) => sum + (payment.tip ?? 0), 0)
+    return payments.reduce((sum, payment) => sum + payment.amount, 0)
 }
 
 export function isToday(iso: string): boolean {
@@ -101,7 +89,6 @@ interface ApiPayment {
     quantity: number | null
     unitPrice: number | null
     totalAmount: number
-    tipAmount?: number
     method: ApiPaymentMethod
     referenceNumber: string | null
     notes: string | null
@@ -118,7 +105,6 @@ function fromApiPayment(payment: ApiPayment): Payment {
         service: (payment.type === "service" ? payment.serviceName : payment.productName) ?? "",
         barber: payment.type === "service" ? barberName : "",
         amount: payment.totalAmount,
-        tip: payment.tipAmount || undefined,
         quantity: payment.quantity ?? undefined,
         unitPrice: payment.unitPrice ?? undefined,
         method: METHOD_FROM_API[payment.method],
@@ -159,7 +145,6 @@ export async function recordPaymentApi(input: Omit<Payment, "id" | "timestamp">)
                   type: "service",
                   services: input.service.split(" + "),
                   servicePrice: input.servicePrice,
-                  tip: input.tip ?? 0,
                   barberId: BARBERS.find((barber) => barber.name === input.barber)?.id ?? input.barber,
               }
             : {
@@ -204,8 +189,6 @@ export interface BranchPaymentSummary {
     month: number
     countMonth: number
     product: { today: number; week: number; month: number }
-    /** Tips are excluded from every revenue figure and reported here. */
-    tips: { today: number; week: number; month: number }
     methods: Record<ApiPaymentMethod, MethodSummary>
 }
 

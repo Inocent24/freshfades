@@ -13,7 +13,6 @@ import {
     priceToAmount,
     recordPaymentApi,
     sumAmount,
-    sumTips,
     type DeletePreview,
     type Payment,
     type PaymentMethod,
@@ -100,7 +99,6 @@ export function ManagerRecordPayment({
     const [barber, setBarber] = useState("")
     // Only used when a selected service is ranged or quoted; fixed services are priced from the list.
     const [servicePrice, setServicePrice] = useState("")
-    const [tip, setTip] = useState("")
     // Product sale
     const [product, setProduct] = useState("")
     const [quantity, setQuantity] = useState("1")
@@ -133,9 +131,7 @@ export function ManagerRecordPayment({
         Number.isInteger(enteredPrice) &&
         enteredPrice >= priceBounds.min &&
         (priceBounds.max === null || enteredPrice <= priceBounds.max)
-    const tipValue = Math.max(0, parseInt(tip, 10) || 0)
     const listPrice = needsEnteredPrice ? (enteredPriceOk ? enteredPrice : 0) : priceBounds.min
-    const serviceTotal = listPrice + tipValue
     const serviceReady =
         selectedServices.length > 0 &&
         barber !== "" &&
@@ -188,8 +184,7 @@ export function ManagerRecordPayment({
             mode === "service"
                 ? { ...base, type: "service", service: selectedServices.join(" + "),
                       barber,
-                      amount: serviceTotal,
-                      tip: tipValue,
+                      amount: listPrice,
                       servicePrice: needsEnteredPrice ? enteredPrice : undefined,
                   }
                 : {
@@ -216,7 +211,6 @@ export function ManagerRecordPayment({
             setSelectedServices([])
             setBarber("")
             setServicePrice("")
-            setTip("")
             setProduct("")
             setQuantity("1")
             setMethod("Mpamba")
@@ -390,25 +384,6 @@ export function ManagerRecordPayment({
                                     <p className="mt-1 text-[11px] text-muted-foreground/60">From the price list</p>
                                 </div>
                             )}
-                            <div>
-                                <FieldLabel htmlFor={`${fieldId}-tip`}>Tip (optional)</FieldLabel>
-                                <input id={`${fieldId}-tip`}
-                                    type="number"
-                                    min="0"
-                                    value={tip}
-                                    onChange={(event) => setTip(event.target.value)}
-                                    className={inputClass}
-                                />
-                            </div>
-                            <div>
-                                <FieldLabel htmlFor={`${fieldId}-total-charged`}>Total charged (MK)</FieldLabel>
-                                <input id={`${fieldId}-total-charged`}
-                                    value={selectedServices.length > 0 ? formatAmount(serviceTotal) : ""}
-                                    readOnly
-                                    className={cn(inputClass, "bg-muted font-bold text-foreground")}
-                                />
-                                <p className="mt-1 text-[11px] text-muted-foreground/60">Service price + tip</p>
-                            </div>
                         </>
                     ) : (
                         <>
@@ -524,7 +499,6 @@ export function ManagerRecordPayment({
                     <div className="flex items-baseline gap-2">
                         <span className="text-xs font-medium text-muted-foreground">Daily total</span>
                         <span className="font-sans text-xl font-semibold tabular-nums tracking-[-0.02em] text-primary">{formatMk(sumAmount(todays))}</span>
-                        <span className="text-[11px] text-muted-foreground">· Tips {formatMk(sumTips(todays))}</span>
                     </div>
                 </div>
                 <div className={cn(TABLE_GRID, "border-b border-border bg-muted px-5 py-3")}>
@@ -554,9 +528,6 @@ export function ManagerRecordPayment({
                         <span className="truncate text-xs text-muted-foreground">{payment.barber || "—"}</span>
                         <span className="text-[13px] font-bold tabular-nums text-foreground">
                             {formatMk(payment.amount)}
-                            {payment.tip ? (
-                                <span className="block text-[10px] font-normal text-muted-foreground">incl. {formatMk(payment.tip)} tip</span>
-                            ) : null}
                         </span>
                         <span className="truncate text-xs text-muted-foreground">{payment.method}</span>
                         <span className="truncate text-xs tabular-nums text-muted-foreground">{payment.reference || "—"}</span>

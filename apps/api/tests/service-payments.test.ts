@@ -25,20 +25,20 @@ const pay = (overrides: Record<string, unknown> = {}, user = "mgr-mulanje") =>
         .set("Authorization", `Bearer ${tokenFor(user)}`)
         .send({ type: "service", services: ["Haircut & Shave"], barberId: "chisomo", customerName: "Customer", method: "cash", ...overrides })
 
-const stored = async () => (await pool.query("SELECT service_name, total_amount, tip_amount FROM payments ORDER BY id")).rows
+const stored = async () => (await pool.query("SELECT service_name, total_amount FROM payments ORDER BY id")).rows
 
 describe("service payment pricing", () => {
     it("ignores a tampered totalAmount and servicePrice for a fixed service", async () => {
-        const res = await pay({ totalAmount: 1, servicePrice: 1, tip: 2000 })
+        const res = await pay({ totalAmount: 1, servicePrice: 1 })
         expect(res.status).toBe(201)
-        expect(res.body.payment).toMatchObject({ totalAmount: 12000, tipAmount: 2000, serviceName: "Haircut & Shave" })
-        expect(await stored()).toEqual([{ service_name: "Haircut & Shave", total_amount: 12000, tip_amount: 2000 }])
+        expect(res.body.payment).toMatchObject({ totalAmount: 10000, serviceName: "Haircut & Shave" })
+        expect(await stored()).toEqual([{ service_name: "Haircut & Shave", total_amount: 10000 }])
     })
 
     it("sums several services and joins the names", async () => {
         const res = await pay({ services: ["Haircut & Shave", "Beard Trim"] })
         expect(res.status).toBe(201)
-        expect(res.body.payment).toMatchObject({ totalAmount: 15000, tipAmount: 0, serviceName: "Haircut & Shave + Beard Trim" })
+        expect(res.body.payment).toMatchObject({ totalAmount: 15000, serviceName: "Haircut & Shave + Beard Trim" })
     })
 
     it("still accepts the legacy serviceName string", async () => {
@@ -54,11 +54,14 @@ describe("service payment pricing", () => {
         expect(await stored()).toEqual([])
     })
 
-    it("rejects a negative tip", async () => {
-        const res = await pay({ tip: -1 })
-        expect(res.status).toBe(400)
-        expect(res.body.error).toBe("Tip cannot be negative")
-        expect(await stored()).toEqual([])
+    it("ignores a tip sent by an older client and does not store it", async () => {
+        const res = await pay({ tip: 2000 })
+        expect(res.status).toBe(201)
+        expect(res.body.payment).toMatchObject({ totalAmount: 10000, serviceName: "Haircut & Shave" })
+        expect(res.body.payment).not.toHaveProperty("tipAmount")
+        expect(res.body.payment).not.toHaveProperty("tip")
+        const rows = (await pool.query("SELECT total_amount, tip_amount FROM payments")).rows
+        expect(rows).toEqual([{ total_amount: 10000, tip_amount: 0 }])
     })
 
     it("requires a servicePrice inside the range for a ranged service", async () => {
@@ -69,9 +72,9 @@ describe("service payment pricing", () => {
         expect((await pay({ services: [GREY], servicePrice: 20001 })).status).toBe(400)
         expect(await stored()).toEqual([])
 
-        const ok = await pay({ services: [GREY], servicePrice: 15000, tip: 500 })
+        const ok = await pay({ services: [GREY], servicePrice: 15000 })
         expect(ok.status).toBe(201)
-        expect(ok.body.payment).toMatchObject({ totalAmount: 15500, tipAmount: 500 })
+        expect(ok.body.payment).toMatchObject({ totalAmount: 15000 })
     })
 
     it("treats a quoted service (Travel Fees) as at-least with no upper bound", async () => {
@@ -84,61 +87,61 @@ describe("service payment pricing", () => {
     })
 })
 
-describe("tips never change a ranged or quoted service price", () => {
-    it("stores price and tip separately and commissions on the price only", async () => {
-        const res = await pay({ services: [GREY], servicePrice: 15000, tip: 3000 })
+describe("ranged and quoted service pricing", () => {
+    it("stores the entered price and commissions on it", async () => {
+        const res = await pay({ services: [GREY], servicePrice: 15000 })
         expect(res.status).toBe(201)
-        expect(res.body.payment).toMatchObject({ totalAmount: 18000, tipAmount: 3000 })
-        expect(await stored()).toMatchObject([{ total_amount: 18000, tip_amount: 3000 }])
+        expect(res.body.payment).toMatchObject({ totalAmount: 15000 })
+        expect(await stored()).toMatchObject([{ total_amount: 15000 }])
 
         const report = await request(app)
             .get(`/api/payments/commissions/report?${WEEK}&branchId=mulanje`)
             .set("Authorization", `Bearer ${tokenFor("owner")}`)
-        expect(report.body.totals).toMatchObject({ revenue: 15000, tips: 3000 })
+        expect(report.body.totals).toMatchObject({ revenue: 15000 })
     })
 
-    it("accepts the range maximum plus a tip (the tip does not count toward the max)", async () => {
-        const res = await pay({ services: [GREY], servicePrice: 19000, tip: 3000 })
+    it("accepts the range maximum", async () => {
+        const res = await pay({ services: [GREY], servicePrice: 20000 })
         expect(res.status).toBe(201)
-        expect(res.body.payment).toMatchObject({ totalAmount: 22000, tipAmount: 3000 })
+        expect(res.body.payment).toMatchObject({ totalAmount: 20000 })
     })
 
-    it("rejects a below-minimum price even when the tip would lift the total over it", async () => {
-        const res = await pay({ services: [GREY], servicePrice: 9000, tip: 3000 })
+    it("rejects a below-minimum price", async () => {
+        const res = await pay({ services: [GREY], servicePrice: 9000 })
         expect(res.status).toBe(400)
         expect(res.body.error).toBe("Service price must be between MK10000 and MK20000")
         expect(await stored()).toEqual([])
     })
 
-    it("adds the tip on top of a quoted Travel Fees price", async () => {
-        const res = await pay({ services: ["Travel Fees"], servicePrice: 7000, tip: 1000 })
+    it("stores a quoted Travel Fees price as entered", async () => {
+        const res = await pay({ services: ["Travel Fees"], servicePrice: 7000 })
         expect(res.status).toBe(201)
-        expect(res.body.payment).toMatchObject({ totalAmount: 8000, tipAmount: 1000 })
+        expect(res.body.payment).toMatchObject({ totalAmount: 7000 })
     })
 })
 
-describe("commission excludes tips", () => {
-    it("computes revenue and commission on service price only and reports tips", async () => {
-        await pay({ tip: 2000 }) // 10000 service + 2000 tip
-        await pay({ services: ["Beard Trim"], tip: 1000 })
+describe("commission on service price", () => {
+    it("computes revenue and commission on the service price", async () => {
+        await pay()
+        await pay({ services: ["Beard Trim"] })
         const res = await request(app)
             .get(`/api/payments/commissions/report?${WEEK}&branchId=mulanje`)
             .set("Authorization", `Bearer ${tokenFor("owner")}`)
         expect(res.status).toBe(200)
         const row = res.body.rows.find((r: { barberId: string }) => r.barberId === "chisomo")
-        expect(row).toMatchObject({ services: 2, revenue: 15000, rate: 30, commission: 4500, tips: 3000 })
-        expect(res.body.totals).toMatchObject({ revenue: 15000, commission: 4500, tips: 3000 })
-        expect(res.body.branches[0]).toMatchObject({ tips: 3000 })
+        expect(row).toMatchObject({ services: 2, revenue: 15000, rate: 30, commission: 4500 })
+        expect(row).not.toHaveProperty("tips")
+        expect(res.body.totals).toEqual({ services: 2, revenue: 15000, commission: 4500 })
     })
 
-    it("adds a Tips column to the CSV", async () => {
-        await pay({ tip: 2000 })
+    it("has no Tips column in the CSV", async () => {
+        await pay()
         const res = await request(app)
             .get(`/api/exports/commissions?${WEEK}&branchId=mulanje`)
             .set("Authorization", `Bearer ${tokenFor("owner")}`)
         const lines = res.text.split("\r\n")
-        expect(lines[0]).toBe('"Barber","Branch","Services","Revenue (MK)","Rate (%)","Commission (MK)","Tips (MK)"')
-        expect(lines).toContain('"Chisomo Phiri","Mulanje","1","10000","30","3000","2000"')
-        expect(lines[lines.length - 1]).toBe('"Total","","1","10000","","3000","2000"')
+        expect(lines[0]).toBe('"Barber","Branch","Services","Revenue (MK)","Rate (%)","Commission (MK)"')
+        expect(lines).toContain('"Chisomo Phiri","Mulanje","1","10000","30","3000"')
+        expect(lines[lines.length - 1]).toBe('"Total","","1","10000","","3000"')
     })
 })

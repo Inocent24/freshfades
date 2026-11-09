@@ -28,12 +28,12 @@ function tokenFor(username: string): string {
 const WEEK = "period=custom&from=2026-03-02&to=2026-03-08"
 const AT = "2026-03-04T10:00:00+02:00"
 
-async function pay(branchId: string, barberId: string | null, amount: number, type = "service", at = AT, tip = 0) {
+async function pay(branchId: string, barberId: string | null, amount: number, type = "service", at = AT) {
     await pool.query(
         `INSERT INTO payments (branch_id, cashier, customer_name, type, service_name, product_name, barber_id,
-            total_amount, tip_amount, payment_method, created_at)
-         VALUES ($1, 'test', 'Customer', $2, $3, $4, $5, $6, $8, 'cash', $7)`,
-        [branchId, type, type === "service" ? "Haircut" : null, type === "product" ? "Pomade" : null, barberId, amount, at, tip],
+            total_amount, payment_method, created_at)
+         VALUES ($1, 'test', 'Customer', $2, $3, $4, $5, $6, 'cash', $7)`,
+        [branchId, type, type === "service" ? "Haircut" : null, type === "product" ? "Pomade" : null, barberId, amount, at],
     )
 }
 
@@ -154,15 +154,14 @@ describe("commission maths", () => {
     it("totals and branch subtotals equal the sum of the rows, rounding included", async () => {
         await seedPayments()
         const { body } = await get(`/api/payments/commissions/report?${WEEK}`, "owner")
-        type Row = { branchId: string; services: number; revenue: number; commission: number; tips: number }
+        type Row = { branchId: string; services: number; revenue: number; commission: number }
         const sum = (rows: Row[]) => ({
             services: rows.reduce((a, r) => a + r.services, 0),
             revenue: rows.reduce((a, r) => a + r.revenue, 0),
             commission: rows.reduce((a, r) => a + r.commission, 0),
-            tips: rows.reduce((a, r) => a + r.tips, 0),
         })
         expect(body.totals).toEqual(sum(body.rows))
-        expect(body.totals).toEqual({ services: 6, revenue: 65010, commission: 21004, tips: 0 })
+        expect(body.totals).toEqual({ services: 6, revenue: 65010, commission: 21004 })
         for (const branch of body.branches) {
             const { branchId, branchName, ...totals } = branch
             expect(branchName).toBeTruthy()
@@ -323,9 +322,9 @@ describe("CSV export", () => {
         expect(res.status).toBe(200)
         expect(res.headers["content-disposition"]).toContain("freshfades-commission-2026-03-02-to-2026-03-08.csv")
         const lines = res.text.split("\r\n")
-        expect(lines[0]).toBe('"Barber","Branch","Services","Revenue (MK)","Rate (%)","Commission (MK)","Tips (MK)"')
-        expect(lines[1]).toBe('"Kondwani Mwale","Salima – Kamuzu Road","2","10010","35","3504","0"')
-        expect(lines[2]).toBe('"Total","","2","10010","","3504","0"')
+        expect(lines[0]).toBe('"Barber","Branch","Services","Revenue (MK)","Rate (%)","Commission (MK)"')
+        expect(lines[1]).toBe('"Kondwani Mwale","Salima – Kamuzu Road","2","10010","35","3504"')
+        expect(lines[2]).toBe('"Total","","2","10010","","3504"')
         expect(lines).toHaveLength(3)
     })
 
@@ -333,8 +332,8 @@ describe("CSV export", () => {
         await seedPayments()
         const lines = (await get(csvUrl(), "owner")).text.split("\r\n")
         expect(lines.filter((l) => l.startsWith('"Subtotal"'))).toHaveLength(3)
-        expect(lines).toContain('"Subtotal","Mulanje","3","35000","","10500","0"')
-        expect(lines[lines.length - 1]).toBe('"Total","","6","65010","","21004","0"')
+        expect(lines).toContain('"Subtotal","Mulanje","3","35000","","10500"')
+        expect(lines[lines.length - 1]).toBe('"Total","","6","65010","","21004"')
 
         const single = (await get(csvUrl("&branchId=mulanje"), "owner")).text.split("\r\n")
         expect(single.some((l) => l.startsWith('"Subtotal"'))).toBe(false)
