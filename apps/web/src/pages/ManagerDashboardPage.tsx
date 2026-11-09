@@ -20,7 +20,7 @@ import { AuditLogPanel } from "@/components/dashboard/AuditLogPanel"
 import { NotificationBell } from "@/components/dashboard/NotificationBell"
 import { formatMk } from "@/components/dashboard/dashboard-data"
 import type { StaffMember } from "@/components/manager/manager-data"
-import { barbersForBranch } from "@/constants/barbers"
+import { toDisplayBarber } from "@/constants/barbers"
 import { fetchBranchPayments, isToday, sumAmount, sumTips, type Payment } from "@/lib/payments"
 import { fetchBookings, todayInBlantyre, type Booking } from "@/lib/bookings"
 import { ApiRequestError } from "@/lib/api"
@@ -33,7 +33,7 @@ import {
     updateInventoryItem,
     type InventoryItem,
 } from "@/lib/inventory"
-import { clockApi, fetchClockStatuses, type ClockStatus } from "@/lib/staff"
+import { clockApi, fetchActiveBarbersForBranch, fetchClockStatuses, type Barber as ApiBarber, type ClockStatus } from "@/lib/staff"
 import { BarberCommissionPanel } from "@/components/dashboard/BarberCommissionPanel"
 import { fetchAudit, logAudit, type AuditEntry } from "@/lib/audit"
 import { fetchWeeklyCommissions, type BarberCommission } from "@/lib/commissions"
@@ -78,6 +78,7 @@ export default function ManagerDashboardPage() {
     const [mobileNavOpen, setMobileNavOpen] = useState(false)
     const [confirmShopClosed, setConfirmShopClosed] = useState(false)
     const [auditEntries, setAuditEntries] = useState<AuditEntry[]>([])
+    const [branchBarbers, setBranchBarbers] = useState<ApiBarber[]>([])
 
     useEffect(() => {
         const role = localStorage.getItem("ff_role")
@@ -162,6 +163,13 @@ export default function ManagerDashboardPage() {
             .catch((error: unknown) => handleLoadError(error, "Could not load the audit log."))
     }, [view])
 
+    // Refetched on every view change so a barber added in the Barbers view shows up elsewhere.
+    useEffect(() => {
+        fetchActiveBarbersForBranch(branch.id)
+            .then(setBranchBarbers)
+            .catch((error: unknown) => handleLoadError(error, "Could not load barbers."))
+    }, [branch.id, view])
+
     useEffect(() => {
         fetchBranchSettings(branch.id)
             .then((settings) => setDailyTarget(settings.dailyRevenueTarget))
@@ -180,12 +188,12 @@ export default function ManagerDashboardPage() {
     const noShowsToday = todaysBookings.filter((booking) => booking.status === "no_show").length
 
     // This branch's barbers with today's real stats from recorded payments and clock events.
-    const staff: StaffMember[] = barbersForBranch(branch.id)
-        .filter((barber) => barber.id !== "any")
+    const staff: StaffMember[] = branchBarbers
+        .map((barber) => toDisplayBarber(barber.id, barber.branchId, barber.name))
         .map((barber) => {
             const status = clockStatusList.find((s) => s.barberId === barber.id)
             const mine = todaysPayments.filter(
-                (payment) => payment.type === "service" && payment.barber === barber.name,
+                (payment) => payment.type === "service" && (payment.barber === barber.name || payment.barber === barber.id),
             )
             const revenue = sumAmount(mine)
             return {

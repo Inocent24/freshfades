@@ -62,7 +62,19 @@ export const BARBERS: Barber[] = [
     },
 ]
 
-/** Barbers bookable at a branch — its own staff plus "Any Available". */
-export function barbersForBranch(branchId: string): Barber[] {
-    return BARBERS.filter((barber) => barber.branchId === null || barber.branchId === branchId)
+/** Barbers not in the static BARBERS constant (added via the admin Barbers panel) get a generic profile until marketing copy is written for them. */
+export function toDisplayBarber(id: string, branchId: string, name: string): Barber {
+    const known = BARBERS.find((barber) => barber.id === id)
+    if (known) return known
+    return {
+        id,
+        branchId,
+        name,
+        initial: name.trim().charAt(0).toUpperCase() || "?",
+        specialty: "Barber",
+        rating: 5,
+        isSenior: false,
+        clientCount: "New",
+        gallery: [],
+    }
 }

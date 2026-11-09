@@ -5,7 +5,7 @@ import { MALAWI_PHONE_ERROR, normalizeMalawiPhone } from "@/lib/phone"
 import { MalawiPhoneInput } from "@/components/MalawiPhoneInput"
 import { createBookingApi, fetchAvailableSlots, todayInBlantyre, type Booking } from "@/lib/bookings"
 import { BOOKABLE_SERVICES } from "@/constants/services"
-import { barbersForBranch } from "@/constants/barbers"
+import { fetchActiveBarbersForBranch, type Barber } from "@/lib/staff"
 
 const inputClass =
     "w-full rounded-md border border-border bg-card px-3 py-2 text-[13px] text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary"
@@ -30,6 +30,23 @@ export function NewBookingModal({
     const [error, setError] = useState<string | null>(null)
     const [slots, setSlots] = useState<string[]>([])
     const [slotsLoading, setSlotsLoading] = useState(false)
+    const [barbers, setBarbers] = useState<Barber[]>([])
+
+    useEffect(() => {
+        let cancelled = false
+        fetchActiveBarbersForBranch(branchId)
+            .then((result) => {
+                if (cancelled) return
+                setBarbers(result)
+            })
+            .catch(() => {
+                if (cancelled) return
+                setError("Could not load barbers. Close this and try again.")
+            })
+        return () => {
+            cancelled = true
+        }
+    }, [branchId])
 
     // Available times are barber-specific — refetch whenever the assigned barber changes,
     // and drop any previously chosen time slot since it may no longer be valid.
@@ -139,7 +156,7 @@ export function NewBookingModal({
                     <p className="mb-[5px] text-xs font-medium text-muted-foreground">Barber</p>
                     <select value={barber} onChange={(e) => setBarber(e.target.value)} className={`${inputClass} cursor-pointer`}>
                         <option value="" disabled>Assign a barber…</option>
-                        {barbersForBranch(branchId).filter((b) => b.id !== "any").map((b) => (
+                        {barbers.map((b) => (
                             <option key={b.id} value={b.name}>{b.name}</option>
                         ))}
                     </select>

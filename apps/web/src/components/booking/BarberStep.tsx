@@ -1,27 +1,10 @@
 import { useEffect, useState } from "react"
 import { cn } from "@/lib/utils"
-import { BARBERS, type Barber } from "@/constants/barbers"
+import { BARBERS, toDisplayBarber, type Barber } from "@/constants/barbers"
 import { fetchActiveBarbersForBranch } from "@/lib/staff"
 import { BackButton, CancelButton, ContinueButton } from "@/components/booking/StepControls"
 
 const THUMB_CLASSES = ["bg-stone-900", "bg-slate-900", "bg-neutral-900"]
-
-/** Barbers not in the static BARBERS constant (added via the admin Barbers panel) get a generic profile until marketing copy is written for them. */
-function toDisplayBarber(id: string, branchId: string, name: string): Barber {
-    const known = BARBERS.find((barber) => barber.id === id)
-    if (known) return known
-    return {
-        id,
-        branchId,
-        name,
-        initial: name.trim().charAt(0).toUpperCase() || "?",
-        specialty: "Barber",
-        rating: 5,
-        isSenior: false,
-        clientCount: "New",
-        gallery: [],
-    }
-}
 
 export function BarberStep({
     contextLine,
