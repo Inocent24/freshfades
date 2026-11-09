@@ -135,14 +135,15 @@ async function priceServicePayment(input: CreatePaymentInput): Promise<{ service
 
 export async function createPayment(input: CreatePaymentInput): Promise<Payment> {
     if (input.type === "service") {
-        // Barbers work across branches and deactivated ones keep valid history, so only existence is checked.
+        // Deactivated barbers keep valid history, so only existence and branch are checked.
         // The web app sends a barber's name for barbers added after launch; store their real id instead.
-        const barber = await pool.query<{ id: string }>(
-            `SELECT id FROM barbers WHERE id = $1 OR lower(name) = lower($1)
+        const barber = await pool.query<{ id: string; branch_id: string }>(
+            `SELECT id, branch_id FROM barbers WHERE id = $1 OR lower(name) = lower($1)
              ORDER BY (id = $1) DESC, (branch_id = $2) DESC, active DESC LIMIT 1`,
             [input.barberId ?? null, input.branchId],
         )
         if (!barber.rows[0]) throw new ApiError(400, "Unknown barber")
+        if (barber.rows[0].branch_id !== input.branchId) throw new ApiError(403, "This barber belongs to another branch")
         input = { ...input, barberId: barber.rows[0].id }
         const priced = await priceServicePayment(input)
         input = { ...input, serviceName: priced.serviceName, totalAmount: priced.total }
