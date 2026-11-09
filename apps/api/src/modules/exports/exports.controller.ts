@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from "express"
 import { ApiError } from "../../middleware/errorHandler"
+import { isRealDate } from "../../lib/booking-date"
 import { resolveStrictListBranch } from "../../lib/scope"
 import { branchName, METHOD_LABELS } from "../../constants/directory"
 import { commissionReport, listPayments } from "../payments/payments.service"
@@ -44,7 +45,7 @@ function resolveFilter(req: Request): ExportFilter {
     const from = typeof req.query.from === "string" ? req.query.from : undefined
     const to = typeof req.query.to === "string" ? req.query.to : undefined
     for (const value of [from, to]) {
-        if (value && !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+        if (value && !isRealDate(value)) {
             throw new ApiError(400, "from/to must be YYYY-MM-DD")
         }
     }

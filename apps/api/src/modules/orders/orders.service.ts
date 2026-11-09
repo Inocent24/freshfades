@@ -1,7 +1,8 @@
 import { pool } from "../../config/db"
 import { ApiError } from "../../middleware/errorHandler"
 
-export type OrderStatus = "pending" | "ready" | "collected" | "cancelled"
+export const ORDER_STATUSES = ["pending", "ready", "collected", "cancelled"] as const
+export type OrderStatus = (typeof ORDER_STATUSES)[number]
 
 export interface OrderLineItem {
     productId: number | null

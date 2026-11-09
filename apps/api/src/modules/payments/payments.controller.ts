@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from "express"
 import { ApiError } from "../../middleware/errorHandler"
+import { isRealDate } from "../../lib/booking-date"
 import { resolveStrictListBranch, resolveWriteBranch } from "../../lib/scope"
 import { resolveCommissionRequest, logCommissionAccess } from "./commission-request"
 import {
@@ -39,7 +40,7 @@ export async function list(req: Request, res: Response, next: NextFunction) {
         const from = typeof req.query.from === "string" ? req.query.from : undefined
         const to = typeof req.query.to === "string" ? req.query.to : undefined
         for (const value of [from, to]) {
-            if (value && !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+            if (value && !isRealDate(value)) {
                 throw new ApiError(400, "from/to must be YYYY-MM-DD")
             }
         }
@@ -110,7 +111,7 @@ export async function breakdown(req: Request, res: Response, next: NextFunction)
     try {
         const branchId = resolveStrictListBranch(req, req.query.branchId)
         const since = typeof req.query.since === "string" ? req.query.since : undefined
-        if (since && !/^\d{4}-\d{2}-\d{2}$/.test(since)) {
+        if (since && !isRealDate(since)) {
             throw new ApiError(400, "since must be YYYY-MM-DD")
         }
         res.json(await revenueBreakdown(branchId, since))

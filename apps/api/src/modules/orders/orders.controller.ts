@@ -4,6 +4,7 @@ import { resolveStrictListBranch } from "../../lib/scope"
 import {
     findOrderById,
     listOrders,
+    ORDER_STATUSES,
     updateOrderStatus,
     type OrderStatus,
 } from "./orders.service"
@@ -12,7 +13,11 @@ import {
 export async function list(req: Request, res: Response, next: NextFunction) {
     try {
         const branchId = resolveStrictListBranch(req, req.query.branchId)
-        const status = typeof req.query.status === "string" ? (req.query.status as OrderStatus) : undefined
+        const rawStatus = typeof req.query.status === "string" ? req.query.status : undefined
+        if (rawStatus !== undefined && !(ORDER_STATUSES as readonly string[]).includes(rawStatus)) {
+            throw new ApiError(400, `status must be one of: ${ORDER_STATUSES.join(", ")}`)
+        }
+        const status = rawStatus as OrderStatus | undefined
         res.json({ orders: await listOrders({ branchId, status }) })
     } catch (error) {
         next(error)

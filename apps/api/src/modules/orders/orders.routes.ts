@@ -3,9 +3,10 @@ import { z } from "zod"
 import { validate } from "../../middleware/validate"
 import { requireAuth } from "../../middleware/auth"
 import { list, setStatus } from "./orders.controller"
+import { ORDER_STATUSES } from "./orders.service"
 
 const statusSchema = z.object({
-    status: z.enum(["pending", "ready", "collected", "cancelled"]),
+    status: z.enum(ORDER_STATUSES),
 })
 
 export const orderRoutes = Router()
