@@ -5,6 +5,7 @@ import { migrateInventory } from "./modules/inventory/inventory.migration"
 import { migrateRestock } from "./modules/restock/restock.migration"
 import { migrateOrders } from "./modules/orders/orders.migration"
 import { migrateStaff, migrateBarbers } from "./modules/staff/staff.migration"
+import { migrateCommissionPayouts } from "./modules/commission-payouts/commission-payouts.migration"
 import { migrateQueue } from "./modules/queue/queue.migration"
 import { migrateSettings } from "./modules/settings/settings.migration"
 import { migrateGallery } from "./modules/gallery/gallery.migration"
@@ -25,6 +26,7 @@ export async function runMigrations() {
     await migratePayments()
     await migrateStaff()
     await migrateBarbers()
+    await migrateCommissionPayouts()
     await migrateQueue()
     await migrateSettings()
     await migrateGallery()

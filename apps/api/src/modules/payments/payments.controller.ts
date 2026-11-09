@@ -2,6 +2,7 @@ import type { NextFunction, Request, Response } from "express"
 import { ApiError } from "../../middleware/errorHandler"
 import { isRealDate } from "../../lib/booking-date"
 import { resolveStrictListBranch, resolveWriteBranch } from "../../lib/scope"
+import { attachPayouts } from "../commission-payouts/commission-payouts.service"
 import { resolveCommissionRequest, logCommissionAccess } from "./commission-request"
 import {
     commissionReport,
@@ -98,7 +99,11 @@ export async function commissions(req: Request, res: Response, next: NextFunctio
 export async function commissionsReport(req: Request, res: Response, next: NextFunction) {
     try {
         const { branchId, period } = resolveCommissionRequest(req)
-        const report = await commissionReport({ branchId, from: period.from, to: period.to })
+        const report = await attachPayouts(
+            await commissionReport({ branchId, from: period.from, to: period.to }),
+            period.from,
+            period.to,
+        )
         if (req.query.logView === "1") await logCommissionAccess(req, "commission_viewed", branchId, period)
         res.json({ period: period.period, from: period.from, to: period.to, branchId: branchId ?? null, ...report })
     } catch (error) {

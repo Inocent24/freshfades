@@ -5,10 +5,14 @@ import { EmptyState } from "@/components/dashboard/table"
 import { formatMk } from "@/components/dashboard/dashboard-data"
 import { api, apiCsv, ApiRequestError } from "@/lib/api"
 import { saveCsv } from "@/lib/csv"
+import { toast } from "@/lib/toast"
+import { ConfirmDialog } from "@/components/dashboard/ConfirmDialog"
 import { navigate } from "@/lib/router"
 import { BRANCHES } from "@/constants/branches"
 import {
     commissionQuery,
+    markCommissionPaid,
+    voidCommissionPayout,
     type CommissionBranchSubtotal,
     type CommissionPeriod,
     type CommissionReport,
@@ -28,6 +32,10 @@ const inputClass =
     "rounded-md border border-border bg-card px-3 py-2 text-[13px] text-foreground outline-none focus:border-primary"
 
 const TABLE_GRID = "md:grid md:grid-cols-[1.6fr_1.4fr_0.8fr_1.1fr_0.7fr_1.1fr] md:items-center md:gap-2"
+const TABLE_GRID_STATUS = "md:grid md:grid-cols-[1.6fr_1.4fr_0.8fr_1.1fr_0.7fr_1.1fr_1.7fr] md:items-center md:gap-2"
+
+/** A barber's row the panel is asking the user to confirm marking paid or undoing. */
+type PayoutAction = { kind: "pay" | "void"; row: CommissionReportRow }
 
 /** Dates arrive as YYYY-MM-DD; parse and format in UTC so the viewer's time zone can't shift them. */
 function formatRange(from: string, to: string): string {
@@ -47,9 +55,71 @@ function Stat({ label, value, className }: { label: string; value: string | numb
     )
 }
 
-function ReportRow({ row }: { row: CommissionReportRow }) {
+function formatPaidDate(iso: string): string {
+    return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Africa/Blantyre" })
+}
+
+function StatusCell({
+    row,
+    busy,
+    onAction,
+}: {
+    row: CommissionReportRow
+    busy: boolean
+    onAction: (action: PayoutAction) => void
+}) {
+    const payout = row.payout
+    if (!payout) return null
+    if (payout.status === "before_tracking") return <span className="text-xs text-muted-foreground">Before tracking</span>
+    if (payout.status === "not_finished") return <span className="text-xs text-muted-foreground">Week not finished</span>
+    if (payout.status === "nothing_to_pay") return <span className="text-xs text-muted-foreground">Nothing to pay</span>
+    if (payout.status === "unpaid") {
+        return (
+            <button
+                onClick={() => onAction({ kind: "pay", row })}
+                disabled={busy}
+                className="neu-btn-primary cursor-pointer rounded-xl px-3.5 py-[7px] text-[11px] font-bold disabled:cursor-default disabled:opacity-40"
+            >
+                Mark as paid
+            </button>
+        )
+    }
     return (
-        <div className={cn("border-b border-border/70 px-4 py-3 transition-colors hover:bg-[rgb(255_255_255/0.35)]", TABLE_GRID)}>
+        <div className="flex flex-col items-start gap-0.5">
+            <span className="text-[13px] font-semibold tabular-nums text-foreground">Paid {formatMk(payout.amount)}</span>
+            <span className="text-[11px] text-muted-foreground">
+                by {payout.paidBy} · {formatPaidDate(payout.paidAt)}
+            </span>
+            {payout.difference > 0 && (
+                <span className="text-[11px] font-semibold text-amber-700">{formatMk(payout.difference)} more owed</span>
+            )}
+            {payout.difference < 0 && (
+                <span className="text-[11px] font-semibold text-destructive">{formatMk(-payout.difference)} overpaid</span>
+            )}
+            <button
+                onClick={() => onAction({ kind: "void", row })}
+                disabled={busy}
+                className="cursor-pointer text-[11px] font-semibold text-muted-foreground underline-offset-2 hover:text-red-500 hover:underline disabled:cursor-default disabled:opacity-40"
+            >
+                Undo
+            </button>
+        </div>
+    )
+}
+
+function ReportRow({
+    row,
+    withStatus,
+    busy,
+    onAction,
+}: {
+    row: CommissionReportRow
+    withStatus: boolean
+    busy: boolean
+    onAction: (action: PayoutAction) => void
+}) {
+    return (
+        <div className={cn("border-b border-border/70 px-4 py-3 transition-colors hover:bg-[rgb(255_255_255/0.35)]", withStatus ? TABLE_GRID_STATUS : TABLE_GRID)}>
             <div className="mb-2 flex flex-col md:mb-0 md:contents">
                 <span className="truncate text-[13px] font-semibold text-foreground">{row.barberName}</span>
                 <span className="truncate text-xs text-muted-foreground">{row.branchName}</span>
@@ -64,13 +134,30 @@ function ReportRow({ row }: { row: CommissionReportRow }) {
             <span className="hidden text-[13px] tabular-nums text-foreground md:block">{formatMk(row.revenue)}</span>
             <span className="hidden text-[13px] tabular-nums text-muted-foreground md:block">{row.rate}%</span>
             <span className="hidden text-[13px] font-semibold tabular-nums text-primary md:block">{formatMk(row.commission)}</span>
+            {withStatus && (
+                <div className="mt-2 md:mt-0">
+                    <StatusCell row={row} busy={busy} onAction={onAction} />
+                </div>
+            )}
         </div>
     )
 }
 
-function SummaryRow({ label, sub, totals, strong }: { label: string; sub?: string; totals: CommissionTotals; strong?: boolean }) {
+function SummaryRow({
+    label,
+    sub,
+    totals,
+    strong,
+    withStatus,
+}: {
+    label: string
+    sub?: string
+    totals: CommissionTotals
+    strong?: boolean
+    withStatus: boolean
+}) {
     return (
-        <div className={cn("border-b border-border/70 px-4 py-3 font-bold", strong ? "bg-muted" : "bg-muted/50", TABLE_GRID)}>
+        <div className={cn("border-b border-border/70 px-4 py-3 font-bold", strong ? "bg-muted" : "bg-muted/50", withStatus ? TABLE_GRID_STATUS : TABLE_GRID)}>
             <div className="mb-2 flex flex-col md:mb-0 md:contents">
                 <span className="truncate text-[13px] text-foreground">{label}</span>
                 <span className="truncate text-xs font-normal text-muted-foreground md:text-[13px]">{sub ?? ""}</span>
@@ -84,6 +171,7 @@ function SummaryRow({ label, sub, totals, strong }: { label: string; sub?: strin
             <span className="hidden text-[13px] tabular-nums text-foreground md:block">{formatMk(totals.revenue)}</span>
             <span className="hidden md:block" />
             <span className="hidden text-[13px] tabular-nums text-primary md:block">{formatMk(totals.commission)}</span>
+            {withStatus && <span className="hidden md:block" />}
         </div>
     )
 }
@@ -99,6 +187,10 @@ export function BarberCommissionPanel({ allowBranchFilter = false }: { allowBran
     const [result, setResult] = useState<{ query: string; report?: CommissionReport; error?: string } | null>(null)
     const [downloadError, setDownloadError] = useState<string | null>(null)
     const firstRequest = useRef(true)
+    // Bumped after a payout change so the same query is fetched again.
+    const [reload, setReload] = useState(0)
+    const [pending, setPending] = useState<PayoutAction | null>(null)
+    const [saving, setSaving] = useState(false)
 
     const incompleteCustom = period === "custom" && (!customFrom || !customTo)
     const query = incompleteCustom
@@ -132,7 +224,7 @@ export function BarberCommissionPanel({ allowBranchFilter = false }: { allowBran
         return () => {
             cancelled = true
         }
-    }, [query, incompleteCustom])
+    }, [query, incompleteCustom, reload])
 
     const current = !incompleteCustom && result?.query === query ? result : null
     const report = current?.report ?? null
@@ -168,6 +260,54 @@ export function BarberCommissionPanel({ allowBranchFilter = false }: { allowBran
     }
 
     const error = current?.error ?? downloadError
+    const withStatus = report?.payoutWeek != null
+
+    const confirmAction = async () => {
+        if (!pending || !report?.payoutWeek) return
+        const { kind, row } = pending
+        setSaving(true)
+        try {
+            if (kind === "pay") {
+                await markCommissionPaid({ barberId: row.barberId, weekStart: report.payoutWeek.weekStart, branchId: row.branchId })
+                toast.success(`${row.barberName} marked as paid`)
+            } else if (row.payout?.status === "paid") {
+                await voidCommissionPayout(row.payout.id)
+                toast.success(`Payout for ${row.barberName} undone`)
+            }
+            setPending(null)
+            setReload((count) => count + 1)
+        } catch (err) {
+            if (err instanceof ApiRequestError && err.status === 401) {
+                navigate("login")
+                return
+            }
+            setPending(null)
+            toast.error(err instanceof ApiRequestError ? err.message : "Could not update the payout.")
+        } finally {
+            setSaving(false)
+        }
+    }
+
+    const dialog = (() => {
+        if (!pending || !report?.payoutWeek) return null
+        const { kind, row } = pending
+        const week = formatRange(report.payoutWeek.weekStart, report.payoutWeek.weekEnd)
+        if (kind === "pay") {
+            return {
+                title: "Mark as paid?",
+                message: `Mark ${row.barberName} as paid ${formatMk(row.commission)} for ${week}?`,
+                confirmLabel: "Mark as paid",
+                destructive: false,
+            }
+        }
+        const amount = row.payout?.status === "paid" ? row.payout.amount : row.commission
+        return {
+            title: "Undo payout?",
+            message: `Undo the ${formatMk(amount)} payout to ${row.barberName} for ${week}? The payout is kept in history and can be marked paid again.`,
+            confirmLabel: "Undo payout",
+            destructive: true,
+        }
+    })()
 
     return (
         <div>
@@ -248,8 +388,8 @@ export function BarberCommissionPanel({ allowBranchFilter = false }: { allowBran
 
                 {report && report.rows.length > 0 && (
                     <>
-                        <div className={cn("hidden rounded-t-lg bg-muted px-4 py-2.5", TABLE_GRID)}>
-                            {["Barber", "Branch", "Services", "Revenue", "Rate", "Commission"].map((header) => (
+                        <div className={cn("hidden rounded-t-lg bg-muted px-4 py-2.5", withStatus ? TABLE_GRID_STATUS : TABLE_GRID)}>
+                            {["Barber", "Branch", "Services", "Revenue", "Rate", "Commission", ...(withStatus ? ["Status"] : [])].map((header) => (
                                 <span key={header} className="text-xs font-medium text-muted-foreground">
                                     {header}
                                 </span>
@@ -261,16 +401,29 @@ export function BarberCommissionPanel({ allowBranchFilter = false }: { allowBran
                                       {report.rows
                                           .filter((row) => row.branchId === branch.branchId)
                                           .map((row) => (
-                                              <ReportRow key={`${row.barberId}|${row.branchId}`} row={row} />
+                                              <ReportRow key={`${row.barberId}|${row.branchId}`} row={row} withStatus={withStatus} busy={saving} onAction={setPending} />
                                           ))}
-                                      <SummaryRow label="Subtotal" sub={branch.branchName} totals={branch} />
+                                      <SummaryRow label="Subtotal" sub={branch.branchName} totals={branch} withStatus={withStatus} />
                                   </div>
                               ))
-                            : report.rows.map((row) => <ReportRow key={`${row.barberId}|${row.branchId}`} row={row} />)}
-                        <SummaryRow label="Total" totals={report.totals} strong />
+                            : report.rows.map((row) => <ReportRow key={`${row.barberId}|${row.branchId}`} row={row} withStatus={withStatus} busy={saving} onAction={setPending} />)}
+                        <SummaryRow label="Total" totals={report.totals} strong withStatus={withStatus} />
                     </>
                 )}
             </Card>
+
+            {dialog && (
+                <ConfirmDialog
+                    title={dialog.title}
+                    message={dialog.message}
+                    confirmLabel={saving ? "Saving…" : dialog.confirmLabel}
+                    destructive={dialog.destructive}
+                    onConfirm={() => void confirmAction()}
+                    onCancel={() => {
+                        if (!saving) setPending(null)
+                    }}
+                />
+            )}
         </div>
     )
 }

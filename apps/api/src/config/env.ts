@@ -24,6 +24,8 @@ const envSchema = z.object({
     NODE_ENV: z.string().default("development"),
     // Number of reverse proxies in front of the API (0 = none), used for req.ip and rate limiting.
     TRUST_PROXY_HOPS: z.coerce.number().int().min(0).default(0),
+    // First Monday (YYYY-MM-DD) of commission payout tracking; earlier pay weeks can't be marked paid.
+    PAYOUT_TRACKING_START: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).default("2026-11-09"),
 })
 
 /** Parses the environment; in production, refuses to start when launch-critical values are missing or point at localhost. */

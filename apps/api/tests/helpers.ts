@@ -28,7 +28,7 @@ export async function warmPool() {
 export async function resetDb() {
     await pool.query(
         `TRUNCATE payments, audit_log, barbers, users, bookings, product_orders, inventory_items,
-            password_reset_tokens RESTART IDENTITY CASCADE`,
+            password_reset_tokens, commission_payouts RESTART IDENTITY CASCADE`,
     )
 }
 

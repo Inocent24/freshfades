@@ -22,6 +22,7 @@ import { servicePhotoRoutes } from "./modules/service-photos/service-photos.rout
 import { serviceRoutes } from "./modules/services/services.routes"
 import { auditRoutes } from "./modules/audit/audit.routes"
 import { analyticsRoutes } from "./modules/analytics/analytics.routes"
+import { commissionPayoutRoutes } from "./modules/commission-payouts/commission-payouts.routes"
 import { branchDaysRoutes } from "./modules/branch-days/branch-days.routes"
 
 export const app = express()
@@ -67,6 +68,7 @@ app.get("/api/health", (_req, res) => {
 app.use("/api/auth", authLimiter, authRoutes)
 app.use("/api/bookings", bookingRoutes)
 app.use("/api/payments", paymentRoutes)
+app.use("/api/commission-payouts", commissionPayoutRoutes)
 app.use("/api/exports", exportRoutes)
 app.use("/api/inventory", inventoryRoutes)
 app.use("/api/orders", orderRoutes)

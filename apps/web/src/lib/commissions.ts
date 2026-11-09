@@ -46,6 +46,20 @@ export interface CommissionReportRow {
     revenue: number
     rate: number
     commission: number
+    /** Present only when the report covers exactly one Monday-Sunday pay week. */
+    payout?: CommissionPayoutState
+}
+
+export type CommissionPayoutState =
+    | { status: "paid"; id: number; amount: number; paidBy: string; paidAt: string; difference: number }
+    | { status: "before_tracking" }
+    | { status: "not_finished" }
+    | { status: "nothing_to_pay" }
+    | { status: "unpaid" }
+
+export interface CommissionPayoutWeek {
+    weekStart: string
+    weekEnd: string
 }
 
 export interface CommissionTotals {
@@ -65,6 +79,8 @@ export interface CommissionReport {
     from: string
     to: string
     branchId: string | null
+    /** Non-null when the range is exactly one Mon-Sun week; rows then carry `payout`. */
+    payoutWeek: CommissionPayoutWeek | null
     rows: CommissionReportRow[]
     branches: CommissionBranchSubtotal[]
     totals: CommissionTotals
@@ -92,4 +108,26 @@ export function commissionQuery(params: CommissionQueryParams): string {
     if (params.logView) search.set("logView", "1")
     const query = search.toString()
     return query ? `?${query}` : ""
+}
+
+export interface CommissionPayout {
+    id: number
+    branchId: string
+    barberId: string
+    barberName: string
+    weekStart: string
+    amount: number
+    paidBy: string
+    paidAt: string
+    voidedAt: string | null
+}
+
+/** Marks a finished pay week paid; the API computes the amount. Owners pass the row's branch. */
+export function markCommissionPaid(input: { barberId: string; weekStart: string; branchId?: string }): Promise<CommissionPayout> {
+    return api<CommissionPayout>("/commission-payouts", { method: "POST", body: input })
+}
+
+/** Undoes a payout (kept in history on the server). */
+export function voidCommissionPayout(id: number): Promise<CommissionPayout> {
+    return api<CommissionPayout>(`/commission-payouts/${id}/void`, { method: "POST" })
 }
