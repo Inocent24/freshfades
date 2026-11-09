@@ -6,7 +6,8 @@ import { pool } from "../../config/db"
 
 export interface AuditEntry {
     id: number
-    branchId: string
+    /** Null when the action isn't tied to one branch. */
+    branchId: string | null
     actor: string
     action: string
     description: string
@@ -15,7 +16,7 @@ export interface AuditEntry {
 
 interface AuditRow {
     id: number
-    branch_id: string
+    branch_id: string | null
     actor: string
     action: string
     description: string
@@ -35,7 +36,7 @@ function toEntry(row: AuditRow): AuditEntry {
 
 export async function createAuditEntry(
     input: {
-        branchId: string
+        branchId: string | null
         actor: string
         action: string
         description: string

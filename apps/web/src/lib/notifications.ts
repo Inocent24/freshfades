@@ -9,7 +9,7 @@ export interface Notification {
     category: NotificationCategory
     title: string
     description: string
-    branchId: string
+    branchId: string | null
 }
 
 const CATEGORY_BY_ACTION: Partial<Record<string, NotificationCategory>> = {

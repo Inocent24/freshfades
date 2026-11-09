@@ -26,6 +26,8 @@ const ACTION_TONE: Record<AuditAction, BadgeTone> = {
     commission_exported: "blue",
     commission_paid: "green",
     commission_payout_voided: "red",
+    gallery_photo_uploaded: "green",
+    gallery_photo_deleted: "red",
 }
 
 function actionLabel(action: string): string {
@@ -36,8 +38,8 @@ function actionTone(action: string): BadgeTone {
     return isAuditAction(action) ? ACTION_TONE[action] : "neutral"
 }
 
-function branchName(branchId: string): string {
-    if (branchId === "all") return "All branches"
+function branchName(branchId: string | null): string {
+    if (branchId === null || branchId === "all") return "All branches"
     return BRANCHES.find((branch) => branch.id === branchId)?.name ?? branchId
 }
 

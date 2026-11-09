@@ -23,6 +23,8 @@ export type AuditAction =
     | "commission_exported"
     | "commission_paid"
     | "commission_payout_voided"
+    | "gallery_photo_uploaded"
+    | "gallery_photo_deleted"
 
 export const AUDIT_ACTION_LABEL: Record<AuditAction, string> = {
     payment_recorded: "Payment recorded",
@@ -44,6 +46,8 @@ export const AUDIT_ACTION_LABEL: Record<AuditAction, string> = {
     commission_exported: "Commission exported",
     commission_paid: "Commission paid",
     commission_payout_voided: "Payout undone",
+    gallery_photo_uploaded: "Gallery photo uploaded",
+    gallery_photo_deleted: "Gallery photo deleted",
 }
 
 /** True when the API sent an action this app knows how to label. */
@@ -57,7 +61,8 @@ export interface AuditEntry {
     timestamp: string
     /** Logged-in username at the time of the action. */
     actor: string
-    branchId: string
+    /** Null when the action isn't tied to one branch. */
+    branchId: string | null
     /** Usually an AuditAction; the API may log actions this app version doesn't know yet. */
     action: string
     description: string
@@ -66,7 +71,7 @@ export interface AuditEntry {
 
 interface ApiAuditEntry {
     id: number
-    branchId: string
+    branchId: string | null
     actor: string
     action: string
     description: string

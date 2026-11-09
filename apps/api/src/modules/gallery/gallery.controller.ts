@@ -2,6 +2,7 @@ import type { NextFunction, Request, Response } from "express"
 import fs from "fs"
 import path from "path"
 import { ApiError } from "../../middleware/errorHandler"
+import { createAuditEntry } from "../audit/audit.service"
 import { createPhoto, deletePhoto, findPhotoById, listPhotos } from "./gallery.service"
 
 const UPLOAD_DIR = path.join(__dirname, "../../../uploads/gallery")
@@ -55,6 +56,13 @@ export async function create(req: Request, res: Response, next: NextFunction) {
             caption: body.caption?.trim() || null,
             uploadedBy: req.user!.sub,
         })
+        // Best-effort, like other audit writes: a failed log never fails the upload.
+        void createAuditEntry({
+            branchId: req.user!.role === "manager" ? (req.user!.branchId ?? null) : null,
+            actor: req.user!.username,
+            action: "gallery_photo_uploaded",
+            description: `Photo #${photo.id} (${photo.category}) uploaded`,
+        }).catch(() => {})
         res.status(201).json({ photo })
     } catch (error) {
         next(error)
@@ -71,6 +79,12 @@ export async function remove(req: Request, res: Response, next: NextFunction) {
 
         await deletePhoto(id)
         deleteUploadedFile(existing.url)
+        void createAuditEntry({
+            branchId: req.user!.role === "manager" ? (req.user!.branchId ?? null) : null,
+            actor: req.user!.username,
+            action: "gallery_photo_deleted",
+            description: `Photo #${existing.id} (${existing.category}) deleted`,
+        }).catch(() => {})
         res.json({ ok: true })
     } catch (error) {
         next(error)
