@@ -31,10 +31,10 @@ export function ServiceStep({
     /** Omitted when this is the first step of the flow. */
     onBack?: () => void
     onContinue: () => void
-    /** In-shop services sourced from the API; falls back to constants when undefined (mobile flow keeps using constants). */
+    /** Services sourced from the API for the current flow; falls back to the constants when undefined. */
     services?: BookableService[]
 }) {
-    const services = mobile ? toBookable(BOOKABLE_OUTDOOR_SERVICES) : (servicesProp ?? toBookable(BOOKABLE_SERVICES))
+    const services = servicesProp ?? toBookable(mobile ? BOOKABLE_OUTDOOR_SERVICES : BOOKABLE_SERVICES)
 
     return (
         <section className="min-h-[400px] bg-card px-12 pb-16 pt-[52px] max-md:px-6">

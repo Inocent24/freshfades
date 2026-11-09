@@ -5,6 +5,7 @@ import { MALAWI_PHONE_ERROR, normalizeMalawiPhone } from "@/lib/phone"
 import { MalawiPhoneInput } from "@/components/MalawiPhoneInput"
 import { createBookingApi, fetchAvailableSlots, todayInBlantyre, type Booking } from "@/lib/bookings"
 import { BOOKABLE_SERVICES } from "@/constants/services"
+import { fetchServices, isAddonName } from "@/lib/services"
 import { fetchActiveBarbersForBranch, type Barber } from "@/lib/staff"
 
 const inputClass =
@@ -31,6 +32,23 @@ export function NewBookingModal({
     const [slots, setSlots] = useState<string[]>([])
     const [slotsLoading, setSlotsLoading] = useState(false)
     const [barbers, setBarbers] = useState<Barber[]>([])
+    const [serviceNames, setServiceNames] = useState<string[]>([])
+
+    useEffect(() => {
+        let cancelled = false
+        fetchServices("in-shop")
+            .then((result) => {
+                if (cancelled) return
+                setServiceNames(result.filter((s) => !isAddonName(s.name)).map((s) => s.name))
+            })
+            .catch(() => {
+                if (cancelled) return
+                setServiceNames(BOOKABLE_SERVICES.map((s) => s.name))
+            })
+        return () => {
+            cancelled = true
+        }
+    }, [])
 
     useEffect(() => {
         let cancelled = false
@@ -147,8 +165,8 @@ export function NewBookingModal({
                     <p className="mb-[5px] text-xs font-medium text-muted-foreground">Service</p>
                     <select value={service} onChange={(e) => setService(e.target.value)} className={`${inputClass} cursor-pointer`}>
                         <option value="" disabled>Select a service…</option>
-                        {BOOKABLE_SERVICES.map((option) => (
-                            <option key={option.name} value={option.name}>{option.name}</option>
+                        {serviceNames.map((name) => (
+                            <option key={name} value={name}>{name}</option>
                         ))}
                     </select>
                 </div>

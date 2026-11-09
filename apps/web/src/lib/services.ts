@@ -85,9 +85,17 @@ export function stripAddonSuffix(name: string): string {
     return name.replace(ADDON_SUFFIX, "")
 }
 
+const MOBILE_SUFFIX = /\s*\(Mobile\)$/i
+
+export function stripMobileSuffix(name: string): string {
+    return name.replace(MOBILE_SUFFIX, "")
+}
+
 /** A service option in the booking wizard / cashier's multi-select — name, display price, and numeric amount for totals. */
 export interface BookableService {
     name: string
+    /** The exact services-table name to book, when it differs from the display name. */
+    apiName?: string
     price: string
     amount: number
 }

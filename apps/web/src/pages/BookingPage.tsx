@@ -14,7 +14,7 @@ import { useAnalytics } from "@/lib/use-analytics"
 import { api, ApiRequestError, type BookingPayload } from "@/lib/api"
 import { todayInBlantyre } from "@/lib/bookings"
 import { MALAWI_PHONE_ERROR, normalizeMalawiPhone } from "@/lib/phone"
-import { fetchServices, formatServicePrice, isAddonName, type BookableService } from "@/lib/services"
+import { fetchServices, formatServicePrice, isAddonName, stripMobileSuffix, type BookableService } from "@/lib/services"
 import type { Branch } from "@/constants/branches"
 import type { Barber } from "@/constants/barbers"
 import { formatMK } from "@/lib/money"
@@ -62,21 +62,21 @@ export default function BookingPage() {
     const [phone, setPhone] = useState("")
     const [submitting, setSubmitting] = useState(false)
     const [submitError, setSubmitError] = useState<string | null>(null)
-    const [inShopServices, setInShopServices] = useState<BookableService[] | undefined>(undefined)
+    const [bookableServices, setBookableServices] = useState<BookableService[] | undefined>(undefined)
 
     useEffect(() => {
-        fetchServices("in-shop")
+        fetchServices(mobile ? "outdoor" : "in-shop")
             .then((apiServices) => {
-                setInShopServices(
+                setBookableServices(
                     apiServices
-                        .filter((s) => !isAddonName(s.name))
-                        .map((s) => ({ name: s.name, price: formatServicePrice(s), amount: s.price })),
+                        .filter((s) => !isAddonName(s.name) && s.name !== "Travel Fees")
+                        .map((s) => ({ name: stripMobileSuffix(s.name), apiName: s.name, price: formatServicePrice(s), amount: s.price })),
                 )
             })
             .catch(() => {
                 // Fetch failed — ServiceStep falls back to the BOOKABLE_SERVICES constant.
             })
-    }, [])
+    }, [mobile])
 
     useEffect(() => {
         analytics.logPageView("booking")
@@ -131,7 +131,7 @@ export default function BookingPage() {
         setSubmitting(true)
         setSubmitError(null)
         // Outdoor services are priced under their "(Mobile)" names in the services table.
-        const serviceNames = services.map((s) => (mobile ? `${s.name} (Mobile)` : s.name))
+        const serviceNames = services.map((s) => s.apiName ?? (mobile ? `${s.name} (Mobile)` : s.name))
         const payload: BookingPayload = {
             branchId: branch?.id ?? "",
             services: serviceNames,
@@ -201,7 +201,7 @@ export default function BookingPage() {
                     {current === "service" && (
                         <ServiceStep
                             mobile={mobile}
-                            services={inShopServices}
+                            services={bookableServices}
                             selected={services}
                             onToggle={toggleService}
                             onBack={stepIndex > 0 ? back : undefined}
