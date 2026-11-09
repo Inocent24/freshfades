@@ -7,6 +7,7 @@ import { z } from "zod"
 import { validate } from "../../middleware/validate"
 import { requireAuth } from "../../middleware/auth"
 import { ApiError } from "../../middleware/errorHandler"
+import { extensionForMime } from "../../lib/upload"
 import { adjust, catalog, create, list, remove, update, uploadImage } from "./inventory.controller"
 
 const createSchema = z.object({
@@ -35,12 +36,11 @@ const UPLOAD_DIR = path.join(__dirname, "../../../uploads/products")
 const storage = multer.diskStorage({
     destination: (_req, _file, cb) => cb(null, UPLOAD_DIR),
     filename: (_req, file, cb) => {
-        const ext = path.extname(file.originalname).toLowerCase()
         const safeBase = path
-            .basename(file.originalname, ext)
+            .basename(file.originalname, path.extname(file.originalname))
             .replace(/[^a-zA-Z0-9_-]/g, "_")
             .slice(0, 60)
-        cb(null, `${Date.now()}-${safeBase}${ext}`)
+        cb(null, `${Date.now()}-${safeBase}${extensionForMime(file.mimetype)}`)
     },
 })
 

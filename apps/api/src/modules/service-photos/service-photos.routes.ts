@@ -7,6 +7,7 @@ import { z } from "zod"
 import { validate } from "../../middleware/validate"
 import { requireAuth } from "../../middleware/auth"
 import { ApiError } from "../../middleware/errorHandler"
+import { extensionForMime } from "../../lib/upload"
 import { create, list, remove } from "./service-photos.controller"
 
 const UPLOAD_DIR = path.join(__dirname, "../../../uploads/service-photos")
@@ -15,12 +16,11 @@ fs.mkdirSync(UPLOAD_DIR, { recursive: true })
 const storage = multer.diskStorage({
     destination: (_req, _file, cb) => cb(null, UPLOAD_DIR),
     filename: (_req, file, cb) => {
-        const ext = path.extname(file.originalname).toLowerCase()
         const safeBase = path
-            .basename(file.originalname, ext)
+            .basename(file.originalname, path.extname(file.originalname))
             .replace(/[^a-zA-Z0-9_-]/g, "_")
             .slice(0, 60)
-        cb(null, `${Date.now()}-${safeBase}${ext}`)
+        cb(null, `${Date.now()}-${safeBase}${extensionForMime(file.mimetype)}`)
     },
 })
 
