@@ -12,7 +12,6 @@ import { OwnerStaff } from "@/components/owner/OwnerStaff"
 import { BarbersPanel } from "@/components/dashboard/BarbersPanel"
 import { OwnerRevenue } from "@/components/owner/OwnerRevenue"
 import { OwnerAnalytics } from "@/components/owner/OwnerAnalytics"
-import { OwnerLoyalty } from "@/components/owner/OwnerLoyalty"
 import { OwnerBranchStock } from "@/components/owner/OwnerBranchStock"
 import { OwnerRestockRequests } from "@/components/owner/OwnerRestockRequests"
 import { OwnerBranchSettings } from "@/components/owner/OwnerBranchSettings"
@@ -38,7 +37,7 @@ import {
 } from "@/lib/inventory"
 import { fetchRestockRequests, reviewRestockRequestApi, type RestockRequest } from "@/lib/restock"
 
-export type OwnerView = "overview" | "appts" | "staff" | "barbers" | "revenue" | "commission" | "analytics" | "services" | "inventory" | "loyalty" | "stock" | "gallery" | "shopPhotos" | "settings" | "audit" | "exports"
+export type OwnerView = "overview" | "appts" | "staff" | "barbers" | "revenue" | "commission" | "analytics" | "services" | "inventory" | "stock" | "gallery" | "shopPhotos" | "settings" | "audit" | "exports"
 
 const VIEW_TITLES: Record<OwnerView, string> = {
     overview: "Overview",
@@ -50,7 +49,6 @@ const VIEW_TITLES: Record<OwnerView, string> = {
     analytics: "Analytics",
     services: "Services & Pricing",
     inventory: "Inventory",
-    loyalty: "Loyalty Programme",
     stock: "Branch Stock",
     gallery: "Gallery",
     shopPhotos: "Product Photos",
@@ -267,7 +265,6 @@ export default function OwnerDashboardPage() {
                                     onEdit={(item) => editItem(item)}
                                 />
                             ))}
-                        {view === "loyalty" && <OwnerLoyalty />}
                         {view === "stock" && (
                             <>
                                 <OwnerRestockRequests

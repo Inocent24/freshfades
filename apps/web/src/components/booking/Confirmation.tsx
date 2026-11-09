@@ -1,10 +1,6 @@
 import { cn } from "@/lib/utils"
 import { navigate } from "@/lib/router"
 
-// Placeholder loyalty balance until accounts are wired.
-const POINTS_EARNED = 10
-const POINTS_TOTAL = 40
-
 function DetailRow({ label, value, gold = false, last = false }: { label: string; value: string; gold?: boolean; last?: boolean }) {
     return (
         <div className={cn("flex justify-between", !last && "border-b border-ff-ink/15 pb-3")}>
@@ -35,19 +31,6 @@ export function Confirmation({
                 <p className="mb-7 font-sans text-[17px] font-semibold text-foreground">
                     {firstName ? `See you soon, ${firstName}!` : "See you at the lounge!"}
                 </p>
-
-                <div className="mb-5 flex items-center gap-3.5 rounded-[20px] border-2 border-ff-ink bg-ff-electric-violet px-5 py-4">
-                    <div className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-[10px] bg-ff-ink">
-                        <span className="text-base font-bold text-ff-beige">✦</span>
-                    </div>
-                    <div className="flex-1 text-left">
-                        <p className="mb-0.5 text-xs font-bold tracking-[0.5px] text-ff-porcelain">LOYALTY POINTS EARNED</p>
-                        <p className="font-condensed text-[28px] tabular-nums text-ff-porcelain">+{POINTS_EARNED} pts</p>
-                        <p className="mt-0.5 text-[11px] text-ff-porcelain">
-                            {POINTS_TOTAL} pts total · 10 visits = free cut
-                        </p>
-                    </div>
-                </div>
 
                 <div className="mb-7 rounded-[20px] border-2 border-ff-ink bg-card p-[22px] text-left">
                     <div className="flex flex-col gap-3">

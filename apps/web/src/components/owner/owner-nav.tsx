@@ -80,15 +80,6 @@ export const OWNER_NAV: NavGroup<OwnerView>[] = [
                 icon: NAV_ICONS.inventory,
             },
             {
-                view: "loyalty",
-                label: "Loyalty",
-                icon: (
-                    <svg width="15" height="15" viewBox="0 0 16 16" className="shrink-0">
-                        <path d="M8 2l1.8 3.6L14 6.4l-3 2.9.7 4.1L8 11.5l-3.7 1.9.7-4.1L2 6.4l4.2-.8L8 2z" stroke="currentColor" strokeWidth="1.2" fill="none" strokeLinejoin="round" />
-                    </svg>
-                ),
-            },
-            {
                 view: "stock",
                 label: "Branch Stock",
                 icon: (
