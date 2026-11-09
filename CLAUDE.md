@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-**FreshFades** — a barbershop/grooming booking app ("Grooming, engineered."). Currently a scaffold; the web app lives at `apps/web/`.
+**FreshFades** — a barbershop/grooming booking app ("Grooming, engineered."). The web app lives at `apps/web/`.
 
 ## Commands
 
@@ -76,7 +76,7 @@ Model assignments:
 - Light theme (`:root`) — clean SaaS dashboard for staff/owner side
 - Dark theme (`.dark`) — editorial public/booking side
 - Primary brand color: `#c9a84c` (gold) — same in both themes
-- Headings use `font-serif` (Georgia); body uses `font-sans` (Inter via `@fontsource-variable/geist`)
+- Headings use `font-serif` (Georgia); body uses `font-sans` (Inter, falling back to system fonts)
 
 **`cn()` utility:** `src/lib/utils.ts` exports `cn()` (clsx + tailwind-merge) — use it for all className composition.
 
