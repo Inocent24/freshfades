@@ -1,4 +1,5 @@
-const CACHE = "freshfades-v1";
+const CACHE = "freshfades-v2";
+const MAX_ASSET_ENTRIES = 80;
 const PRECACHE = [
   "/offline.html",
   "/pwa/icon-192.png",
@@ -54,9 +55,11 @@ self.addEventListener("fetch", (event) => {
         (hit) =>
           hit ||
           fetch(request).then((response) => {
-            if (response.ok) {
+            // An SPA fallback can answer a missing asset with index.html; never keep that.
+            const type = response.headers.get("content-type") || "";
+            if (response.ok && !type.includes("text/html")) {
               const copy = response.clone();
-              caches.open(CACHE).then((cache) => cache.put(request, copy));
+              event.waitUntil(storeAsset(request, copy));
             }
             return response;
           }),
@@ -64,3 +67,12 @@ self.addEventListener("fetch", (event) => {
     );
   }
 });
+
+// Cache the asset, then drop the oldest /assets/ entries beyond the limit (keys() is oldest first).
+async function storeAsset(request, response) {
+  const cache = await caches.open(CACHE);
+  await cache.put(request, response);
+  const keys = await cache.keys();
+  const assets = keys.filter((key) => new URL(key.url).pathname.startsWith("/assets/"));
+  await Promise.all(assets.slice(0, Math.max(0, assets.length - MAX_ASSET_ENTRIES)).map((key) => cache.delete(key)));
+}

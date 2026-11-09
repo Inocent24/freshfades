@@ -143,7 +143,7 @@ export default function TryOnPage() {
                                         <p className="mb-3 text-base font-semibold text-foreground">Results</p>
                                         {loading ? (
                                             <div className="flex items-center gap-2 rounded-[20px] bg-card px-5 py-8 text-center">
-                                                <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-ff-ink" />
+                                                <span className="h-1.5 w-1.5 motion-safe:animate-pulse-dot rounded-full bg-ff-ink" />
                                                 <span className="text-sm text-foreground">Generating your preview…</span>
                                             </div>
                                         ) : results.length === 0 ? (

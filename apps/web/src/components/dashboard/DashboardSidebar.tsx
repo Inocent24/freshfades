@@ -2,6 +2,7 @@ import { useState } from "react"
 import { motion } from "motion/react"
 import { cn } from "@/lib/utils"
 import { navigate } from "@/lib/router"
+import { api } from "@/lib/api"
 import { SidebarShell } from "@/components/dashboard/SidebarShell"
 import freshFadesLogo from "@/assets/freshfades-logo.png"
 
@@ -22,7 +23,9 @@ function ShieldLogo() {
     )
 }
 
-function logout() {
+function signOut() {
+    // Best effort: tell the API while the token is still stored, but never block signing out on it.
+    void api("/auth/logout", { method: "POST" }).catch(() => {})
     localStorage.removeItem("ff_token")
     localStorage.removeItem("ff_role")
     localStorage.removeItem("ff_branch")
@@ -161,7 +164,7 @@ export function DashboardSidebar<V extends string>({
                             </svg>
                         </button>
                         <button
-                            onClick={logout}
+                            onClick={signOut}
                             title="Sign out"
                             className="flex h-[30px] w-[30px] shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[rgb(248_247_255/0.06)] text-muted-foreground transition-colors hover:bg-[rgb(248_247_255/0.12)] hover:text-foreground"
                         >

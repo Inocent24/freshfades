@@ -1,4 +1,4 @@
-import type { AuditAction, AuditEntry } from "@/lib/audit"
+import type { AuditEntry } from "@/lib/audit"
 import type { BadgeTone } from "@/components/dashboard/primitives"
 
 export type NotificationCategory = "booking" | "low_stock" | "walkin" | "staff_clock"
@@ -12,7 +12,7 @@ export interface Notification {
     branchId: string
 }
 
-const CATEGORY_BY_ACTION: Partial<Record<AuditAction, NotificationCategory>> = {
+const CATEGORY_BY_ACTION: Partial<Record<string, NotificationCategory>> = {
     booking_created: "booking",
     inventory_low: "low_stock",
     walkin_added: "walkin",

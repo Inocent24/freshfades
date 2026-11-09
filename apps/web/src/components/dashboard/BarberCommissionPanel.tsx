@@ -221,6 +221,10 @@ export function BarberCommissionPanel({ allowBranchFilter = false }: { allowBran
                 }
                 setResult({ query, error: err instanceof ApiRequestError ? err.message : "Could not load commission." })
             })
+            // A payout change keeps the buttons disabled until this refetch has finished.
+            .finally(() => {
+                if (!cancelled) setSaving(false)
+            })
         return () => {
             cancelled = true
         }
@@ -268,24 +272,29 @@ export function BarberCommissionPanel({ allowBranchFilter = false }: { allowBran
         setSaving(true)
         try {
             if (kind === "pay") {
-                await markCommissionPaid({ barberId: row.barberId, weekStart: report.payoutWeek.weekStart, branchId: row.branchId })
+                await markCommissionPaid({
+                    barberId: row.barberId,
+                    weekStart: report.payoutWeek.weekStart,
+                    branchId: row.branchId,
+                    expectedAmount: row.commission,
+                })
                 toast.success(`${row.barberName} marked as paid`)
             } else if (row.payout?.status === "paid") {
                 await voidCommissionPayout(row.payout.id)
                 toast.success(`Payout for ${row.barberName} undone`)
             }
-            setPending(null)
-            setReload((count) => count + 1)
         } catch (err) {
             if (err instanceof ApiRequestError && err.status === 401) {
                 navigate("login")
                 return
             }
-            setPending(null)
+            // Includes a 409 ("already marked paid", changed amount): show the server's message.
             toast.error(err instanceof ApiRequestError ? err.message : "Could not update the payout.")
-        } finally {
-            setSaving(false)
         }
+        // Success or failure, the report may have changed: close the dialog and refetch, keeping the
+        // buttons disabled until the new report arrives.
+        setPending(null)
+        setReload((count) => count + 1)
     }
 
     const dialog = (() => {

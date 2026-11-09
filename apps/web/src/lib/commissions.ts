@@ -122,8 +122,16 @@ export interface CommissionPayout {
     voidedAt: string | null
 }
 
-/** Marks a finished pay week paid; the API computes the amount. Owners pass the row's branch. */
-export function markCommissionPaid(input: { barberId: string; weekStart: string; branchId?: string }): Promise<CommissionPayout> {
+/**
+ * Marks a finished pay week paid. `expectedAmount` is the commission the confirmation dialog showed; the API
+ * rejects the request (409) if the week's commission has changed since. Owners pass the row's branch.
+ */
+export function markCommissionPaid(input: {
+    barberId: string
+    weekStart: string
+    branchId?: string
+    expectedAmount: number
+}): Promise<CommissionPayout> {
     return api<CommissionPayout>("/commission-payouts", { method: "POST", body: input })
 }
 

@@ -4,7 +4,7 @@ import { navigate } from "@/lib/router"
 import { Badge, Card } from "@/components/dashboard/primitives"
 import { TableRow, EmptyState } from "@/components/dashboard/table"
 import { APPT_STATUS_TONE, apptStatusText } from "@/components/dashboard/dashboard-data"
-import { BOOKING_STATUS_LABEL, fetchBookings, setBookingStatusApi, type Booking } from "@/lib/bookings"
+import { BOOKING_STATUS_LABEL, fetchBookings, setBookingStatusApi, todayInBlantyre, type Booking } from "@/lib/bookings"
 import { ApiRequestError } from "@/lib/api"
 import { toast } from "@/lib/toast"
 import { fetchActiveBarbersForBranch } from "@/lib/staff"
@@ -19,12 +19,6 @@ const STATUS_OPTIONS = ["All Statuses", "Confirmed", "In Progress", "Completed",
 
 const selectClass =
     "cursor-pointer rounded-md border border-border bg-card px-3 py-[7px] text-[13px] text-foreground outline-none focus:border-primary"
-
-function todayIso(): string {
-    const now = new Date()
-    const pad = (value: number) => String(value).padStart(2, "0")
-    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
-}
 
 function branchName(branchId: string): string {
     return BRANCHES.find((branch) => branch.id === branchId)?.name ?? branchId
@@ -57,7 +51,7 @@ export function AppointmentsPanel({
     const [showModal, setShowModal] = useState(false)
 
     const refreshBookings = () => {
-        fetchBookings(todayIso())
+        fetchBookings(todayInBlantyre())
             .then(setBookings)
             .catch((err: unknown) => {
                 if (err instanceof ApiRequestError && err.status === 401) {
@@ -91,8 +85,9 @@ export function AppointmentsPanel({
         try {
             const updated = await setBookingStatusApi(booking.id, "completed")
             setBookings((current) => current.map((entry) => (entry.id === updated.id ? updated : entry)))
+            toast.success(`${booking.customerName} marked as done`)
         } catch (err) {
-            setError(err instanceof ApiRequestError ? err.message : "Could not update the booking.")
+            toast.error(err instanceof ApiRequestError ? err.message : "Could not update the booking.")
         }
     }
 

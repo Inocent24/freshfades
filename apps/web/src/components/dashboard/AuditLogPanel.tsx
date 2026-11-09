@@ -2,7 +2,7 @@ import { useState } from "react"
 import { cn } from "@/lib/utils"
 import { Badge, Card, type BadgeTone } from "@/components/dashboard/primitives"
 import { TableRow, EmptyState } from "@/components/dashboard/table"
-import { AUDIT_ACTION_LABEL, type AuditAction, type AuditEntry } from "@/lib/audit"
+import { AUDIT_ACTION_LABEL, isAuditAction, type AuditAction, type AuditEntry } from "@/lib/audit"
 import { downloadCsv } from "@/lib/csv"
 import { BRANCHES } from "@/constants/branches"
 
@@ -24,6 +24,16 @@ const ACTION_TONE: Record<AuditAction, BadgeTone> = {
     shop_closed: "neutral",
     commission_viewed: "neutral",
     commission_exported: "blue",
+    commission_paid: "green",
+    commission_payout_voided: "red",
+}
+
+function actionLabel(action: string): string {
+    return isAuditAction(action) ? AUDIT_ACTION_LABEL[action] : action
+}
+
+function actionTone(action: string): BadgeTone {
+    return isAuditAction(action) ? ACTION_TONE[action] : "neutral"
 }
 
 function branchName(branchId: string): string {
@@ -59,7 +69,7 @@ export function AuditLogPanel({
                 new Date(entry.timestamp).toLocaleString("en-GB"),
                 entry.actor,
                 branchName(entry.branchId),
-                AUDIT_ACTION_LABEL[entry.action],
+                actionLabel(entry.action),
                 entry.description,
             ]),
         )
@@ -111,7 +121,7 @@ export function AuditLogPanel({
                         <span className="truncate text-xs text-muted-foreground">{branchName(entry.branchId)}</span>
                     )}
                     <span>
-                        <Badge tone={ACTION_TONE[entry.action]}>{AUDIT_ACTION_LABEL[entry.action]}</Badge>
+                        <Badge tone={actionTone(entry.action)}>{actionLabel(entry.action)}</Badge>
                     </span>
                     <span className="truncate text-xs text-muted-foreground" title={entry.description}>
                         {entry.description}

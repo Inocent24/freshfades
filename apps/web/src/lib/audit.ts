@@ -21,6 +21,8 @@ export type AuditAction =
     | "shop_closed"
     | "commission_viewed"
     | "commission_exported"
+    | "commission_paid"
+    | "commission_payout_voided"
 
 export const AUDIT_ACTION_LABEL: Record<AuditAction, string> = {
     payment_recorded: "Payment recorded",
@@ -40,6 +42,13 @@ export const AUDIT_ACTION_LABEL: Record<AuditAction, string> = {
     shop_closed: "Shop closed",
     commission_viewed: "Commission viewed",
     commission_exported: "Commission exported",
+    commission_paid: "Commission paid",
+    commission_payout_voided: "Payout undone",
+}
+
+/** True when the API sent an action this app knows how to label. */
+export function isAuditAction(value: string): value is AuditAction {
+    return Object.hasOwn(AUDIT_ACTION_LABEL, value)
 }
 
 export interface AuditEntry {
@@ -49,7 +58,8 @@ export interface AuditEntry {
     /** Logged-in username at the time of the action. */
     actor: string
     branchId: string
-    action: AuditAction
+    /** Usually an AuditAction; the API may log actions this app version doesn't know yet. */
+    action: string
     description: string
 }
 
@@ -69,7 +79,7 @@ function fromApi(entry: ApiAuditEntry): AuditEntry {
         timestamp: entry.createdAt,
         actor: entry.actor,
         branchId: entry.branchId,
-        action: entry.action as AuditAction,
+        action: entry.action,
         description: entry.description,
     }
 }
