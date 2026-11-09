@@ -3,7 +3,9 @@ import { motion } from "motion/react"
 import { navigate } from "@/lib/router"
 import { BRANCHES } from "@/constants/branches"
 import { Button } from "@/components/ui/button"
-import { ManagerSidebar } from "@/components/manager/ManagerSidebar"
+import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar"
+import { MANAGER_NAV } from "@/components/manager/manager-nav"
+import { ManagerSidebarTop } from "@/components/manager/ManagerSidebarTop"
 import { ManagerOverview } from "@/components/manager/ManagerOverview"
 import { ManagerAppointments } from "@/components/manager/ManagerAppointments"
 import { ManagerStaff } from "@/components/manager/ManagerStaff"
@@ -319,16 +321,23 @@ export default function ManagerDashboardPage() {
     return (
         <div className="ff-dash flex min-h-screen bg-background font-sans text-foreground">
             <div className="ff-dash-ambient" aria-hidden="true" />
-            <ManagerSidebar
-                branchName={branch.name}
+            <DashboardSidebar
+                roleLabel="Manager"
+                groups={MANAGER_NAV}
                 view={view}
                 onNav={setView}
-                shiftOpen={shiftOpen}
-                shopClosed={branchDay?.status === "closed"}
-                shiftNotStarted={branchDay !== null && branchDay.status === null}
-                shiftLoaded={branchDay !== null}
-                onToggleShift={() => saveBranchDay("open", shiftOpen)}
-                onMarkShopClosed={() => setConfirmShopClosed(true)}
+                top={
+                    <ManagerSidebarTop
+                        branchName={branch.name}
+                        shiftOpen={shiftOpen}
+                        shopClosed={branchDay?.status === "closed"}
+                        shiftNotStarted={branchDay !== null && branchDay.status === null}
+                        shiftLoaded={branchDay !== null}
+                        onToggleShift={() => saveBranchDay("open", shiftOpen)}
+                        onMarkShopClosed={() => setConfirmShopClosed(true)}
+                    />
+                }
+                footerDetail={<p className="truncate text-[11px] text-muted-foreground">{branch.name}</p>}
                 mobileOpen={mobileNavOpen}
                 onCloseMobile={() => setMobileNavOpen(false)}
             />

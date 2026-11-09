@@ -3,7 +3,9 @@ import { motion } from "motion/react"
 import { navigate } from "@/lib/router"
 import { BRANCHES } from "@/constants/branches"
 import { Button } from "@/components/ui/button"
-import { OwnerSidebar } from "@/components/owner/OwnerSidebar"
+import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar"
+import { OWNER_NAV } from "@/components/owner/owner-nav"
+import { OwnerSidebarTop } from "@/components/owner/OwnerSidebarTop"
 import { OwnerOverview } from "@/components/owner/OwnerOverview"
 import { OwnerAppointments } from "@/components/owner/OwnerAppointments"
 import { OwnerStaff } from "@/components/owner/OwnerStaff"
@@ -177,12 +179,14 @@ export default function OwnerDashboardPage() {
     return (
         <div className="ff-dash flex min-h-screen bg-background font-sans text-foreground">
             <div className="ff-dash-ambient" aria-hidden="true" />
-            <OwnerSidebar
-                activeBranch={branchId}
-                onSelectBranch={setBranchId}
+            <DashboardSidebar
+                roleLabel="Owner"
+                groups={OWNER_NAV}
                 view={view}
                 onNav={setView}
-                pendingRestockCount={pendingRestockCount}
+                top={<OwnerSidebarTop activeBranch={branchId} onSelectBranch={setBranchId} />}
+                footerDetail={<p className="text-[11px] text-muted-foreground">All Branches</p>}
+                badges={{ stock: pendingRestockCount }}
                 mobileOpen={mobileNavOpen}
                 onCloseMobile={() => setMobileNavOpen(false)}
             />
