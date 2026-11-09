@@ -109,12 +109,12 @@ export function AppointmentsPanel({
     return (
         <div>
             <Card className="mb-[18px] flex flex-wrap items-center gap-2.5 px-5 py-4">
-                <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className={selectClass}>
+                <select aria-label="Filter by status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className={selectClass}>
                     {STATUS_OPTIONS.map((option) => (
                         <option key={option}>{option}</option>
                     ))}
                 </select>
-                <select value={barberFilter} onChange={(event) => setBarberFilter(event.target.value)} className={selectClass}>
+                <select aria-label="Filter by barber" value={barberFilter} onChange={(event) => setBarberFilter(event.target.value)} className={selectClass}>
                     <option>All Barbers</option>
                     {barberNames.map((name) => (
                         <option key={name}>{name}</option>

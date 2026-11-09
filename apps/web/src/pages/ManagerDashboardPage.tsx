@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react"
+import { useDashboardTitle } from "@/lib/use-route-effects"
 import { motion } from "motion/react"
 import { navigate } from "@/lib/router"
 import { BRANCHES } from "@/constants/branches"
@@ -64,6 +65,7 @@ export default function ManagerDashboardPage() {
     const branch = BRANCHES.find((b) => b.id === localStorage.getItem("ff_branch")) ?? BRANCHES[1]
 
     const [view, setView] = useState<ManagerView>("overview")
+    useDashboardTitle(VIEW_TITLES[view], "Manager")
     const [branchDay, setBranchDay] = useState<BranchDay | null>(null)
     // Open = the shop trades today and the shift has not been closed yet.
     const shiftOpen = branchDay?.status === "open" && !branchDay.closedAt

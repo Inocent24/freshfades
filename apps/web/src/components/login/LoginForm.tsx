@@ -104,6 +104,8 @@ export function LoginForm() {
 
                     {forgotMessage && (
                         <div
+                            id="forgot-message"
+                            role={forgotMessage.isError ? "alert" : "status"}
                             className={cn(
                                 "mb-5 flex items-center gap-2 rounded-xl neu-inset px-3.5 py-3",
                             )}
@@ -123,6 +125,8 @@ export function LoginForm() {
                         <Field
                             label="Email"
                             type="email"
+                            autoComplete="email"
+                            describedBy={forgotMessage ? "forgot-message" : undefined}
                             value={forgotEmail}
                             placeholder="you@example.com"
                             onChange={(value) => { setForgotEmail(value); setForgotMessage(null) }}
@@ -169,8 +173,8 @@ export function LoginForm() {
                 </p>
 
                 {error && (
-                    <div className="mb-5 flex items-center gap-2 rounded-xl neu-inset px-3.5 py-3">
-                        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" className="shrink-0">
+                    <div id="login-error" role="alert" className="mb-5 flex items-center gap-2 rounded-xl neu-inset px-3.5 py-3">
+                        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true" className="shrink-0">
                             <circle cx="8" cy="8" r="7" className="stroke-destructive" strokeWidth="1.5" />
                             <path d="M8 5v4M8 10.5v.5" className="stroke-destructive" strokeWidth="1.5" strokeLinecap="round" />
                         </svg>
@@ -181,6 +185,8 @@ export function LoginForm() {
                 <div className="mb-2.5 flex flex-col gap-4">
                     <Field
                         label="Username"
+                        autoComplete="username"
+                        describedBy={error ? "login-error" : undefined}
                         value={username}
                         placeholder="Enter username"
                         onChange={(value) => { setUsername(value); setError(null) }}
@@ -189,6 +195,8 @@ export function LoginForm() {
                         <Field
                             label="Password"
                             type="password"
+                            autoComplete="current-password"
+                            describedBy={error ? "login-error" : undefined}
                             value={password}
                             placeholder="Enter password"
                             onChange={(value) => { setPassword(value); setError(null) }}

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { useDashboardTitle } from "@/lib/use-route-effects"
 import { motion } from "motion/react"
 import { navigate } from "@/lib/router"
 import { BRANCHES } from "@/constants/branches"
@@ -59,6 +60,7 @@ const VIEW_TITLES: Record<OwnerView, string> = {
 
 export default function OwnerDashboardPage() {
     const [view, setView] = useState<OwnerView>("overview")
+    useDashboardTitle(VIEW_TITLES[view], "Owner")
     const [branchId, setBranchId] = useState(BRANCHES[0].id)
     const [inventory, setInventory] = useState<InventoryItem[]>([])
     const [inventoryLoading, setInventoryLoading] = useState(true)

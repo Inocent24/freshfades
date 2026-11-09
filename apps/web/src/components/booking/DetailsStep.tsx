@@ -22,6 +22,7 @@ function Input({
     onChange,
     onBlur,
     error,
+    autoComplete,
 }: {
     label: string
     type: string
@@ -30,13 +31,17 @@ function Input({
     onChange: (value: string) => void
     onBlur?: () => void
     error?: string
+    autoComplete?: string
 }) {
+    const inputId = useId()
     const errorId = useId()
     return (
         <div>
-            <label className="mb-2.5 block text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">{label}</label>
+            <label htmlFor={inputId} className="mb-2.5 block text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">{label}</label>
             <input
+                id={inputId}
                 type={type}
+                autoComplete={autoComplete}
                 placeholder={placeholder}
                 value={value}
                 onChange={(event) => onChange(event.target.value)}
@@ -99,7 +104,7 @@ export function DetailsStep({
                 <p className="mb-9 text-sm text-muted-foreground">{contextLine}</p>
 
                 <div className="mb-5">
-                    <Input label="FULL NAME" type="text" placeholder="e.g. Chisomo Banda" value={name} onChange={onNameChange} />
+                    <Input label="FULL NAME" type="text" autoComplete="name" placeholder="e.g. Chisomo Banda" value={name} onChange={onNameChange} />
                 </div>
                 <div className="mb-9">
                     <label htmlFor={phoneId} className="mb-2.5 block text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
@@ -135,8 +140,8 @@ export function DetailsStep({
                 </div>
 
                 {error && (
-                    <div className="mb-6 flex items-center gap-2.5 rounded-[20px] border-2 border-destructive bg-ff-paper px-4 py-3">
-                        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" className="shrink-0">
+                    <div role="alert" className="mb-6 flex items-center gap-2.5 rounded-[20px] border-2 border-destructive bg-ff-paper px-4 py-3">
+                        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true" className="shrink-0">
                             <circle cx="8" cy="8" r="7" className="stroke-destructive" strokeWidth="1.5" />
                             <path d="M8 5v4M8 10.5v.5" className="stroke-destructive" strokeWidth="1.5" strokeLinecap="round" />
                         </svg>

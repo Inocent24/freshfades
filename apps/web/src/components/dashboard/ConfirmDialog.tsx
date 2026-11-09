@@ -1,3 +1,4 @@
+import { useRef } from "react"
 import { Modal } from "@/components/dashboard/primitives"
 import { Button } from "@/components/ui/button"
 
@@ -17,11 +18,13 @@ export function ConfirmDialog({
     onCancel: () => void
     destructive?: boolean
 }) {
+    // Cancel takes focus first so a stray Enter never confirms a destructive action.
+    const cancelRef = useRef<HTMLButtonElement>(null)
     return (
-        <Modal title={title} onClose={onCancel}>
+        <Modal title={title} onClose={onCancel} initialFocusRef={cancelRef}>
             <p className="text-[13px] leading-relaxed text-muted-foreground">{message}</p>
             <div className="mt-5 flex justify-end gap-2">
-                <Button variant="outline" onClick={onCancel}>
+                <Button ref={cancelRef} variant="outline" onClick={onCancel}>
                     Cancel
                 </Button>
                 <Button variant={destructive ? "destructive" : "default"} onClick={onConfirm}>

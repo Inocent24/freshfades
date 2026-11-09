@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { motion } from "motion/react"
 import { Navbar } from "@/components/landing/Navbar"
 import { Footer } from "@/components/landing/Footer"
@@ -77,6 +77,19 @@ export default function BookingPage() {
                 // Fetch failed — ServiceStep falls back to the BOOKABLE_SERVICES constant.
             })
     }, [mobile])
+
+    // After a step change, move focus to the new step's heading so keyboard and screen reader users
+    // land on it (the confirmation screen's heading counts as the last step).
+    const stepRegionRef = useRef<HTMLDivElement>(null)
+    const shownStep = useRef(stepIndex)
+    useEffect(() => {
+        if (shownStep.current === stepIndex) return
+        shownStep.current = stepIndex
+        const heading = stepRegionRef.current?.querySelector("h2")
+        if (!heading) return
+        heading.tabIndex = -1
+        heading.focus({ preventScroll: true })
+    }, [stepIndex])
 
     useEffect(() => {
         analytics.logPageView("booking")
@@ -192,8 +205,8 @@ export default function BookingPage() {
     return (
         <div className="ff-landing min-h-screen overflow-x-hidden bg-background font-sans text-foreground">
             <Navbar />
-            <main className="pt-[68px]">
-                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }}>
+            <main id="main-content" tabIndex={-1} className="pt-[68px] outline-none">
+                <motion.div ref={stepRegionRef} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }}>
                     {current && <BookingHeader step={stepIndex + 1} labels={flow.map((id) => STEP_LABELS[id])} />}
                     {current === "branch" && (
                         <BranchStep selected={branch} onSelect={onBranchSelect} onContinue={next} />

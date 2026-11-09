@@ -72,7 +72,7 @@ export default function TryOnPage() {
     return (
         <div className="ff-landing min-h-screen overflow-x-hidden bg-background font-sans text-foreground">
             <Navbar />
-            <main className="pt-[68px]">
+            <main id="main-content" tabIndex={-1} className="pt-[68px] outline-none">
                 <section className="relative overflow-hidden bg-background px-[clamp(20px,5vw,48px)] pb-[104px] pt-24">
                     <div className="relative mx-auto max-w-[1100px]">
                         <div className="mb-14 text-center">

@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from "react"
+import { useEffect, useId, useRef, useState } from "react"
 import { cn } from "@/lib/utils"
 import { Badge, Card, Modal } from "@/components/dashboard/primitives"
 import { BOOKABLE_OUTDOOR_SERVICES, BOOKABLE_SERVICES } from "@/constants/services"
@@ -107,6 +107,7 @@ export function ManagerRecordPayment({
     const [loadingDeleteId, setLoadingDeleteId] = useState<string | null>(null)
     const [deleteTarget, setDeleteTarget] = useState<{ payment: Payment; preview: DeletePreview } | null>(null)
     const [deleting, setDeleting] = useState(false)
+    const cancelDeleteRef = useRef<HTMLButtonElement>(null)
     const [saving, setSaving] = useState(false)
 
     // Service list, sourced from the API; falls back to the constants-based lists on fetch failure.
@@ -549,7 +550,7 @@ export function ManagerRecordPayment({
             </Card>
 
             {deleteTarget && (
-                <Modal title="Delete payment" onClose={() => setDeleteTarget(null)}>
+                <Modal title="Delete payment" onClose={() => setDeleteTarget(null)} initialFocusRef={cancelDeleteRef}>
                     <p className="mb-3 text-[13px] leading-relaxed text-muted-foreground">
                         {deleteTarget.preview.orderId !== null
                             ? `This payment belongs to order #${deleteTarget.preview.orderId}. Deleting it reverses the whole order and sets it back to pending.`
@@ -589,6 +590,7 @@ export function ManagerRecordPayment({
                     )}
                     <div className="mt-5 flex justify-end gap-2">
                         <button
+                            ref={cancelDeleteRef}
                             onClick={() => setDeleteTarget(null)}
                             className="neu-btn cursor-pointer rounded-xl px-4 py-2 text-xs font-semibold text-muted-foreground"
                         >

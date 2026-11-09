@@ -81,7 +81,7 @@ export default function PrivacyPolicyPage() {
     return (
         <div className="ff-landing min-h-screen overflow-x-hidden bg-background font-sans text-foreground">
             <Navbar />
-            <main className="pt-[68px]">
+            <main id="main-content" tabIndex={-1} className="pt-[68px] outline-none">
                 <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }}>
                     <section className="relative overflow-hidden bg-background px-[clamp(20px,5vw,48px)] pb-[104px] pt-24">
                         <div className="relative mx-auto max-w-[760px]">

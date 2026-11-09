@@ -107,6 +107,8 @@ export function DashboardSidebar<V extends string>({
                                 return (
                                     <button
                                         key={item.view}
+                                        type="button"
+                                        aria-current={active ? "page" : undefined}
                                         onClick={() => {
                                             onNav(item.view)
                                             onCloseMobile()
@@ -154,21 +156,25 @@ export function DashboardSidebar<V extends string>({
                     </div>
                     <div className="ml-auto flex items-center gap-1.5">
                         <button
+                            type="button"
                             onClick={() => navigate("change-password")}
                             title="Change password"
+                            aria-label="Change password"
                             className="flex h-[30px] w-[30px] shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[rgb(248_247_255/0.06)] text-muted-foreground transition-colors hover:bg-[rgb(248_247_255/0.12)] hover:text-foreground"
                         >
-                            <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
+                            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                                 <circle cx="6" cy="10" r="3" stroke="currentColor" strokeWidth="1.5" className="text-muted-foreground" />
                                 <path d="M8.2 7.8L14 2M11.5 4.5L13.5 6.5M9.5 6.5L11 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-muted-foreground" />
                             </svg>
                         </button>
                         <button
+                            type="button"
                             onClick={signOut}
                             title="Sign out"
+                            aria-label="Sign out"
                             className="flex h-[30px] w-[30px] shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[rgb(248_247_255/0.06)] text-muted-foreground transition-colors hover:bg-[rgb(248_247_255/0.12)] hover:text-foreground"
                         >
-                            <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
+                            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                                 <path d="M10 2l4 4-4 4M14 6H6a4 4 0 0 0 0 8h1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-muted-foreground" />
                             </svg>
                         </button>

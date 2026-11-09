@@ -3,6 +3,7 @@ import { useRoute } from "@/lib/router"
 import { Toaster } from "@/components/ui/toast"
 import { ErrorBoundary } from "@/components/ErrorBoundary"
 import { useAnalytics } from "@/lib/use-analytics"
+import { useRouteEffects } from "@/lib/use-route-effects"
 import LandingPage from "@/pages/LandingPage"
 
 // Every non-landing route is lazy-loaded so the initial bundle stays lean —
@@ -25,6 +26,7 @@ const AboutPage = lazy(() => import("@/views/About"))
 function App() {
     const route = useRoute()
     useAnalytics()
+    useRouteEffects(route)
 
     return (
         <>

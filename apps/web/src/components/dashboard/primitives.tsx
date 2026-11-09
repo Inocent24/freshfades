@@ -1,6 +1,7 @@
-import { useEffect } from "react"
+import { useId, useRef, type RefObject } from "react"
 import { motion } from "motion/react"
 import { cn } from "@/lib/utils"
+import { useDialogFocus } from "@/lib/use-dialog-focus"
 
 /** Small status chip used across the staff dashboards. */
 const BADGE_TONES = {
@@ -41,16 +42,25 @@ export function Card({ className, children }: { className?: string; children: Re
     return <div className={cn("rounded-[22px] bg-card neu-raised", className)}>{children}</div>
 }
 
-/** Fixed-inset overlay modal — no dialog dependency, matches the project's dependency-free UI patterns. */
-export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
-    // Escape closes, matching native dialog behaviour.
-    useEffect(() => {
-        const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key === "Escape") onClose()
-        }
-        window.addEventListener("keydown", onKeyDown)
-        return () => window.removeEventListener("keydown", onKeyDown)
-    }, [onClose])
+/**
+ * Fixed-inset overlay modal — no dialog dependency, matches the project's dependency-free UI patterns.
+ * Focus moves in (to `initialFocusRef` or the dialog), Tab is trapped, the rest of the page is inert and
+ * Escape closes only the topmost dialog; focus returns to the opener on close.
+ */
+export function Modal({
+    title,
+    onClose,
+    initialFocusRef,
+    children,
+}: {
+    title: string
+    onClose: () => void
+    initialFocusRef?: RefObject<HTMLElement | null>
+    children: React.ReactNode
+}) {
+    const titleId = useId()
+    const dialogRef = useRef<HTMLDivElement>(null)
+    useDialogFocus({ containerRef: dialogRef, onClose, initialFocusRef })
 
     return (
         <motion.div
@@ -64,21 +74,25 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
             }}
         >
             <motion.div
+                ref={dialogRef}
+                tabIndex={-1}
                 initial={{ opacity: 0, scale: 0.96, y: 6 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
                 role="dialog"
                 aria-modal="true"
-                aria-label={title}
-                className="w-full max-w-[420px] rounded-[26px] bg-card p-7 neu-raised"
+                aria-labelledby={titleId}
+                className="w-full max-w-[420px] rounded-[26px] bg-card p-7 outline-none neu-raised"
             >
                 <div className="mb-5 flex items-center justify-between">
-                    <h3 className="font-sans text-sm font-bold text-foreground">{title}</h3>
+                    <h2 id={titleId} className="font-sans text-sm font-bold text-foreground">{title}</h2>
                     <button
+                        type="button"
                         onClick={onClose}
-                        className="neu-btn flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl text-lg leading-none text-muted-foreground/60"
+                        aria-label="Close"
+                        className="neu-btn flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl text-lg leading-none text-muted-foreground"
                     >
-                        ✕
+                        <span aria-hidden="true">✕</span>
                     </button>
                 </div>
                 {children}

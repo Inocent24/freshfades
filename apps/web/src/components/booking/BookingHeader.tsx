@@ -1,3 +1,4 @@
+import { Fragment } from "react"
 import { cn } from "@/lib/utils"
 
 /** Page title plus the progress indicator (filled up to the current 1-based step). */
@@ -15,12 +16,16 @@ export function BookingHeader({ step, labels }: { step: number; labels: string[]
                     Reserve your chair at any of our 3 branches
                 </p>
             </div>
-            <div className="mx-auto mt-10 flex max-w-[560px] items-center">
+            <ol aria-label="Booking progress" className="mx-auto mt-10 flex max-w-[560px] items-center">
                 {labels.map((label, index) => (
-                    <div key={label} className="contents">
-                        {index > 0 && <div className="mb-5 h-0.5 flex-1 bg-ff-ink/20" />}
-                        <div className="flex flex-1 flex-col items-center gap-2">
+                    <Fragment key={label}>
+                        {index > 0 && <li aria-hidden="true" className="mb-5 h-0.5 flex-1 bg-ff-ink/20" />}
+                        <li
+                            aria-current={step === index + 1 ? "step" : undefined}
+                            className="flex flex-1 flex-col items-center gap-2"
+                        >
                             <div
+                                aria-hidden="true"
                                 className={cn(
                                     "flex h-8 w-8 items-center justify-center rounded-[10px] font-condensed text-base",
                                     step >= index + 1
@@ -30,11 +35,14 @@ export function BookingHeader({ step, labels }: { step: number; labels: string[]
                             >
                                 {index + 1}
                             </div>
-                            <p className="text-[11px] tracking-[0.5px] text-muted-foreground">{label}</p>
-                        </div>
-                    </div>
+                            <p className="text-[11px] tracking-[0.5px] text-muted-foreground">
+                                {label}
+                                {step > index + 1 && <span className="sr-only"> (completed)</span>}
+                            </p>
+                        </li>
+                    </Fragment>
                 ))}
-            </div>
+            </ol>
         </section>
     )
 }

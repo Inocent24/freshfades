@@ -21,31 +21,34 @@ export function BranchStep({
                     {BRANCHES.map((branch) => {
                         const active = selected?.id === branch.id
                         return (
-                            <div
+                            <button
+                                type="button"
                                 key={branch.id}
                                 onClick={() => onSelect(branch)}
+                                aria-pressed={active}
                                 className={cn(
-                                    "cursor-pointer rounded-[20px] px-[22px] py-5",
+                                    "block w-full cursor-pointer rounded-[20px] px-[22px] py-5 text-left",
                                     active
                                         ? "border-2 border-ff-ink bg-ff-ink text-ff-beige"
                                         : "border-2 border-ff-ink/20 bg-card text-foreground",
                                 )}
                             >
-                                <div className="flex items-center justify-between">
-                                    <div>
-                                        <h3 className="mb-1 font-condensed text-2xl uppercase leading-[0.92]">{branch.name}</h3>
-                                        <p className={cn("text-[13px]", active ? "text-ff-beige/80" : "text-muted-foreground")}>{branch.address[0]}</p>
-                                    </div>
-                                    <div
+                                <span className="flex items-center justify-between">
+                                    <span className="block">
+                                        <span className="mb-1 block font-condensed text-2xl uppercase leading-[0.92]">{branch.name}</span>
+                                        <span className={cn("block text-[13px]", active ? "text-ff-beige/80" : "text-muted-foreground")}>{branch.address[0]}</span>
+                                    </span>
+                                    <span
+                                        aria-hidden="true"
                                         className={cn(
                                             "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2",
                                             active ? "border-ff-beige" : "border-ff-ink/40",
                                         )}
                                     >
-                                        {active && <div className="h-2.5 w-2.5 rounded-full bg-ff-beige" />}
-                                    </div>
-                                </div>
-                            </div>
+                                        {active && <span className="block h-2.5 w-2.5 rounded-full bg-ff-beige" />}
+                                    </span>
+                                </span>
+                            </button>
                         )
                     })}
                 </div>

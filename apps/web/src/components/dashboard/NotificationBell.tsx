@@ -47,9 +47,12 @@ export function NotificationBell({ branchId }: { branchId?: string }) {
 
     return (
         <Popover open={open} onOpenChange={handleOpenChange}>
-            <PopoverTrigger className="relative cursor-pointer border-none bg-transparent p-0">
+            <PopoverTrigger
+                aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}
+                className="relative cursor-pointer border-none bg-transparent p-0"
+            >
                 <div className="flex h-10 w-10 items-center justify-center neu-btn rounded-xl">
-                    <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+                    <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                         <path
                             d="M8 2a5 5 0 0 1 5 5v2l1 2H2l1-2V7a5 5 0 0 1 5-5zM6.5 13a1.5 1.5 0 0 0 3 0"
                             className="stroke-muted-foreground"

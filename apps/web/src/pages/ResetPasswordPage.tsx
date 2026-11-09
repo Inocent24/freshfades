@@ -14,6 +14,9 @@ export default function ResetPasswordPage() {
     const [password, setPassword] = useState("")
     const [confirm, setConfirm] = useState("")
     const [error, setError] = useState<string | null>(null)
+    // Validation messages belong to the field that caused them; API failures use the banner.
+    const [passwordError, setPasswordError] = useState<string | undefined>()
+    const [confirmError, setConfirmError] = useState<string | undefined>()
     const [loading, setLoading] = useState(false)
 
     useEffect(() => {
@@ -25,12 +28,14 @@ export default function ResetPasswordPage() {
 
     const submit = async () => {
         setError(null)
+        setPasswordError(undefined)
+        setConfirmError(undefined)
         if (password.length < 8) {
-            setError("Password must be at least 8 characters.")
+            setPasswordError("Password must be at least 8 characters.")
             return
         }
         if (password !== confirm) {
-            setError("Passwords do not match.")
+            setConfirmError("Passwords do not match.")
             return
         }
         setLoading(true)
@@ -74,7 +79,7 @@ export default function ResetPasswordPage() {
                         <p className="mb-8 text-[13px] text-muted-foreground">Choose a new password to sign in with.</p>
 
                         {error && (
-                            <div className="mb-5 flex items-center gap-2 rounded-xl neu-inset px-3.5 py-3">
+                            <div role="alert" className="mb-5 flex items-center gap-2 rounded-xl neu-inset px-3.5 py-3">
                                 <p className="text-[13px] font-medium text-destructive">{error}</p>
                             </div>
                         )}
@@ -83,16 +88,20 @@ export default function ResetPasswordPage() {
                             <Field
                                 label="New password"
                                 type="password"
+                                autoComplete="new-password"
+                                error={passwordError}
                                 value={password}
                                 placeholder="At least 8 characters"
-                                onChange={(value) => { setPassword(value); setError(null) }}
+                                onChange={(value) => { setPassword(value); setError(null); setPasswordError(undefined) }}
                             />
                             <Field
                                 label="Confirm password"
                                 type="password"
+                                autoComplete="new-password"
+                                error={confirmError}
                                 value={confirm}
                                 placeholder="Re-enter password"
-                                onChange={(value) => { setConfirm(value); setError(null) }}
+                                onChange={(value) => { setConfirm(value); setError(null); setConfirmError(undefined) }}
                                 onEnter={() => void submit()}
                             />
                         </div>

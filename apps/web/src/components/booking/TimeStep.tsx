@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useId, useState } from "react"
 import { cn } from "@/lib/utils"
 import { BackButton, CancelButton, ContinueButton } from "@/components/booking/StepControls"
 import { ApiRequestError } from "@/lib/api"
@@ -30,6 +30,8 @@ export function TimeStep({
     const [slots, setSlots] = useState<string[]>([])
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState<string | null>(null)
+    const dateId = useId()
+    const dateErrorId = useId()
     const today = todayInBlantyre()
     // A typed date can be unreal (31 Feb), past, or years away; only a valid one loads times.
     const dateError = date ? bookingDateError(date, today) : "Please choose a date."
@@ -72,19 +74,20 @@ export function TimeStep({
                 <p className="mb-9 text-sm text-muted-foreground">{contextLine}</p>
 
                 <div className="mb-7">
-                    <label className="mb-2.5 block text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">DATE</label>
+                    <label htmlFor={dateId} className="mb-2.5 block text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">DATE</label>
                     <input
+                        id={dateId}
                         type="date"
                         min={today}
                         max={addDays(today, MAX_BOOKING_DAYS_AHEAD)}
                         aria-invalid={!!dateError}
-                        aria-describedby={dateError ? "booking-date-error" : undefined}
+                        aria-describedby={dateError ? dateErrorId : undefined}
                         value={date}
                         onChange={(event) => onDateChange(event.target.value)}
                         className="w-full rounded-[14px] border-2 border-ff-ink/70 bg-ff-paper px-4 py-3.5 font-sans text-[15px] text-foreground outline-none focus:border-ff-ink"
                     />
                     {dateError && (
-                        <p id="booking-date-error" role="alert" className="mt-2 text-[13px] font-medium text-destructive">
+                        <p id={dateErrorId} role="alert" className="mt-2 text-[13px] font-medium text-destructive">
                             {dateError}
                         </p>
                     )}
@@ -94,7 +97,7 @@ export function TimeStep({
                     <div className="mb-10 py-10 text-center text-sm text-muted-foreground">Loading available times…</div>
                 ) : error ? (
                     <div className="mb-10 flex items-center gap-2 rounded-[20px] border-2 border-destructive bg-ff-paper px-3.5 py-3">
-                        <p className="text-[13px] font-medium text-destructive">{error}</p>
+                        <p role="alert" className="text-[13px] font-medium text-destructive">{error}</p>
                     </div>
                 ) : slots.length === 0 ? (
                     <div className="mb-10 py-10 text-center text-sm text-muted-foreground">

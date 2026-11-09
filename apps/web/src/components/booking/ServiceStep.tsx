@@ -51,20 +51,21 @@ export function ServiceStep({
                     {services.map((service) => {
                         const active = selected.some((s) => s.name === service.name)
                         return (
-                            <div
+                            <button
+                                type="button"
                                 key={service.name}
                                 onClick={() => onToggle(service)}
-                                role="button"
                                 aria-pressed={active}
                                 className={cn(
-                                    "flex cursor-pointer items-center justify-between gap-4 rounded-[20px] px-5 py-4",
+                                    "flex w-full cursor-pointer items-center justify-between gap-4 rounded-[20px] px-5 py-4 text-left",
                                     active
                                         ? "border-2 border-ff-ink bg-ff-ink text-ff-beige"
                                         : "border-2 border-ff-ink/20 bg-card text-foreground",
                                 )}
                             >
-                                <p className="flex items-center gap-2.5 text-[15px] font-medium">
+                                <span className="flex items-center gap-2.5 text-[15px] font-medium">
                                     <span
+                                        aria-hidden="true"
                                         className={cn(
                                             "flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[6px]",
                                             active ? "bg-ff-beige text-ff-ink" : "border-2 border-ff-ink/40",
@@ -83,11 +84,11 @@ export function ServiceStep({
                                         )}
                                     </span>
                                     {service.name}
-                                </p>
-                                <p className="whitespace-nowrap font-condensed text-lg tabular-nums">
+                                </span>
+                                <span className="whitespace-nowrap font-condensed text-lg tabular-nums">
                                     {service.price}
-                                </p>
-                            </div>
+                                </span>
+                            </button>
                         )
                     })}
                 </div>

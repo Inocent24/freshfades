@@ -461,3 +461,7 @@ a:focus-visible,
         @apply font-serif;
     }
 }
+/* Headings, the main region and dialogs take focus from script only (tabindex -1); no ring needed there. */
+[tabindex="-1"]:focus {
+    outline: none;
+}

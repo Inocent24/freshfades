@@ -16,6 +16,9 @@ export default function ChangePasswordPage() {
     const [newPassword, setNewPassword] = useState("")
     const [confirm, setConfirm] = useState("")
     const [error, setError] = useState<string | null>(null)
+    // Validation messages belong to the field that caused them; API failures use the banner.
+    const [newPasswordError, setNewPasswordError] = useState<string | undefined>()
+    const [confirmError, setConfirmError] = useState<string | undefined>()
     const [loading, setLoading] = useState(false)
 
     useEffect(() => {
@@ -24,12 +27,14 @@ export default function ChangePasswordPage() {
 
     const submit = async () => {
         setError(null)
+        setNewPasswordError(undefined)
+        setConfirmError(undefined)
         if (newPassword.length < 8) {
-            setError("New password must be at least 8 characters.")
+            setNewPasswordError("New password must be at least 8 characters.")
             return
         }
         if (newPassword !== confirm) {
-            setError("Passwords do not match.")
+            setConfirmError("Passwords do not match.")
             return
         }
         setLoading(true)
@@ -63,7 +68,7 @@ export default function ChangePasswordPage() {
                 </p>
 
                 {error && (
-                    <div className="mb-5 flex items-center gap-2 rounded-xl neu-inset px-3.5 py-3">
+                    <div id="change-password-error" role="alert" className="mb-5 flex items-center gap-2 rounded-xl neu-inset px-3.5 py-3">
                         <p className="text-[13px] font-medium text-destructive">{error}</p>
                     </div>
                 )}
@@ -72,6 +77,8 @@ export default function ChangePasswordPage() {
                     <Field
                         label="Current password"
                         type="password"
+                        autoComplete="current-password"
+                        describedBy={error ? "change-password-error" : undefined}
                         value={currentPassword}
                         placeholder="Enter current password"
                         onChange={(value) => { setCurrentPassword(value); setError(null) }}
@@ -79,16 +86,20 @@ export default function ChangePasswordPage() {
                     <Field
                         label="New password"
                         type="password"
+                        autoComplete="new-password"
+                        error={newPasswordError}
                         value={newPassword}
                         placeholder="At least 8 characters"
-                        onChange={(value) => { setNewPassword(value); setError(null) }}
+                        onChange={(value) => { setNewPassword(value); setError(null); setNewPasswordError(undefined) }}
                     />
                     <Field
                         label="Confirm new password"
                         type="password"
+                        autoComplete="new-password"
+                        error={confirmError}
                         value={confirm}
                         placeholder="Re-enter new password"
-                        onChange={(value) => { setConfirm(value); setError(null) }}
+                        onChange={(value) => { setConfirm(value); setError(null); setConfirmError(undefined) }}
                         onEnter={() => void submit()}
                     />
                 </div>

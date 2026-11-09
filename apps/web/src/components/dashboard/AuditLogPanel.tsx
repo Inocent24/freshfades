@@ -82,6 +82,7 @@ export function AuditLogPanel({
                 <div className="flex items-center gap-2.5">
                     {allowBranchFilter && (
                         <select
+                            aria-label="Filter by branch"
                             value={branchFilter}
                             onChange={(event) => setBranchFilter(event.target.value)}
                             className="cursor-pointer rounded-md border border-border bg-card px-3 py-[7px] text-[13px] text-foreground outline-none focus:border-primary"

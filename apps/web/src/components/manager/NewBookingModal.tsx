@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useId, useState } from "react"
 import { cn } from "@/lib/utils"
 import { Modal } from "@/components/dashboard/primitives"
 import { ApiRequestError } from "@/lib/api"
@@ -21,6 +21,7 @@ export function NewBookingModal({
     onClose: () => void
     onCreated: (booking: Booking) => void
 }) {
+    const fieldId = useId()
     const [customerName, setCustomerName] = useState("")
     const [customerPhone, setCustomerPhone] = useState("")
     const [service, setService] = useState("")
@@ -139,8 +140,10 @@ export function NewBookingModal({
         <Modal title="New booking" onClose={onClose}>
             <div className="flex flex-col gap-3.5">
                 <div>
-                    <p className="mb-[5px] text-xs font-medium text-muted-foreground">Customer name</p>
+                    <label htmlFor={`${fieldId}-name`} className="mb-[5px] block text-xs font-medium text-muted-foreground">Customer name</label>
                     <input
+                        id={`${fieldId}-name`}
+                        autoComplete="off"
                         value={customerName}
                         onChange={(e) => setCustomerName(e.target.value)}
                         placeholder="e.g. Chikondi Nyirenda"
@@ -148,8 +151,10 @@ export function NewBookingModal({
                     />
                 </div>
                 <div>
-                    <p className="mb-[5px] text-xs font-medium text-muted-foreground">Customer phone</p>
+                    <label htmlFor={`${fieldId}-phone`} className="mb-[5px] block text-xs font-medium text-muted-foreground">Customer phone</label>
                     <MalawiPhoneInput
+                        id={`${fieldId}-phone`}
+                        describedBy={phoneError ? `${fieldId}-phone-error` : undefined}
                         value={customerPhone}
                         onChange={setCustomerPhone}
                         onBlur={() => setPhoneTouched(true)}
@@ -159,12 +164,12 @@ export function NewBookingModal({
                         inputClassName="!bg-transparent !shadow-none py-2 pl-2.5 pr-3 text-[13px] text-foreground placeholder:text-muted-foreground/50 focus-visible:!outline-none"
                     />
                     {phoneError && (
-                        <p role="alert" className="mt-1.5 text-[12px] font-medium text-red-600">{phoneError}</p>
+                        <p id={`${fieldId}-phone-error`} role="alert" className="mt-1.5 text-[12px] font-medium text-red-600">{phoneError}</p>
                     )}
                 </div>
                 <div>
-                    <p className="mb-[5px] text-xs font-medium text-muted-foreground">Service</p>
-                    <select value={service} onChange={(e) => setService(e.target.value)} className={cn(inputClass, "cursor-pointer")}>
+                    <label htmlFor={`${fieldId}-service`} className="mb-[5px] block text-xs font-medium text-muted-foreground">Service</label>
+                    <select id={`${fieldId}-service`} value={service} onChange={(e) => setService(e.target.value)} className={cn(inputClass, "cursor-pointer")}>
                         <option value="" disabled>Select a service…</option>
                         {serviceNames.map((name) => (
                             <option key={name} value={name}>{name}</option>
@@ -172,8 +177,8 @@ export function NewBookingModal({
                     </select>
                 </div>
                 <div>
-                    <p className="mb-[5px] text-xs font-medium text-muted-foreground">Barber</p>
-                    <select value={barber} onChange={(e) => setBarber(e.target.value)} className={cn(inputClass, "cursor-pointer")}>
+                    <label htmlFor={`${fieldId}-barber`} className="mb-[5px] block text-xs font-medium text-muted-foreground">Barber</label>
+                    <select id={`${fieldId}-barber`} value={barber} onChange={(e) => setBarber(e.target.value)} className={cn(inputClass, "cursor-pointer")}>
                         <option value="" disabled>Assign a barber…</option>
                         {barbers.map((b) => (
                             <option key={b.id} value={b.name}>{b.name}</option>
@@ -181,8 +186,8 @@ export function NewBookingModal({
                     </select>
                 </div>
                 <div>
-                    <p className="mb-[5px] text-xs font-medium text-muted-foreground">Time slot</p>
-                    <select value={timeSlot} onChange={(e) => setTimeSlot(e.target.value)} className={cn(inputClass, "cursor-pointer")}>
+                    <label htmlFor={`${fieldId}-time`} className="mb-[5px] block text-xs font-medium text-muted-foreground">Time slot</label>
+                    <select id={`${fieldId}-time`} value={timeSlot} onChange={(e) => setTimeSlot(e.target.value)} className={cn(inputClass, "cursor-pointer")}>
                         {slotsLoading ? (
                             <option value="" disabled>Loading…</option>
                         ) : barber === "" ? (
@@ -200,8 +205,9 @@ export function NewBookingModal({
                     </select>
                 </div>
                 <div>
-                    <p className="mb-[5px] text-xs font-medium text-muted-foreground">Notes (optional)</p>
+                    <label htmlFor={`${fieldId}-notes`} className="mb-[5px] block text-xs font-medium text-muted-foreground">Notes (optional)</label>
                     <textarea
+                        id={`${fieldId}-notes`}
                         value={notes}
                         onChange={(e) => setNotes(e.target.value)}
                         placeholder="e.g. Prefers a shorter fade on the sides"
@@ -210,7 +216,7 @@ export function NewBookingModal({
                     />
                 </div>
 
-                {error && <p className="text-[12px] font-medium text-red-600">{error}</p>}
+                {error && <p role="alert" className="text-[12px] font-medium text-red-600">{error}</p>}
 
                 <div className="flex gap-2.5">
                     <button
