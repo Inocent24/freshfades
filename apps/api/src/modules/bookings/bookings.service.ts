@@ -54,6 +54,12 @@ function toBooking(row: BookingRow): Booking {
     }
 }
 
+const ANY_BARBER = "Any Available"
+
+type Db = Pick<typeof pool, "query">
+
+export class SlotFullError extends Error {}
+
 export interface CreateBookingInput {
     branchId: string
     services: string[]
@@ -71,7 +77,7 @@ export interface CreateBookingInput {
  * per-barber double-booking guard can't do its job.
  */
 export async function assertBarberAtBranch(branchId: string, barber: string): Promise<void> {
-    if (barber === "Any Available") return
+    if (barber === ANY_BARBER) return
     const result = await pool.query("SELECT 1 FROM barbers WHERE branch_id = $1 AND name = $2 AND active = true", [branchId, barber])
     if (result.rowCount === 0) {
         throw new BarberBranchMismatchError(`${barber} does not work at this branch`)
@@ -109,26 +115,59 @@ export async function priceForServices(names: string[]): Promise<string> {
     return `${approximate ? "From " : ""}MK${sum}`
 }
 
+/** Serialises concurrent bookings for one branch+date+slot until the transaction ends. */
+async function lockSlot(db: Db, branchId: string, date: string, timeSlot: string): Promise<void> {
+    await db.query("SELECT pg_advisory_xact_lock(hashtext($1 || ':' || $2::date::text || ':' || $3))", [branchId, date, timeSlot])
+}
+
+/** How many bookings a slot takes: one per active barber at the branch, at least one. */
+async function slotCapacity(db: Db, branchId: string): Promise<number> {
+    const result = await db.query<{ count: string }>("SELECT count(*) AS count FROM barbers WHERE branch_id = $1 AND active = true", [branchId])
+    return Math.max(1, Number(result.rows[0].count))
+}
+
+async function assertSlotHasRoom(db: Db, branchId: string, date: string, timeSlot: string): Promise<void> {
+    const booked = await db.query<{ count: string }>(
+        `SELECT count(*) AS count FROM bookings
+         WHERE branch_id = $1 AND booking_date = $2::date AND time_slot = $3 AND status != 'cancelled'`,
+        [branchId, date, timeSlot],
+    )
+    if (Number(booked.rows[0].count) >= (await slotCapacity(db, branchId))) throw new SlotFullError()
+}
+
 export async function createBooking(input: CreateBookingInput): Promise<Booking> {
     await assertBarberAtBranch(input.branchId, input.barber)
     const price = await priceForServices(input.services)
-    const result = await pool.query<BookingRow>(
-        `INSERT INTO bookings (branch_id, services, barber, customer_name, customer_phone, booking_date, time_slot, price, notes)
-         VALUES ($1, $2, $3, $4, $5, $6::date, $7, $8, $9)
-         RETURNING *`,
-        [
-            input.branchId,
-            input.services,
-            input.barber,
-            input.customerName,
-            input.customerPhone ?? "",
-            input.bookingDate ?? nowInBlantyre().date,
-            input.timeSlot,
-            price,
-            input.notes ?? null,
-        ],
-    )
-    return toBooking(result.rows[0])
+    const bookingDate = input.bookingDate ?? nowInBlantyre().date
+    const client = await pool.connect()
+    try {
+        await client.query("BEGIN")
+        await lockSlot(client, input.branchId, bookingDate, input.timeSlot)
+        await assertSlotHasRoom(client, input.branchId, bookingDate, input.timeSlot)
+        const result = await client.query<BookingRow>(
+            `INSERT INTO bookings (branch_id, services, barber, customer_name, customer_phone, booking_date, time_slot, price, notes)
+             VALUES ($1, $2, $3, $4, $5, $6::date, $7, $8, $9)
+             RETURNING *`,
+            [
+                input.branchId,
+                input.services,
+                input.barber,
+                input.customerName,
+                input.customerPhone ?? "",
+                bookingDate,
+                input.timeSlot,
+                price,
+                input.notes ?? null,
+            ],
+        )
+        await client.query("COMMIT")
+        return toBooking(result.rows[0])
+    } catch (error) {
+        await client.query("ROLLBACK")
+        throw error
+    } finally {
+        client.release()
+    }
 }
 
 export async function listBookings(filter: {
@@ -169,25 +208,57 @@ export async function findBookingById(id: number): Promise<Booking | null> {
 }
 
 export async function updateBookingStatus(id: number, status: BookingStatus): Promise<Booking | null> {
-    const result = await pool.query<BookingRow>(
-        "UPDATE bookings SET status = $2 WHERE id = $1 RETURNING *",
-        [id, status],
-    )
-    return result.rows[0] ? toBooking(result.rows[0]) : null
+    const client = await pool.connect()
+    try {
+        await client.query("BEGIN")
+        const existing = await client.query<BookingRow & { date_key: string }>(
+            "SELECT *, booking_date::text AS date_key FROM bookings WHERE id = $1",
+            [id],
+        )
+        const row = existing.rows[0]
+        if (!row) {
+            await client.query("ROLLBACK")
+            return null
+        }
+        // Reconfirming a cancelled booking takes a place in the slot again, so it needs room.
+        if (row.status === "cancelled" && status !== "cancelled") {
+            await lockSlot(client, row.branch_id, row.date_key, row.time_slot)
+            await assertSlotHasRoom(client, row.branch_id, row.date_key, row.time_slot)
+        }
+        const result = await client.query<BookingRow>("UPDATE bookings SET status = $2 WHERE id = $1 RETURNING *", [id, status])
+        await client.query("COMMIT")
+        return toBooking(result.rows[0])
+    } catch (error) {
+        await client.query("ROLLBACK")
+        throw error
+    } finally {
+        client.release()
+    }
 }
 
 export async function getAvailableSlots(input: { branchId: string; barber: string; date: string }): Promise<string[]> {
     const allSlots = generateBranchSlots(input.branchId)
     if (allSlots.length === 0) return []
 
-    const result = await pool.query<{ time_slot: string }>(
-        `SELECT time_slot FROM bookings
-         WHERE branch_id = $1 AND barber = $2 AND booking_date = $3::date AND status != 'cancelled'`,
-        [input.branchId, input.barber, input.date],
+    const result = await pool.query<{ time_slot: string; barber: string }>(
+        `SELECT time_slot, barber FROM bookings
+         WHERE branch_id = $1 AND booking_date = $2::date AND status != 'cancelled'`,
+        [input.branchId, input.date],
     )
-    const booked = new Set(result.rows.map((row) => row.time_slot))
+    const totals = new Map<string, number>()
+    const barberBooked = new Set<string>()
+    for (const row of result.rows) {
+        totals.set(row.time_slot, (totals.get(row.time_slot) ?? 0) + 1)
+        if (row.barber === input.barber) barberBooked.add(row.time_slot)
+    }
+    const capacity = await slotCapacity(pool, input.branchId)
 
-    // Drop slots that are taken, already past, or more than 48 hours away (lib/booking-date.ts).
+    // Drop slots that are full, already past, or more than 48 hours away (lib/booking-date.ts).
     const now = nowInBlantyre()
-    return allSlots.filter((slot) => !booked.has(slot) && bookingTimeError(input.date, slot, now) === null)
+    return allSlots.filter(
+        (slot) =>
+            (totals.get(slot) ?? 0) < capacity &&
+            (input.barber === ANY_BARBER || !barberBooked.has(slot)) &&
+            bookingTimeError(input.date, slot, now) === null,
+    )
 }

@@ -43,12 +43,14 @@ export async function migrateBookings() {
         await pool.query("ALTER TABLE bookings ALTER COLUMN services TYPE TEXT[] USING ARRAY[services]")
     }
 
-    // Prevents a genuine double-booking race (two customers submitting the same
-    // branch+barber+date+time before either request completes) — cancelled
+    // Named barbers are guarded by this index: two customers submitting the same
+    // branch+barber+date+time can't both succeed. "Any Available" is limited by the
+    // branch's barber capacity in the service, under an advisory lock. Cancelled
     // bookings are excluded so their slot can be rebooked.
     await pool.query(`
-        CREATE UNIQUE INDEX IF NOT EXISTS bookings_no_double_booking_idx
+        CREATE UNIQUE INDEX IF NOT EXISTS bookings_no_named_double_booking_idx
         ON bookings (branch_id, barber, booking_date, time_slot)
-        WHERE status != 'cancelled'
+        WHERE status != 'cancelled' AND barber != 'Any Available'
     `)
+    await pool.query("DROP INDEX IF EXISTS bookings_no_double_booking_idx")
 }

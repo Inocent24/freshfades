@@ -6,6 +6,7 @@ import { nowInBlantyre } from "./bookings.slots"
 import { createAuditEntry } from "../audit/audit.service"
 import {
     BarberBranchMismatchError,
+    SlotFullError,
     UnknownServiceError,
     createBooking,
     findBookingById,
@@ -44,7 +45,7 @@ export async function create(req: Request, res: Response, next: NextFunction) {
             return
         }
         next(
-            isUniqueViolation(error)
+            error instanceof SlotFullError || isUniqueViolation(error)
                 ? new ApiError(409, "This time slot is no longer available — please choose another.")
                 : error,
         )
@@ -81,7 +82,7 @@ export async function setStatus(req: Request, res: Response, next: NextFunction)
         res.json({ booking: await updateBookingStatus(id, status) })
     } catch (error) {
         next(
-            isUniqueViolation(error)
+            error instanceof SlotFullError || isUniqueViolation(error)
                 ? new ApiError(409, "This time slot has been taken by another booking.")
                 : error,
         )
