@@ -25,6 +25,7 @@ import { analyticsRoutes } from "./modules/analytics/analytics.routes"
 import { branchDaysRoutes } from "./modules/branch-days/branch-days.routes"
 
 export const app = express()
+app.set("trust proxy", env.TRUST_PROXY_HOPS)
 
 app.use(helmet())
 app.use(cors({ origin: env.WEB_URL }))

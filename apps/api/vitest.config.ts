@@ -6,6 +6,7 @@ export default defineConfig({
         fileParallelism: false,
         env: {
             NODE_ENV: "test",
+            TRUST_PROXY_HOPS: "1",
             DATABASE_URL: "postgresql://localhost:5432/freshfades_test",
             JWT_SECRET: "test-secret-test-secret-test-secret-123456",
         },
