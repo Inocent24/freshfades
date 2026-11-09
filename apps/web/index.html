@@ -11,7 +11,9 @@
     <meta name="apple-mobile-web-app-title" content="FreshFades">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=Cinzel:wght@700&display=swap" rel="stylesheet">
+    <!-- Non-blocking: the stylesheet loads as a preload and is applied once it arrives (display=swap keeps text visible meanwhile). -->
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=Cinzel:wght@700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=Cinzel:wght@700&display=swap"></noscript>
     <title>FreshFades</title>
     <style>
       html, body {

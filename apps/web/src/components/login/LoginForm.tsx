@@ -205,7 +205,7 @@ export function LoginForm() {
                         <div className="mt-2 flex justify-end">
                             <button
                                 onClick={switchToForgot}
-                                className="cursor-pointer bg-transparent text-[12px] text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                                className="inline-flex min-h-6 cursor-pointer items-center bg-transparent text-[12px] text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
                             >
                                 Forgot password?
                             </button>

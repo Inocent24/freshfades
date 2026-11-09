@@ -323,7 +323,7 @@ export function ManagerRecordPayment({
                                                     type="checkbox"
                                                     checked={selectedServices.includes(option.name)}
                                                     onChange={() => toggleService(option.name)}
-                                                    className="accent-primary"
+                                                    className="size-6 shrink-0 accent-primary"
                                                 />
                                                 {option.name}
                                             </span>
@@ -343,7 +343,7 @@ export function ManagerRecordPayment({
                                                     type="checkbox"
                                                     checked={selectedServices.includes(option.name)}
                                                     onChange={() => toggleService(option.name)}
-                                                    className="accent-primary"
+                                                    className="size-6 shrink-0 accent-primary"
                                                 />
                                                 {option.name}
                                             </span>
