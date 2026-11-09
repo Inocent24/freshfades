@@ -47,6 +47,8 @@ export async function sendMail({ to, subject, html, text }: SendMailInput): Prom
         return
     }
 
+    if (env.NODE_ENV === "production") throw new Error("Email is not configured")
+
     const transport = nodemailer.createTransport({ jsonTransport: true })
     const info = await transport.sendMail({ from: env.MAIL_FROM, to, subject, html, text: plainText })
     console.log("[mailer] email (no SMTP creds configured):", info.message)
