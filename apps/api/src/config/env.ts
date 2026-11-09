@@ -22,6 +22,30 @@ const envSchema = z.object({
     MAIL_FROM: z.string().default("FreshFades <no-reply@freshfades.dev>"),
     WEB_URL: z.string().default("http://localhost:5173"),
     NODE_ENV: z.string().default("development"),
+    // Number of reverse proxies in front of the API (0 = none), used for req.ip and rate limiting.
+    TRUST_PROXY_HOPS: z.coerce.number().int().min(0).default(0),
 })
 
-export const env = envSchema.parse(process.env)
+/** Parses the environment; in production, refuses to start when launch-critical values are missing or point at localhost. */
+export function parseEnv(raw: NodeJS.ProcessEnv) {
+    const parsed = envSchema.parse(raw)
+    if (parsed.NODE_ENV === "production") {
+        const problems: string[] = []
+        if (!parsed.RESEND_API_KEY) problems.push("RESEND_API_KEY must be set (password reset email)")
+        if (!raw.MAIL_FROM) problems.push("MAIL_FROM must be set explicitly (the default domain isn't verified)")
+        if (!raw.WEB_URL) {
+            problems.push("WEB_URL must be set explicitly")
+        } else if (raw.WEB_URL.includes("localhost") || raw.WEB_URL.includes("127.0.0.1")) {
+            problems.push("WEB_URL must not contain localhost or 127.0.0.1")
+        }
+        if (raw.TRUST_PROXY_HOPS === undefined || raw.TRUST_PROXY_HOPS === "") {
+            problems.push("TRUST_PROXY_HOPS must be set explicitly (number of proxies in front of the API)")
+        }
+        if (problems.length > 0) {
+            throw new Error(`Invalid production environment:\n- ${problems.join("\n- ")}`)
+        }
+    }
+    return parsed
+}
+
+export const env = parseEnv(process.env)
