@@ -9,7 +9,7 @@ import { OwnerSidebarTop } from "@/components/owner/OwnerSidebarTop"
 import { OwnerOverview } from "@/components/owner/OwnerOverview"
 import { AppointmentsPanel } from "@/components/dashboard/AppointmentsPanel"
 import { OwnerStaff } from "@/components/owner/OwnerStaff"
-import { OwnerBarbers } from "@/components/owner/OwnerBarbers"
+import { BarbersPanel } from "@/components/dashboard/BarbersPanel"
 import { OwnerRevenue } from "@/components/owner/OwnerRevenue"
 import { OwnerAnalytics } from "@/components/owner/OwnerAnalytics"
 import { OwnerLoyalty } from "@/components/owner/OwnerLoyalty"
@@ -246,7 +246,7 @@ export default function OwnerDashboardPage() {
                         {view === "overview" && <OwnerOverview branchId={branch.id} branchName={branch.name} onNav={setView} />}
                         {view === "appts" && <AppointmentsPanel />}
                         {view === "staff" && <OwnerStaff />}
-                        {view === "barbers" && <OwnerBarbers />}
+                        {view === "barbers" && <BarbersPanel />}
                         {view === "revenue" && <OwnerRevenue monthLabel={monthLabel} />}
                         {view === "commission" && <BarberCommissionPanel allowBranchFilter />}
                         {view === "analytics" && <OwnerAnalytics />}

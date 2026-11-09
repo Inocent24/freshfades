@@ -9,7 +9,7 @@ import { ManagerSidebarTop } from "@/components/manager/ManagerSidebarTop"
 import { ManagerOverview } from "@/components/manager/ManagerOverview"
 import { AppointmentsPanel } from "@/components/dashboard/AppointmentsPanel"
 import { ManagerStaff } from "@/components/manager/ManagerStaff"
-import { ManagerBarbers } from "@/components/manager/ManagerBarbers"
+import { BarbersPanel } from "@/components/dashboard/BarbersPanel"
 import { InventoryPanel } from "@/components/dashboard/InventoryPanel"
 import { GalleryManagementPanel } from "@/components/dashboard/GalleryManagementPanel"
 import { ProductPhotosPanel } from "@/components/dashboard/ProductPhotosPanel"
@@ -432,7 +432,7 @@ export default function ManagerDashboardPage() {
                                 commissions={commissions}
                             />
                         )}
-                        {view === "barbers" && <ManagerBarbers branch={branch} />}
+                        {view === "barbers" && <BarbersPanel branchId={branch.id} />}
                         {view === "inventory" && (
                             <>
                                 <InventoryPanel
