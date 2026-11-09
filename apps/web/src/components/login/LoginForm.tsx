@@ -1,12 +1,16 @@
-import { useState } from "react"
+import { lazy, Suspense, useState } from "react"
 import { motion } from "motion/react"
 import { cn } from "@/lib/utils"
 import { navigate } from "@/lib/router"
 import { api, ApiRequestError, type LoginResponse } from "@/lib/api"
-import { DEMO_ACCOUNTS, type DemoAccount } from "@/constants/demo-accounts"
 import { Field } from "@/components/login/Field"
 
 type Mode = "signin" | "forgot"
+
+// Demo logins exist only in dev builds: the lazy import is dead code in production, so the chunk is never emitted.
+const DemoCredentials = import.meta.env.DEV
+    ? lazy(() => import("@/components/login/DemoCredentials").then((m) => ({ default: m.DemoCredentials })))
+    : null
 
 /** Sign-in panel backed by POST /api/auth/login. */
 export function LoginForm() {
@@ -44,7 +48,7 @@ export function LoginForm() {
         }
     }
 
-    const signInAs = (account: DemoAccount) => {
+    const signInAs = (account: { user: string; pass: string }) => {
         setUsername(account.user)
         setPassword(account.pass)
         setError(null)
@@ -214,38 +218,11 @@ export function LoginForm() {
                     {loading ? "Signing in…" : "Sign in"}
                 </button>
 
-                <div className="mt-8 border-t border-border/80 pt-6">
-                    <p className="mb-3.5 text-xs font-medium text-muted-foreground">
-                        Demo credentials
-                    </p>
-                    <div className="flex flex-col gap-2">
-                        {DEMO_ACCOUNTS.map((account) => (
-                            <button
-                                key={account.user}
-                                disabled={loading}
-                                onClick={() => signInAs(account)}
-                                className="neu-btn flex w-full cursor-pointer items-center justify-between rounded-xl px-4 py-3 text-left"
-                            >
-                                <div>
-                                    <p className="text-xs font-semibold text-foreground">{account.label}</p>
-                                    <p className="mt-px text-[11px] text-muted-foreground">
-                                        {account.user} / {account.pass}
-                                    </p>
-                                </div>
-                                <span
-                                    className={cn(
-                                        "rounded-md px-2 py-[3px] text-[11px] font-bold",
-                                        account.role === "OWNER"
-                                            ? "bg-primary text-primary-foreground"
-                                            : "bg-accent text-accent-foreground",
-                                    )}
-                                >
-                                    {account.role === "OWNER" ? "Owner" : "Manager"}
-                                </span>
-                            </button>
-                        ))}
-                    </div>
-                </div>
+                {DemoCredentials && (
+                    <Suspense fallback={null}>
+                        <DemoCredentials onSelect={signInAs} disabled={loading} />
+                    </Suspense>
+                )}
             </motion.div>
         </div>
     )
