@@ -48,7 +48,7 @@ export function OwnerRestockRequests({
     return (
         <Card className="mb-5 overflow-hidden">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
-                <h3 className="font-sans text-sm font-bold text-foreground">Restock requests</h3>
+                <h2 className="font-sans text-sm font-bold text-foreground">Restock requests</h2>
                 <div className="flex items-center gap-2.5">
                     <select
                         value={branchFilter}
@@ -127,7 +127,7 @@ export function OwnerRestockRequests({
                                     </button>
                                     <button
                                         onClick={() => startReject(request.id)}
-                                        className="neu-btn cursor-pointer rounded-xl px-3.5 py-[7px] text-[11px] font-bold text-muted-foreground hover:text-red-500"
+                                        className="neu-btn cursor-pointer rounded-xl px-3.5 py-[7px] text-[11px] font-bold text-muted-foreground hover:text-destructive"
                                     >
                                         Reject
                                     </button>

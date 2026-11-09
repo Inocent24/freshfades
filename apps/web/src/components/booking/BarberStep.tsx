@@ -58,7 +58,7 @@ export function BarberStep({
                 <p className="mb-9 text-sm text-muted-foreground">{contextLine}</p>
                 <div className="mb-10 flex flex-col gap-3.5">
                     {loading || barbers === null ? (
-                        <p className="text-sm text-muted-foreground">Loading barbers…</p>
+                        <p role="status" className="text-sm text-muted-foreground">Loading barbers…</p>
                     ) : (
                         barbers.map((barber) => {
                             const active = selected?.id === barber.id

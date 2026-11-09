@@ -7,7 +7,7 @@ import { toast } from "@/lib/toast"
 import { fetchBranchSettings, updateBranchSettings, type BranchSettings } from "@/lib/settings"
 
 const inputClass =
-    "w-full rounded-md border border-border bg-card px-2.5 py-2 text-[13px] text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary"
+    "w-full rounded-md border border-border bg-card px-2.5 py-2 text-[13px] text-foreground outline-none placeholder:text-muted-foreground focus:border-primary"
 
 export function OwnerBranchSettings({ branchId, branchName }: { branchId: string; branchName: string }) {
     const [settings, setSettings] = useState<BranchSettings | null>(null)
@@ -62,7 +62,7 @@ export function OwnerBranchSettings({ branchId, branchName }: { branchId: string
         <div>
             <Card className="max-w-md overflow-hidden">
                 <div className="border-b border-border px-[22px] py-[18px]">
-                    <h3 className="font-sans text-sm font-bold text-foreground">Daily revenue target — {branchName}</h3>
+                    <h2 className="font-sans text-sm font-bold text-foreground">Daily revenue target — {branchName}</h2>
                     <p className="mt-0.5 text-[11px] text-muted-foreground">
                         Sets the target shown on this branch's manager overview.
                     </p>

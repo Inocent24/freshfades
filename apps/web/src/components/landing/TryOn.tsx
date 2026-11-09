@@ -114,7 +114,7 @@ export function TryOn() {
                                     </div>
                                     <div className="mt-3 flex items-center gap-2">
                                         <span className="flex h-[17px] w-[17px] shrink-0 items-center justify-center rounded-full bg-ff-lime">
-                                            <svg width="9" height="9" viewBox="0 0 12 12" fill="none">
+                                            <svg aria-hidden="true" width="9" height="9" viewBox="0 0 12 12" fill="none">
                                                 <path d="M2 6.5L4.8 9L10 3.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-ff-ink" />
                                             </svg>
                                         </span>
@@ -145,7 +145,7 @@ export function TryOn() {
                                     )}
                                 >
                                     <div className="pointer-events-none flex h-[54px] w-[54px] items-center justify-center rounded-full bg-ff-cobalt">
-                                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                                        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none">
                                             <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-ff-porcelain" />
                                         </svg>
                                     </div>

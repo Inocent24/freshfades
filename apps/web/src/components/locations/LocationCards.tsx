@@ -35,7 +35,7 @@ function LocationCard({ branch }: { branch: Branch }) {
             </div>
             <div className="p-[26px] text-center">
                 <div className="mb-[18px] flex items-center justify-center gap-[9px]">
-                    <svg width="12" height="16" viewBox="0 0 12 16" className="fill-ff-ink">
+                    <svg aria-hidden="true" width="12" height="16" viewBox="0 0 12 16" className="fill-ff-ink">
                         <path d="M6 0C3.24 0 1 2.24 1 5c0 4.25 5 11 5 11s5-6.75 5-11c0-2.76-2.24-5-5-5zm0 7a2 2 0 1 1 0-4 2 2 0 0 1 0 4z" />
                     </svg>
                     <h3 className="font-condensed text-2xl font-normal uppercase leading-[0.92] text-foreground">{branch.name}</h3>

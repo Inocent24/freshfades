@@ -127,7 +127,7 @@ export function UploadPhotoModal({
                 className="fixed left-1/2 top-1/2 z-[1101] w-[min(480px,92vw)] -translate-x-1/2 -translate-y-1/2 rounded-[20px] border-2 border-ff-ink bg-ff-paper p-8 text-foreground"
             >
                 <div className="mb-1.5 flex items-center justify-between">
-                    <h3 className="font-condensed text-3xl font-normal uppercase leading-[0.92] text-foreground">Upload Photo</h3>
+                    <h2 className="font-condensed text-3xl font-normal uppercase leading-[0.92] text-foreground">Upload Photo</h2>
                     <button
                         title="Close"
                         aria-label="Close"

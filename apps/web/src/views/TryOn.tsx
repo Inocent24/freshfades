@@ -98,7 +98,7 @@ export default function TryOnPage() {
                                 )}
                             >
                                 <div className="pointer-events-none flex h-[54px] w-[54px] items-center justify-center rounded-[14px] bg-ff-ink">
-                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                                    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none">
                                         <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-ff-beige" />
                                     </svg>
                                 </div>

@@ -23,7 +23,7 @@ export function AnalyticsBarChart({
 
     return (
         <Card className="p-[22px]">
-            <h3 className="font-sans text-sm font-bold text-foreground">{title}</h3>
+            <h2 className="font-sans text-sm font-bold text-foreground">{title}</h2>
             {subtitle && <p className="mt-0.5 text-[11px] text-muted-foreground">{subtitle}</p>}
             {rows.length === 0 ? (
                 <p className="mt-6 text-[13px] text-muted-foreground">{emptyMessage}</p>
@@ -139,7 +139,7 @@ export function AnalyticsLineChart({
 
     return (
         <Card className="p-[22px]">
-            <h3 className="font-sans text-sm font-bold text-foreground">{title}</h3>
+            <h2 className="font-sans text-sm font-bold text-foreground">{title}</h2>
             {subtitle && <p className="mt-0.5 text-[11px] text-muted-foreground">{subtitle}</p>}
             {data.length === 0 ? (
                 <p className="mt-6 text-[13px] text-muted-foreground">No completed bookings in this period yet.</p>
@@ -270,7 +270,7 @@ export function AnalyticsFunnel({
     const max = Math.max(1, ...stages.map((s) => s.users))
     return (
         <Card className="p-[22px]">
-            <h3 className="font-sans text-sm font-bold text-foreground">{title}</h3>
+            <h2 className="font-sans text-sm font-bold text-foreground">{title}</h2>
             {subtitle && <p className="mt-0.5 text-[11px] text-muted-foreground">{subtitle}</p>}
             <div className="mt-5 flex flex-col gap-2">
                 {stages.map((stage, index) => {

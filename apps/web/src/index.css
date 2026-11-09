@@ -77,6 +77,11 @@
     }
 }
 
+/* The fixed navbar is 68px tall; keep anchored and focused elements clear of it. */
+html {
+    scroll-padding-top: 84px;
+}
+
 /* Global focus-visible ring for interactive elements without their own explicit
    focus style — most bespoke marketing buttons across the app have no focus
    treatment at all, so this gives keyboard users a visible gold ring. */
@@ -367,12 +372,13 @@ a:focus-visible,
     color: var(--primary);
 }
 
-/* Form fields inside the dashboards are wells: inset, no border, blue focus ring. */
+/* Form fields inside the dashboards are wells: inset shadow plus a thin mid-grey edge (3:1 against the
+   page) so the field boundary is visible without flattening the soft-UI look; blue focus ring. */
 .ff-dash input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
 .ff-dash select,
 .ff-dash textarea {
     background-color: #ffffff;
-    border-color: transparent;
+    border: 1px solid #7a8a83;
     box-shadow: inset 5px 5px 10px var(--neu-shade), inset -5px -5px 10px var(--neu-light);
 }
 .ff-dash input:focus-visible, .ff-dash select:focus-visible, .ff-dash textarea:focus-visible {

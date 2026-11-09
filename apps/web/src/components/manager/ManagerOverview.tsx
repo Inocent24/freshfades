@@ -124,12 +124,12 @@ export function ManagerOverview({
                                 style={{ width: `${targetPct}%` }}
                             />
                         </div>
-                        <p className="mt-[5px] text-[11px] text-muted-foreground/60">
+                        <p className="mt-[5px] text-[11px] text-muted-foreground">
                             {formatMk(revenueToday)} earned · {formatMk(Math.max(0, dailyTarget - revenueToday))} remaining
                         </p>
                     </div>
                     <div className="relative text-right">
-                        <p className="mb-[3px] text-[11px] text-muted-foreground/60">Next booking</p>
+                        <p className="mb-[3px] text-[11px] text-muted-foreground">Next booking</p>
                         <p className="text-lg font-bold tabular-nums text-foreground">{nextService ?? "—"}</p>
                     </div>
                 </div>
@@ -175,7 +175,7 @@ export function ManagerOverview({
                 {/* Today's bookings */}
                 <Card className="p-[22px]">
                     <div className="mb-[18px] flex items-center justify-between">
-                        <h3 className="font-sans text-sm font-bold text-foreground">Today's bookings</h3>
+                        <h2 className="font-sans text-sm font-bold text-foreground">Today's bookings</h2>
                         <button
                             onClick={() => onNav("appts")}
                             className="-my-2 cursor-pointer bg-transparent py-2 text-xs font-semibold text-primary"
@@ -209,7 +209,7 @@ export function ManagerOverview({
 
                 {/* Busy hours */}
                 <Card className="p-[22px]">
-                    <h3 className="mb-1 font-sans text-sm font-bold text-foreground">Busy hours</h3>
+                    <h2 className="mb-1 font-sans text-sm font-bold text-foreground">Busy hours</h2>
                     <p className="mb-4 text-[11px] text-muted-foreground">Today's bookings by hour</p>
                     <div className="flex flex-col gap-2">
                         {heatmap.length === 0 && (
@@ -239,7 +239,7 @@ export function ManagerOverview({
                 <Card className="p-[22px]">
                     <div className="mb-4 flex items-center gap-2">
                         <div className="h-2 w-2 rounded-full bg-red-500" />
-                        <h3 className="font-sans text-sm font-bold text-foreground">No-show alerts</h3>
+                        <h2 className="font-sans text-sm font-bold text-foreground">No-show alerts</h2>
                     </div>
                     <div className="flex flex-col gap-2.5">
                         {noShows.length === 0 && (
@@ -264,7 +264,7 @@ export function ManagerOverview({
                 {/* Staff on duty */}
                 <Card className="p-[22px]">
                     <div className="mb-4 flex items-center justify-between">
-                        <h3 className="font-sans text-sm font-bold text-foreground">Staff on duty</h3>
+                        <h2 className="font-sans text-sm font-bold text-foreground">Staff on duty</h2>
                         <button
                             onClick={() => onNav("staff")}
                             className="-my-2 cursor-pointer bg-transparent py-2 text-xs font-semibold text-primary"

@@ -35,7 +35,7 @@ export function ShopHeader({
                 </div>
 
                 <div className="mb-7 flex max-w-[620px] items-center gap-3 rounded-[14px] border-2 border-ff-ink/70 bg-ff-paper py-1.5 pl-6 pr-1.5 focus-within:border-ff-ink">
-                    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" className="shrink-0">
+                    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" className="shrink-0">
                         <circle cx="8" cy="8" r="6" className="stroke-ff-ink" strokeWidth="1.6" />
                         <line x1="12.5" y1="12.5" x2="16.5" y2="16.5" className="stroke-ff-ink" strokeWidth="1.6" strokeLinecap="round" />
                     </svg>

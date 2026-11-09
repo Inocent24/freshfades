@@ -7,8 +7,8 @@ import { useDialogFocus } from "@/lib/use-dialog-focus"
 const BADGE_TONES = {
     green: "bg-green-50 text-green-700",
     blue: "bg-accent text-accent-foreground",
-    amber: "bg-amber-50 text-amber-600",
-    red: "bg-red-50 text-red-500",
+    amber: "bg-amber-50 text-amber-800",
+    red: "bg-red-50 text-red-700",
     redSolid: "bg-red-500 text-white",
     neutral: "bg-muted text-muted-foreground",
     gold: "bg-primary text-primary-foreground",
@@ -103,7 +103,11 @@ export function Modal({
 
 /** Simple pulsing placeholder block used while data is loading. */
 export function Skeleton({ className, style }: { className?: string; style?: React.CSSProperties }) {
-    return <div className={cn("motion-safe:animate-pulse rounded-lg neu-inset bg-background", className)} style={style} />
+    return (
+        <div role="status" className={cn("motion-safe:animate-pulse rounded-lg neu-inset bg-background", className)} style={style}>
+            <span className="sr-only">Loading…</span>
+        </div>
+    )
 }
 
 /** Gold-ringed avatar circle with an initial, as used in staff lists. */

@@ -38,7 +38,7 @@ export function BarberOnTheGo() {
 
                     <div className="mb-9 flex items-center gap-3.5">
                         <div className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-[10px] bg-ff-paper text-ff-ink">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="text-ff-ink">
+                            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="text-ff-ink">
                                 <rect x="1" y="11" width="22" height="10" rx="2" />
                                 <path d="M6 11V7a6 6 0 0 1 12 0v4" />
                                 <circle cx="12" cy="16" r="1.5" fill="currentColor" />

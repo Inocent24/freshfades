@@ -78,7 +78,7 @@ export function AuditLogPanel({
     return (
         <Card className="overflow-hidden">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
-                <h3 className="font-sans text-sm font-bold text-foreground">Audit log</h3>
+                <h2 className="font-sans text-sm font-bold text-foreground">Audit log</h2>
                 <div className="flex items-center gap-2.5">
                     {allowBranchFilter && (
                         <select

@@ -23,7 +23,7 @@ export function Confirmation({
         <section className="min-h-[400px] bg-card px-12 py-20 text-center max-md:px-6">
             <div className="mx-auto max-w-[480px]">
                 <div className="mx-auto mb-7 flex h-16 w-16 items-center justify-center rounded-[20px] border-2 border-ff-ink bg-ff-lime">
-                    <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                    <svg aria-hidden="true" width="28" height="28" viewBox="0 0 28 28" fill="none">
                         <path d="M6 14L11 19L22 9" className="stroke-ff-ink" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
                 </div>

@@ -40,7 +40,7 @@ export function Field({
                     onKeyDown={(event) => event.key === "Enter" && onEnter?.()}
                     aria-invalid={error ? true : undefined}
                     aria-describedby={describedIds}
-                    className="w-full rounded-xl border-none bg-background px-4 py-3 text-sm text-foreground outline-none neu-inset placeholder:text-muted-foreground/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+                    className="w-full rounded-xl border-none bg-background px-4 py-3 text-sm text-foreground outline-none neu-inset placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
                 />
             </label>
             {error && (

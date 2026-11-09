@@ -6,7 +6,7 @@ import type { BarberCommission } from "@/lib/commissions"
 import type { StaffMember } from "@/components/manager/manager-data"
 
 const textareaClass =
-    "w-full resize-none rounded-lg border border-border bg-card px-3 py-2.5 text-[13px] text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary"
+    "w-full resize-none rounded-lg border border-border bg-card px-3 py-2.5 text-[13px] text-foreground outline-none placeholder:text-muted-foreground focus:border-primary"
 
 function NotesField({ label, placeholder, height }: { label: string; placeholder: string; height: number }) {
     return (
@@ -63,7 +63,7 @@ export function ManagerReport({
         {
             label: "No-shows",
             value: String(noShowsToday),
-            className: noShowsToday > 0 ? "text-xs font-semibold text-red-500" : "text-xs text-muted-foreground",
+            className: noShowsToday > 0 ? "text-xs font-semibold text-destructive" : "text-xs text-muted-foreground",
         },
     ]
 
@@ -83,7 +83,7 @@ export function ManagerReport({
             <div className="mb-5 grid grid-cols-2 gap-4 max-md:grid-cols-1">
                 {/* End-of-day notes form */}
                 <Card className="p-6">
-                    <h3 className="mb-1 font-sans text-sm font-bold text-foreground">End-of-day notes</h3>
+                    <h2 className="mb-1 font-sans text-sm font-bold text-foreground">End-of-day notes</h2>
                     <p className="mb-4 text-[11px] text-muted-foreground">Send daily summary to owner</p>
                     <div className="flex flex-col gap-3">
                         <NotesField label="Issues / Incidents" placeholder="Any incidents, complaints, or issues today..." height={80} />
@@ -107,7 +107,7 @@ export function ManagerReport({
                         <div className="mb-5 flex items-center justify-between">
                             <div>
                                 <p className="mb-1 text-xs font-medium text-primary">Auto-generated</p>
-                                <h3 className="font-sans text-sm font-bold text-foreground">Daily summary</h3>
+                                <h2 className="font-sans text-sm font-bold text-foreground">Daily summary</h2>
                             </div>
                             <span className="text-[11px] text-muted-foreground">{branchName}</span>
                         </div>
@@ -132,7 +132,7 @@ export function ManagerReport({
             {/* Weekly wages (per-barber commission on service payments) */}
             <Card className="mb-5 overflow-hidden">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-[22px] py-[18px]">
-                    <h3 className="font-sans text-sm font-bold text-foreground">Weekly wages — this week</h3>
+                    <h2 className="font-sans text-sm font-bold text-foreground">Weekly wages — this week</h2>
                     <span className="text-[11px] text-muted-foreground">
                         Commission on recorded service payments
                     </span>
@@ -184,7 +184,7 @@ export function ManagerReport({
             {/* Barber performance table */}
             <Card className="overflow-hidden">
                 <div className="border-b border-border px-[22px] py-[18px]">
-                    <h3 className="font-sans text-sm font-bold text-foreground">Barber performance — today</h3>
+                    <h2 className="font-sans text-sm font-bold text-foreground">Barber performance — today</h2>
                 </div>
                 <div className={cn(REPORT_GRID, "border-b border-border bg-muted px-[22px] py-2.5")}>
                     {["Barber", "Clock in", "Clients", "Revenue", "Status"].map((header) => (

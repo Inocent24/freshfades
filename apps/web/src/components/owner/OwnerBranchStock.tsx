@@ -73,7 +73,7 @@ export function OwnerBranchStock() {
             <Card className="overflow-hidden">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-4">
                     <div>
-                        <h3 className="font-sans text-sm font-bold text-foreground">Stock across branches</h3>
+                        <h2 className="font-sans text-sm font-bold text-foreground">Stock across branches</h2>
                         <p className="mt-0.5 text-[11px] text-muted-foreground">
                             Low-stock rows highlighted · click the flag on a branch cell to request a restock
                         </p>
@@ -106,7 +106,7 @@ export function OwnerBranchStock() {
                                 return (
                                     <span key={branch.id} className="flex items-center gap-1.5">
                                         {item === null ? (
-                                            <span className="text-xs text-muted-foreground/50">—</span>
+                                            <span className="text-xs text-muted-foreground">—</span>
                                         ) : (
                                             <span className={cn("text-[13px] font-bold tabular-nums", stockStatus(item.stock).textClass)}>
                                                 {item.stock}
@@ -122,7 +122,7 @@ export function OwnerBranchStock() {
                                                     "inline-flex min-h-6 min-w-6 cursor-pointer items-center justify-center rounded-[4px] border-none px-1.5 py-0.5 text-[11px] font-bold",
                                                     flagged
                                                         ? "bg-amber-500 text-white"
-                                                        : "bg-muted text-muted-foreground/70 hover:text-amber-600",
+                                                        : "bg-muted text-muted-foreground hover:text-amber-600",
                                                 )}
                                             >
                                                 ⚑

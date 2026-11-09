@@ -6,7 +6,7 @@ import { createService, updateService, type ApiService } from "@/lib/services"
 import { useEscapeClose } from "@/lib/use-escape"
 
 const inputClass =
-    "mb-[22px] w-full rounded-[10px] border border-white/[0.13] bg-white/5 px-4 py-[13px] font-sans text-sm text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary"
+    "mb-[22px] w-full rounded-[10px] border border-white/[0.13] bg-white/5 px-4 py-[13px] font-sans text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-primary"
 
 export function ServiceFormModal({
     service,
@@ -90,7 +90,7 @@ export function ServiceFormModal({
                 className="fixed left-1/2 top-1/2 z-[1101] w-[min(480px,92vw)] -translate-x-1/2 -translate-y-1/2 rounded-2xl bg-popover p-8 neu-raised"
             >
                 <div className="mb-1.5 flex items-center justify-between">
-                    <h3 className="font-sans text-2xl text-foreground">{service ? "Edit service" : "Add service"}</h3>
+                    <h2 className="font-sans text-2xl text-foreground">{service ? "Edit service" : "Add service"}</h2>
                     <button
                         title="Close"
                         aria-label="Close"
@@ -172,7 +172,7 @@ export function ServiceFormModal({
                             "flex-1 rounded-xl border-none p-4 font-sans text-[13px] font-bold transition-all duration-200",
                             canSubmit
                                 ? "neu-btn-primary cursor-pointer"
-                                : "cursor-not-allowed bg-muted text-muted-foreground/60",
+                                : "cursor-not-allowed bg-muted text-muted-foreground",
                         )}
                     >
                         {submitting ? "Saving…" : service ? "Save" : "Add service"}

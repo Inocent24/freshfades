@@ -83,7 +83,7 @@ export function UploadProductPhotoModal({
                 className="fixed left-1/2 top-1/2 z-[1101] w-[min(480px,92vw)] -translate-x-1/2 -translate-y-1/2 rounded-2xl bg-popover p-8 neu-raised"
             >
                 <div className="mb-1.5 flex items-center justify-between">
-                    <h3 className="font-sans text-2xl text-foreground">Upload photo</h3>
+                    <h2 className="font-sans text-2xl text-foreground">Upload photo</h2>
                     <button
                         title="Close"
                         aria-label="Close"
@@ -166,7 +166,7 @@ export function UploadProductPhotoModal({
                             "flex-1 rounded-xl border-none p-4 font-sans text-[13px] font-bold transition-all duration-200",
                             canSubmit
                                 ? "neu-btn-primary cursor-pointer"
-                                : "cursor-not-allowed bg-muted text-muted-foreground/60",
+                                : "cursor-not-allowed bg-muted text-muted-foreground",
                         )}
                     >
                         {submitting ? "Uploading…" : "Upload"}

@@ -160,7 +160,7 @@ export function OwnerExports() {
             <div className="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-4">
                 {exports.map((item) => (
                     <Card key={item.title} className="flex flex-col p-[22px]">
-                        <h3 className="mb-1 font-sans text-sm font-bold text-foreground">{item.title}</h3>
+                        <h2 className="mb-1 font-sans text-sm font-bold text-foreground">{item.title}</h2>
                         <p className="mb-3 text-[11px] leading-relaxed text-muted-foreground">{item.description}</p>
                         <p className="mb-4 text-xs font-semibold text-foreground">{item.count}</p>
                         <button

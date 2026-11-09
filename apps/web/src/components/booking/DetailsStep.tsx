@@ -48,7 +48,7 @@ function Input({
                 onBlur={onBlur}
                 aria-invalid={error ? true : undefined}
                 aria-describedby={error ? errorId : undefined}
-                className="w-full rounded-[14px] border-2 border-ff-ink/70 bg-ff-paper px-4 py-3.5 font-sans text-[15px] text-foreground outline-none placeholder:text-muted-foreground focus:border-ff-ink"
+                className="w-full rounded-[14px] border-2 border-ff-ink/70 bg-ff-paper px-4 py-3.5 font-sans text-[15px] text-foreground placeholder:text-muted-foreground focus:border-ff-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ff-ink"
             />
             {error && (
                 <p id={errorId} role="alert" className="mt-2 text-[13px] font-medium text-destructive">
@@ -117,7 +117,7 @@ export function DetailsStep({
                         onBlur={() => setPhoneTouched(true)}
                         invalid={!!phoneError}
                         describedBy={phoneError ? phoneErrorId : undefined}
-                        className="w-full rounded-[14px] border-2 border-ff-ink/70 bg-ff-paper focus-within:border-ff-ink"
+                        className="w-full rounded-[14px] border-2 border-ff-ink/70 bg-ff-paper focus-within:border-ff-ink focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ff-ink"
                         prefixClassName="border-r-2 border-ff-ink/20 font-sans text-[15px] text-foreground"
                         inputClassName="py-3.5 pl-3 pr-4 font-sans text-[15px] text-foreground placeholder:text-muted-foreground"
                     />

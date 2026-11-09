@@ -38,7 +38,7 @@ function TopItemsCard({
         <Card className="p-[22px]">
             <div className="mb-[18px] flex flex-wrap items-start justify-between gap-3">
                 <div>
-                    <h3 className="font-sans text-sm font-bold text-foreground">{title}</h3>
+                    <h2 className="font-sans text-sm font-bold text-foreground">{title}</h2>
                     <p className="mt-0.5 text-[11px] text-muted-foreground">{subtitle}</p>
                 </div>
                 <div className="flex shrink-0 rounded-xl neu-inset p-1">

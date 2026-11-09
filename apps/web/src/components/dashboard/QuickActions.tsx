@@ -1,7 +1,7 @@
 /** Simple stroke-based icon set for Quick Actions cards, matching the hand-drawn-SVG style used elsewhere. */
 export function CalendarIcon() {
     return (
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none">
             <rect x="3.5" y="5" width="17" height="15" rx="2" stroke="currentColor" strokeWidth="1.5" />
             <path d="M3.5 9.5h17M8 3v3M16 3v3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
         </svg>
@@ -10,7 +10,7 @@ export function CalendarIcon() {
 
 export function GalleryIcon() {
     return (
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none">
             <rect x="3.5" y="4.5" width="17" height="15" rx="2" stroke="currentColor" strokeWidth="1.5" />
             <circle cx="8.5" cy="9.5" r="1.5" stroke="currentColor" strokeWidth="1.5" />
             <path d="M4 16.5l5-5 4 4 3-3 4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -20,7 +20,7 @@ export function GalleryIcon() {
 
 export function ProductIcon() {
     return (
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none">
             <path
                 d="M3.5 8L12 3.5 20.5 8M3.5 8v9L12 21.5 20.5 17V8M3.5 8L12 12.5 20.5 8M12 12.5V21.5"
                 stroke="currentColor"
@@ -34,7 +34,7 @@ export function ProductIcon() {
 
 export function ClockIcon() {
     return (
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none">
             <circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.5" />
             <path d="M12 7.5V12l3 2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
@@ -43,7 +43,7 @@ export function ClockIcon() {
 
 export function UserPlusIcon() {
     return (
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none">
             <circle cx="10" cy="8" r="3.2" stroke="currentColor" strokeWidth="1.5" />
             <path d="M3.5 20c0-3.6 2.9-6.2 6.5-6.2s6.5 2.6 6.5 6.2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
             <path d="M18.5 8.5v5M16 11h5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
@@ -53,7 +53,7 @@ export function UserPlusIcon() {
 
 export function ChartIcon() {
     return (
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none">
             <path d="M4 20V4M4 20h16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
             <path d="M7.5 16v-4M12 16V8M16.5 16v-6.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
         </svg>
@@ -62,7 +62,7 @@ export function ChartIcon() {
 
 export function DownloadIcon() {
     return (
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none">
             <path d="M12 3.5v11M12 14.5l-4-4M12 14.5l4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
             <path
                 d="M4.5 16v3a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-3"

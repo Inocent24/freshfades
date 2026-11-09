@@ -98,15 +98,15 @@ export function ProductPhotosPanel() {
                                         onClick={() => setDeleteTarget(photo)}
                                         title="Delete photo"
                                         aria-label="Delete photo"
-                                        className="absolute right-1.5 top-1.5 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border-none bg-black/50 text-sm leading-none text-white/80 transition-colors hover:bg-black/70 hover:text-red-500"
+                                        className="absolute right-1.5 top-1.5 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border-none bg-black/50 text-sm leading-none text-white/80 transition-colors hover:bg-black/70 hover:text-destructive"
                                     >
                                         ×
                                     </button>
                                     <div className="mt-2 flex items-center gap-1.5">
                                         <Badge tone="gold">{photo.serviceName}</Badge>
                                     </div>
-                                    <p className="mt-1 text-[11px] text-muted-foreground/70">{branchName}</p>
-                                    <p className="mt-0.5 text-[11px] text-muted-foreground/70">{uploadedOn}</p>
+                                    <p className="mt-1 text-[11px] text-muted-foreground">{branchName}</p>
+                                    <p className="mt-0.5 text-[11px] text-muted-foreground">{uploadedOn}</p>
                                 </div>
                             )
                         })}

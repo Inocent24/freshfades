@@ -39,7 +39,7 @@ function ServiceGroup({
                                     </Badge>
                                 </div>
                                 {service.description && (
-                                    <p className="mt-0.5 truncate text-[11px] text-muted-foreground/70">{service.description}</p>
+                                    <p className="mt-0.5 truncate text-[11px] text-muted-foreground">{service.description}</p>
                                 )}
                             </div>
                             <span className="shrink-0 text-[13px] font-bold tabular-nums text-foreground">

@@ -72,7 +72,7 @@ export function ServiceStep({
                                         )}
                                     >
                                         {active && (
-                                            <svg width="10" height="10" viewBox="0 0 16 16" fill="none">
+                                            <svg aria-hidden="true" width="10" height="10" viewBox="0 0 16 16" fill="none">
                                                 <path
                                                     d="M3 8.5l3.2 3.2L13 5"
                                                     stroke="currentColor"

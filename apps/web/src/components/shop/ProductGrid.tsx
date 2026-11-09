@@ -25,7 +25,7 @@ function ProductCard({ product }: { product: Product }) {
                     />
                 ) : (
                     <div className="flex h-[76px] w-[76px] items-center justify-center rounded-[14px] border-2 border-ff-ink/20 bg-ff-paper">
-                        <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+                        <svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26" fill="none">
                             <circle cx="13" cy="13" r="9" className="stroke-ff-ink" strokeWidth="1" opacity=".4" />
                             <circle cx="13" cy="13" r="4" className="stroke-ff-ink" strokeWidth="1" opacity=".3" />
                             <circle cx="13" cy="13" r="12" className="stroke-ff-ink" strokeWidth=".5" strokeDasharray="2 3" opacity=".2" />

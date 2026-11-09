@@ -39,7 +39,7 @@ export function BarbersTable({
                                             {barber.active ? "Active" : "Inactive"}
                                         </Badge>
                                     </div>
-                                    <p className="mt-0.5 truncate text-[11px] text-muted-foreground/70">{branchName}</p>
+                                    <p className="mt-0.5 truncate text-[11px] text-muted-foreground">{branchName}</p>
                                 </div>
                                 {!readOnly && (
                                     <div className="flex shrink-0 gap-1.5">

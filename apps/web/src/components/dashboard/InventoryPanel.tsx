@@ -13,7 +13,7 @@ const GRID = "grid grid-cols-[2fr_1fr_120px_1fr_1fr_120px] items-center gap-2"
 const MAX_FILE_BYTES = 3 * 1024 * 1024
 
 const inputClass =
-    "w-full rounded-md border border-border bg-card px-2.5 py-2 text-[13px] text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary"
+    "w-full rounded-md border border-border bg-card px-2.5 py-2 text-[13px] text-foreground outline-none placeholder:text-muted-foreground focus:border-primary"
 
 function StepperButton({ label, onClick }: { label: string; onClick: () => void }) {
     return (
@@ -29,8 +29,8 @@ function StepperButton({ label, onClick }: { label: string; onClick: () => void 
 /** Stroke-based "product" glyph placeholder, matching the dashed empty-state icon style used elsewhere. */
 function ProductPlaceholder({ className }: { className?: string }) {
     return (
-        <div className={cn("flex shrink-0 items-center justify-center rounded-md border border-dashed border-border bg-muted text-muted-foreground/50", className)}>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+        <div className={cn("flex shrink-0 items-center justify-center rounded-md border border-dashed border-border bg-muted text-muted-foreground", className)}>
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none">
                 <path
                     d="M3 9.5L12 4l9 5.5M3 9.5V18a1.5 1.5 0 0 0 1.5 1.5h15A1.5 1.5 0 0 0 21 18V9.5M3 9.5l4.5 3M21 9.5l-4.5 3M7.5 12.5h9"
                     stroke="currentColor"
@@ -225,7 +225,7 @@ export function InventoryPanel({
             {lowCount > 0 && (
                 <div className="mb-[18px] flex items-center gap-3 rounded-xl border border-amber-500/30 bg-amber-50 px-5 py-4">
                     <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-500/15">
-                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none">
                             <path d="M8 2L14 13H2L8 2Z" className="stroke-amber-500" strokeWidth="1.5" strokeLinejoin="round" />
                             <path d="M8 7v3M8 11.5v.5" className="stroke-amber-500" strokeWidth="1.5" strokeLinecap="round" />
                         </svg>
@@ -241,7 +241,7 @@ export function InventoryPanel({
 
             <Card>
                 <div className="flex items-center justify-between border-b border-border px-5 py-3.5">
-                    <h3 className="font-sans text-sm font-bold text-foreground">Stock items</h3>
+                    <h2 className="font-sans text-sm font-bold text-foreground">Stock items</h2>
                     <button
                         onClick={toggleAdd}
                         className="neu-btn-primary cursor-pointer rounded-xl px-4 py-[7px] text-[11px] font-bold"
@@ -284,7 +284,7 @@ export function InventoryPanel({
                                         onClick={() => onRequestRestock(item)}
                                         title="Request restock"
                                         aria-label={`Request restock: ${item.name}`}
-                                        className="flex min-h-7 min-w-7 cursor-pointer items-center justify-center rounded-[4px] bg-transparent p-1 text-sm text-muted-foreground/70 hover:text-primary"
+                                        className="flex min-h-7 min-w-7 cursor-pointer items-center justify-center rounded-[4px] bg-transparent p-1 text-sm text-muted-foreground hover:text-primary"
                                     >
                                         ↑
                                     </button>
@@ -293,9 +293,9 @@ export function InventoryPanel({
                                     onClick={() => openEdit(item)}
                                     title="Edit"
                                     aria-label={`Edit ${item.name}`}
-                                    className="flex min-h-7 min-w-7 cursor-pointer items-center justify-center rounded-[4px] bg-transparent p-1 text-muted-foreground/70 hover:text-foreground"
+                                    className="flex min-h-7 min-w-7 cursor-pointer items-center justify-center rounded-[4px] bg-transparent p-1 text-muted-foreground hover:text-foreground"
                                 >
-                                    <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
+                                    <svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none">
                                         <path
                                             d="M11.3 2.3a1.5 1.5 0 0 1 2.1 2.1L5.5 12.3l-2.9.7.7-2.9 7.9-7.8Z"
                                             stroke="currentColor"
@@ -309,7 +309,7 @@ export function InventoryPanel({
                                     onClick={() => setDeleteTarget(item)}
                                     title="Remove"
                                     aria-label={`Remove ${item.name}`}
-                                    className="flex min-h-7 min-w-7 cursor-pointer items-center justify-center rounded-[4px] bg-transparent p-1 text-base text-muted-foreground/70 hover:text-red-500"
+                                    className="flex min-h-7 min-w-7 cursor-pointer items-center justify-center rounded-[4px] bg-transparent p-1 text-base text-muted-foreground hover:text-destructive"
                                 >
                                     ✕
                                 </button>

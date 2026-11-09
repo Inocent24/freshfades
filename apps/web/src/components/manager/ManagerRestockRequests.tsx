@@ -5,7 +5,7 @@ export function ManagerRestockRequests({ requests }: { requests: RestockRequest[
     return (
         <Card className="overflow-hidden">
             <div className="border-b border-border px-5 py-4">
-                <h3 className="font-sans text-sm font-bold text-foreground">My restock requests</h3>
+                <h2 className="font-sans text-sm font-bold text-foreground">My restock requests</h2>
             </div>
             {requests.length === 0 ? (
                 <p className="px-5 py-8 text-center text-[13px] text-muted-foreground">No restock requests yet.</p>

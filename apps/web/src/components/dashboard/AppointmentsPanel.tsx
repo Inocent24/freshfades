@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import { cn } from "@/lib/utils"
 import { navigate } from "@/lib/router"
 import { Badge, Card } from "@/components/dashboard/primitives"
-import { TableRow, EmptyState } from "@/components/dashboard/table"
+import { Cell, EmptyState, HeaderRow, Table, TableRow } from "@/components/dashboard/table"
 import { APPT_STATUS_TONE, apptStatusText } from "@/components/dashboard/dashboard-data"
 import { BOOKING_STATUS_LABEL, fetchBookings, setBookingStatusApi, todayInBlantyre, type Booking } from "@/lib/bookings"
 import { ApiRequestError } from "@/lib/api"
@@ -94,14 +94,14 @@ export function AppointmentsPanel({
     if (error) {
         return (
             <Card className="px-5 py-4">
-                <p className="text-[13px] font-medium text-red-600">{error}</p>
+                <p role="alert" className="text-[13px] font-medium text-red-700">{error}</p>
             </Card>
         )
     }
     if (loading) {
         return (
             <Card className="px-5 py-8 text-center">
-                <p className="text-[13px] text-muted-foreground">Loading today's bookings…</p>
+                <p role="status" className="text-[13px] text-muted-foreground">Loading today's bookings…</p>
             </Card>
         )
     }
@@ -134,41 +134,41 @@ export function AppointmentsPanel({
             </Card>
 
             <Card className="overflow-hidden">
-                <div className={cn(grid, "sticky top-0 z-10 border-b border-border bg-muted px-5 py-3")}>
-                    {headers.map((header) => (
-                        <span key={header} className="text-xs font-medium text-muted-foreground">
-                            {header}
-                        </span>
+                <Table label="Today's bookings">
+                    <HeaderRow headers={headers} className={cn(grid, "sticky top-0 z-10 border-b border-border bg-muted px-5 py-3")} />
+                    {filtered.map((booking, index) => (
+                        <TableRow key={booking.id} index={index} role="row" className={grid}>
+                            <Cell className="text-[13px] font-semibold text-foreground">{booking.timeSlot}</Cell>
+                            <Cell as="div" className="min-w-0">
+                                <p className="truncate text-[13px] font-semibold text-foreground">{booking.customerName}</p>
+                                <p className="truncate text-[11px] text-muted-foreground">
+                                    {showBranch ? `${booking.customerPhone || "—"} · ${branchName(booking.branchId)}` : booking.customerPhone || "—"}
+                                </p>
+                            </Cell>
+                            <Cell className="truncate text-xs text-muted-foreground">{booking.service}</Cell>
+                            <Cell className="truncate text-xs text-muted-foreground">{booking.barber}</Cell>
+                            <Cell className="text-[13px] font-semibold tabular-nums text-foreground">{booking.price || "—"}</Cell>
+                            <Cell>
+                                <Badge tone={APPT_STATUS_TONE[BOOKING_STATUS_LABEL[booking.status]]}>
+                                    {apptStatusText(BOOKING_STATUS_LABEL[booking.status])}
+                                </Badge>
+                            </Cell>
+                            {canMarkDone && (
+                                <Cell as="div">
+                                    <button
+                                        type="button"
+                                        onClick={() => void markDone(booking)}
+                                        disabled={booking.status === "completed" || booking.status === "cancelled"}
+                                        aria-label={`Mark ${booking.customerName}'s ${booking.timeSlot} booking as done`}
+                                        className="neu-btn w-full cursor-pointer rounded-xl px-2.5 py-[5px] text-[11px] font-medium text-muted-foreground hover:text-foreground disabled:cursor-default disabled:opacity-40"
+                                    >
+                                        Mark done
+                                    </button>
+                                </Cell>
+                            )}
+                        </TableRow>
                     ))}
-                </div>
-                {filtered.map((booking, index) => (
-                    <TableRow key={booking.id} index={index} className={grid}>
-                        <span className="text-[13px] font-semibold text-foreground">{booking.timeSlot}</span>
-                        <div className="min-w-0">
-                            <p className="truncate text-[13px] font-semibold text-foreground">{booking.customerName}</p>
-                            <p className="truncate text-[11px] text-muted-foreground">
-                                {showBranch ? `${booking.customerPhone || "—"} · ${branchName(booking.branchId)}` : booking.customerPhone || "—"}
-                            </p>
-                        </div>
-                        <span className="truncate text-xs text-muted-foreground">{booking.service}</span>
-                        <span className="truncate text-xs text-muted-foreground">{booking.barber}</span>
-                        <span className="text-[13px] font-semibold tabular-nums text-foreground">{booking.price || "—"}</span>
-                        <span>
-                            <Badge tone={APPT_STATUS_TONE[BOOKING_STATUS_LABEL[booking.status]]}>
-                                {apptStatusText(BOOKING_STATUS_LABEL[booking.status])}
-                            </Badge>
-                        </span>
-                        {canMarkDone && (
-                            <button
-                                onClick={() => void markDone(booking)}
-                                disabled={booking.status === "completed" || booking.status === "cancelled"}
-                                className="neu-btn cursor-pointer rounded-xl px-2.5 py-[5px] text-[11px] font-medium text-muted-foreground hover:text-foreground disabled:cursor-default disabled:opacity-40"
-                            >
-                                Mark done
-                            </button>
-                        )}
-                    </TableRow>
-                ))}
+                </Table>
                 {filtered.length === 0 && <EmptyState message="No bookings for today." />}
             </Card>
 

@@ -23,7 +23,7 @@ export const STOCK_CATEGORIES = ["Hair", "Beard", "Skin", "Styling", "Tools"]
 
 /** Low stock ≤3 · Low ≤5 · OK otherwise. */
 export function stockStatus(stock: number): { label: string; tone: BadgeTone; textClass: string } {
-    if (stock <= 3) return { label: "Low stock", tone: "red", textClass: "text-red-500" }
+    if (stock <= 3) return { label: "Low stock", tone: "red", textClass: "text-destructive" }
     if (stock <= 5) return { label: "Low", tone: "amber", textClass: "text-amber-500" }
     return { label: "OK", tone: "green", textClass: "text-green-600" }
 }

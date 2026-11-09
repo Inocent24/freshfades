@@ -31,14 +31,14 @@ function BreakdownColumn({
     if (items.length === 0) {
         return (
             <div>
-                <h4 className="mb-3 text-xs font-medium text-muted-foreground">{heading}</h4>
+                <h3 className="mb-3 text-xs font-medium text-muted-foreground">{heading}</h3>
                 <p className="py-4 text-[13px] text-muted-foreground">No {emptyNoun} recorded in this period.</p>
             </div>
         )
     }
     return (
         <div>
-            <h4 className="mb-3 text-xs font-medium text-muted-foreground">{heading}</h4>
+            <h3 className="mb-3 text-xs font-medium text-muted-foreground">{heading}</h3>
             <div className="flex flex-col gap-[14px]">
                 {items.map((item, index) => {
                     // Royal Gold accent on the top earner of each panel.
@@ -113,7 +113,7 @@ export function RevenueBreakdown({ scopeLabel = "all branches" }: { scopeLabel?:
         <Card className="p-[22px]">
             <div className="mb-[18px] flex flex-wrap items-start justify-between gap-3">
                 <div>
-                    <h3 className="font-sans text-sm font-bold text-foreground">Revenue breakdown</h3>
+                    <h2 className="font-sans text-sm font-bold text-foreground">Revenue breakdown</h2>
                     <p className="mt-0.5 text-[11px] text-muted-foreground">
                         Top earners by revenue share, {scopeLabel}{data ? ` · since ${data.since}` : ""}
                     </p>

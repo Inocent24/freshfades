@@ -6,7 +6,7 @@ import { createRestockRequestApi } from "@/lib/restock"
 import type { InventoryItem } from "@/lib/inventory"
 
 const inputClass =
-    "w-full rounded-md border border-border bg-card px-2.5 py-2 text-[13px] text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary"
+    "w-full rounded-md border border-border bg-card px-2.5 py-2 text-[13px] text-foreground outline-none placeholder:text-muted-foreground focus:border-primary"
 
 export function RestockRequestModal({
     item,

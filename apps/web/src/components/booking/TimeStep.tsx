@@ -84,7 +84,7 @@ export function TimeStep({
                         aria-describedby={dateError ? dateErrorId : undefined}
                         value={date}
                         onChange={(event) => onDateChange(event.target.value)}
-                        className="w-full rounded-[14px] border-2 border-ff-ink/70 bg-ff-paper px-4 py-3.5 font-sans text-[15px] text-foreground outline-none focus:border-ff-ink"
+                        className="w-full rounded-[14px] border-2 border-ff-ink/70 bg-ff-paper px-4 py-3.5 font-sans text-[15px] text-foreground focus:border-ff-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ff-ink"
                     />
                     {dateError && (
                         <p id={dateErrorId} role="alert" className="mt-2 text-[13px] font-medium text-destructive">
@@ -94,13 +94,13 @@ export function TimeStep({
                 </div>
 
                 {dateError ? null : loading ? (
-                    <div className="mb-10 py-10 text-center text-sm text-muted-foreground">Loading available times…</div>
+                    <div role="status" className="mb-10 py-10 text-center text-sm text-muted-foreground">Loading available times…</div>
                 ) : error ? (
                     <div className="mb-10 flex items-center gap-2 rounded-[20px] border-2 border-destructive bg-ff-paper px-3.5 py-3">
                         <p role="alert" className="text-[13px] font-medium text-destructive">{error}</p>
                     </div>
                 ) : slots.length === 0 ? (
-                    <div className="mb-10 py-10 text-center text-sm text-muted-foreground">
+                    <div role="status" className="mb-10 py-10 text-center text-sm text-muted-foreground">
                         No available slots for this date. Please choose another date or barber.
                     </div>
                 ) : (
@@ -110,6 +110,8 @@ export function TimeStep({
                             return (
                                 <button
                                     key={slot}
+                                    type="button"
+                                    aria-pressed={active}
                                     onClick={() => onSelect(slot)}
                                     className={cn(
                                         "cursor-pointer rounded-[14px] py-3.5 text-center font-sans text-[15px] font-medium tabular-nums",

@@ -186,7 +186,7 @@ export function GallerySection() {
                                         <p className="mt-[3px] font-condensed text-[17px] uppercase leading-[0.92] text-white">{photoCaption(photo)}</p>
                                     </div>
                                     <div className="absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-[10px] border border-white/30 bg-ff-ink/60">
-                                        <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+                                        <svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" fill="none">
                                             <path d="M1 1h8M5 1v8" stroke="white" strokeWidth="1.5" strokeLinecap="round" />
                                         </svg>
                                     </div>

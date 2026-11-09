@@ -109,7 +109,7 @@ export function OwnerRevenue({ monthLabel }: { monthLabel: string }) {
             <div className="grid grid-cols-[3fr_2fr] gap-4 max-md:grid-cols-1">
                 {/* Branch revenue comparison */}
                 <Card className="p-6">
-                    <h3 className="mb-1 font-sans text-sm font-bold text-foreground">All-branch revenue — {monthLabel}</h3>
+                    <h2 className="mb-1 font-sans text-sm font-bold text-foreground">All-branch revenue — {monthLabel}</h2>
                     <p className="mb-6 text-[11px] text-muted-foreground">Recorded payments across all {BRANCHES.length} locations</p>
                     <div className="flex flex-col gap-[18px]">
                         {branchRows.map((branch, index) => (
@@ -135,7 +135,7 @@ export function OwnerRevenue({ monthLabel }: { monthLabel: string }) {
 
                 {/* Payment method breakdown */}
                 <Card className="p-6">
-                    <h3 className="mb-1 font-sans text-sm font-bold text-foreground">Payment methods — {monthLabel}</h3>
+                    <h2 className="mb-1 font-sans text-sm font-bold text-foreground">Payment methods — {monthLabel}</h2>
                     <p className="mb-6 text-[11px] text-muted-foreground">Mpamba vs Airtel vs Bank vs Cash</p>
                     <div className="flex flex-col gap-[18px]">
                         {METHOD_ORDER.map((method) => {

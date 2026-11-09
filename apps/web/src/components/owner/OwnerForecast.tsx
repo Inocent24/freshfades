@@ -85,7 +85,7 @@ export function OwnerForecast({
         <Card className="p-[22px]">
             <div className="mb-[22px] flex items-center justify-between">
                 <div>
-                    <h3 className="mb-0.5 font-sans text-sm font-bold text-foreground">Revenue forecast — next 7 days</h3>
+                    <h2 className="mb-0.5 font-sans text-sm font-bold text-foreground">Revenue forecast — next 7 days</h2>
                     <p className="text-[11px] text-muted-foreground">{branchName}</p>
                     {forecast.model !== "xgboost" && (
                         <p className="mt-1 text-xs text-muted-foreground">

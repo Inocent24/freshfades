@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react"
+import { useMediaQuery } from "@/lib/use-media-query"
 import { cn } from "@/lib/utils"
 import { Card, Skeleton } from "@/components/dashboard/primitives"
 import { EmptyState } from "@/components/dashboard/table"
@@ -76,8 +77,10 @@ function StatusCell({
     if (payout.status === "unpaid") {
         return (
             <button
+                type="button"
                 onClick={() => onAction({ kind: "pay", row })}
                 disabled={busy}
+                aria-label={`Mark ${row.barberName} as paid`}
                 className="neu-btn-primary cursor-pointer rounded-xl px-3.5 py-[7px] text-[11px] font-bold disabled:cursor-default disabled:opacity-40"
             >
                 Mark as paid
@@ -97,9 +100,11 @@ function StatusCell({
                 <span className="text-[11px] font-semibold text-destructive">{formatMk(-payout.difference)} overpaid</span>
             )}
             <button
+                type="button"
                 onClick={() => onAction({ kind: "void", row })}
                 disabled={busy}
-                className="cursor-pointer text-[11px] font-semibold text-muted-foreground underline-offset-2 hover:text-red-500 hover:underline disabled:cursor-default disabled:opacity-40"
+                aria-label={`Undo payout for ${row.barberName}`}
+                className="cursor-pointer text-[11px] font-semibold text-muted-foreground underline-offset-2 hover:text-destructive hover:underline disabled:cursor-default disabled:opacity-40"
             >
                 Undo
             </button>
@@ -107,22 +112,34 @@ function StatusCell({
     )
 }
 
+/** Role attribute for a table part: only on the md layout, where the grid really is a table. */
+function tableRole(semantic: boolean, role: "row" | "cell"): { role?: "row" | "cell" } {
+    return semantic ? { role } : {}
+}
+
 function ReportRow({
     row,
     withStatus,
     busy,
+    semantic,
     onAction,
 }: {
     row: CommissionReportRow
     withStatus: boolean
     busy: boolean
+    /** True on the md layout, where the row is a real grid row and its cells carry table roles. */
+    semantic: boolean
     onAction: (action: PayoutAction) => void
 }) {
+    const cell = tableRole(semantic, "cell")
     return (
-        <div className={cn("border-b border-border/70 px-4 py-3 transition-colors hover:bg-[rgb(255_255_255/0.35)]", withStatus ? TABLE_GRID_STATUS : TABLE_GRID)}>
+        <div
+            {...tableRole(semantic, "row")}
+            className={cn("border-b border-border/70 px-4 py-3 transition-colors hover:bg-[rgb(255_255_255/0.35)]", withStatus ? TABLE_GRID_STATUS : TABLE_GRID)}
+        >
             <div className="mb-2 flex flex-col md:mb-0 md:contents">
-                <span className="truncate text-[13px] font-semibold text-foreground">{row.barberName}</span>
-                <span className="truncate text-xs text-muted-foreground">{row.branchName}</span>
+                <span {...cell} className="truncate text-[13px] font-semibold text-foreground">{row.barberName}</span>
+                <span {...cell} className="truncate text-xs text-muted-foreground">{row.branchName}</span>
             </div>
             <div className="flex flex-col gap-1 md:contents">
                 <Stat label="Services" value={row.services} />
@@ -130,12 +147,12 @@ function ReportRow({
                 <Stat label="Rate" value={`${row.rate}%`} />
                 <Stat label="Commission" value={formatMk(row.commission)} className="text-primary" />
             </div>
-            <span className="hidden text-[13px] tabular-nums text-foreground md:block">{row.services}</span>
-            <span className="hidden text-[13px] tabular-nums text-foreground md:block">{formatMk(row.revenue)}</span>
-            <span className="hidden text-[13px] tabular-nums text-muted-foreground md:block">{row.rate}%</span>
-            <span className="hidden text-[13px] font-semibold tabular-nums text-primary md:block">{formatMk(row.commission)}</span>
+            <span {...cell} className="hidden text-[13px] tabular-nums text-foreground md:block">{row.services}</span>
+            <span {...cell} className="hidden text-[13px] tabular-nums text-foreground md:block">{formatMk(row.revenue)}</span>
+            <span {...cell} className="hidden text-[13px] tabular-nums text-muted-foreground md:block">{row.rate}%</span>
+            <span {...cell} className="hidden text-[13px] font-semibold tabular-nums text-primary md:block">{formatMk(row.commission)}</span>
             {withStatus && (
-                <div className="mt-2 md:mt-0">
+                <div {...cell} className="mt-2 md:mt-0">
                     <StatusCell row={row} busy={busy} onAction={onAction} />
                 </div>
             )}
@@ -149,29 +166,35 @@ function SummaryRow({
     totals,
     strong,
     withStatus,
+    semantic,
 }: {
     label: string
     sub?: string
     totals: CommissionTotals
     strong?: boolean
     withStatus: boolean
+    semantic: boolean
 }) {
+    const cell = tableRole(semantic, "cell")
     return (
-        <div className={cn("border-b border-border/70 px-4 py-3 font-bold", strong ? "bg-muted" : "bg-muted/50", withStatus ? TABLE_GRID_STATUS : TABLE_GRID)}>
+        <div
+            {...tableRole(semantic, "row")}
+            className={cn("border-b border-border/70 px-4 py-3 font-bold", strong ? "bg-muted" : "bg-muted/50", withStatus ? TABLE_GRID_STATUS : TABLE_GRID)}
+        >
             <div className="mb-2 flex flex-col md:mb-0 md:contents">
-                <span className="truncate text-[13px] text-foreground">{label}</span>
-                <span className="truncate text-xs font-normal text-muted-foreground md:text-[13px]">{sub ?? ""}</span>
+                <span {...cell} className="truncate text-[13px] text-foreground">{label}</span>
+                <span {...cell} className="truncate text-xs font-normal text-muted-foreground md:text-[13px]">{sub ?? ""}</span>
             </div>
             <div className="flex flex-col gap-1 md:contents">
                 <Stat label="Services" value={totals.services} />
                 <Stat label="Revenue" value={formatMk(totals.revenue)} />
                 <Stat label="Commission" value={formatMk(totals.commission)} className="text-primary" />
             </div>
-            <span className="hidden text-[13px] tabular-nums text-foreground md:block">{totals.services}</span>
-            <span className="hidden text-[13px] tabular-nums text-foreground md:block">{formatMk(totals.revenue)}</span>
-            <span className="hidden md:block" />
-            <span className="hidden text-[13px] tabular-nums text-primary md:block">{formatMk(totals.commission)}</span>
-            {withStatus && <span className="hidden md:block" />}
+            <span {...cell} className="hidden text-[13px] tabular-nums text-foreground md:block">{totals.services}</span>
+            <span {...cell} className="hidden text-[13px] tabular-nums text-foreground md:block">{formatMk(totals.revenue)}</span>
+            <span {...cell} className="hidden md:block" />
+            <span {...cell} className="hidden text-[13px] tabular-nums text-primary md:block">{formatMk(totals.commission)}</span>
+            {withStatus && <span {...cell} className="hidden md:block" />}
         </div>
     )
 }
@@ -235,6 +258,8 @@ export function BarberCommissionPanel({ allowBranchFilter = false }: { allowBran
     const selected = period ?? report?.period ?? null
     const loading = !incompleteCustom && !current
     const grouped = allowBranchFilter && branchId === "all"
+    // Table roles only apply on the md layout; below it the rows are stacked cards with labelled stats.
+    const isMd = useMediaQuery("(min-width: 768px)")
 
     const choosePeriod = (value: CommissionPeriod) => {
         if (value === selected) return
@@ -321,11 +346,13 @@ export function BarberCommissionPanel({ allowBranchFilter = false }: { allowBran
     return (
         <div>
             <Card className="mb-[18px] flex flex-wrap items-center gap-2.5 px-5 py-4">
-                <span className="text-xs font-medium text-muted-foreground">Pay period</span>
-                <div className="flex flex-wrap gap-2">
+                <span id="pay-period-label" className="text-xs font-medium text-muted-foreground">Pay period</span>
+                <div role="group" aria-labelledby="pay-period-label" className="flex flex-wrap gap-2">
                     {PERIOD_OPTIONS.map((option) => (
                         <button
                             key={option.value}
+                            type="button"
+                            aria-pressed={selected === option.value}
                             onClick={() => choosePeriod(option.value)}
                             className={cn(
                                 "cursor-pointer rounded-xl px-3.5 py-2 text-xs font-semibold",
@@ -360,15 +387,15 @@ export function BarberCommissionPanel({ allowBranchFilter = false }: { allowBran
 
             {error && (
                 <Card className="mb-[18px] px-5 py-4">
-                    <p className="text-[13px] font-medium text-red-600">{error}</p>
+                    <p role="alert" className="text-[13px] font-medium text-red-700">{error}</p>
                 </Card>
             )}
 
             <Card className="overflow-hidden">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
                     <div>
-                        <h3 className="font-sans text-sm font-bold text-foreground">Barber commission</h3>
-                        <p className="mt-0.5 text-xs text-muted-foreground">
+                        <h2 className="font-sans text-sm font-bold text-foreground">Barber commission</h2>
+                        <p role="status" className="mt-0.5 text-xs text-muted-foreground">
                             {incompleteCustom
                                 ? "Choose a start and end date."
                                 : report
@@ -396,10 +423,13 @@ export function BarberCommissionPanel({ allowBranchFilter = false }: { allowBran
                 {report && report.rows.length === 0 && <EmptyState message="No barbers or commission for this period." />}
 
                 {report && report.rows.length > 0 && (
-                    <>
-                        <div className={cn("hidden rounded-t-lg bg-muted px-4 py-2.5", withStatus ? TABLE_GRID_STATUS : TABLE_GRID)}>
+                    <div {...(isMd ? { role: "table", "aria-label": "Barber commission" } : {})}>
+                        <div
+                            {...(isMd ? { role: "row" } : {})}
+                            className={cn("hidden rounded-t-lg bg-muted px-4 py-2.5", withStatus ? TABLE_GRID_STATUS : TABLE_GRID)}
+                        >
                             {["Barber", "Branch", "Services", "Revenue", "Rate", "Commission", ...(withStatus ? ["Status"] : [])].map((header) => (
-                                <span key={header} className="text-xs font-medium text-muted-foreground">
+                                <span key={header} {...(isMd ? { role: "columnheader" } : {})} className="text-xs font-medium text-muted-foreground">
                                     {header}
                                 </span>
                             ))}
@@ -410,14 +440,14 @@ export function BarberCommissionPanel({ allowBranchFilter = false }: { allowBran
                                       {report.rows
                                           .filter((row) => row.branchId === branch.branchId)
                                           .map((row) => (
-                                              <ReportRow key={`${row.barberId}|${row.branchId}`} row={row} withStatus={withStatus} busy={saving} onAction={setPending} />
+                                              <ReportRow key={`${row.barberId}|${row.branchId}`} row={row} withStatus={withStatus} busy={saving} semantic={isMd} onAction={setPending} />
                                           ))}
-                                      <SummaryRow label="Subtotal" sub={branch.branchName} totals={branch} withStatus={withStatus} />
+                                      <SummaryRow label="Subtotal" sub={branch.branchName} totals={branch} withStatus={withStatus} semantic={isMd} />
                                   </div>
                               ))
-                            : report.rows.map((row) => <ReportRow key={`${row.barberId}|${row.branchId}`} row={row} withStatus={withStatus} busy={saving} onAction={setPending} />)}
-                        <SummaryRow label="Total" totals={report.totals} strong withStatus={withStatus} />
-                    </>
+                            : report.rows.map((row) => <ReportRow key={`${row.barberId}|${row.branchId}`} row={row} withStatus={withStatus} busy={saving} semantic={isMd} onAction={setPending} />)}
+                        <SummaryRow label="Total" totals={report.totals} strong withStatus={withStatus} semantic={isMd} />
+                    </div>
                 )}
             </Card>
 

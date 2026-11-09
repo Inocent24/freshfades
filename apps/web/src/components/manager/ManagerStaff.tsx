@@ -102,7 +102,7 @@ export function ManagerStaff({
                                 onClick={() => onToggleClock(index)}
                                 className={cn(
                                     "mt-3.5 w-full cursor-pointer rounded-md border-none p-[9px] text-[11px] font-bold",
-                                    onDuty ? "bg-red-500/10 text-red-500" : "bg-green-500/10 text-green-600",
+                                    onDuty ? "bg-red-500/10 text-destructive" : "bg-green-500/10 text-green-600",
                                 )}
                             >
                                 {onDuty ? "Clock out" : "Clock in"}

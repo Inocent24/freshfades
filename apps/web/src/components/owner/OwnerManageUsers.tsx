@@ -15,7 +15,7 @@ import {
 const TABLE_GRID = "grid grid-cols-[1.1fr_1.4fr_0.8fr_1.1fr_1.1fr_0.8fr_1.6fr] items-center gap-2"
 
 const inputClass =
-    "w-full rounded-md border border-border bg-card px-2.5 py-2 text-[13px] text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary"
+    "w-full rounded-md border border-border bg-card px-2.5 py-2 text-[13px] text-foreground outline-none placeholder:text-muted-foreground focus:border-primary"
 
 function branchName(branchId: string | null): string {
     if (!branchId) return "All branches"
@@ -192,7 +192,7 @@ export function OwnerManageUsers() {
     return (
         <Card className="mb-6 p-[22px]">
             <div className="mb-[18px] flex items-center justify-between">
-                <h3 className="font-sans text-sm font-bold text-foreground">Manage users</h3>
+                <h2 className="font-sans text-sm font-bold text-foreground">Manage users</h2>
                 <button
                     onClick={openAdd}
                     className="neu-btn-primary cursor-pointer rounded-xl px-4 py-[7px] text-[11px] font-bold"

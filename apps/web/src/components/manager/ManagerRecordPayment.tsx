@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react"
 import { cn } from "@/lib/utils"
 import { Badge, Card, Modal } from "@/components/dashboard/primitives"
+import { Cell, HeaderRow, Table } from "@/components/dashboard/table"
 import { BOOKABLE_OUTDOOR_SERVICES, BOOKABLE_SERVICES } from "@/constants/services"
 import { formatMk } from "@/components/dashboard/dashboard-data"
 import type { InventoryItem } from "@/lib/inventory"
@@ -55,12 +56,13 @@ function priceFor(serviceName: string): number | null {
 }
 
 const inputClass =
-    "w-full rounded-md border border-border bg-card px-3 py-2.5 text-[13px] text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary disabled:bg-muted disabled:text-muted-foreground"
+    "w-full rounded-md border border-border bg-card px-3 py-2.5 text-[13px] text-foreground outline-none placeholder:text-muted-foreground focus:border-primary disabled:bg-muted disabled:text-muted-foreground"
 
-function FieldLabel({ children, htmlFor }: { children: React.ReactNode; htmlFor?: string }) {
+function FieldLabel({ children, htmlFor, id }: { children: React.ReactNode; htmlFor?: string; id?: string }) {
     const className = "mb-[5px] block text-xs font-medium text-muted-foreground"
-    // A real <label> when it names a single control, so screen readers announce it.
-    return htmlFor ? <label htmlFor={htmlFor} className={className}>{children}</label> : <p className={className}>{children}</p>
+    // A real <label> when it names a single control, so screen readers announce it. A group of controls
+    // gets a <p> with an id that the group's aria-labelledby points to.
+    return htmlFor ? <label htmlFor={htmlFor} className={className}>{children}</label> : <p id={id} className={className}>{children}</p>
 }
 
 const TABLE_GRID = "grid grid-cols-[56px_74px_1.1fr_1.3fr_0.9fr_0.9fr_0.9fr_1fr_56px] items-center gap-2"
@@ -266,16 +268,18 @@ export function ManagerRecordPayment({
             <Card className="mb-[18px] p-6">
                 <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
                     <div>
-                        <h3 className="mb-1 font-sans text-sm font-bold text-foreground">Record payment</h3>
+                        <h2 className="mb-1 font-sans text-sm font-bold text-foreground">Record payment</h2>
                         <p className="text-[11px] text-muted-foreground">
                             Customers pay after grooming via Mpamba, Airtel Money, bank transfer, or cash — record each payment here.
                         </p>
                     </div>
                     {/* Payment type toggle */}
-                    <div className="flex rounded-lg border border-border bg-muted p-1">
+                    <div role="group" aria-label="Payment type" className="flex rounded-lg border border-border bg-muted p-1">
                         {(["service", "product"] as const).map((option) => (
                             <button
                                 key={option}
+                                type="button"
+                                aria-pressed={mode === option}
                                 onClick={() => setMode(option)}
                                 className={cn(
                                     "cursor-pointer rounded-md border-none px-4 py-2 text-xs font-semibold",
@@ -304,8 +308,8 @@ export function ManagerRecordPayment({
                     {mode === "service" ? (
                         <>
                             <div>
-                                <FieldLabel>Services rendered</FieldLabel>
-                                <div className="max-h-[220px] overflow-y-auto rounded-xl neu-inset bg-card">
+                                <FieldLabel id={`${fieldId}-services-label`}>Services rendered</FieldLabel>
+                                <div role="group" aria-labelledby={`${fieldId}-services-label`} className="max-h-[220px] overflow-y-auto rounded-xl neu-inset bg-card">
                                     <p className="border-b border-border bg-muted px-3 py-1.5 text-[11px] font-bold text-muted-foreground">
                                         In-shop
                                     </p>
@@ -368,7 +372,7 @@ export function ManagerRecordPayment({
                                         onChange={(event) => setServicePrice(event.target.value)}
                                         className={inputClass}
                                     />
-                                    <p className="mt-1 text-[11px] text-muted-foreground/60">
+                                    <p className="mt-1 text-[11px] text-muted-foreground">
                                         {priceBounds.max === null
                                             ? `At least MK${priceBounds.min}`
                                             : `Between MK${priceBounds.min} and MK${priceBounds.max}`}
@@ -382,7 +386,7 @@ export function ManagerRecordPayment({
                                         readOnly
                                         className={cn(inputClass, "bg-muted text-muted-foreground")}
                                     />
-                                    <p className="mt-1 text-[11px] text-muted-foreground/60">From the price list</p>
+                                    <p className="mt-1 text-[11px] text-muted-foreground">From the price list</p>
                                 </div>
                             )}
                         </>
@@ -397,7 +401,7 @@ export function ManagerRecordPayment({
                                     ))}
                                 </select>
                                 {product && (
-                                    <p className={cn("mt-1 text-[11px]", stock > 0 ? "text-muted-foreground/60" : "font-semibold text-red-500")}>
+                                    <p className={cn("mt-1 text-[11px]", stock > 0 ? "text-muted-foreground" : "font-semibold text-destructive")}>
                                         {stock > 0 ? `${stock} in stock at this branch` : "Out of stock at this branch"}
                                     </p>
                                 )}
@@ -414,7 +418,7 @@ export function ManagerRecordPayment({
                                     className={inputClass}
                                 />
                                 {quantityValue > stock && stock > 0 && (
-                                    <p className="mt-1 text-[11px] font-semibold text-red-500">Only {stock} in stock</p>
+                                    <p className="mt-1 text-[11px] font-semibold text-destructive">Only {stock} in stock</p>
                                 )}
                             </div>
                             <div>
@@ -428,17 +432,19 @@ export function ManagerRecordPayment({
                                     readOnly
                                     className={cn(inputClass, "bg-muted font-bold text-foreground")}
                                 />
-                                <p className="mt-1 text-[11px] text-muted-foreground/60">Quantity × unit price</p>
+                                <p className="mt-1 text-[11px] text-muted-foreground">Quantity × unit price</p>
                             </div>
                         </>
                     )}
 
                     <div>
-                        <FieldLabel>Payment method</FieldLabel>
-                        <div className="flex flex-wrap gap-2">
+                        <FieldLabel id={`${fieldId}-method-label`}>Payment method</FieldLabel>
+                        <div role="group" aria-labelledby={`${fieldId}-method-label`} className="flex flex-wrap gap-2">
                             {PAYMENT_METHODS.map((option) => (
                                 <button
                                     key={option}
+                                    type="button"
+                                    aria-pressed={method === option}
                                     onClick={() => setMethod(option)}
                                     className={cn(
                                         "cursor-pointer rounded-xl px-3.5 py-2 text-xs font-semibold",
@@ -475,7 +481,7 @@ export function ManagerRecordPayment({
                     <div>
                         <FieldLabel htmlFor={`${fieldId}-timestamp`}>Timestamp</FieldLabel>
                         <input id={`${fieldId}-timestamp`} value={nowLabel} readOnly className={cn(inputClass, "bg-muted text-muted-foreground")} />
-                        <p className="mt-1 text-[11px] text-muted-foreground/60">Captured automatically at submission</p>
+                        <p className="mt-1 text-[11px] text-muted-foreground">Captured automatically at submission</p>
                     </div>
                 </div>
 
@@ -496,52 +502,55 @@ export function ManagerRecordPayment({
             {/* Today's payments */}
             <Card className="overflow-hidden">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-4">
-                    <h3 className="font-sans text-sm font-bold text-foreground">Today's payments</h3>
+                    <h2 className="font-sans text-sm font-bold text-foreground">Today's payments</h2>
                     <div className="flex items-baseline gap-2">
                         <span className="text-xs font-medium text-muted-foreground">Daily total</span>
                         <span className="font-sans text-xl font-semibold tabular-nums tracking-[-0.02em] text-primary">{formatMk(sumAmount(todays))}</span>
                     </div>
                 </div>
-                <div className={cn(TABLE_GRID, "border-b border-border bg-muted px-5 py-3")}>
-                    {["Time", "Type", "Customer", "Item", "Barber", "Amount", "Method", "Reference", ""].map((header, index) => (
-                        <span key={index} className="text-xs font-medium text-muted-foreground">
-                            {header}
-                        </span>
+                <Table label="Today's payments">
+                    <HeaderRow
+                        headers={["Time", "Type", "Customer", "Item", "Barber", "Amount", "Method", "Reference", { srOnly: "Actions" }]}
+                        className={cn(TABLE_GRID, "border-b border-border bg-muted px-5 py-3")}
+                    />
+                    {todays.map((payment) => (
+                        <div key={payment.id} role="row" className={cn(TABLE_GRID, "border-b border-muted px-5 py-3 last:border-b-0")}>
+                            <Cell className="text-xs font-semibold tabular-nums text-foreground">
+                                {new Date(payment.timestamp).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}
+                            </Cell>
+                            <Cell>
+                                <Badge tone={payment.type === "product" ? "gold" : "blue"}>
+                                    {payment.type === "product" ? "Product" : "Service"}
+                                </Badge>
+                            </Cell>
+                            <Cell className="truncate text-[13px] font-semibold text-foreground">
+                                <span title={payment.notes || undefined}>{payment.customer || "—"}</span>
+                            </Cell>
+                            <Cell className="truncate text-xs text-muted-foreground">
+                                {payment.type === "product" && payment.quantity ? `${payment.quantity}× ` : ""}
+                                {payment.service}
+                            </Cell>
+                            <Cell className="truncate text-xs text-muted-foreground">{payment.barber || "—"}</Cell>
+                            <Cell className="text-[13px] font-bold tabular-nums text-foreground">
+                                {formatMk(payment.amount)}
+                            </Cell>
+                            <Cell className="truncate text-xs text-muted-foreground">{payment.method}</Cell>
+                            <Cell className="truncate text-xs tabular-nums text-muted-foreground">{payment.reference || "—"}</Cell>
+                            <Cell as="div" className="flex justify-center">
+                                <button
+                                    type="button"
+                                    onClick={() => void startDelete(payment)}
+                                    disabled={loadingDeleteId === payment.id}
+                                    title="Delete entry"
+                                    aria-label={`Delete ${payment.service} payment of ${formatMk(payment.amount)}${payment.customer ? ` for ${payment.customer}` : ""}`}
+                                    className="flex cursor-pointer items-center justify-center rounded-[4px] bg-transparent p-1 text-base text-muted-foreground hover:text-destructive disabled:opacity-50"
+                                >
+                                    <span aria-hidden="true">✕</span>
+                                </button>
+                            </Cell>
+                        </div>
                     ))}
-                </div>
-                {todays.map((payment) => (
-                    <div key={payment.id} className={cn(TABLE_GRID, "border-b border-muted px-5 py-3 last:border-b-0")}>
-                        <span className="text-xs font-semibold tabular-nums text-foreground">
-                            {new Date(payment.timestamp).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}
-                        </span>
-                        <span>
-                            <Badge tone={payment.type === "product" ? "gold" : "blue"}>
-                                {payment.type === "product" ? "Product" : "Service"}
-                            </Badge>
-                        </span>
-                        <span className="truncate text-[13px] font-semibold text-foreground" title={payment.notes || undefined}>
-                            {payment.customer || "—"}
-                        </span>
-                        <span className="truncate text-xs text-muted-foreground">
-                            {payment.type === "product" && payment.quantity ? `${payment.quantity}× ` : ""}
-                            {payment.service}
-                        </span>
-                        <span className="truncate text-xs text-muted-foreground">{payment.barber || "—"}</span>
-                        <span className="text-[13px] font-bold tabular-nums text-foreground">
-                            {formatMk(payment.amount)}
-                        </span>
-                        <span className="truncate text-xs text-muted-foreground">{payment.method}</span>
-                        <span className="truncate text-xs tabular-nums text-muted-foreground">{payment.reference || "—"}</span>
-                        <button
-                            onClick={() => void startDelete(payment)}
-                            disabled={loadingDeleteId === payment.id}
-                            title="Delete entry"
-                            className="flex cursor-pointer items-center justify-center rounded-[4px] bg-transparent p-1 text-base text-muted-foreground/40 hover:text-red-500 disabled:opacity-50"
-                        >
-                            ✕
-                        </button>
-                    </div>
-                ))}
+                </Table>
                 {todays.length === 0 && (
                     <p className="px-5 py-8 text-center text-[13px] text-muted-foreground">
                         No payments recorded today yet.
@@ -579,7 +588,7 @@ export function ManagerRecordPayment({
                                                 +{line.quantity} {line.name} returned to stock
                                             </>
                                         ) : (
-                                            <span className="font-semibold text-red-500">
+                                            <span className="font-semibold text-destructive">
                                                 Stock will not be restored for {line.name} — adjust it manually in Inventory.
                                             </span>
                                         )}
@@ -599,7 +608,7 @@ export function ManagerRecordPayment({
                         <button
                             onClick={() => void confirmDelete()}
                             disabled={deleting}
-                            className="neu-btn cursor-pointer rounded-xl px-4 py-2 text-xs font-bold text-red-500 disabled:opacity-50"
+                            className="neu-btn cursor-pointer rounded-xl px-4 py-2 text-xs font-bold text-destructive disabled:opacity-50"
                         >
                             {deleting ? "Deleting…" : deleteTarget.preview.payments.length > 1 ? `Delete ${deleteTarget.preview.payments.length} payments` : "Delete payment"}
                         </button>

@@ -354,7 +354,7 @@ export default function ManagerDashboardPage() {
                             onClick={() => setMobileNavOpen(true)}
                             aria-label="Open navigation"
                         >
-                            <svg width="18" height="18" viewBox="0 0 16 16" fill="none">
+                            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 16 16" fill="none">
                                 <path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
                             </svg>
                         </Button>
@@ -380,10 +380,10 @@ export default function ManagerDashboardPage() {
                 <div className="px-8 py-7 max-md:px-4">
                     {apiError && (
                         <div className="mb-[18px] flex items-center gap-3 rounded-2xl neu-inset px-5 py-4">
-                            <p className="text-[13px] font-medium text-red-700">{apiError}</p>
+                            <p role="alert" className="text-[13px] font-medium text-red-700">{apiError}</p>
                             <button
                                 onClick={() => setApiError(null)}
-                                className="ml-auto cursor-pointer bg-transparent p-1 text-red-400 hover:text-red-700"
+                                className="ml-auto cursor-pointer bg-transparent p-1 text-destructive hover:text-red-700"
                             >
                                 ✕
                             </button>

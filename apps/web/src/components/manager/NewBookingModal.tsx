@@ -10,7 +10,7 @@ import { fetchServices, isAddonName } from "@/lib/services"
 import { fetchActiveBarbersForBranch, type Barber } from "@/lib/staff"
 
 const inputClass =
-    "w-full rounded-md border border-border bg-card px-3 py-2 text-[13px] text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary"
+    "w-full rounded-md border border-border bg-card px-3 py-2 text-[13px] text-foreground outline-none placeholder:text-muted-foreground focus:border-primary"
 
 export function NewBookingModal({
     branchId,
@@ -159,9 +159,9 @@ export function NewBookingModal({
                         onChange={setCustomerPhone}
                         onBlur={() => setPhoneTouched(true)}
                         invalid={!!phoneError}
-                        className="w-full rounded-md bg-background neu-inset focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--ring)]"
+                        className="w-full rounded-md border border-[#7a8a83] bg-background neu-inset focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--ring)]"
                         prefixClassName="border-r border-border pl-3 pr-2.5 text-[13px] text-foreground"
-                        inputClassName="!bg-transparent !shadow-none py-2 pl-2.5 pr-3 text-[13px] text-foreground placeholder:text-muted-foreground/50 focus-visible:!outline-none"
+                        inputClassName="!border-0 !bg-transparent !shadow-none py-2 pl-2.5 pr-3 text-[13px] text-foreground placeholder:text-muted-foreground focus-visible:!outline-none"
                     />
                     {phoneError && (
                         <p id={`${fieldId}-phone-error`} role="alert" className="mt-1.5 text-[12px] font-medium text-red-600">{phoneError}</p>
