@@ -27,13 +27,16 @@ export async function getForecast(req: Request, res: Response, next: NextFunctio
             response = await fetch(`${env.FORECAST_URL}/forecast/${branchId}?horizon=${horizon}`, {
                 signal: AbortSignal.timeout(60_000),
             })
-        } catch {
+        } catch (e) {
+            console.error("[forecast] request to the forecast service failed:", e)
+            if (e instanceof Error && e.name === "TimeoutError") throw new ApiError(504, "Forecast timed out")
             throw new ApiError(503, "Forecast service is not running")
         }
 
         if (!response.ok) {
-            const body = (await response.json().catch(() => null)) as { error?: string } | null
-            throw new ApiError(502, body?.error ?? "Forecast service error")
+            // The service's own error text can carry internals; log the status and send a fixed message.
+            console.error(`[forecast] forecast service answered ${response.status}`)
+            throw new ApiError(502, "Forecast service error")
         }
 
         res.json(await response.json())

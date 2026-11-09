@@ -87,7 +87,7 @@ def build_daily_table(
     sales = {day: (haircut, cosmetics) for day, haircut, cosmetics in split_rows}
     known = [d for d in [*sales.keys(), *day_status.keys()] if d < today]
     if not known:
-        return pd.DataFrame(columns=["date", "excluded", "revenue", *TARGETS, *FEATURE_COLUMNS])
+        return pd.DataFrame(columns=["date", "excluded", "closed", "revenue", *TARGETS, *FEATURE_COLUMNS])
 
     start, end = min(known), today - timedelta(days=1)
     days = [start + timedelta(days=i) for i in range((end - start).days + 1)]
@@ -95,6 +95,7 @@ def build_daily_table(
     haircut: list[float] = []
     cosmetics: list[float] = []
     excluded: list[bool] = []
+    closed: list[bool] = []
     for day in days:
         status = day_status.get(day)
         has_sales = day in sales
@@ -107,11 +108,13 @@ def build_daily_table(
         else:
             usable, values = False, (np.nan, np.nan)  # no record, no sales: no data
         excluded.append(not usable)
+        closed.append(status == "closed")
         haircut.append(values[0])
         cosmetics.append(values[1])
 
     table = calendar_features(days)
     table["excluded"] = excluded
+    table["closed"] = closed  # excluded because the shop was explicitly closed (vs. simply no data)
     table["haircut_revenue"] = haircut
     table["cosmetics_revenue"] = cosmetics
     table["revenue"] = table["haircut_revenue"] + table["cosmetics_revenue"]

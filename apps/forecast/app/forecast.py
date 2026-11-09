@@ -40,6 +40,14 @@ def _usable(table: pd.DataFrame) -> pd.DataFrame:
     return table[~table["excluded"]]
 
 
+def closed_weekdays(table: pd.DataFrame) -> set[int]:
+    """Weekdays with closed-day records but no usable (trading) day at all, e.g. a shop that never opens on Sundays."""
+    if table.empty or "closed" not in table:
+        return set()
+    usable_days = set(_usable(table)["day_of_week"])
+    return {int(d) for d in table.loc[table["closed"], "day_of_week"].unique()} - {int(d) for d in usable_days}
+
+
 def naive_predict(table: pd.DataFrame, dates: list[date]) -> Prediction:
     """Mean of all usable days, per target."""
     usable = _usable(table)
@@ -50,17 +58,22 @@ def naive_predict(table: pd.DataFrame, dates: list[date]) -> Prediction:
 def weekday_avg_predict(table: pd.DataFrame, dates: list[date]) -> Prediction:
     """Per target, mean of the same weekday over the last 8 usable weeks.
 
-    A weekday with no usable data falls back to the overall mean.
+    A weekday with no usable data falls back to the overall mean, unless the shop
+    was recorded closed on it (and never traded), which forecasts 0.
     """
     usable = _usable(table)
     if usable.empty:
         return {d: (0.0, 0.0) for d in dates}
+    closed = closed_weekdays(table)
     cutoff = usable["date"].max() - pd.Timedelta(weeks=WEEKDAY_AVG_WEEKS)
     recent = usable[usable["date"] > cutoff]
     overall = {t: float(usable[t].mean()) for t in TARGETS}
 
     prediction: Prediction = {}
     for d in dates:
+        if d.weekday() in closed:
+            prediction[d] = (0.0, 0.0)
+            continue
         same = recent[recent["day_of_week"] == d.weekday()]
         if same.empty:
             same = usable[usable["day_of_week"] == d.weekday()]
@@ -134,6 +147,9 @@ def revenue_forecast(table: pd.DataFrame, horizon_days: int, today: Optional[dat
 
     if model == "xgboost":
         prediction = xgboost_predict(table, dates)
+        # Trees extrapolate poorly for a weekday they never saw trading: keep it at 0.
+        closed = closed_weekdays(table)
+        prediction = {d: (0.0, 0.0) if d.weekday() in closed else values for d, values in prediction.items()}
     elif model == "weekday_avg":
         prediction = weekday_avg_predict(table, dates)
     else:

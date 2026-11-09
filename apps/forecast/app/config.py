@@ -6,6 +6,15 @@ from dotenv import load_dotenv
 load_dotenv()
 
 DATABASE_URL: Optional[str] = os.getenv("DATABASE_URL")
+
+
+def require_database_url() -> str:
+    """The database URL, or a clear startup error when it is missing."""
+    if not DATABASE_URL:
+        raise RuntimeError("DATABASE_URL is not set. Copy .env.example to .env and set it before starting the forecast service.")
+    return DATABASE_URL
+
+
 # 5001 by default — macOS AirPlay Receiver listens on 5000 and answers 403,
 # which made the dashboard report "Forecast service error" instead of the truth.
 PORT: int = int(os.getenv("FORECAST_PORT", "5001"))
@@ -27,7 +36,16 @@ def _parse_payday_anchors(raw: str) -> list[int | str]:
 
 # Days of the month that count as payday; the model sees "within ±window of an anchor".
 PAYDAY_ANCHORS: list[int | str] = _parse_payday_anchors(os.getenv("PAYDAY_ANCHORS", "1,15,25,last"))
-PAYDAY_WINDOW_DAYS: int = int(os.getenv("PAYDAY_WINDOW_DAYS", "2"))
+def _parse_window_days(raw: str, default: int = 2) -> int:
+    """A non-negative whole number of days; anything else falls back to the default."""
+    try:
+        value = int(raw.strip())
+    except ValueError:
+        return default
+    return value if value >= 0 else default
+
+
+PAYDAY_WINDOW_DAYS: int = _parse_window_days(os.getenv("PAYDAY_WINDOW_DAYS", "2"))
 
 # Model selection by number of usable real (non-seed) trading days.
 # < MIN_DAYS_WEEKDAY_AVG -> naive, < MIN_DAYS_XGBOOST -> weekday_avg, else xgboost.
