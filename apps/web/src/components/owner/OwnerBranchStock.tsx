@@ -82,7 +82,7 @@ export function OwnerBranchStock() {
                         {flaggedCount} restock {flaggedCount === 1 ? "request" : "requests"} flagged
                     </span>
                 </div>
-                <div className={`${grid} border-b border-border bg-muted px-5 py-3`}>
+                <div className={cn(grid, "border-b border-border bg-muted px-5 py-3")}>
                     <span className="text-xs font-medium text-muted-foreground">Product</span>
                     {BRANCHES.map((branch) => (
                         <span key={branch.id} className="text-xs font-medium text-muted-foreground">

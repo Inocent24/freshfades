@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { cn } from "@/lib/utils"
 import { Modal } from "@/components/dashboard/primitives"
 import { ApiRequestError } from "@/lib/api"
 import { createRestockRequestApi } from "@/lib/restock"
@@ -72,7 +73,7 @@ export function RestockRequestModal({
                         onChange={(e) => setReason(e.target.value)}
                         placeholder="e.g. Running low ahead of the weekend rush"
                         rows={3}
-                        className={`${inputClass} resize-none`}
+                        className={cn(inputClass, "resize-none")}
                     />
                 </div>
 

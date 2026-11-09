@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { cn } from "@/lib/utils"
 import { Badge, Card, Modal } from "@/components/dashboard/primitives"
 import { Button } from "@/components/ui/button"
 import { ConfirmDialog } from "@/components/dashboard/ConfirmDialog"
@@ -28,7 +29,7 @@ function StepperButton({ label, onClick }: { label: string; onClick: () => void 
 /** Stroke-based "product" glyph placeholder, matching the dashed empty-state icon style used elsewhere. */
 function ProductPlaceholder({ className }: { className?: string }) {
     return (
-        <div className={`flex shrink-0 items-center justify-center rounded-md border border-dashed border-border bg-muted text-muted-foreground/50 ${className ?? ""}`}>
+        <div className={cn("flex shrink-0 items-center justify-center rounded-md border border-dashed border-border bg-muted text-muted-foreground/50", className)}>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
                 <path
                     d="M3 9.5L12 4l9 5.5M3 9.5V18a1.5 1.5 0 0 0 1.5 1.5h15A1.5 1.5 0 0 0 21 18V9.5M3 9.5l4.5 3M21 9.5l-4.5 3M7.5 12.5h9"
@@ -248,7 +249,7 @@ export function InventoryPanel({
                         Add item
                     </button>
                 </div>
-                <div className={`${GRID} border-b border-border bg-muted px-5 py-3`}>
+                <div className={cn(GRID, "border-b border-border bg-muted px-5 py-3")}>
                     {["Product", "Category", "In stock", "Sell price", "Status", ""].map((header, index) => (
                         <span key={index} className="text-xs font-medium text-muted-foreground">
                             {header}
@@ -258,7 +259,7 @@ export function InventoryPanel({
                 {inventory.map((item) => {
                     const status = stockStatus(item.stock)
                     return (
-                        <div key={item.id} className={`${GRID} border-b border-muted px-5 py-3`}>
+                        <div key={item.id} className={cn(GRID, "border-b border-muted px-5 py-3")}>
                             <span className="flex min-w-0 items-center gap-2.5">
                                 {item.imageUrl ? (
                                     <img src={assetUrl(item.imageUrl)} alt="" className="h-8 w-8 shrink-0 rounded-md object-cover" />
@@ -270,7 +271,7 @@ export function InventoryPanel({
                             <span className="text-xs text-muted-foreground">{item.category}</span>
                             <div className="flex items-center gap-1.5">
                                 <StepperButton label="−" onClick={() => onAdjust(item, -1)} />
-                                <span className={`min-w-5 text-center text-[13px] font-bold ${status.textClass}`}>{item.stock}</span>
+                                <span className={cn("min-w-5 text-center text-[13px] font-bold", status.textClass)}>{item.stock}</span>
                                 <StepperButton label="+" onClick={() => onAdjust(item, 1)} />
                             </div>
                             <span className="text-[13px] tabular-nums text-foreground">{formatMk(item.price)}</span>
@@ -343,7 +344,7 @@ export function InventoryPanel({
                             </div>
                             <div>
                                 <p className="mb-[5px] text-xs font-medium text-muted-foreground">Category</p>
-                                <select value={newCategory} onChange={(e) => setNewCategory(e.target.value)} className={`${inputClass} cursor-pointer`}>
+                                <select value={newCategory} onChange={(e) => setNewCategory(e.target.value)} className={cn(inputClass, "cursor-pointer")}>
                                     {STOCK_CATEGORIES.map((category) => (
                                         <option key={category}>{category}</option>
                                     ))}
@@ -408,7 +409,7 @@ export function InventoryPanel({
                         </div>
                         <div>
                             <p className="mb-[5px] text-xs font-medium text-muted-foreground">Category</p>
-                            <select value={editCategory} onChange={(e) => setEditCategory(e.target.value)} className={`${inputClass} cursor-pointer`}>
+                            <select value={editCategory} onChange={(e) => setEditCategory(e.target.value)} className={cn(inputClass, "cursor-pointer")}>
                                 {STOCK_CATEGORIES.map((category) => (
                                     <option key={category}>{category}</option>
                                 ))}

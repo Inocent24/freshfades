@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { cn } from "@/lib/utils"
 import { Badge, Card, type BadgeTone } from "@/components/dashboard/primitives"
 import { TableRow, EmptyState } from "@/components/dashboard/table"
 import { AUDIT_ACTION_LABEL, type AuditAction, type AuditEntry } from "@/lib/audit"
@@ -90,7 +91,7 @@ export function AuditLogPanel({
                     </button>
                 </div>
             </div>
-            <div className={`${grid} sticky top-0 z-10 border-b border-border bg-muted px-5 py-3`}>
+            <div className={cn(grid, "sticky top-0 z-10 border-b border-border bg-muted px-5 py-3")}>
                 {(allowBranchFilter
                     ? ["Time", "Actor", "Branch", "Action", "Description"]
                     : ["Time", "Actor", "Action", "Description"]

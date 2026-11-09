@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { cn } from "@/lib/utils"
 import { navigate } from "@/lib/router"
 import { Badge, Card } from "@/components/dashboard/primitives"
 import { TableRow, EmptyState } from "@/components/dashboard/table"
@@ -101,7 +102,7 @@ export function ManagerAppointments({ branchId }: { branchId: string }) {
             </Card>
 
             <Card className="overflow-hidden">
-                <div className={`${GRID} sticky top-0 z-10 border-b border-border bg-muted px-5 py-3`}>
+                <div className={cn(GRID, "sticky top-0 z-10 border-b border-border bg-muted px-5 py-3")}>
                     {["Time", "Client", "Service", "Barber", "Price", "Status", "Action"].map((header) => (
                         <span key={header} className="text-xs font-medium text-muted-foreground">
                             {header}

@@ -150,7 +150,7 @@ export function ServiceFormModal({
                 <select
                     value={category}
                     onChange={(event) => setCategory(event.target.value as "in-shop" | "outdoor")}
-                    className={`${inputClass} cursor-pointer`}
+                    className={cn(inputClass, "cursor-pointer")}
                 >
                     <option value="in-shop">In-Shop</option>
                     <option value="outdoor">Outdoor / Mobile</option>

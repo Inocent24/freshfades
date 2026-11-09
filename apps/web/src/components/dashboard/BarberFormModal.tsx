@@ -102,7 +102,7 @@ export function BarberFormModal({
                         <select
                             value={branchId}
                             onChange={(event) => setBranchId(event.target.value)}
-                            className={`${inputClass} cursor-pointer`}
+                            className={cn(inputClass, "cursor-pointer")}
                         >
                             {BRANCHES.map((branch) => (
                                 <option key={branch.id} value={branch.id}>

@@ -208,7 +208,7 @@ export function OwnerManageUsers() {
             {!failed && users && (
                 <div className="overflow-x-auto">
                     <div className="min-w-[820px]">
-                        <div className={`${TABLE_GRID} rounded-t-lg bg-muted px-4 py-2.5`}>
+                        <div className={cn(TABLE_GRID, "rounded-t-lg bg-muted px-4 py-2.5")}>
                             {["Username", "Email", "Role", "Branch", "Last login", "Status", "Actions"].map((header) => (
                                 <span key={header} className="text-xs font-medium text-muted-foreground">
                                     {header}
@@ -216,7 +216,7 @@ export function OwnerManageUsers() {
                             ))}
                         </div>
                         {users.map((user) => (
-                            <div key={user.id} className={`${TABLE_GRID} border-b border-muted px-4 py-3.5 last:border-b-0`}>
+                            <div key={user.id} className={cn(TABLE_GRID, "border-b border-muted px-4 py-3.5 last:border-b-0")}>
                                 <span className="truncate text-[13px] font-semibold text-foreground">{user.username}</span>
                                 <span className="truncate text-[13px] text-muted-foreground">{user.email ?? "—"}</span>
                                 <span className="text-[13px] capitalize text-foreground">{user.role}</span>

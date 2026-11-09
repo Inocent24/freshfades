@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { cn } from "@/lib/utils"
 import { Modal } from "@/components/dashboard/primitives"
 import { ApiRequestError } from "@/lib/api"
 import { MALAWI_PHONE_ERROR, normalizeMalawiPhone } from "@/lib/phone"
@@ -163,7 +164,7 @@ export function NewBookingModal({
                 </div>
                 <div>
                     <p className="mb-[5px] text-xs font-medium text-muted-foreground">Service</p>
-                    <select value={service} onChange={(e) => setService(e.target.value)} className={`${inputClass} cursor-pointer`}>
+                    <select value={service} onChange={(e) => setService(e.target.value)} className={cn(inputClass, "cursor-pointer")}>
                         <option value="" disabled>Select a service…</option>
                         {serviceNames.map((name) => (
                             <option key={name} value={name}>{name}</option>
@@ -172,7 +173,7 @@ export function NewBookingModal({
                 </div>
                 <div>
                     <p className="mb-[5px] text-xs font-medium text-muted-foreground">Barber</p>
-                    <select value={barber} onChange={(e) => setBarber(e.target.value)} className={`${inputClass} cursor-pointer`}>
+                    <select value={barber} onChange={(e) => setBarber(e.target.value)} className={cn(inputClass, "cursor-pointer")}>
                         <option value="" disabled>Assign a barber…</option>
                         {barbers.map((b) => (
                             <option key={b.id} value={b.name}>{b.name}</option>
@@ -181,7 +182,7 @@ export function NewBookingModal({
                 </div>
                 <div>
                     <p className="mb-[5px] text-xs font-medium text-muted-foreground">Time slot</p>
-                    <select value={timeSlot} onChange={(e) => setTimeSlot(e.target.value)} className={`${inputClass} cursor-pointer`}>
+                    <select value={timeSlot} onChange={(e) => setTimeSlot(e.target.value)} className={cn(inputClass, "cursor-pointer")}>
                         {slotsLoading ? (
                             <option value="" disabled>Loading…</option>
                         ) : barber === "" ? (
@@ -205,7 +206,7 @@ export function NewBookingModal({
                         onChange={(e) => setNotes(e.target.value)}
                         placeholder="e.g. Prefers a shorter fade on the sides"
                         rows={3}
-                        className={`${inputClass} resize-none`}
+                        className={cn(inputClass, "resize-none")}
                     />
                 </div>
 

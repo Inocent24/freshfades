@@ -46,7 +46,7 @@ export function OwnerLoyalty() {
                     <h3 className="font-sans text-sm font-bold text-foreground">Top loyalty members</h3>
                     <span className="text-[11px] text-muted-foreground">All branches</span>
                 </div>
-                <div className={`${MEMBERS_GRID} border-b border-border bg-muted px-[22px] py-2.5`}>
+                <div className={cn(MEMBERS_GRID, "border-b border-border bg-muted px-[22px] py-2.5")}>
                     {["#", "Client", "Branch", "Visits", "Points", "Status"].map((header) => (
                         <span key={header} className="text-xs font-medium text-muted-foreground">
                             {header}
@@ -54,7 +54,7 @@ export function OwnerLoyalty() {
                     ))}
                 </div>
                 {LOYALTY_MEMBERS.map((member) => (
-                    <div key={member.rank} className={`${MEMBERS_GRID} border-b border-muted px-[22px] py-[13px] last:border-b-0`}>
+                    <div key={member.rank} className={cn(MEMBERS_GRID, "border-b border-muted px-[22px] py-[13px] last:border-b-0")}>
                         <span className="text-xs font-bold text-muted-foreground">{member.rank}</span>
                         <div className="flex items-center gap-[9px]">
                             <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-muted">

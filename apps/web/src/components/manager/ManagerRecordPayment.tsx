@@ -355,7 +355,7 @@ export function ManagerRecordPayment({
                             </div>
                             <div>
                                 <FieldLabel htmlFor={`${fieldId}-barber`}>Barber</FieldLabel>
-                                <select id={`${fieldId}-barber`} value={barber} onChange={(event) => setBarber(event.target.value)} className={`${inputClass} cursor-pointer`}>
+                                <select id={`${fieldId}-barber`} value={barber} onChange={(event) => setBarber(event.target.value)} className={cn(inputClass, "cursor-pointer")}>
                                     <option value="" disabled>Select a barber…</option>
                                     {staff.map((member) => (
                                         <option key={member.id} value={member.name}>{member.name}</option>
@@ -385,7 +385,7 @@ export function ManagerRecordPayment({
                                     <input id={`${fieldId}-service-price`}
                                         value={selectedServices.length > 0 ? formatAmount(priceBounds.min) : ""}
                                         readOnly
-                                        className={`${inputClass} bg-muted text-muted-foreground`}
+                                        className={cn(inputClass, "bg-muted text-muted-foreground")}
                                     />
                                     <p className="mt-1 text-[11px] text-muted-foreground/60">From the price list</p>
                                 </div>
@@ -405,7 +405,7 @@ export function ManagerRecordPayment({
                                 <input id={`${fieldId}-total-charged`}
                                     value={selectedServices.length > 0 ? formatAmount(serviceTotal) : ""}
                                     readOnly
-                                    className={`${inputClass} bg-muted font-bold text-foreground`}
+                                    className={cn(inputClass, "bg-muted font-bold text-foreground")}
                                 />
                                 <p className="mt-1 text-[11px] text-muted-foreground/60">Service price + tip</p>
                             </div>
@@ -414,7 +414,7 @@ export function ManagerRecordPayment({
                         <>
                             <div>
                                 <FieldLabel htmlFor={`${fieldId}-product`}>Product</FieldLabel>
-                                <select id={`${fieldId}-product`} value={product} onChange={(event) => selectProduct(event.target.value)} className={`${inputClass} cursor-pointer`}>
+                                <select id={`${fieldId}-product`} value={product} onChange={(event) => selectProduct(event.target.value)} className={cn(inputClass, "cursor-pointer")}>
                                     <option value="" disabled>Select a product…</option>
                                     {inventory.map((option) => (
                                         <option key={option.id} value={option.name}>{option.name} — {formatMk(option.price)}</option>
@@ -443,14 +443,14 @@ export function ManagerRecordPayment({
                             </div>
                             <div>
                                 <FieldLabel htmlFor={`${fieldId}-unit-price`}>Unit price (MK)</FieldLabel>
-                                <input id={`${fieldId}-unit-price`} value={product ? formatAmount(unitPrice) : ""} readOnly className={`${inputClass} bg-muted text-muted-foreground`} />
+                                <input id={`${fieldId}-unit-price`} value={product ? formatAmount(unitPrice) : ""} readOnly className={cn(inputClass, "bg-muted text-muted-foreground")} />
                             </div>
                             <div>
                                 <FieldLabel htmlFor={`${fieldId}-total-amount`}>Total amount (MK)</FieldLabel>
                                 <input id={`${fieldId}-total-amount`}
                                     value={product ? formatAmount(total) : ""}
                                     readOnly
-                                    className={`${inputClass} bg-muted font-bold text-foreground`}
+                                    className={cn(inputClass, "bg-muted font-bold text-foreground")}
                                 />
                                 <p className="mt-1 text-[11px] text-muted-foreground/60">Quantity × unit price</p>
                             </div>
@@ -493,12 +493,12 @@ export function ManagerRecordPayment({
                             value={notes}
                             onChange={(event) => setNotes(event.target.value)}
                             placeholder="Any remarks…"
-                            className={`${inputClass} h-[42px] resize-none`}
+                            className={cn(inputClass, "h-[42px] resize-none")}
                         />
                     </div>
                     <div>
                         <FieldLabel htmlFor={`${fieldId}-timestamp`}>Timestamp</FieldLabel>
-                        <input id={`${fieldId}-timestamp`} value={nowLabel} readOnly className={`${inputClass} bg-muted text-muted-foreground`} />
+                        <input id={`${fieldId}-timestamp`} value={nowLabel} readOnly className={cn(inputClass, "bg-muted text-muted-foreground")} />
                         <p className="mt-1 text-[11px] text-muted-foreground/60">Captured automatically at submission</p>
                     </div>
                 </div>
@@ -527,7 +527,7 @@ export function ManagerRecordPayment({
                         <span className="text-[11px] text-muted-foreground">· Tips {formatMk(sumTips(todays))}</span>
                     </div>
                 </div>
-                <div className={`${TABLE_GRID} border-b border-border bg-muted px-5 py-3`}>
+                <div className={cn(TABLE_GRID, "border-b border-border bg-muted px-5 py-3")}>
                     {["Time", "Type", "Customer", "Item", "Barber", "Amount", "Method", "Reference", ""].map((header, index) => (
                         <span key={index} className="text-xs font-medium text-muted-foreground">
                             {header}
@@ -535,7 +535,7 @@ export function ManagerRecordPayment({
                     ))}
                 </div>
                 {todays.map((payment) => (
-                    <div key={payment.id} className={`${TABLE_GRID} border-b border-muted px-5 py-3 last:border-b-0`}>
+                    <div key={payment.id} className={cn(TABLE_GRID, "border-b border-muted px-5 py-3 last:border-b-0")}>
                         <span className="text-xs font-semibold tabular-nums text-foreground">
                             {new Date(payment.timestamp).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}
                         </span>

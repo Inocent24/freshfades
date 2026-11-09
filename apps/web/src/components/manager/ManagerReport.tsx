@@ -141,7 +141,7 @@ export function ManagerReport({
                         Commission on recorded service payments
                     </span>
                 </div>
-                <div className={`${REPORT_GRID} border-b border-border bg-muted px-[22px] py-2.5`}>
+                <div className={cn(REPORT_GRID, "border-b border-border bg-muted px-[22px] py-2.5")}>
                     {["Barber", "Services", "Revenue generated", "Commission owed", ""].map((header, index) => (
                         <span key={index} className="text-xs font-medium text-muted-foreground">
                             {header}
@@ -151,7 +151,7 @@ export function ManagerReport({
                 {staff.map((member) => {
                     const entry = commissions.find((c) => c.barber === member.name)
                     return (
-                        <div key={member.id} className={`${REPORT_GRID} border-b border-muted px-[22px] py-3.5`}>
+                        <div key={member.id} className={cn(REPORT_GRID, "border-b border-muted px-[22px] py-3.5")}>
                             <div className="flex items-center gap-[9px]">
                                 <div className="flex h-7 w-7 items-center justify-center rounded-full bg-muted">
                                     <span className="text-xs font-medium text-primary">{member.initial}</span>
@@ -170,7 +170,7 @@ export function ManagerReport({
                         </div>
                     )
                 })}
-                <div className={`${REPORT_GRID} bg-muted/50 px-[22px] py-3`}>
+                <div className={cn(REPORT_GRID, "bg-muted/50 px-[22px] py-3")}>
                     <span className="text-xs font-bold text-foreground">Total</span>
                     <span className="text-[13px] font-bold text-foreground">
                         {commissions.reduce((sum, entry) => sum + entry.services, 0)}
@@ -190,7 +190,7 @@ export function ManagerReport({
                 <div className="border-b border-border px-[22px] py-[18px]">
                     <h3 className="font-sans text-sm font-bold text-foreground">Barber performance — today</h3>
                 </div>
-                <div className={`${REPORT_GRID} border-b border-border bg-muted px-[22px] py-2.5`}>
+                <div className={cn(REPORT_GRID, "border-b border-border bg-muted px-[22px] py-2.5")}>
                     {["Barber", "Clock in", "Clients", "Revenue", "Status"].map((header) => (
                         <span key={header} className="text-xs font-medium text-muted-foreground">
                             {header}
@@ -198,7 +198,7 @@ export function ManagerReport({
                     ))}
                 </div>
                 {staff.map((member, index) => (
-                    <div key={member.id} className={`${REPORT_GRID} border-b border-muted px-[22px] py-3.5 last:border-b-0`}>
+                    <div key={member.id} className={cn(REPORT_GRID, "border-b border-muted px-[22px] py-3.5 last:border-b-0")}>
                         <div className="flex items-center gap-[9px]">
                             <div className="flex h-7 w-7 items-center justify-center rounded-full bg-muted">
                                 <span className="text-xs font-medium text-primary">{member.initial}</span>

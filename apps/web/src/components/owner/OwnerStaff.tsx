@@ -37,7 +37,7 @@ export function OwnerStaff() {
                 )}
                 {commissions && (
                     <>
-                        <div className={`${LEADERBOARD_GRID} rounded-t-lg bg-muted px-4 py-2.5`}>
+                        <div className={cn(LEADERBOARD_GRID, "rounded-t-lg bg-muted px-4 py-2.5")}>
                             {["#", "Barber", "Services", "Revenue", "Commission", "Rate"].map((header) => (
                                 <span key={header} className="text-xs font-medium text-muted-foreground">
                                     {header}
@@ -51,7 +51,7 @@ export function OwnerStaff() {
                                 return (
                                     <div
                                         key={`${row.barber}-${row.branchId}`}
-                                        className={`${LEADERBOARD_GRID} border-b border-muted px-4 py-3.5 last:border-b-0`}
+                                        className={cn(LEADERBOARD_GRID, "border-b border-muted px-4 py-3.5 last:border-b-0")}
                                     >
                                         <span className={cn("text-sm font-bold", RANK_CLASSES[index] ?? "text-muted-foreground")}>
                                             {index + 1}

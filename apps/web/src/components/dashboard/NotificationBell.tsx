@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { cn } from "@/lib/utils"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Badge } from "@/components/dashboard/primitives"
 import { fetchAudit } from "@/lib/audit"
@@ -83,7 +84,7 @@ export function NotificationBell({ branchId }: { branchId?: string }) {
                         return (
                             <div
                                 key={n.id}
-                                className={`border-b border-muted px-4 py-3 last:border-b-0 ${isUnread ? "bg-primary/5" : ""}`}
+                                className={cn("border-b border-muted px-4 py-3 last:border-b-0", isUnread && "bg-primary/5")}
                             >
                                 <div className="mb-1 flex items-center justify-between gap-2">
                                     <Badge tone={CATEGORY_TONE[n.category]}>{CATEGORY_LABEL[n.category]}</Badge>
