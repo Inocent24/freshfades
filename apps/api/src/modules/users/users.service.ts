@@ -177,7 +177,7 @@ export async function createFirstOwner(input: CreateFirstOwnerInput): Promise<Ma
             `INSERT INTO users (username, password_hash, role, branch_id, email, must_change_password)
              VALUES ($1, $2, 'owner', NULL, $3, true)
              RETURNING ${MANAGED_USER_COLUMNS}`,
-            [input.username, passwordHash, input.email ?? null],
+            [input.username.trim().toLowerCase(), passwordHash, input.email ?? null],
         )
         await client.query("COMMIT")
         return toManagedUser(result.rows[0])

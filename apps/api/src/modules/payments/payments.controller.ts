@@ -2,7 +2,7 @@ import type { NextFunction, Request, Response } from "express"
 import { ApiError } from "../../middleware/errorHandler"
 import { isRealDate } from "../../lib/booking-date"
 import { resolveStrictListBranch, resolveWriteBranch } from "../../lib/scope"
-import { attachPayouts } from "../commission-payouts/commission-payouts.service"
+import { attachPayouts, paymentInPaidWeek } from "../commission-payouts/commission-payouts.service"
 import { resolveCommissionRequest, logCommissionAccess } from "./commission-request"
 import {
     commissionReport,
@@ -78,6 +78,9 @@ export async function deletePreview(req: Request, res: Response, next: NextFunct
 export async function remove(req: Request, res: Response, next: NextFunction) {
     try {
         const id = await loadDeletablePayment(req)
+        if (req.user!.role === "manager" && (await paymentInPaidWeek(id))) {
+            throw new ApiError(403, "This week has been marked paid. Ask the owner to delete this payment.")
+        }
         await deletePayment(id, req.user!.username)
         res.json({ ok: true })
     } catch (error) {
@@ -103,6 +106,7 @@ export async function commissionsReport(req: Request, res: Response, next: NextF
             await commissionReport({ branchId, from: period.from, to: period.to }),
             period.from,
             period.to,
+            branchId,
         )
         if (req.query.logView === "1") await logCommissionAccess(req, "commission_viewed", branchId, period)
         res.json({ period: period.period, from: period.from, to: period.to, branchId: branchId ?? null, ...report })

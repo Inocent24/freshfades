@@ -78,10 +78,10 @@ export async function findPayout(id: number): Promise<CommissionPayout | null> {
 }
 
 export async function markPaid(
-    input: { barberId: string; branchId: string; weekStart: string; actor: string },
+    input: { barberId: string; branchId: string; weekStart: string; actor: string; expectedAmount: number },
     now = new Date(),
 ): Promise<CommissionPayout> {
-    const { barberId, branchId, weekStart, actor } = input
+    const { barberId, branchId, weekStart, actor, expectedAmount } = input
     if (!isRealDate(weekStart)) throw new ApiError(400, "weekStart must be a valid YYYY-MM-DD date")
     if (!isMonday(weekStart)) throw new ApiError(400, "weekStart must be a Monday")
     const block = weekBlock(weekStart, now)
@@ -92,6 +92,12 @@ export async function markPaid(
     const report = await commissionReport({ branchId, from: weekStart, to: sunday })
     const row = report.rows.find((r) => r.barberId === barberId && r.branchId === branchId)
     if (!row || row.commission <= 0) throw new ApiError(400, "Nothing to pay for this week")
+    if (row.commission !== expectedAmount) {
+        throw new ApiError(
+            409,
+            `The commission for this week changed to MK${row.commission.toLocaleString("en-US")}. Please review it and try again.`,
+        )
+    }
 
     const client = await pool.connect()
     try {
@@ -123,6 +129,20 @@ export async function markPaid(
     } finally {
         client.release()
     }
+}
+
+/** True when a service payment falls in a barber/branch/Blantyre pay week that has an active payout. */
+export async function paymentInPaidWeek(paymentId: number): Promise<boolean> {
+    const result = await pool.query(
+        `SELECT 1 FROM payments p
+         JOIN commission_payouts c
+           ON c.branch_id = p.branch_id AND c.barber_id = p.barber_id
+          AND c.week_start = date_trunc('week', p.created_at AT TIME ZONE 'Africa/Blantyre')::date
+         WHERE p.id = $1 AND p.type = 'service' AND c.voided_at IS NULL
+         LIMIT 1`,
+        [paymentId],
+    )
+    return result.rows.length > 0
 }
 
 export async function voidPayout(id: number, actor: string): Promise<CommissionPayout> {
@@ -172,13 +192,15 @@ export async function attachPayouts(
     report: CommissionReport,
     from: string,
     to: string,
+    branchId?: string,
     now = new Date(),
 ): Promise<CommissionReportWithPayouts> {
     if (!isRealDate(from) || !isMonday(from) || addDays(from, 6) !== to) return { ...report, payoutWeek: null }
 
     const active = await pool.query<PayoutRow>(
-        `SELECT ${COLUMNS} FROM commission_payouts WHERE week_start = $1 AND voided_at IS NULL`,
-        [from],
+        `SELECT ${COLUMNS} FROM commission_payouts
+         WHERE week_start = $1 AND voided_at IS NULL AND ($2::text IS NULL OR branch_id = $2)`,
+        [from, branchId ?? null],
     )
     const byKey = new Map(active.rows.map((row) => [`${row.branch_id}|${row.barber_id}`, toPayout(row)]))
     const block = weekBlock(from, now)
@@ -200,5 +222,40 @@ export async function attachPayouts(
         else payout = { status: "unpaid" }
         return { ...row, payout }
     })
+
+    // An active payout whose barber has no report row any more (payments deleted, barber
+    // deactivated) must stay visible and voidable. These rows are not part of the totals.
+    const shown = new Set(report.rows.map((row) => `${row.branchId}|${row.barberId}`))
+    let added = false
+    for (const paid of byKey.values()) {
+        if (shown.has(`${paid.branchId}|${paid.barberId}`)) continue
+        added = true
+        rows.push({
+            barberId: paid.barberId,
+            barberName: paid.barberName,
+            branchId: paid.branchId,
+            branchName: branchName(paid.branchId),
+            services: 0,
+            revenue: 0,
+            rate: paid.rate,
+            commission: 0,
+            payout: {
+                status: "paid",
+                id: paid.id,
+                amount: paid.amount,
+                paidBy: paid.paidBy,
+                paidAt: paid.paidAt,
+                difference: -paid.amount,
+            },
+        })
+    }
+    if (added) {
+        rows.sort(
+            (a, b) =>
+                a.branchName.localeCompare(b.branchName) ||
+                b.commission - a.commission ||
+                a.barberName.localeCompare(b.barberName),
+        )
+    }
     return { ...report, payoutWeek: { weekStart: from, weekEnd: to }, rows }
 }

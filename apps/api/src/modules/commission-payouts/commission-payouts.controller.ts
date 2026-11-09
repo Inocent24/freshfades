@@ -6,9 +6,14 @@ import { findPayout, markPaid, voidPayout } from "./commission-payouts.service"
 /** Staff — marks one barber's finished pay week as paid. Amounts are always computed server-side. */
 export async function create(req: Request, res: Response, next: NextFunction) {
     try {
-        const { barberId, weekStart, branchId } = req.body as { barberId: string; weekStart: string; branchId?: string }
+        const { barberId, weekStart, branchId, expectedAmount } = req.body as {
+            barberId: string
+            weekStart: string
+            branchId?: string
+            expectedAmount: number
+        }
         const branch = resolveWriteBranch(req, branchId)
-        const payout = await markPaid({ barberId, branchId: branch, weekStart, actor: req.user!.username })
+        const payout = await markPaid({ barberId, branchId: branch, weekStart, actor: req.user!.username, expectedAmount })
         res.status(201).json(payout)
     } catch (error) {
         next(error)

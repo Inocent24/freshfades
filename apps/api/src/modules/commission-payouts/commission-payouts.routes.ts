@@ -8,6 +8,8 @@ const createSchema = z.object({
     barberId: z.string().min(1).max(100),
     weekStart: z.string().min(1).max(20),
     branchId: z.string().min(1).max(100).optional(),
+    // What the staff member saw on screen; the server refuses if the commission has since changed.
+    expectedAmount: z.number().int().positive(),
 })
 
 export const commissionPayoutRoutes = Router()

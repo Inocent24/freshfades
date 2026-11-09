@@ -25,6 +25,12 @@ describe("createFirstOwner", () => {
         expect(await bcrypt.compare("correct-horse-1", row.password_hash)).toBe(true)
     })
 
+    it("stores the username trimmed and lowercased so the login lookup finds it", async () => {
+        await createFirstOwner({ username: "  OWNER ", password: "correct-horse-1" })
+        const found = await pool.query("SELECT username FROM users WHERE username = $1", ["owner"])
+        expect(found.rows).toEqual([{ username: "owner" }])
+    })
+
     it("refuses a second owner and creates nothing", async () => {
         await createFirstOwner({ username: "boss", password: "correct-horse-1" })
         await expect(createFirstOwner({ username: "second", password: "correct-horse-2" })).rejects.toThrow(

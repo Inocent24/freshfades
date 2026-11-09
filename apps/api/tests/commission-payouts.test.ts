@@ -39,7 +39,9 @@ async function pay(branchId: string, barberId: string, amount: number, at = "202
 
 const auth = (req: request.Test, user: string) => req.set("Authorization", `Bearer ${tokenFor(user)}`)
 const getReport = (user = "owner", url = REPORT) => auth(request(app).get(url), user)
-const post = (body: object, user = "owner") => auth(request(app).post("/api/commission-payouts"), user).send(body)
+// Chisomo earns 30% of one MK10,000 service; the amount shown to staff is sent back as expectedAmount.
+const post = (body: object, user = "owner") =>
+    auth(request(app).post("/api/commission-payouts"), user).send({ expectedAmount: 3000, ...body })
 const voidIt = (id: number, user = "owner") => auth(request(app).post(`/api/commission-payouts/${id}/void`), user)
 
 async function chisomoPayout(user = "owner") {
@@ -153,7 +155,7 @@ describe("commission payouts", () => {
         expect(own.status).toBe(201)
         expect(own.body.branchId).toBe("mulanje")
 
-        const other = await post({ barberId: "kondwani", weekStart: WEEK, branchId: "salima-kamuzu" })
+        const other = await post({ barberId: "kondwani", weekStart: WEEK, branchId: "salima-kamuzu", expectedAmount: 3500 })
         expect(other.status).toBe(201)
         expect((await voidIt(other.body.id, "mgr-mulanje")).status).toBe(403)
         expect((await voidIt(own.body.id, "mgr-mulanje")).status).toBe(200)
@@ -203,5 +205,88 @@ describe("commission payouts", () => {
             expect(res.body.payoutWeek).toBeNull()
             expect(res.body.rows[0].payout).toBeUndefined()
         }
+    })
+
+    it("refuses when the commission changed since the staff member looked, and stores nothing", async () => {
+        await pay("mulanje", "chisomo", 10000)
+        const missing = await auth(request(app).post("/api/commission-payouts"), "owner").send({
+            barberId: "chisomo",
+            weekStart: WEEK,
+            branchId: "mulanje",
+        })
+        expect(missing.status).toBe(400)
+
+        await pay("mulanje", "chisomo", 10000)
+        const stale = await post({ barberId: "chisomo", weekStart: WEEK, branchId: "mulanje", expectedAmount: 3000 })
+        expect(stale.status).toBe(409)
+        expect(stale.body.error).toBe("The commission for this week changed to MK6,000. Please review it and try again.")
+        expect((await pool.query("SELECT 1 FROM commission_payouts")).rows).toHaveLength(0)
+        expect(await auditRows("commission_paid")).toHaveLength(0)
+
+        const fresh = await post({ barberId: "chisomo", weekStart: WEEK, branchId: "mulanje", expectedAmount: 6000 })
+        expect(fresh.status).toBe(201)
+    })
+
+    it("keeps a payout visible and voidable after its payments are deleted and the barber is deactivated", async () => {
+        const id = await pay("mulanje", "chisomo", 10000)
+        await pay("salima-kamuzu", "kondwani", 10000)
+        const paid = await post({ barberId: "chisomo", weekStart: WEEK, branchId: "mulanje" })
+        expect(paid.status).toBe(201)
+        await pool.query("DELETE FROM payments WHERE id = $1", [id])
+        await pool.query("UPDATE barbers SET active = false WHERE id = 'chisomo'")
+
+        const res = await getReport()
+        const row = res.body.rows.find((r: { barberId: string }) => r.barberId === "chisomo")
+        expect(row).toMatchObject({
+            barberName: "Chisomo Phiri",
+            branchId: "mulanje",
+            branchName: "Mulanje",
+            services: 0,
+            revenue: 0,
+            commission: 0,
+            rate: 30,
+            payout: { status: "paid", id: paid.body.id, amount: 3000, difference: -3000 },
+        })
+        expect(res.body.totals).toEqual({ services: 1, revenue: 10000, commission: 3500 })
+        const branches = res.body.rows.map((r: { branchName: string }) => r.branchName)
+        expect(branches).toEqual([...branches].sort((a, b) => a.localeCompare(b)))
+
+        // A manager at another branch does not get this branch's synthetic row.
+        const other = await getReport("mgr-kamuzu")
+        expect(other.body.rows.some((r: { barberId: string }) => r.barberId === "chisomo")).toBe(false)
+        const own = await getReport("mgr-mulanje")
+        expect(own.body.rows.some((r: { barberId: string }) => r.barberId === "chisomo")).toBe(true)
+
+        expect((await voidIt(paid.body.id)).status).toBe(200)
+        const after = await getReport()
+        expect(after.body.rows.some((r: { barberId: string }) => r.barberId === "chisomo")).toBe(false)
+    })
+})
+
+describe("deleting a payment in a paid week", () => {
+    const del = (id: number, user: string) => auth(request(app).delete(`/api/payments/${id}`), user)
+
+    it("refuses a manager, lets the owner, and lets the manager once the payout is voided", async () => {
+        const first = await pay("mulanje", "chisomo", 10000)
+        const second = await pay("mulanje", "chisomo", 10000)
+        const third = await pay("mulanje", "chisomo", 10000)
+        const paid = await post({ barberId: "chisomo", weekStart: WEEK, branchId: "mulanje", expectedAmount: 9000 })
+        expect(paid.status).toBe(201)
+
+        const refused = await del(first, "mgr-mulanje")
+        expect(refused.status).toBe(403)
+        expect(refused.body.error).toBe("This week has been marked paid. Ask the owner to delete this payment.")
+        expect((await pool.query("SELECT 1 FROM payments WHERE id = $1", [first])).rows).toHaveLength(1)
+
+        expect((await del(second, "owner")).status).toBe(200)
+        expect(await chisomoPayout()).toMatchObject({ status: "paid", amount: 9000, difference: -3000 })
+
+        expect((await voidIt(paid.body.id)).status).toBe(200)
+        expect((await del(third, "mgr-mulanje")).status).toBe(200)
+    })
+
+    it("lets a manager delete a payment in an unpaid week", async () => {
+        const id = await pay("mulanje", "chisomo", 10000)
+        expect((await del(id, "mgr-mulanje")).status).toBe(200)
     })
 })
