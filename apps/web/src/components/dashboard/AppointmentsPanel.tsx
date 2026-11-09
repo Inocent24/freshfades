@@ -7,7 +7,7 @@ import { APPT_STATUS_TONE, apptStatusText } from "@/components/dashboard/dashboa
 import { BOOKING_STATUS_LABEL, fetchBookings, setBookingStatusApi, type Booking } from "@/lib/bookings"
 import { ApiRequestError } from "@/lib/api"
 import { toast } from "@/lib/toast"
-import { BARBERS } from "@/constants/barbers"
+import { fetchActiveBarbersForBranch } from "@/lib/staff"
 import { BRANCHES } from "@/constants/branches"
 import { NewBookingModal } from "@/components/manager/NewBookingModal"
 
@@ -53,6 +53,7 @@ export function AppointmentsPanel({
     const [error, setError] = useState<string | null>(null)
     const [statusFilter, setStatusFilter] = useState("All Statuses")
     const [barberFilter, setBarberFilter] = useState("All Barbers")
+    const [barberNames, setBarberNames] = useState<string[]>([])
     const [showModal, setShowModal] = useState(false)
 
     const refreshBookings = () => {
@@ -71,6 +72,14 @@ export function AppointmentsPanel({
     useEffect(() => {
         refreshBookings()
     }, [])
+
+    useEffect(() => {
+        const branchIds = branchId === undefined ? BRANCHES.map((branch) => branch.id) : [branchId]
+        Promise.all(branchIds.map(fetchActiveBarbersForBranch))
+            .then((lists) => setBarberNames([...new Set(lists.flat().map((barber) => barber.name))]))
+            // Only the filter's options depend on this; "All Barbers" keeps working without them.
+            .catch(() => setBarberNames([]))
+    }, [branchId])
 
     const filtered = bookings.filter(
         (booking) =>
@@ -112,8 +121,8 @@ export function AppointmentsPanel({
                 </select>
                 <select value={barberFilter} onChange={(event) => setBarberFilter(event.target.value)} className={selectClass}>
                     <option>All Barbers</option>
-                    {BARBERS.filter((barber) => barber.id !== "any").map((barber) => (
-                        <option key={barber.id}>{barber.name}</option>
+                    {barberNames.map((name) => (
+                        <option key={name}>{name}</option>
                     ))}
                 </select>
                 {canCreate && (
