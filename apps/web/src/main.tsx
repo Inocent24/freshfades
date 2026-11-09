@@ -13,3 +13,12 @@ createRoot(document.getElementById('root')!).render(
     </MotionConfig>
   </StrictMode>,
 )
+
+// Installable PWA: only in production builds, so the dev server's hot reload is untouched.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    // Failure is safe to ignore: the app works exactly as before without a worker,
+    // it just isn't installable or offline-aware.
+    navigator.serviceWorker.register('/sw.js').catch(() => {})
+  })
+}
