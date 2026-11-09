@@ -97,7 +97,3 @@ export function commissionQuery(params: CommissionQueryParams): string {
     const query = search.toString()
     return query ? `?${query}` : ""
 }
-
-export function fetchCommissionReport(params: CommissionQueryParams): Promise<CommissionReport> {
-    return api<CommissionReport>(`/payments/commissions/report${commissionQuery(params)}`)
-}

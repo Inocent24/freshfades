@@ -63,10 +63,6 @@ export async function updateService(id: number, patch: UpdateServiceInput): Prom
     return service
 }
 
-export async function deleteService(id: number): Promise<void> {
-    await api(`/services/${id}`, { method: "DELETE" })
-}
-
 /** "MK10000"; ranges "MK10000 – MK20000"; "—" for price 0 (e.g. Travel Fees). */
 export function formatServicePrice(service: Pick<ApiService, "price" | "priceMax">): string {
     if (service.price === 0) return "—"
