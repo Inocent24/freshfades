@@ -3,6 +3,65 @@ import { goToTarget, type NavTarget } from "@/components/landing/nav-targets"
 import { SOCIAL_LINKS } from "@/constants/social"
 import { navigate, useRoute, type Route } from "@/lib/router"
 import { cn } from "@/lib/utils"
+import { useEffect, useRef, useState } from "react"
+import foam900 from "@/assets/footer/wordmark-foam-900.webp"
+import foam1800 from "@/assets/footer/wordmark-foam-1800.webp"
+import chrome900 from "@/assets/footer/wordmark-chrome-900.webp"
+import chrome1800 from "@/assets/footer/wordmark-chrome-1800.webp"
+import pole900 from "@/assets/footer/wordmark-pole-900.webp"
+import pole1800 from "@/assets/footer/wordmark-pole-1800.webp"
+import pomade900 from "@/assets/footer/wordmark-pomade-900.webp"
+import pomade1800 from "@/assets/footer/wordmark-pomade-1800.webp"
+import hair900 from "@/assets/footer/wordmark-hair-900.webp"
+import hair1800 from "@/assets/footer/wordmark-hair-1800.webp"
+
+// The footer's sign-off: FRESHFADES in shaving foam, clipper chrome, barber-pole stripes, pomade and fresh-cut
+// hair, melting from one to the next. Same frame in every image, so the letters stay put while the material changes.
+const WORDMARK_MATERIALS = [
+    { small: foam900, large: foam1800 },
+    { small: chrome900, large: chrome1800 },
+    { small: pole900, large: pole1800 },
+    { small: pomade900, large: pomade1800 },
+    { small: hair900, large: hair1800 },
+]
+
+function FooterWordmark() {
+    const ref = useRef<HTMLDivElement>(null)
+    const [playing, setPlaying] = useState(false)
+
+    // Only animate while the footer is on screen.
+    useEffect(() => {
+        const element = ref.current
+        if (!element) return
+        const observer = new IntersectionObserver(([entry]) => setPlaying(entry.isIntersecting))
+        observer.observe(element)
+        return () => observer.disconnect()
+    }, [])
+
+    return (
+        <div
+            ref={ref}
+            role="img"
+            aria-label="FreshFades"
+            data-playing={playing || undefined}
+            className="ff-wordmark relative mx-auto mb-10 aspect-[1800/340] w-full max-w-[1304px]"
+        >
+            {WORDMARK_MATERIALS.map((material, index) => (
+                <img
+                    key={material.large}
+                    src={material.small}
+                    srcSet={`${material.small} 900w, ${material.large} 1800w`}
+                    sizes="(min-width: 1400px) 1304px, 100vw"
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    style={{ animationDelay: `${index * 3 - 0.6}s` }}
+                    className="ff-wordmark-layer absolute inset-0 h-full w-full"
+                />
+            ))}
+        </div>
+    )
+}
 
 const FOOTER_LINKS: { label: string; target: NavTarget }[] = [
     { label: "Home", target: { section: "top" } },
@@ -93,6 +152,8 @@ export function Footer() {
                     </div>
                 </div>
             </div>
+
+            <FooterWordmark />
 
             <div className="mx-auto flex max-w-[1304px] flex-wrap items-center justify-between gap-3 pt-6">
                 <p className="text-[13px] text-ff-beige/75">© 2026 FreshFades. All rights reserved.</p>
