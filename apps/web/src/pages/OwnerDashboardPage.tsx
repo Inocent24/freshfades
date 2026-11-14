@@ -3,7 +3,7 @@ import { useDashboardTitle } from "@/lib/use-route-effects"
 import { motion } from "motion/react"
 import { navigate } from "@/lib/router"
 import { BRANCHES } from "@/constants/branches"
-import { Button } from "@/components/ui/button"
+import { DashboardTopBar } from "@/components/dashboard/DashboardTopBar"
 import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar"
 import { OWNER_NAV } from "@/components/owner/owner-nav"
 import { OwnerSidebarTop } from "@/components/owner/OwnerSidebarTop"
@@ -192,37 +192,21 @@ export default function OwnerDashboardPage() {
             />
 
             <main className="relative z-[1] min-h-screen min-w-0 flex-1">
-                {/* Top bar */}
-                <div className="sticky top-0 z-40 grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-1.5 bg-background/85 px-7 py-2.5 backdrop-blur-md max-sm:px-4 sm:flex sm:h-[76px] sm:justify-between sm:py-0">
-                    <div className="contents sm:flex sm:items-center sm:gap-3">
-                        <Button
-                            variant="ghost"
-                            size="icon"
-                            className="col-start-1 row-start-1 lg:hidden"
-                            onClick={() => setMobileNavOpen(true)}
-                            aria-label="Open navigation"
-                        >
-                            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 16 16" fill="none">
-                                <path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-                            </svg>
-                        </Button>
-                        <div className="contents sm:block">
-                            <h1 className="col-start-2 row-start-1 truncate text-[28px] text-foreground max-sm:text-[24px]">{VIEW_TITLES[view]}</h1>
-                            <p className="col-span-2 col-start-1 row-start-2 mt-px truncate text-[11px] text-muted-foreground sm:mt-0.5">{branch.name} · {today}</p>
-                        </div>
-                    </div>
-                    <div className="contents sm:flex sm:items-center sm:gap-2.5">
-                        <div className="col-start-3 row-start-1 flex justify-end">
-                        <NotificationBell />
-                        </div>
+                <DashboardTopBar
+                    title={VIEW_TITLES[view]}
+                    subtitle={`${branch.name} · ${today}`}
+                    onOpenNav={() => setMobileNavOpen(true)}
+                    bell={<NotificationBell />}
+                    action={
                         <button
                             onClick={() => navigate("home")}
-                            className="neu-btn-primary col-start-3 row-start-2 cursor-pointer whitespace-nowrap rounded-xl px-4 py-2 text-[13px] font-semibold sm:text-xs"
+                            className="neu-btn-primary cursor-pointer whitespace-nowrap rounded-xl px-4 py-2 text-[13px] font-semibold sm:text-xs"
                         >
                             View site ↗
                         </button>
-                    </div>
-                </div>
+                    }
+                />
+
 
                 <div className="px-8 py-7 max-md:px-4">
                     {apiError && (
