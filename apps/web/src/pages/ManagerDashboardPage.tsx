@@ -393,6 +393,7 @@ export default function ManagerDashboardPage() {
                                 dailyTarget={dailyTarget}
                                 appointments={todaysBookings}
                                 noShowsToday={noShowsToday}
+                                lowStockCount={inventory.filter((item) => item.stock <= 5).length}
                             />
                         )}
                         {view === "appts" && <AppointmentsPanel branchId={branch.id} canCreate canMarkDone />}

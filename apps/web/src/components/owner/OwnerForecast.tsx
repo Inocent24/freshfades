@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { Badge, Card } from "@/components/dashboard/primitives"
+import { Badge } from "@/components/dashboard/primitives"
 import { AnimatedMoney, Delta } from "@/components/dashboard/MoneyMotion"
 import { formatMk } from "@/components/dashboard/dashboard-data"
 import { ApiRequestError } from "@/lib/api"
@@ -56,18 +56,16 @@ export function OwnerForecast({
 
     if (error) {
         return (
-            <p className="rounded-xl neu-inset px-4 py-3 text-[13px] text-muted-foreground">
+            <p className="text-[13px] text-muted-foreground xl:pr-[160px]">
                 The revenue forecast isn't available right now. It will appear here once it's back.
             </p>
         )
     }
     if (!forecast) {
         return (
-            <Card className="px-5 py-8 text-center">
-                <p className="text-[13px] text-muted-foreground">
-                    Forecasting revenue… (first run can take up to a minute)
-                </p>
-            </Card>
+            <p className="text-[13px] text-muted-foreground xl:pr-[160px]">
+                Forecasting revenue… (first run can take up to a minute)
+            </p>
         )
     }
 
@@ -82,10 +80,10 @@ export function OwnerForecast({
     const cosmeticsTotal = forecast.forecast.reduce((sum, point) => sum + (point.cosmetics_revenue_forecast ?? 0), 0)
 
     return (
-        <Card className="p-[22px]">
-            <div className="mb-[22px] flex items-center justify-between">
+        <div className="flex flex-1 flex-col">
+            <div className="mb-[22px] flex items-start justify-between gap-3 xl:pr-[160px]">
                 <div>
-                    <h2 className="mb-0.5 font-sans text-sm font-bold text-foreground">Revenue forecast — next 7 days</h2>
+                    <h2 className="mb-0.5 font-sans text-sm font-bold text-foreground">Revenue forecast, next 7 days</h2>
                     <p className="text-[11px] text-muted-foreground">{branchName}</p>
                     {forecast.model !== "xgboost" && (
                         <p className="mt-1 text-xs text-muted-foreground">
@@ -97,7 +95,7 @@ export function OwnerForecast({
                 </div>
                 <Badge tone={forecast.model === "xgboost" ? "gold" : "neutral"}>{MODEL_LABEL[forecast.model]}</Badge>
             </div>
-            <div className="flex h-[130px] items-end gap-2 border-b border-muted pb-2">
+            <div className="mt-auto flex h-[130px] items-end gap-2 border-b border-border pb-2">
                 {forecast.forecast.map((point, index) => {
                     const dayText = formatDayLabel(point.date)
                     const barHeight = `${Math.round((point.revenue / maxForecast) * 100)}%`
@@ -108,7 +106,7 @@ export function OwnerForecast({
                             key={point.date}
                             tabIndex={0}
                             aria-label={`${dayText} forecast: ${formatMk(point.revenue)}`}
-                            className="flex h-full flex-1 flex-col items-center gap-[5px] rounded-md outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                            className="flex h-full flex-1 flex-col items-center gap-[5px] rounded-md outline-none focus-visible:ring-2 focus-visible:ring-primary"
                             onMouseEnter={() => setHoverIndex(index)}
                             onMouseLeave={() => setHoverIndex(null)}
                             onFocus={() => setHoverIndex(index)}
@@ -129,7 +127,7 @@ export function OwnerForecast({
                                 )}
                                 {hoverIndex === index && (
                                     <div
-                                        className="pointer-events-none absolute left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-md bg-foreground px-2 py-1 text-[11px] font-semibold text-background shadow-lg"
+                                        className="pointer-events-none absolute left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-md bg-foreground px-2 py-1 text-[11px] font-semibold text-background"
                                         style={{ bottom: `calc(${barHeight} + ${isLabelled ? 22 : 6}px)` }}
                                     >
                                         <div>
@@ -169,6 +167,6 @@ export function OwnerForecast({
                     Haircuts {formatMk(haircutTotal)} · Cosmetics {formatMk(cosmeticsTotal)}
                 </p>
             )}
-        </Card>
+        </div>
     )
 }

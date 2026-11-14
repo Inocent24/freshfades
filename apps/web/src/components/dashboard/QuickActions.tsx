@@ -1,4 +1,4 @@
-/** Simple stroke-based icon set for Quick Actions cards, matching the hand-drawn-SVG style used elsewhere. */
+/** Simple stroke-based icon set for the overview tiles, matching the hand-drawn SVG style used elsewhere. */
 export function CalendarIcon() {
     return (
         <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none">
@@ -72,29 +72,5 @@ export function DownloadIcon() {
                 strokeLinejoin="round"
             />
         </svg>
-    )
-}
-
-export interface QuickAction {
-    label: string
-    icon: React.ReactNode
-    onClick: () => void
-}
-
-/** Compact toolbar of navigation shortcuts, mounted near the top of the overview pages. */
-export function QuickActions({ actions }: { actions: QuickAction[] }) {
-    return (
-        <div className="-mx-4 -mt-3 mb-3 flex gap-4 overflow-x-auto px-4 pb-6 pt-3 lg:flex-wrap">
-            {actions.map((action) => (
-                <button
-                    key={action.label}
-                    onClick={action.onClick}
-                    className="neu-btn inline-flex h-10 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl px-4 text-[13px] font-medium [&_svg]:h-4 [&_svg]:w-4 text-muted-foreground"
-                >
-                    {action.icon}
-                    <span className="text-foreground">{action.label}</span>
-                </button>
-            ))}
-        </div>
     )
 }

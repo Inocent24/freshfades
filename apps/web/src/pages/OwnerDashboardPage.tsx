@@ -227,7 +227,13 @@ export default function OwnerDashboardPage() {
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
                     >
-                        {view === "overview" && <OwnerOverview branchId={branch.id} branchName={branch.name} onNav={setView} />}
+                        {view === "overview" && <OwnerOverview
+                                branchId={branch.id}
+                                branchName={branch.name}
+                                onNav={setView}
+                                lowStockCount={inventoryLoading ? null : inventory.filter((item) => item.stock <= 5).length}
+                                pendingRestock={pendingRestockCount}
+                            />}
                         {view === "appts" && <AppointmentsPanel />}
                         {view === "staff" && <OwnerStaff />}
                         {view === "barbers" && <BarbersPanel />}

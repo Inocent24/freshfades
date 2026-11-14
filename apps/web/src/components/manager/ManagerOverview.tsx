@@ -4,13 +4,8 @@ import { APPT_STATUS_TONE, apptStatusText, formatMk } from "@/components/dashboa
 import { AnimatedCount, AnimatedMoney, Delta } from "@/components/dashboard/MoneyMotion"
 import { TopSellersPanels } from "@/components/dashboard/TopSellers"
 import { RevenueBreakdown } from "@/components/dashboard/RevenueBreakdown"
-import {
-    CalendarIcon,
-    ClockIcon,
-    GalleryIcon,
-    ProductIcon,
-    QuickActions,
-} from "@/components/dashboard/QuickActions"
+import { CalendarIcon, ClockIcon, GalleryIcon, ProductIcon } from "@/components/dashboard/QuickActions"
+import { OverviewStage, PeopleIcon, PercentIcon, ReportIcon, WalletIcon, type StageTab, type StageTile } from "@/components/dashboard/OverviewStage"
 import type { StaffMember } from "@/components/manager/manager-data"
 import { BOOKING_STATUS_LABEL, type Booking } from "@/lib/bookings"
 import type { ManagerView } from "@/pages/ManagerDashboardPage"
@@ -47,7 +42,10 @@ export function ManagerOverview({
     dailyTarget,
     appointments,
     noShowsToday,
+    lowStockCount,
 }: {
+    /** Items at or under the low-stock level at this branch. */
+    lowStockCount: number
     staff: StaffMember[]
     clockedIn: boolean[]
     onNav: (view: ManagerView) => void
@@ -78,89 +76,146 @@ export function ManagerOverview({
     lastWeekDate.setDate(lastWeekDate.getDate() - 7)
     const lastWeekday = lastWeekDate.toLocaleDateString("en-GB", { weekday: "long" })
 
-    const kpis = [
+    const figureClass =
+        "mt-2 font-sans text-[clamp(40px,4.6vw,64px)] font-light leading-none tracking-[-0.02em] tabular-nums text-foreground"
+    const onDuty = clockedIn.filter(Boolean).length
+
+    const tabs: StageTab[] = [
         {
-            label: "Revenue today",
-            value: paymentsLoaded ? <AnimatedMoney value={revenueToday} /> : null,
-            note: `${paymentsToday} ${paymentsToday === 1 ? "payment" : "payments"} recorded`,
-            noteUp: revenueToday > 0,
-            delta: paymentsLoaded ? (
-                <Delta current={revenueToday} previous={revenueSameDayLastWeek} compareLabel={`last ${lastWeekday}`} />
-            ) : null,
+            id: "today",
+            label: "Today",
+            content: (
+                <>
+                    <div className="xl:pr-[160px]">
+                        <p className="text-[13px] text-muted-foreground">Revenue today</p>
+                        {paymentsLoaded ? (
+                            <p className={figureClass}>
+                                <AnimatedMoney value={revenueToday} />
+                            </p>
+                        ) : (
+                            <Skeleton className="mt-3 h-14 w-48" />
+                        )}
+                        {paymentsLoaded && (
+                            <div className="mt-2">
+                                <Delta current={revenueToday} previous={revenueSameDayLastWeek} compareLabel={`last ${lastWeekday}`} />
+                            </div>
+                        )}
+                        <p className="mt-1 text-xs text-muted-foreground">
+                            {paymentsToday} {paymentsToday === 1 ? "payment" : "payments"} recorded
+                        </p>
+                    </div>
+                    <dl className="mt-auto grid grid-cols-2 gap-3 pt-8">
+                        {[
+                            { label: "Services today", value: servicesToday, note: "From recorded payments" },
+                            { label: "No-shows today", value: noShowsToday, note: "From today's bookings" },
+                        ].map((stat) => (
+                            <div key={stat.label} className="rounded-2xl neu-inset p-4">
+                                <dt className="text-xs text-muted-foreground">{stat.label}</dt>
+                                <dd className="mt-1.5 text-[26px] font-semibold leading-none tabular-nums text-foreground">
+                                    <AnimatedCount value={stat.value} />
+                                </dd>
+                                <dd className="mt-1.5 text-[11px] text-muted-foreground">{stat.note}</dd>
+                            </div>
+                        ))}
+                    </dl>
+                </>
+            ),
         },
-        { label: "Services today", value: <AnimatedCount value={servicesToday} />, note: "from recorded payments", noteUp: servicesToday > 0, delta: null },
-        { label: "No-shows today", value: <AnimatedCount value={noShowsToday} />, note: "from today's bookings", noteUp: false, delta: null },
+        {
+            id: "target",
+            label: "Target",
+            content:
+                dailyTarget === null ? (
+                    <div className="xl:pr-[160px]">
+                        <p className="text-[13px] text-muted-foreground">Today's target</p>
+                        <p className="mt-3 max-w-[40ch] text-sm text-foreground">
+                            No daily target is set for this branch. The owner sets it under Branch settings.
+                        </p>
+                    </div>
+                ) : (
+                    <>
+                        <div className="xl:pr-[160px]">
+                            <p className="text-[13px] text-muted-foreground">Today's target</p>
+                            <p className={figureClass}>{formatMk(dailyTarget)}</p>
+                            <p className="mt-2 text-xs text-muted-foreground">
+                                {formatMk(revenueToday)} earned, {formatMk(Math.max(0, dailyTarget - revenueToday))} to go
+                            </p>
+                        </div>
+                        <div className="mt-auto pt-8">
+                            <div className="mb-2 flex justify-between">
+                                <span className="text-xs text-muted-foreground">Progress</span>
+                                <span className="text-sm font-semibold tabular-nums text-foreground">{targetPct}%</span>
+                            </div>
+                            <div
+                                role="progressbar"
+                                aria-label="Progress to today's target"
+                                aria-valuenow={targetPct}
+                                aria-valuemin={0}
+                                aria-valuemax={100}
+                                className="h-3 overflow-hidden rounded-full neu-inset"
+                            >
+                                <div className="h-full rounded-full bg-primary transition-[width] duration-500" style={{ width: `${targetPct}%` }} />
+                            </div>
+                        </div>
+                    </>
+                ),
+        },
+        {
+            id: "shift",
+            label: "Shift",
+            content: (
+                <>
+                    <div className="flex items-start justify-between gap-3 xl:pr-[160px]">
+                        <div>
+                            <p className="text-[13px] text-muted-foreground">Next booking</p>
+                            <p className={figureClass}>{nextService ?? "None"}</p>
+                        </div>
+                    </div>
+                    <div className="mt-auto pt-8">
+                        <div className="mb-3 flex items-center justify-between">
+                            <h2 className="font-sans text-sm font-bold text-foreground">Staff on duty</h2>
+                            <button
+                                onClick={() => onNav("staff")}
+                                className="-my-2 cursor-pointer bg-transparent py-2 text-xs font-semibold text-primary"
+                            >
+                                Manage staff
+                            </button>
+                        </div>
+                        <div className="flex flex-col gap-2">
+                            {staff.length === 0 && <p className="text-[13px] text-muted-foreground">No barbers at this branch yet.</p>}
+                            {staff.map((member, index) => (
+                                <div key={member.id} className="flex items-center gap-2.5 rounded-xl neu-inset p-2.5">
+                                    <InitialAvatar initial={member.initial} />
+                                    <div className="min-w-0 flex-1">
+                                        <p className="truncate text-xs font-semibold text-foreground">{member.name}</p>
+                                        <p className="truncate text-[11px] text-muted-foreground">
+                                            {member.role}, {member.clientsToday} clients today
+                                        </p>
+                                    </div>
+                                    <Badge tone={clockedIn[index] ? "green" : "neutral"}>{clockedIn[index] ? "On duty" : "Off"}</Badge>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </>
+            ),
+        },
     ]
 
-    const quickActions = [
-        { label: "New Appointment", icon: <CalendarIcon />, onClick: () => onNav("appts") },
-        { label: "Upload Gallery Photo", icon: <GalleryIcon />, onClick: () => onNav("gallery") },
-        { label: "Add Product", icon: <ProductIcon />, onClick: () => onNav("inventory") },
-        { label: "Clock In/Out", icon: <ClockIcon />, onClick: () => onNav("staff") },
+    const tiles: StageTile[] = [
+        { id: "barbers", label: "Barbers", icon: <PeopleIcon />, caption: "Profiles at this branch", description: "Add, edit and remove the barbers customers can book.", onOpen: () => onNav("barbers") },
+        { id: "commission", label: "Barber commission", icon: <PercentIcon />, caption: "This pay week", description: "See what each barber has earned this pay week.", onOpen: () => onNav("commission") },
+        { id: "report", label: "Shift report", icon: <ReportIcon />, caption: "End-of-day summary", description: "Today's revenue, clients and staff in one report for the owner.", onOpen: () => onNav("report") },
+        { id: "gallery", label: "Gallery", icon: <GalleryIcon />, caption: "Shop photos", description: "Upload and remove the photos shown on the public gallery.", onOpen: () => onNav("gallery") },
+        { id: "appts", label: "Appointments", icon: <CalendarIcon />, figure: String(appointments.length), caption: "booked today", description: "Today's bookings, new bookings and marking customers as done.", onOpen: () => onNav("appts") },
+        { id: "payments", label: "Record payment", icon: <WalletIcon />, figure: String(paymentsToday), caption: paymentsToday === 1 ? "payment recorded today" : "payments recorded today", description: "Take payment for a service or a product sale.", onOpen: () => onNav("payments") },
+        { id: "inventory", label: "Inventory", icon: <ProductIcon />, figure: String(lowStockCount), caption: lowStockCount === 1 ? "item low on stock" : "items low on stock", description: "Stock levels, prices and restock requests for your branch.", onOpen: () => onNav("inventory") },
+        { id: "staff", label: "Staff and clock-in", icon: <ClockIcon />, figure: String(onDuty), caption: "on duty now", description: "Clock barbers in and out and see their share of today's revenue.", onOpen: () => onNav("staff") },
     ]
 
     return (
         <div>
-            <QuickActions actions={quickActions} />
-
-            {/* Daily target banner (dark) — only when the owner has set a target for this branch */}
-            {dailyTarget !== null && (
-                <div className="dark relative mb-5 flex flex-wrap items-center gap-6 overflow-hidden rounded-xl bg-background px-6 py-[18px]">
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-transparent to-primary/10" />
-                    <div className="relative">
-                        <p className="mb-1 text-xs font-medium text-primary">Today's target</p>
-                        <p className="font-sans text-[26px] font-semibold tabular-nums tracking-[-0.02em] text-foreground">
-                            {formatMk(dailyTarget)}
-                        </p>
-                    </div>
-                    <div className="relative min-w-40 flex-1">
-                        <div className="mb-1.5 flex justify-between">
-                            <span className="text-[11px] text-muted-foreground">Progress</span>
-                            <span className="text-xs font-medium text-primary">{targetPct}%</span>
-                        </div>
-                        <div className="h-2 overflow-hidden rounded-[4px] bg-muted">
-                            <div
-                                className="h-full rounded-[4px] bg-gradient-to-r from-primary to-primary/60 transition-[width] duration-500"
-                                style={{ width: `${targetPct}%` }}
-                            />
-                        </div>
-                        <p className="mt-[5px] text-[11px] text-muted-foreground">
-                            {formatMk(revenueToday)} earned · {formatMk(Math.max(0, dailyTarget - revenueToday))} remaining
-                        </p>
-                    </div>
-                    <div className="relative text-right">
-                        <p className="mb-[3px] text-[11px] text-muted-foreground">Next booking</p>
-                        <p className="text-lg font-bold tabular-nums text-foreground">{nextService ?? "—"}</p>
-                    </div>
-                </div>
-            )}
-
-            {/* KPI strip */}
-            <Card className="mb-5 grid grid-cols-3 overflow-hidden max-md:grid-cols-2">
-                {kpis.map((kpi, index) => (
-                    <div
-                        key={kpi.label}
-                        className={cn(
-                            "p-5",
-                            index > 0 && "md:border-l md:border-border",
-                            index % 2 === 1 && "max-md:border-l max-md:border-border",
-                            index >= 2 && "max-md:border-t max-md:border-border",
-                            index === kpis.length - 1 && kpis.length % 2 === 1 && "max-md:col-span-2",
-                        )}
-                    >
-                        <p className="text-xs text-muted-foreground">{kpi.label}</p>
-                        {kpi.value === null ? (
-                            <Skeleton className="mt-2 h-8 w-24" />
-                        ) : (
-                            <p className="mt-2 font-sans text-[24px] font-semibold tabular-nums tracking-[-0.02em] text-foreground">{kpi.value}</p>
-                        )}
-                        <p className={cn("mt-1 text-xs", kpi.noteUp ? "font-semibold text-ok" : "text-muted-foreground")}>
-                            {kpi.note}
-                        </p>
-                        {kpi.delta && <div className="mt-1">{kpi.delta}</div>}
-                    </div>
-                ))}
-            </Card>
+            <OverviewStage tabs={tabs} tiles={tiles} defaultTileId="appts" label="Today at your branch" />
 
             <div className="mb-5">
                 <TopSellersPanels defaultPeriod="today" />
@@ -234,7 +289,7 @@ export function ManagerOverview({
                 </Card>
             </div>
 
-            <div className="grid grid-cols-2 gap-4 max-md:grid-cols-1">
+            <div className="grid grid-cols-1 gap-4">
                 {/* No-show alerts */}
                 <Card className="p-[22px]">
                     <div className="mb-4 flex items-center gap-2">
@@ -261,34 +316,6 @@ export function ManagerOverview({
                     </div>
                 </Card>
 
-                {/* Staff on duty */}
-                <Card className="p-[22px]">
-                    <div className="mb-4 flex items-center justify-between">
-                        <h2 className="font-sans text-sm font-bold text-foreground">Staff on duty</h2>
-                        <button
-                            onClick={() => onNav("staff")}
-                            className="-my-2 cursor-pointer bg-transparent py-2 text-xs font-semibold text-primary"
-                        >
-                            Manage →
-                        </button>
-                    </div>
-                    <div className="flex flex-col gap-2.5">
-                        {staff.map((member, index) => (
-                            <div key={member.id} className="flex items-center gap-2.5 rounded-lg bg-muted p-2.5">
-                                <InitialAvatar initial={member.initial} />
-                                <div className="flex-1">
-                                    <p className="text-xs font-semibold text-foreground">{member.name}</p>
-                                    <p className="text-[11px] text-muted-foreground">
-                                        {member.role} · {member.clientsToday} clients today
-                                    </p>
-                                </div>
-                                <Badge tone={clockedIn[index] ? "green" : "neutral"}>
-                                    {clockedIn[index] ? "On duty" : "Off"}
-                                </Badge>
-                            </div>
-                        ))}
-                    </div>
-                </Card>
             </div>
         </div>
     )

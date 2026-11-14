@@ -5,15 +5,8 @@ import { APPT_STATUS_TONE, apptStatusText, formatMk } from "@/components/dashboa
 import { OwnerForecast } from "@/components/owner/OwnerForecast"
 import { AnimatedCount, AnimatedMoney, Delta } from "@/components/dashboard/MoneyMotion"
 import { TopSellersPanels } from "@/components/dashboard/TopSellers"
-import {
-    CalendarIcon,
-    ChartIcon,
-    DownloadIcon,
-    GalleryIcon,
-    ProductIcon,
-    QuickActions,
-    UserPlusIcon,
-} from "@/components/dashboard/QuickActions"
+import { CalendarIcon, ChartIcon, DownloadIcon, GalleryIcon, ProductIcon, UserPlusIcon } from "@/components/dashboard/QuickActions"
+import { OverviewStage, PercentIcon, ReportIcon, type StageTab, type StageTile } from "@/components/dashboard/OverviewStage"
 import { fetchPaymentsFiltered, fetchPaymentSummary, sumAmount, type Payment } from "@/lib/payments"
 import { BOOKING_STATUS_LABEL, fetchBookings, todayInBlantyre, type Booking } from "@/lib/bookings"
 import { ApiRequestError } from "@/lib/api"
@@ -59,10 +52,16 @@ export function OwnerOverview({
     branchId,
     branchName,
     onNav,
+    lowStockCount,
+    pendingRestock,
 }: {
     branchId: string
     branchName: string
     onNav: (view: OwnerView) => void
+    /** Items at or under the low-stock level at this branch; null while inventory loads. */
+    lowStockCount: number | null
+    /** Restock requests waiting for a decision, across branches. */
+    pendingRestock: number
 }) {
     const [revenueToday, setRevenueToday] = useState<number | null>(null)
     const [weekPayments, setWeekPayments] = useState<Payment[] | null>(null)
@@ -133,194 +132,184 @@ export function OwnerOverview({
     const heatmap = bookingsByHour(bookings ?? [])
     const heatmapMax = Math.max(1, ...heatmap.map((slot) => slot.count))
 
-    const kpis = [
-        {
-            label: "Revenue today",
-            value: revenueToday === null ? null : <AnimatedMoney value={revenueToday} />,
-            note: "from recorded payments",
-            delta:
-                revenueToday !== null && weekPayments !== null ? (
-                    <Delta current={revenueToday} previous={sameDayLastWeek} compareLabel={`last ${weekdayLabel}`} />
-                ) : null,
-        },
-        {
-            label: "Bookings today",
-            value: bookings === null ? null : <AnimatedCount value={bookings.length} />,
-            note: "scheduled at this branch",
-        },
-        {
-            label: "No-shows today",
-            value: bookings === null ? null : <AnimatedCount value={noShows.length} />,
-            note: "from today's bookings",
-        },
-    ]
+    const figureClass =
+        "mt-2 font-sans text-[clamp(40px,4.6vw,64px)] font-light leading-none tracking-[-0.02em] tabular-nums text-foreground"
 
-    const quickActions = [
-        { label: "New Appointment", icon: <CalendarIcon />, onClick: () => onNav("appts") },
-        { label: "Upload Gallery Photo", icon: <GalleryIcon />, onClick: () => onNav("gallery") },
-        { label: "Add Product", icon: <ProductIcon />, onClick: () => onNav("inventory") },
-        { label: "Manage Users", icon: <UserPlusIcon />, onClick: () => onNav("staff") },
-        { label: "View All Reports", icon: <ChartIcon />, onClick: () => onNav("revenue") },
-        { label: "Export CSV", icon: <DownloadIcon />, onClick: () => onNav("exports") },
-    ]
-
-    return (
-        <div>
-            <QuickActions actions={quickActions} />
-
-            {error && (
-                <div className="mb-5 rounded-xl border border-destructive/30 bg-danger-soft px-5 py-4">
-                    <p className="text-[13px] font-medium text-destructive">{error}</p>
-                </div>
-            )}
-
-            {/* KPI strip */}
-            <Card className="mb-6 grid grid-cols-3 overflow-hidden max-md:grid-cols-2">
-                {kpis.map((kpi, index) => (
-                    <div
-                        key={kpi.label}
-                        className={cn(
-                            "p-5",
-                            index > 0 && "md:border-l md:border-border",
-                            index % 2 === 1 && "max-md:border-l max-md:border-border",
-                            index >= 2 && "max-md:border-t max-md:border-border",
-                            index === kpis.length - 1 && kpis.length % 2 === 1 && "max-md:col-span-2",
-                        )}
-                    >
-                        <p className="text-xs text-muted-foreground">{kpi.label}</p>
-                        {kpi.value === null ? (
-                            <Skeleton className="mt-2 h-8 w-24" />
-                        ) : (
-                            <p className="mt-2 font-sans text-[24px] font-semibold tabular-nums tracking-[-0.02em] text-foreground">{kpi.value}</p>
-                        )}
-                        <p className="mt-1 text-xs text-muted-foreground">{kpi.note}</p>
-                        {kpi.delta && <div className="mt-1">{kpi.delta}</div>}
-                    </div>
-                ))}
-            </Card>
-
-            <div className="mb-6 grid grid-cols-[2fr_1fr] gap-4 max-md:grid-cols-1">
-                {/* Weekly revenue bar chart — real payments, last 7 days */}
-                <Card className="p-[22px]">
-                    <div className="mb-[22px] flex flex-wrap items-start justify-between gap-3">
-                        <div>
-                            <h2 className="mb-0.5 font-sans text-sm font-bold text-foreground">Weekly revenue</h2>
-                            <p className="text-[11px] text-muted-foreground">{branchName}</p>
-                        </div>
-                        <div className="rounded-xl neu-inset p-1">
-                            <span className="block rounded-lg bg-card px-2.5 py-1 text-[11px] font-semibold text-primary neu-raised-sm">Last 7 days</span>
-                        </div>
-                    </div>
-                    {weekPayments === null ? (
-                        <Skeleton className="h-[130px] w-full" />
-                    ) : weekTotal === 0 ? (
-                        <p className="py-2 text-[13px] text-muted-foreground">No payments recorded in the last 7 days.</p>
-                    ) : (
+    const weekChart =
+        weekPayments === null ? (
+            <Skeleton className="h-[150px] w-full" />
+        ) : weekTotal === 0 ? (
+            <p className="text-[13px] text-muted-foreground">No payments recorded in the last 7 days.</p>
+        ) : (
+            <div
+                role="group"
+                aria-label={`Revenue per day, last 7 days, ${branchName}`}
+                className="flex h-[150px] items-end gap-2 border-b border-border pb-2"
+            >
+                {weeklyRevenue.map((value, index) => {
+                    const dayText = formatDayLabel(days[index])
+                    const barHeight = value === 0 ? "2px" : `${Math.round((value / maxWeekly) * 100)}%`
+                    const isMax = index === maxIndex
+                    return (
                         <div
-                            role="group"
-                            aria-label={`Revenue per day, last 7 days, ${branchName}`}
-                            className="flex h-[130px] items-end gap-2 border-b border-muted pb-2"
+                            key={days[index]}
+                            tabIndex={0}
+                            aria-label={`${dayText}: ${formatMk(value)}`}
+                            className="flex h-full flex-1 flex-col items-center gap-[5px] rounded-md outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                            onMouseEnter={() => setHoverDay(index)}
+                            onMouseLeave={() => setHoverDay(null)}
+                            onFocus={() => setHoverDay(index)}
+                            onBlur={() => setHoverDay(null)}
                         >
-                            {weeklyRevenue.map((value, index) => {
-                                const dayText = formatDayLabel(days[index])
-                                const barHeight = value === 0 ? "2px" : `${Math.round((value / maxWeekly) * 100)}%`
-                                const isMax = index === maxIndex
-                                return (
-                                    <div
-                                        key={days[index]}
-                                        tabIndex={0}
-                                        aria-label={`${dayText}: ${formatMk(value)}`}
-                                        className="flex h-full flex-1 flex-col items-center gap-[5px] rounded-md outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
-                                        onMouseEnter={() => setHoverDay(index)}
-                                        onMouseLeave={() => setHoverDay(null)}
-                                        onFocus={() => setHoverDay(index)}
-                                        onBlur={() => setHoverDay(null)}
+                            <div className="relative flex w-full flex-1 items-end">
+                                <div
+                                    className={cn(
+                                        "w-full rounded-t-[4px] transition-all duration-300",
+                                        value === 0 ? "bg-border" : index === days.length - 1 ? "bg-primary" : "bg-primary/55",
+                                    )}
+                                    style={{ height: barHeight }}
+                                />
+                                {isMax && (
+                                    <span
+                                        className="pointer-events-none absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-[11px] font-semibold tabular-nums text-foreground"
+                                        style={{ bottom: `calc(${barHeight} + 3px)` }}
                                     >
-                                        <div className="relative flex w-full flex-1 items-end">
-                                            <div
-                                                className={cn(
-                                                    "w-full rounded-t-[3px] transition-all duration-300",
-                                                    value === 0
-                                                        ? "bg-border"
-                                                        : index === days.length - 1
-                                                          ? "bg-primary"
-                                                          : "bg-primary/60",
-                                                )}
-                                                style={{ height: barHeight }}
-                                            />
-                                            {isMax && (
-                                                <span
-                                                    className="pointer-events-none absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-[11px] font-semibold tabular-nums text-foreground"
-                                                    style={{ bottom: `calc(${barHeight} + 3px)` }}
-                                                >
-                                                    {formatMk(value)}
-                                                </span>
-                                            )}
-                                            {hoverDay === index && (
-                                                <div
-                                                    className="pointer-events-none absolute left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-md bg-foreground px-2 py-1 text-[11px] font-semibold text-background shadow-lg"
-                                                    style={{ bottom: `calc(${barHeight} + ${isMax ? 22 : 6}px)` }}
-                                                >
-                                                    {dayText}: {formatMk(value)}
-                                                </div>
-                                            )}
-                                        </div>
-                                        <span className="text-[11px] text-muted-foreground">
-                                            {WEEK_DAY_LABELS[new Date(`${days[index]}T12:00:00`).getDay()]}
-                                        </span>
-                                    </div>
-                                )
-                            })}
-                        </div>
-                    )}
-                    <div className="mt-3.5 flex items-center justify-between">
-                        <p className="text-xs text-muted-foreground">Total last 7 days</p>
-                        <p className="text-lg font-bold tabular-nums text-foreground">
-                            {weekPayments === null ? formatMk(0) : <AnimatedMoney value={weekTotal} />}
-                        </p>
-                    </div>
-                    {weekPayments !== null && (
-                        <div className="mt-1 text-right">
-                            <Delta current={weekTotal} previous={prevWeekTotal} compareLabel="previous 7 days" />
-                        </div>
-                    )}
-                </Card>
-
-                {/* Busy hours */}
-                <Card className="p-[22px]">
-                    <h2 className="mb-1 font-sans text-sm font-bold text-foreground">Busy hours</h2>
-                    <p className="mb-4 text-[11px] text-muted-foreground">Today's bookings by hour</p>
-                    <div className="flex flex-col gap-[7px]">
-                        {bookings !== null && heatmap.length === 0 && (
-                            <p className="text-[13px] text-muted-foreground">No bookings for today yet.</p>
-                        )}
-                        {heatmap.map((slot) => (
-                            <div key={slot.hour} className="flex items-center gap-2">
-                                <span className="w-9 shrink-0 text-[11px] text-muted-foreground">{slot.hour}</span>
-                                <div className="h-3.5 flex-1 overflow-hidden rounded-[3px] bg-muted">
+                                        {formatMk(value)}
+                                    </span>
+                                )}
+                                {hoverDay === index && (
                                     <div
-                                        className={cn(
-                                            "h-full rounded-[3px]",
-                                            slot.count >= 4 ? "bg-primary" : slot.count >= 3 ? "bg-primary/60" : "bg-border",
-                                        )}
-                                        style={{ width: `${Math.round((slot.count / heatmapMax) * 100)}%` }}
-                                    />
-                                </div>
-                                <span className="w-4 text-right text-[11px] text-muted-foreground">{slot.count}</span>
+                                        className="pointer-events-none absolute left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-md bg-foreground px-2 py-1 text-[11px] font-semibold text-background"
+                                        style={{ bottom: `calc(${barHeight} + ${isMax ? 22 : 6}px)` }}
+                                    >
+                                        {dayText}: {formatMk(value)}
+                                    </div>
+                                )}
+                            </div>
+                            <span className="text-[11px] text-muted-foreground">
+                                {WEEK_DAY_LABELS[new Date(`${days[index]}T12:00:00`).getDay()]}
+                            </span>
+                        </div>
+                    )
+                })}
+            </div>
+        )
+
+    const tabs: StageTab[] = [
+        {
+            id: "today",
+            label: "Today",
+            content: (
+                <>
+                    <div className="xl:pr-[160px]">
+                        <p className="text-[13px] text-muted-foreground">Revenue today at {branchName}</p>
+                        {revenueToday === null ? (
+                            <Skeleton className="mt-3 h-14 w-48" />
+                        ) : (
+                            <p className={figureClass}>
+                                <AnimatedMoney value={revenueToday} />
+                            </p>
+                        )}
+                        {revenueToday !== null && weekPayments !== null && (
+                            <div className="mt-2">
+                                <Delta current={revenueToday} previous={sameDayLastWeek} compareLabel={`last ${weekdayLabel}`} />
+                            </div>
+                        )}
+                        <p className="mt-1 text-xs text-muted-foreground">From recorded payments</p>
+                    </div>
+                    <dl className="mt-auto grid grid-cols-2 gap-3 pt-8">
+                        {[
+                            { label: "Bookings today", value: bookings === null ? null : bookings.length, note: "Scheduled at this branch" },
+                            { label: "No-shows today", value: bookings === null ? null : noShows.length, note: "From today's bookings" },
+                        ].map((stat) => (
+                            <div key={stat.label} className="rounded-2xl neu-inset p-4">
+                                <dt className="text-xs text-muted-foreground">{stat.label}</dt>
+                                <dd className="mt-1.5 text-[26px] font-semibold leading-none tabular-nums text-foreground">
+                                    {stat.value === null ? <Skeleton className="h-7 w-12" /> : <AnimatedCount value={stat.value} />}
+                                </dd>
+                                <dd className="mt-1.5 text-[11px] text-muted-foreground">{stat.note}</dd>
                             </div>
                         ))}
+                    </dl>
+                </>
+            ),
+        },
+        {
+            id: "week",
+            label: "This week",
+            content: (
+                <>
+                    <div className="xl:pr-[160px]">
+                        <p className="text-[13px] text-muted-foreground">Revenue, last 7 days at {branchName}</p>
+                        <p className={figureClass}>{weekPayments === null ? formatMk(0) : <AnimatedMoney value={weekTotal} />}</p>
+                        {weekPayments !== null && (
+                            <div className="mt-2">
+                                <Delta current={weekTotal} previous={prevWeekTotal} compareLabel="previous 7 days" />
+                            </div>
+                        )}
                     </div>
-                </Card>
-            </div>
-
-            <div className="mb-6 grid grid-cols-1 gap-4">
+                    <div className="mt-auto pt-8">{weekChart}</div>
+                </>
+            ),
+        },
+        {
+            id: "forecast",
+            label: "Forecast",
+            content: (
                 <OwnerForecast
                     key={branchId}
                     branchId={branchId}
                     branchName={branchName}
                     lastWeekTotal={weekPayments === null ? undefined : weekTotal}
                 />
-            </div>
+            ),
+        },
+    ]
+
+    const count = (value: number | null) => (value === null ? undefined : String(value))
+    const tiles: StageTile[] = [
+        { id: "staff", label: "Staff", icon: <UserPlusIcon />, caption: "Users and roles", description: "Add managers, reset passwords and see who can sign in.", onOpen: () => onNav("staff") },
+        { id: "commission", label: "Barber commission", icon: <PercentIcon />, caption: "Weekly payouts", description: "See what each barber earned this pay week and mark payouts as paid.", onOpen: () => onNav("commission") },
+        { id: "gallery", label: "Gallery", icon: <GalleryIcon />, caption: "Shop photos", description: "Upload and remove the photos shown on the public gallery.", onOpen: () => onNav("gallery") },
+        { id: "exports", label: "Export reports", icon: <DownloadIcon />, caption: "CSV downloads", description: "Download payments, bookings and stock as CSV files.", onOpen: () => onNav("exports") },
+        { id: "appts", label: "Appointments", icon: <CalendarIcon />, figure: count(bookings === null ? null : bookings.length), caption: "booked today", description: `Today's bookings at ${branchName}, with their status.`, onOpen: () => onNav("appts") },
+        { id: "revenue", label: "Revenue", icon: <ChartIcon />, figure: weekPayments === null ? undefined : formatMk(weekTotal), caption: "in the last 7 days", description: "Revenue by branch, payment method and period.", onOpen: () => onNav("revenue") },
+        { id: "inventory", label: "Inventory", icon: <ProductIcon />, figure: count(lowStockCount), caption: lowStockCount === 1 ? "item low on stock" : "items low on stock", description: `Stock levels and prices for ${branchName}.`, onOpen: () => onNav("inventory") },
+        { id: "stock", label: "Branch stock", icon: <ReportIcon />, figure: String(pendingRestock), caption: pendingRestock === 1 ? "restock request waiting" : "restock requests waiting", description: "Approve or decline restock requests and compare stock across branches.", onOpen: () => onNav("stock") },
+    ]
+
+    return (
+        <div>
+            <OverviewStage tabs={tabs} tiles={tiles} defaultTileId="appts" label={`${branchName} overview`} />
+
+            {error && (
+                <div className="mb-5 rounded-xl border border-destructive/30 bg-danger-soft px-5 py-4">
+                    <p role="alert" className="text-[13px] font-medium text-destructive">{error}</p>
+                </div>
+            )}
+
+            {/* Busy hours */}
+            <Card className="mb-6 p-[22px]">
+                <h2 className="mb-1 font-sans text-sm font-bold text-foreground">Busy hours</h2>
+                <p className="mb-4 text-[11px] text-muted-foreground">Today's bookings by hour</p>
+                <div className="flex flex-col gap-[7px]">
+                    {bookings !== null && heatmap.length === 0 && (
+                        <p className="text-[13px] text-muted-foreground">No bookings for today yet.</p>
+                    )}
+                    {heatmap.map((slot) => (
+                        <div key={slot.hour} className="flex items-center gap-2">
+                            <span className="w-9 shrink-0 text-[11px] text-muted-foreground">{slot.hour}</span>
+                            <div className="h-3.5 flex-1 overflow-hidden rounded-[3px] bg-muted">
+                                <div
+                                    className="h-full rounded-[3px] bg-primary"
+                                    style={{ width: `${Math.round((slot.count / heatmapMax) * 100)}%` }}
+                                />
+                            </div>
+                            <span className="w-4 text-right text-[11px] tabular-nums text-foreground">{slot.count}</span>
+                        </div>
+                    ))}
+                </div>
+            </Card>
 
             {/* Top services & best-selling products — cross-branch, with its own branch filter */}
             <div className="mb-6">

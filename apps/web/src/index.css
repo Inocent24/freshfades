@@ -540,6 +540,107 @@ a:focus-visible,
     }
 }
 
+/* Overview stage: a framed window with tab pills hanging above it, a wall of section tiles beside it
+   and one card popped out over the window's edge. */
+.ff-frame {
+    border-radius: 26px;
+    padding: 12px;
+    border: 1px solid rgb(255 255 255 / 0.34);
+    background: linear-gradient(165deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0) 35%), var(--frame);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.34), 0 40px 70px -34px rgb(0 0 0 / 0.8);
+}
+.ff-pane {
+    border-radius: 16px;
+    overflow: hidden;
+    background: radial-gradient(90% 90% at 22% 28%, #1d5444, #123629 55%, #0a2219);
+    box-shadow: inset 0 2px 8px rgb(0 0 0 / 0.5);
+}
+.ff-pane-layer {
+    animation: ff-pane-in 0.5s var(--glass-ease) both;
+}
+@keyframes ff-pane-in {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+}
+.ff-pill {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    height: 40px;
+    margin-bottom: 8px;
+    padding: 0 18px;
+    border-radius: 999px;
+    border: 1px solid var(--edge);
+    background: linear-gradient(160deg, rgb(255 255 255 / 0.09), rgb(255 255 255 / 0) 45%), var(--tile);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), 0 10px 18px -12px rgb(0 0 0 / 0.6);
+    color: rgb(248 247 255 / 0.9);
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: height 0.5s cubic-bezier(0.3, 1.25, 0.5, 1), padding 0.5s cubic-bezier(0.3, 1.25, 0.5, 1),
+        font-size 0.5s cubic-bezier(0.3, 1.25, 0.5, 1), background-color 0.3s var(--glass-ease);
+}
+.ff-pill:hover { background-color: var(--tile-hi); }
+.ff-pill[aria-selected="true"] {
+    height: 50px;
+    margin-bottom: 0;
+    padding: 0 26px;
+    background-color: var(--tile-hi);
+    color: #f8f7ff;
+    font-size: 16px;
+    font-weight: 600;
+}
+/* The stem joins the selected pill to the window frame below it. */
+.ff-pill[aria-selected="true"]::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    width: 26px;
+    height: 13px;
+    margin-left: -13px;
+    background: var(--frame);
+    border-left: 1px solid var(--edge);
+    border-right: 1px solid var(--edge);
+}
+.ff-tile {
+    border-radius: 18px;
+    border: 1px solid var(--edge);
+    background: linear-gradient(160deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0) 40%), var(--tile);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), 0 24px 50px -26px rgb(0 0 0 / 0.65);
+    color: #f8f7ff;
+    cursor: pointer;
+    transition: transform 0.45s cubic-bezier(0.25, 1.3, 0.45, 1), background-color 0.3s var(--glass-ease);
+}
+@media (hover: hover) {
+    .ff-tile:hover { transform: translateY(-4px); background-color: var(--tile-hi); }
+}
+.ff-pop {
+    border-radius: 20px;
+    border: 1px solid rgb(255 255 255 / 0.38);
+    background: linear-gradient(160deg, rgb(255 255 255 / 0.18), rgb(255 255 255 / 0) 40%), #54766a;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0 34px 60px -24px rgb(0 0 0 / 0.85);
+    color: #f8f7ff;
+    cursor: pointer;
+}
+.ff-pop .ff-pop-arrow { transition: transform 0.3s var(--glass-ease); }
+.ff-pop:hover .ff-pop-arrow { transform: translate(3px, -3px); }
+.ff-pill:focus-visible, .ff-tile:focus-visible, .ff-pop:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+}
+@media (max-width: 1023.98px) {
+    .ff-pill { height: 44px; }
+    .ff-pill[aria-selected="true"] { height: 50px; font-size: 15px; padding: 0 20px; }
+    .ff-frame { padding: 8px; border-radius: 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .ff-pane-layer { animation: none; }
+    .ff-pill, .ff-tile, .ff-pop .ff-pop-arrow { transition: none; }
+    .ff-tile:hover { transform: none; }
+}
+
 /* Fields are wells in the glass. */
 .ff-dash.ff-room input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
 .ff-dash.ff-room select,
