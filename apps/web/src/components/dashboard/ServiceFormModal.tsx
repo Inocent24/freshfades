@@ -6,7 +6,7 @@ import { createService, updateService, type ApiService } from "@/lib/services"
 import { useEscapeClose } from "@/lib/use-escape"
 
 const inputClass =
-    "mb-[22px] w-full rounded-[10px] border border-white/[0.13] bg-white/5 px-4 py-[13px] font-sans text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-primary"
+    "mb-[22px] w-full rounded-[10px] border border-input bg-white/70 px-4 py-[13px] font-sans text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-primary"
 
 export function ServiceFormModal({
     service,

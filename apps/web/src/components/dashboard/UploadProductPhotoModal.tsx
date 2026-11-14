@@ -120,7 +120,7 @@ export function UploadProductPhotoModal({
                 <select
                     value={serviceName}
                     onChange={(event) => setServiceName(event.target.value)}
-                    className="mb-[22px] w-full rounded-[10px] border border-white/[0.13] bg-white/5 px-4 py-[13px] font-sans text-sm text-foreground outline-none focus:border-primary"
+                    className="mb-[22px] w-full rounded-[10px] border border-input bg-white/70 px-4 py-[13px] font-sans text-sm text-foreground outline-none focus:border-primary"
                 >
                     <option value="" disabled>
                         Select a product…
@@ -141,7 +141,7 @@ export function UploadProductPhotoModal({
                     <select
                         value={branchId}
                         onChange={(event) => setBranchId(event.target.value)}
-                        className="mb-6 w-full rounded-[10px] border border-white/[0.13] bg-white/5 px-4 py-[13px] font-sans text-sm text-foreground outline-none focus:border-primary"
+                        className="mb-6 w-full rounded-[10px] border border-input bg-white/70 px-4 py-[13px] font-sans text-sm text-foreground outline-none focus:border-primary"
                     >
                         <option value="">No specific branch / General</option>
                         {BRANCHES.map((branch) => (

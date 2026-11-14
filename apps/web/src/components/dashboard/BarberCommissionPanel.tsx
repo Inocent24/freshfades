@@ -135,7 +135,7 @@ function ReportRow({
     return (
         <div
             {...tableRole(semantic, "row")}
-            className={cn("border-b border-border/70 px-4 py-3 transition-colors hover:bg-white/[0.07]", withStatus ? TABLE_GRID_STATUS : TABLE_GRID)}
+            className={cn("border-b border-border/70 px-4 py-3 transition-colors hover:bg-foreground/5", withStatus ? TABLE_GRID_STATUS : TABLE_GRID)}
         >
             <div className="mb-2 flex flex-col md:mb-0 md:contents">
                 <span {...cell} className="truncate text-[13px] font-semibold text-foreground">{row.barberName}</span>

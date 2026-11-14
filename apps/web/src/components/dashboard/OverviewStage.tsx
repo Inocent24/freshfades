@@ -66,7 +66,7 @@ function TileFace({ tile, large }: { tile: StageTile; large?: boolean }) {
     return (
         <>
             <span className="flex items-start justify-between gap-2">
-                <span className="text-[rgb(248_247_255/0.85)]">{tile.icon}</span>
+                <span className="text-muted-foreground">{tile.icon}</span>
                 {tile.figure !== undefined && (
                     <span className={cn("font-semibold tabular-nums tracking-[-0.02em]", large ? "text-[26px] leading-none" : "text-lg leading-none")}>
                         {tile.figure}
@@ -75,7 +75,7 @@ function TileFace({ tile, large }: { tile: StageTile; large?: boolean }) {
             </span>
             <span className="mt-auto block text-left">
                 <span className={cn("block font-medium", large ? "text-[17px]" : "text-[13px]")}>{tile.label}</span>
-                <span className="mt-0.5 block text-[11px] text-[rgb(248_247_255/0.92)]">{tile.caption}</span>
+                <span className="mt-0.5 block text-[11px] text-muted-foreground">{tile.caption}</span>
             </span>
         </>
     )
@@ -207,7 +207,7 @@ export function OverviewStage({
                                 <h2 className="mt-2 font-sans text-[clamp(30px,3.2vw,44px)] font-light leading-[1.08] tracking-[-0.015em] text-foreground">
                                     {selected.label}
                                 </h2>
-                                <p className="mt-3 max-w-[38ch] text-sm text-[rgb(248_247_255/0.85)]">{selected.description}</p>
+                                <p className="mt-3 max-w-[38ch] text-sm text-muted-foreground">{selected.description}</p>
                                 <div className="mt-6 flex flex-wrap gap-3">
                                     <button
                                         type="button"
