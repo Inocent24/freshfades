@@ -87,7 +87,7 @@ export function DashboardSidebar<V extends string>({
                                 type="button"
                                 onClick={() => setMoreOpen((open) => !open)}
                                 aria-expanded={showMore}
-                                className="mb-2 flex w-full cursor-pointer items-center justify-between rounded-lg border-none bg-transparent p-0 text-left text-xs font-medium text-muted-foreground hover:text-foreground"
+                                className="mb-1 flex min-h-7 w-full cursor-pointer items-center justify-between rounded-lg border-none bg-transparent p-0 text-left text-xs font-medium text-muted-foreground hover:text-foreground"
                             >
                                 More
                                 <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" className={cn("transition-transform", showMore && "rotate-90")}>

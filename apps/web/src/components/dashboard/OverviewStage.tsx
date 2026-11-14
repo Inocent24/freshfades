@@ -75,7 +75,7 @@ function TileFace({ tile, large }: { tile: StageTile; large?: boolean }) {
             </span>
             <span className="mt-auto block text-left">
                 <span className={cn("block font-medium", large ? "text-[17px]" : "text-[13px]")}>{tile.label}</span>
-                <span className="mt-0.5 block text-[11px] text-[rgb(248_247_255/0.85)]">{tile.caption}</span>
+                <span className="mt-0.5 block text-[11px] text-[rgb(248_247_255/0.92)]">{tile.caption}</span>
             </span>
         </>
     )

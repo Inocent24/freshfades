@@ -122,7 +122,7 @@ export function OwnerBranchStock() {
                                                     "inline-flex min-h-6 min-w-6 cursor-pointer items-center justify-center rounded-[4px] border-none px-1.5 py-0.5 text-[11px] font-bold",
                                                     flagged
                                                         ? "bg-warn text-[#241a02]"
-                                                        : "bg-muted text-muted-foreground hover:text-warn",
+                                                        : "bg-muted text-foreground hover:text-warn",
                                                 )}
                                             >
                                                 ⚑
