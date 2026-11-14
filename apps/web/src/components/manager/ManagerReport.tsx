@@ -93,7 +93,7 @@ export function ManagerReport({
                             onClick={() => setSent(true)}
                             className={cn(
                                 "w-full cursor-pointer rounded-xl border-none p-[13px] text-xs font-bold",
-                                sent ? "bg-green-500/10 text-green-600" : "neu-btn-primary",
+                                sent ? "bg-ok-soft text-ok" : "neu-btn-primary",
                             )}
                         >
                             {sent ? "Report sent to owner ✓" : "Send report to owner ↗"}

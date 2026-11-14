@@ -75,7 +75,7 @@ export function OwnerAnalytics() {
 
             {!current && error && (
                 <Card className="mb-[18px] px-5 py-4">
-                    <p className="text-[13px] font-medium text-red-600">{error}</p>
+                    <p className="text-[13px] font-medium text-destructive">{error}</p>
                 </Card>
             )}
 

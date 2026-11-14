@@ -17,9 +17,9 @@ import {
 // Validated with the dataviz palette checker on the card surface (#f8f7ff): every colour
 // >= 3:1 contrast and Mpamba/Airtel stay distinguishable for colour-blind readers.
 const METHOD_BAR_CLASS: Record<ApiPaymentMethod, string> = {
-    mpamba: "bg-green-700",
-    airtel: "bg-red-600",
-    bank: "bg-blue-500",
+    mpamba: "bg-ok",
+    airtel: "bg-destructive",
+    bank: "bg-primary",
     cash: "bg-primary",
 }
 
@@ -41,7 +41,7 @@ export function OwnerRevenue({ monthLabel }: { monthLabel: string }) {
     if (error) {
         return (
             <Card className="px-5 py-4">
-                <p className="text-[13px] font-medium text-red-600">{error}</p>
+                <p className="text-[13px] font-medium text-destructive">{error}</p>
             </Card>
         )
     }

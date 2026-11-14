@@ -77,7 +77,7 @@ export function RestockRequestModal({
                     />
                 </div>
 
-                {error && <p className="text-[12px] font-medium text-red-600">{error}</p>}
+                {error && <p className="text-[12px] font-medium text-destructive">{error}</p>}
 
                 <div className="flex gap-2.5">
                     <button

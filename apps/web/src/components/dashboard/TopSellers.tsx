@@ -117,7 +117,7 @@ export function TopSellersPanels({
     if (error) {
         return (
             <Card className="px-5 py-4">
-                <p className="text-[13px] font-medium text-red-600">{error}</p>
+                <p className="text-[13px] font-medium text-destructive">{error}</p>
             </Card>
         )
     }

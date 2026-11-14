@@ -58,7 +58,7 @@ function TempPasswordPanel({ result, onDone }: { result: CreateUserResult; onDon
                     {copied ? "Copied ✓" : "Copy"}
                 </button>
             </div>
-            <p className="mb-4 text-[11px] font-semibold text-amber-600">
+            <p className="mb-4 text-[11px] font-semibold text-warn">
                 Shown only once — share it securely.
             </p>
             <p className="mb-5 text-[12px] text-muted-foreground">
@@ -249,8 +249,8 @@ export function OwnerManageUsers() {
                                                 className={cn(
                                                     "cursor-pointer rounded-[4px] border px-2 py-1 text-[11px] font-semibold",
                                                     user.isActive
-                                                        ? "border-red-200 bg-red-50 text-red-600"
-                                                        : "border-green-200 bg-green-50 text-green-700",
+                                                        ? "border-destructive/30 bg-danger-soft text-destructive"
+                                                        : "border-ok/30 bg-ok-soft text-ok",
                                                 )}
                                             >
                                                 {user.isActive ? "Deactivate" : "Reactivate"}

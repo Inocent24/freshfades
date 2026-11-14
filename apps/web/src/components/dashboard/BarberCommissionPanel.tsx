@@ -94,7 +94,7 @@ function StatusCell({
                 by {payout.paidBy} · {formatPaidDate(payout.paidAt)}
             </span>
             {payout.difference > 0 && (
-                <span className="text-[11px] font-semibold text-amber-700">{formatMk(payout.difference)} more owed</span>
+                <span className="text-[11px] font-semibold text-warn">{formatMk(payout.difference)} more owed</span>
             )}
             {payout.difference < 0 && (
                 <span className="text-[11px] font-semibold text-destructive">{formatMk(-payout.difference)} overpaid</span>
@@ -135,7 +135,7 @@ function ReportRow({
     return (
         <div
             {...tableRole(semantic, "row")}
-            className={cn("border-b border-border/70 px-4 py-3 transition-colors hover:bg-[rgb(255_255_255/0.35)]", withStatus ? TABLE_GRID_STATUS : TABLE_GRID)}
+            className={cn("border-b border-border/70 px-4 py-3 transition-colors hover:bg-white/[0.07]", withStatus ? TABLE_GRID_STATUS : TABLE_GRID)}
         >
             <div className="mb-2 flex flex-col md:mb-0 md:contents">
                 <span {...cell} className="truncate text-[13px] font-semibold text-foreground">{row.barberName}</span>
@@ -387,7 +387,7 @@ export function BarberCommissionPanel({ allowBranchFilter = false }: { allowBran
 
             {error && (
                 <Card className="mb-[18px] px-5 py-4">
-                    <p role="alert" className="text-[13px] font-medium text-red-700">{error}</p>
+                    <p role="alert" className="text-[13px] font-medium text-destructive">{error}</p>
                 </Card>
             )}
 

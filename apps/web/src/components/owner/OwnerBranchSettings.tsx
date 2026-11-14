@@ -94,7 +94,7 @@ export function OwnerBranchSettings({ branchId, branchName }: { branchId: string
                                 />
                             </div>
 
-                            {error && <p className="mb-3 text-[12px] font-medium text-red-600">{error}</p>}
+                            {error && <p className="mb-3 text-[12px] font-medium text-destructive">{error}</p>}
 
                             <div className="flex gap-2">
                                 <button

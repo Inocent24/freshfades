@@ -25,10 +25,10 @@ export function ManagerRestockRequests({ requests }: { requests: RestockRequest[
                             {request.reason && <> · "{request.reason}"</>}
                         </p>
                         {request.status === "rejected" && request.reviewNote && (
-                            <p className="text-[11px] font-medium text-red-600">Rejected: {request.reviewNote}</p>
+                            <p className="text-[11px] font-medium text-destructive">Rejected: {request.reviewNote}</p>
                         )}
                         {request.status === "approved" && request.reviewNote && (
-                            <p className="text-[11px] text-green-700">Note: {request.reviewNote}</p>
+                            <p className="text-[11px] text-ok">Note: {request.reviewNote}</p>
                         )}
                     </div>
                 ))

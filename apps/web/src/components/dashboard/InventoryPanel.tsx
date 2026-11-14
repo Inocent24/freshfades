@@ -223,14 +223,14 @@ export function InventoryPanel({
     return (
         <div>
             {lowCount > 0 && (
-                <div className="mb-[18px] flex items-center gap-3 rounded-xl border border-amber-500/30 bg-amber-50 px-5 py-4">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-500/15">
+                <div className="mb-[18px] flex items-center gap-3 rounded-xl border border-warn/30 bg-warn-soft px-5 py-4">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-warn-soft">
                         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none">
                             <path d="M8 2L14 13H2L8 2Z" className="stroke-amber-500" strokeWidth="1.5" strokeLinejoin="round" />
                             <path d="M8 7v3M8 11.5v.5" className="stroke-amber-500" strokeWidth="1.5" strokeLinecap="round" />
                         </svg>
                     </div>
-                    <p className="text-[13px] font-medium text-amber-900">
+                    <p className="text-[13px] font-medium text-warn">
                         <strong>{lowCount} {lowCount === 1 ? "item" : "items"}</strong>{" "}
                         {canRequestRestock
                             ? "running low — request restocking from owner."

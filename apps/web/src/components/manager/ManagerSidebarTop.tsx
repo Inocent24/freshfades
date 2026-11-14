@@ -35,7 +35,7 @@ export function ManagerSidebarTop({
                     <span
                         className={cn(
                             "rounded-[3px] px-2 py-[3px] text-[11px] font-bold",
-                            shiftOpen ? "bg-emerald-400/15 text-emerald-200" : "bg-muted text-muted-foreground",
+                            shiftOpen ? "bg-ok-soft text-ok" : "bg-muted text-muted-foreground",
                         )}
                     >
                         {shopClosed ? "Shop closed" : shiftOpen ? "Open" : shiftNotStarted ? "Not open" : "Ended"}
@@ -46,7 +46,7 @@ export function ManagerSidebarTop({
                     disabled={!shiftLoaded}
                     className={cn(
                         "w-full cursor-pointer rounded-[5px] border-none p-2 text-[11px] font-bold disabled:opacity-60",
-                        shiftOpen ? "bg-red-500/15 text-red-200" : "bg-emerald-400/15 text-emerald-200",
+                        shiftOpen ? "bg-danger-soft text-destructive" : "bg-ok-soft text-ok",
                     )}
                 >
                     {shiftOpen ? "Close shift" : "Open shift"}

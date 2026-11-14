@@ -4,10 +4,10 @@ import { cn } from "@/lib/utils"
 import { formatMk } from "@/components/dashboard/dashboard-data"
 
 const EASE = [0.23, 1, 0.32, 1] as const
-const UP_TINT = "rgb(36 123 80 / 0.14)"
-const UP_CLEAR = "rgb(36 123 80 / 0)"
-const DOWN_TINT = "rgb(196 36 42 / 0.12)"
-const DOWN_CLEAR = "rgb(196 36 42 / 0)"
+const UP_TINT = "rgb(127 224 168 / 0.22)"
+const UP_CLEAR = "rgb(127 224 168 / 0)"
+const DOWN_TINT = "rgb(255 156 140 / 0.22)"
+const DOWN_CLEAR = "rgb(255 156 140 / 0)"
 
 const formatCount = (n: number) => String(Math.round(n))
 
@@ -133,7 +133,7 @@ export function Delta({
             initial={reduce ? false : { opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.35, ease: EASE }}
-            className={cn(base, up ? "text-[#247b50]" : "text-[#c4242a]", className)}
+            className={cn(base, up ? "text-ok" : "text-destructive", className)}
         >
             <motion.span
                 aria-hidden="true"

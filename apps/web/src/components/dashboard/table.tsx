@@ -63,7 +63,7 @@ export function TableRow({
         <div
             role={role}
             className={cn(
-                "border-b border-border/70 px-5 py-3 transition-colors hover:bg-[rgb(255_255_255/0.35)]",
+                "border-b border-border/70 px-5 py-3 transition-colors hover:bg-white/[0.07]",
                 className,
             )}
         >

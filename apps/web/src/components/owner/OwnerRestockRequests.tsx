@@ -106,7 +106,7 @@ export function OwnerRestockRequests({
                                     />
                                     <button
                                         onClick={() => confirmReject(request)}
-                                        className="cursor-pointer whitespace-nowrap rounded-[5px] border-none bg-red-500 px-3 py-1.5 text-[11px] font-bold text-white"
+                                        className="cursor-pointer whitespace-nowrap rounded-[5px] border-none bg-destructive px-3 py-1.5 text-[11px] font-bold text-destructive-foreground"
                                     >
                                         Confirm reject
                                     </button>

@@ -58,7 +58,7 @@ export function BarberFormModal({
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.2 }}
                 onClick={onClose}
-                className="fixed inset-0 z-[1100] bg-[rgb(27_26_46/0.35)] backdrop-blur-[2px]"
+                className="fixed inset-0 z-[1100] bg-black/60"
             />
             <motion.div
                 initial={{ opacity: 0 }}

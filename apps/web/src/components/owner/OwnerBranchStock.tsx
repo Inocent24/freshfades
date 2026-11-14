@@ -46,7 +46,7 @@ export function OwnerBranchStock() {
     if (error) {
         return (
             <Card className="px-5 py-4">
-                <p className="text-[13px] font-medium text-red-600">{error}</p>
+                <p className="text-[13px] font-medium text-destructive">{error}</p>
             </Card>
         )
     }
@@ -99,7 +99,7 @@ export function OwnerBranchStock() {
                     const total = stocks.reduce((sum, { item }) => sum + (item?.stock ?? 0), 0)
                     const isLow = stocks.some(({ item }) => item !== null && item.stock <= LOW_THRESHOLD)
                     return (
-                        <div key={name} className={cn(`${grid} border-b border-muted px-5 py-3 last:border-b-0`, isLow && "bg-amber-50/60")}>
+                        <div key={name} className={cn(`${grid} border-b border-muted px-5 py-3 last:border-b-0`, isLow && "bg-warn-soft")}>
                             <span className="truncate text-[13px] font-semibold text-foreground">{name}</span>
                             {stocks.map(({ branch, item }) => {
                                 const flagged = flags.includes(flagKey(branch.id, name))
@@ -121,8 +121,8 @@ export function OwnerBranchStock() {
                                                 className={cn(
                                                     "inline-flex min-h-6 min-w-6 cursor-pointer items-center justify-center rounded-[4px] border-none px-1.5 py-0.5 text-[11px] font-bold",
                                                     flagged
-                                                        ? "bg-amber-500 text-white"
-                                                        : "bg-muted text-muted-foreground hover:text-amber-600",
+                                                        ? "bg-warn text-[#241a02]"
+                                                        : "bg-muted text-muted-foreground hover:text-warn",
                                                 )}
                                             >
                                                 ⚑

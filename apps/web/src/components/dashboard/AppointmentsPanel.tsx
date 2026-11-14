@@ -94,7 +94,7 @@ export function AppointmentsPanel({
     if (error) {
         return (
             <Card className="px-5 py-4">
-                <p role="alert" className="text-[13px] font-medium text-red-700">{error}</p>
+                <p role="alert" className="text-[13px] font-medium text-destructive">{error}</p>
             </Card>
         )
     }

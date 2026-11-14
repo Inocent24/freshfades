@@ -154,7 +154,7 @@ export function ManagerOverview({
                         ) : (
                             <p className="mt-2 font-sans text-[24px] font-semibold tabular-nums tracking-[-0.02em] text-foreground">{kpi.value}</p>
                         )}
-                        <p className={cn("mt-1 text-xs", kpi.noteUp ? "font-semibold text-green-600" : "text-muted-foreground")}>
+                        <p className={cn("mt-1 text-xs", kpi.noteUp ? "font-semibold text-ok" : "text-muted-foreground")}>
                             {kpi.note}
                         </p>
                         {kpi.delta && <div className="mt-1">{kpi.delta}</div>}
@@ -238,7 +238,7 @@ export function ManagerOverview({
                 {/* No-show alerts */}
                 <Card className="p-[22px]">
                     <div className="mb-4 flex items-center gap-2">
-                        <div className="h-2 w-2 rounded-full bg-red-500" />
+                        <div className="h-2 w-2 rounded-full bg-destructive" />
                         <h2 className="font-sans text-sm font-bold text-foreground">No-show alerts</h2>
                     </div>
                     <div className="flex flex-col gap-2.5">
@@ -246,7 +246,7 @@ export function ManagerOverview({
                             <p className="text-[13px] text-muted-foreground">No no-shows today.</p>
                         )}
                         {noShows.map((booking) => (
-                            <div key={booking.id} className="rounded-lg border border-red-200 bg-red-50/50 p-3">
+                            <div key={booking.id} className="rounded-lg border border-destructive/30 bg-danger-soft p-3">
                                 <div className="flex items-start justify-between">
                                     <div>
                                         <p className="text-xs font-bold text-foreground">{booking.customerName}</p>

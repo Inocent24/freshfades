@@ -169,8 +169,8 @@ export function OwnerOverview({
             <QuickActions actions={quickActions} />
 
             {error && (
-                <div className="mb-5 rounded-xl border border-red-500/30 bg-red-50 px-5 py-4">
-                    <p className="text-[13px] font-medium text-red-700">{error}</p>
+                <div className="mb-5 rounded-xl border border-destructive/30 bg-danger-soft px-5 py-4">
+                    <p className="text-[13px] font-medium text-destructive">{error}</p>
                 </div>
             )}
 
@@ -366,7 +366,7 @@ export function OwnerOverview({
                 {/* No-show tracker */}
                 <Card className="p-[22px]">
                     <div className="mb-4 flex items-center gap-2">
-                        <div className="h-2 w-2 rounded-full bg-red-500" />
+                        <div className="h-2 w-2 rounded-full bg-destructive" />
                         <h2 className="font-sans text-sm font-bold text-foreground">No-show alerts</h2>
                     </div>
                     <div className="flex flex-col gap-2.5">
@@ -374,7 +374,7 @@ export function OwnerOverview({
                             <p className="text-[13px] text-muted-foreground">No no-shows today.</p>
                         )}
                         {noShows.map((booking) => (
-                            <div key={booking.id} className="rounded-lg border border-red-200 bg-red-50/50 p-3">
+                            <div key={booking.id} className="rounded-lg border border-destructive/30 bg-danger-soft p-3">
                                 <div className="flex items-start justify-between">
                                     <div>
                                         <p className="text-xs font-bold text-foreground">{booking.customerName}</p>

@@ -159,12 +159,12 @@ export function NewBookingModal({
                         onChange={setCustomerPhone}
                         onBlur={() => setPhoneTouched(true)}
                         invalid={!!phoneError}
-                        className="w-full rounded-md border border-[#7a8a83] bg-background neu-inset focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--ring)]"
+                        className="w-full rounded-md border border-input bg-background neu-inset focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--ring)]"
                         prefixClassName="border-r border-border pl-3 pr-2.5 text-[13px] text-foreground"
                         inputClassName="!border-0 !bg-transparent !shadow-none py-2 pl-2.5 pr-3 text-[13px] text-foreground placeholder:text-muted-foreground focus-visible:!outline-none"
                     />
                     {phoneError && (
-                        <p id={`${fieldId}-phone-error`} role="alert" className="mt-1.5 text-[12px] font-medium text-red-600">{phoneError}</p>
+                        <p id={`${fieldId}-phone-error`} role="alert" className="mt-1.5 text-[12px] font-medium text-destructive">{phoneError}</p>
                     )}
                 </div>
                 <div>
@@ -216,7 +216,7 @@ export function NewBookingModal({
                     />
                 </div>
 
-                {error && <p role="alert" className="text-[12px] font-medium text-red-600">{error}</p>}
+                {error && <p role="alert" className="text-[12px] font-medium text-destructive">{error}</p>}
 
                 <div className="flex gap-2.5">
                     <button

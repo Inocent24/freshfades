@@ -30,7 +30,7 @@ export function OwnerStaff() {
             <Card className="p-[22px]">
                 <h2 className="mb-[18px] font-sans text-sm font-bold text-foreground">Performance leaderboard — this week</h2>
                 {commissionsFailed && (
-                    <p className="text-[13px] font-medium text-red-600">Could not load this week's commissions.</p>
+                    <p className="text-[13px] font-medium text-destructive">Could not load this week's commissions.</p>
                 )}
                 {!commissionsFailed && !commissions && (
                     <p className="text-[13px] text-muted-foreground">Loading leaderboard…</p>
