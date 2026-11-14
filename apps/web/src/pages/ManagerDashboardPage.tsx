@@ -361,7 +361,7 @@ export default function ManagerDashboardPage() {
                 />
 
 
-                <div className="px-8 py-7 max-md:px-4">
+                <div className="relative overflow-x-auto px-8 py-7 max-md:px-4">
                     {apiError && (
                         <div className="mb-[18px] flex items-center gap-3 rounded-2xl neu-inset px-5 py-4">
                             <p role="alert" className="text-[13px] font-medium text-destructive">{apiError}</p>

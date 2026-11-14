@@ -277,7 +277,7 @@ export function ManagerOverview({
                                     <div
                                         className={cn(
                                             "h-full rounded-[3px]",
-                                            slot.count >= 4 ? "bg-primary" : slot.count >= 3 ? "bg-primary/60" : "bg-border",
+                                            "bg-primary",
                                         )}
                                         style={{ width: `${Math.round((slot.count / heatmapMax) * 100)}%` }}
                                     />

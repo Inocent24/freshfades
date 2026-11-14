@@ -19,7 +19,7 @@ import {
 const METHOD_BAR_CLASS: Record<ApiPaymentMethod, string> = {
     mpamba: "bg-ok",
     airtel: "bg-destructive",
-    bank: "bg-primary",
+    bank: "bg-warn",
     cash: "bg-primary",
 }
 
@@ -81,7 +81,7 @@ export function OwnerRevenue({ monthLabel }: { monthLabel: string }) {
         }
     }).sort((a, b) => b.total - a.total)
     const maxBranchTotal = Math.max(1, ...branchRows.map((row) => row.total))
-    const branchBarClasses = ["bg-primary", "bg-primary/60", "bg-border"]
+    const branchBarClasses = ["bg-primary", "bg-primary/60", "bg-primary/30"]
     const monthTotal = Math.max(1, totals.month)
 
     return (
