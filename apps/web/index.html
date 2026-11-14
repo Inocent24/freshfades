@@ -9,11 +9,9 @@
     <link rel="apple-touch-icon" href="/pwa/apple-touch-icon.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="FreshFades">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <!-- Non-blocking: the stylesheet loads as a preload and is applied once it arrives (display=swap keeps text visible meanwhile). -->
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=Cinzel:wght@700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=Cinzel:wght@700&display=swap"></noscript>
+    <!-- Body text and page titles: fetched alongside the page so text rarely has to redraw in the final font. -->
+    <link rel="preload" href="/src/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/src/assets/fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
     <title>FreshFades</title>
     <style>
       html, body {
