@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { Card } from "@/components/dashboard/primitives"
 import { formatMk } from "@/components/dashboard/dashboard-data"
 import { cn } from "@/lib/utils"
+import { ListPlaceholder } from "@/components/dashboard/TopSellers"
 import { ApiRequestError } from "@/lib/api"
 import { fetchRevenueBreakdown, type RevenueBreakdownItem, type RevenueBreakdownResponse } from "@/lib/payments"
 
@@ -135,7 +136,15 @@ export function RevenueBreakdown({ scopeLabel = "all branches" }: { scopeLabel?:
             </div>
 
             {!data ? (
-                <p className="py-6 text-center text-[13px] text-muted-foreground">Loading revenue breakdown…</p>
+                <div className="grid grid-cols-2 gap-6 max-md:grid-cols-1">
+                    <p role="status" className="sr-only">Loading revenue breakdown…</p>
+                    {["Services", "Products"].map((heading) => (
+                        <div key={heading}>
+                            <h3 className="mb-3 text-xs font-medium text-muted-foreground">{heading}</h3>
+                            <ListPlaceholder />
+                        </div>
+                    ))}
+                </div>
             ) : (
                 <div className="grid grid-cols-2 gap-6 max-md:grid-cols-1">
                     <BreakdownColumn

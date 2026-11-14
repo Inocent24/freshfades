@@ -92,6 +92,32 @@ function TopItemsCard({
     )
 }
 
+/** Placeholder rows shaped like the finished lists (four rows, the usual length), shown while data loads. */
+export function ListPlaceholder({ rows = 4 }: { rows?: number }) {
+    return (
+        <div aria-hidden="true" className="flex flex-col gap-[14px]">
+            {Array.from({ length: rows }).map((_, index) => (
+                <div key={index} className="h-[56px] rounded-lg neu-inset motion-safe:animate-pulse" />
+            ))}
+        </div>
+    )
+}
+
+function TopItemsPlaceholder({ title, subtitle }: { title: string; subtitle: string }) {
+    return (
+        <Card className="p-[22px]">
+            <div className="mb-[18px] flex flex-wrap items-start justify-between gap-3">
+                <div>
+                    <h2 className="font-sans text-sm font-bold text-foreground">{title}</h2>
+                    <p className="mt-0.5 text-[11px] text-muted-foreground">{subtitle}</p>
+                </div>
+                <div aria-hidden="true" className="h-[30px] w-[190px] rounded-xl neu-inset" />
+            </div>
+            <ListPlaceholder />
+        </Card>
+    )
+}
+
 export function TopSellersPanels({
     allowBranchFilter = false,
     defaultPeriod = "month",
@@ -121,14 +147,6 @@ export function TopSellersPanels({
             </Card>
         )
     }
-    if (!summary) {
-        return (
-            <Card className="px-5 py-8 text-center">
-                <p className="text-[13px] text-muted-foreground">Loading…</p>
-            </Card>
-        )
-    }
-
     return (
         <div>
             {allowBranchFilter && (
@@ -146,6 +164,13 @@ export function TopSellersPanels({
                     </select>
                 </div>
             )}
+            {!summary ? (
+                <div className="grid grid-cols-2 gap-4 max-md:grid-cols-1">
+                    <p role="status" className="sr-only">Loading top sellers…</p>
+                    <TopItemsPlaceholder title="Top services" subtitle="Most performed, from recorded payments" />
+                    <TopItemsPlaceholder title="Top products" subtitle="Best sellers, from recorded product sales" />
+                </div>
+            ) : (
             <div className="grid grid-cols-2 gap-4 max-md:grid-cols-1">
                 <TopItemsCard
                     title="Top services"
@@ -166,6 +191,7 @@ export function TopSellersPanels({
                     defaultPeriod={defaultPeriod}
                 />
             </div>
+            )}
         </div>
     )
 }

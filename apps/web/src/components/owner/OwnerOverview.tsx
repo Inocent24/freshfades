@@ -293,6 +293,8 @@ export function OwnerOverview({
                 <h2 className="mb-1 font-sans text-sm font-bold text-foreground">Busy hours</h2>
                 <p className="mb-4 text-[11px] text-muted-foreground">Today's bookings by hour</p>
                 <div className="flex flex-col gap-[7px]">
+                    {/* Holds roughly the finished card's height so the panels below don't jump when bookings arrive. */}
+                    {bookings === null && <div aria-hidden="true" className="h-[98px] rounded-lg neu-inset motion-safe:animate-pulse" />}
                     {bookings !== null && heatmap.length === 0 && (
                         <p className="text-[13px] text-muted-foreground">No bookings for today yet.</p>
                     )}
