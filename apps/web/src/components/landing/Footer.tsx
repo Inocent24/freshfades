@@ -1,65 +1,30 @@
 import { ContactModal } from "@/components/landing/ContactModal"
 import { goToTarget, type NavTarget } from "@/components/landing/nav-targets"
-import { BRANCHES } from "@/constants/branches"
 import { SOCIAL_LINKS } from "@/constants/social"
 import { navigate, useRoute, type Route } from "@/lib/router"
 import { cn } from "@/lib/utils"
-import { useEffect, useRef, useState } from "react"
-import foam900 from "@/assets/footer/wordmark-foam-900.webp"
-import foam1800 from "@/assets/footer/wordmark-foam-1800.webp"
-import chrome900 from "@/assets/footer/wordmark-chrome-900.webp"
-import chrome1800 from "@/assets/footer/wordmark-chrome-1800.webp"
-import pole900 from "@/assets/footer/wordmark-pole-900.webp"
-import pole1800 from "@/assets/footer/wordmark-pole-1800.webp"
-import pomade900 from "@/assets/footer/wordmark-pomade-900.webp"
-import pomade1800 from "@/assets/footer/wordmark-pomade-1800.webp"
-import hair900 from "@/assets/footer/wordmark-hair-900.webp"
-import hair1800 from "@/assets/footer/wordmark-hair-1800.webp"
+import freshFadesLogo from "@/assets/freshfades-logo.png"
 
-// The footer's sign-off: FRESHFADES in shaving foam, clipper chrome, barber-pole stripes, pomade and fresh-cut
-// hair, melting from one to the next. Same frame in every image, so the letters stay put while the material changes.
-const WORDMARK_MATERIALS = [
-    { small: foam900, large: foam1800 },
-    { small: chrome900, large: chrome1800 },
-    { small: pole900, large: pole1800 },
-    { small: pomade900, large: pomade1800 },
-    { small: hair900, large: hair1800 },
-]
-
+// The footer's sign-off, after the reference: the logo mark as a flat one-colour silhouette, then the
+// name in Anton across the rest of the width. Sizes are in container units so the pair scales as one.
 function FooterWordmark() {
-    const ref = useRef<HTMLDivElement>(null)
-    const [playing, setPlaying] = useState(false)
-
-    // Only animate while the footer is on screen.
-    useEffect(() => {
-        const element = ref.current
-        if (!element) return
-        const observer = new IntersectionObserver(([entry]) => setPlaying(entry.isIntersecting))
-        observer.observe(element)
-        return () => observer.disconnect()
-    }, [])
-
     return (
-        <div
-            ref={ref}
-            role="img"
-            aria-label="FreshFades"
-            data-playing={playing || undefined}
-            className="ff-wordmark relative aspect-[1800/340] w-full"
-        >
-            {WORDMARK_MATERIALS.map((material, index) => (
+        <div className="@container w-full">
+            <div className="flex items-end justify-between gap-[3cqi]" role="img" aria-label="FreshFades">
                 <img
-                    key={material.large}
-                    src={material.small}
-                    srcSet={`${material.small} 900w, ${material.large} 1800w`}
-                    sizes="(min-width: 1400px) 1304px, 100vw"
+                    src={freshFadesLogo}
                     alt=""
                     loading="lazy"
                     decoding="async"
-                    style={{ animationDelay: `${index * 3 - 0.6}s` }}
-                    className="ff-wordmark-layer absolute inset-0 h-full w-full"
+                    className="w-[25cqi] shrink-0 brightness-0 invert-[0.96]"
                 />
-            ))}
+                <span
+                    aria-hidden
+                    className="font-condensed text-[15.6cqi] uppercase leading-[0.78] text-ff-porcelain"
+                >
+                    FRESHFADES
+                </span>
+            </div>
         </div>
     )
 }
@@ -110,7 +75,7 @@ export function Footer() {
             />
 
             <div className="mx-auto max-w-[1304px]">
-                <div className="grid grid-cols-4 gap-x-8 gap-y-12 max-lg:grid-cols-2 max-sm:gap-x-4 max-sm:gap-y-10">
+                <div className="grid grid-cols-3 gap-x-8 gap-y-10 max-sm:grid-cols-2 max-sm:gap-x-4">
                     <nav aria-label="Footer" className="max-sm:row-span-2">
                         <h4 className={LABEL}>Explore</h4>
                         <div className="flex flex-col gap-2.5">
@@ -156,21 +121,6 @@ export function Footer() {
                         </div>
                     </div>
 
-                    <div className="max-sm:col-span-2">
-                        <h4 className={LABEL}>Visit</h4>
-                        <div className="flex flex-col gap-6">
-                            {BRANCHES.map((branch) => (
-                                <address key={branch.id} className="text-[15px] not-italic leading-relaxed text-ff-porcelain/85">
-                                    <span className="block text-ff-porcelain">{branch.name}</span>
-                                    {branch.teaserAddress.map((line) => (
-                                        <span key={line} className="block text-ff-beige/70">
-                                            {line}
-                                        </span>
-                                    ))}
-                                </address>
-                            ))}
-                        </div>
-                    </div>
                 </div>
 
                 <div className="mt-28 max-md:mt-16">

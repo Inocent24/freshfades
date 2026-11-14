@@ -708,32 +708,6 @@ a:focus-visible,
     --ring: #16130f;
 }
 
-/* Footer wordmark: five material images stacked in one frame. Each holds for about 2.4s, then melts into the
-   next over 0.6s (15s loop). The images have black backgrounds; `lighten` drops the black into the footer's
-   obsidian. Only opacity and a tiny scale animate, so it stays on the compositor. */
-.ff-wordmark-layer {
-    opacity: 0;
-    mix-blend-mode: lighten;
-    object-fit: contain;
-    animation: ff-wordmark 15s linear infinite;
-    animation-play-state: paused;
-}
-.ff-wordmark[data-playing] .ff-wordmark-layer {
-    animation-play-state: running;
-}
-@keyframes ff-wordmark {
-    0% { opacity: 0; transform: scale(1.012); }
-    4% { opacity: 1; transform: scale(1); }
-    20% { opacity: 1; transform: scale(1); }
-    24% { opacity: 0; transform: scale(0.994); }
-    100% { opacity: 0; transform: scale(0.994); }
-}
-/* Reduced motion: shaving foam only, still. */
-@media (prefers-reduced-motion: reduce) {
-    .ff-wordmark-layer { animation: none; }
-    .ff-wordmark-layer:first-child { opacity: 1; }
-}
-
 /* Hero panel stage. --pw (panel width) is in viewport units so the cluster scales
    with the screen, never fixed pixels; HeroPanels writes transforms as multiples of it. */
 .hero-stage {
