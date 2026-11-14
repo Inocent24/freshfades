@@ -1,12 +1,20 @@
 import { BrandPanel } from "@/components/login/BrandPanel"
 import { LoginForm } from "@/components/login/LoginForm"
 import freshFadesLogo from "@/assets/freshfades-logo.png"
+import { useEffect } from "react"
+import { preloadDashboards } from "@/lib/dashboard-pages"
 
 /**
  * Staff portal sign-in (#/login) — deliberately spans both themes:
  * emerald-ink brand panel, neumorphic form.
  */
 export default function LoginPage() {
+    // Staff are about to open a dashboard: fetch its code while they type, so it opens straight after sign-in.
+    useEffect(() => {
+        const timer = window.setTimeout(preloadDashboards, 600)
+        return () => window.clearTimeout(timer)
+    }, [])
+
     return (
         <div className="ff-dash flex min-h-screen bg-background font-sans max-lg:flex-col">
             {/* Phones hide the brand panel, so a slim emerald header carries the name and mark. */}

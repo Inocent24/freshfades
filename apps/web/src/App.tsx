@@ -5,6 +5,7 @@ import { ErrorBoundary } from "@/components/ErrorBoundary"
 import { useAnalytics } from "@/lib/use-analytics"
 import { useRouteEffects } from "@/lib/use-route-effects"
 import LandingPage from "@/pages/LandingPage"
+import { managerDashboard, ownerDashboard } from "@/lib/dashboard-pages"
 
 // Every non-landing route is lazy-loaded so the initial bundle stays lean —
 // the dashboards and the MediaPipe-heavy try-on only download when visited.
@@ -14,8 +15,6 @@ const LoginPage = lazy(() => import("@/pages/LoginPage"))
 const BookingPage = lazy(() => import("@/pages/BookingPage"))
 const GalleryPage = lazy(() => import("@/pages/GalleryPage"))
 const ShopPage = lazy(() => import("@/pages/ShopPage"))
-const ManagerDashboardPage = lazy(() => import("@/pages/ManagerDashboardPage"))
-const OwnerDashboardPage = lazy(() => import("@/pages/OwnerDashboardPage"))
 const TryOnPage = lazy(() => import("@/views/TryOn"))
 const ResetPasswordPage = lazy(() => import("@/pages/ResetPasswordPage"))
 const ChangePasswordPage = lazy(() => import("@/pages/ChangePasswordPage"))
@@ -57,9 +56,9 @@ function renderRoute(route: ReturnType<typeof useRoute>) {
         case "book":
             return <BookingPage />
         case "manager":
-            return <ManagerDashboardPage />
+            return <managerDashboard.Page />
         case "owner":
-            return <OwnerDashboardPage />
+            return <ownerDashboard.Page />
         case "try-on":
             return <TryOnPage />
         case "reset-password":
