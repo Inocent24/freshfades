@@ -18,7 +18,7 @@ function MobileDrawer({ onClose, children }: { onClose: () => void; children: Re
             animate={{ x: 0 }}
             exit={{ x: "-100%" }}
             transition={{ duration: 0.24, ease: [0.23, 1, 0.32, 1] }}
-            className="fixed inset-y-0 left-0 z-[71] flex w-72 flex-col overflow-y-auto rounded-r-[24px] outline-none ff-side ff-glass lg:hidden"
+            className="fixed inset-y-0 left-0 z-[71] flex w-72 flex-col overflow-y-auto rounded-r-[24px] outline-none ff-side ff-glass ff-solid lg:hidden"
         >
             {children}
         </motion.aside>
@@ -55,7 +55,7 @@ export function SidebarShell({
                         animate={{ opacity: 1, transition: { duration: 0.18 } }}
                         exit={{ opacity: 0, transition: { duration: 0.14 } }}
                         data-keep-active
-                        className="fixed inset-0 z-[70] bg-[rgb(27_26_46/0.35)] lg:hidden"
+                        className="fixed inset-0 z-[70] bg-black/60 lg:hidden"
                         onClick={onCloseMobile}
                     />
                 )}

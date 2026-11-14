@@ -5,11 +5,11 @@ import { useDialogFocus } from "@/lib/use-dialog-focus"
 
 /** Small status chip used across the staff dashboards. */
 const BADGE_TONES = {
-    green: "bg-green-50 text-green-700",
+    green: "bg-ok-soft text-ok",
     blue: "bg-accent text-accent-foreground",
-    amber: "bg-amber-50 text-amber-800",
-    red: "bg-red-50 text-red-700",
-    redSolid: "bg-red-500 text-white",
+    amber: "bg-warn-soft text-warn",
+    red: "bg-danger-soft text-destructive",
+    redSolid: "bg-destructive text-destructive-foreground",
     neutral: "bg-muted text-muted-foreground",
     gold: "bg-primary text-primary-foreground",
 } as const
@@ -67,7 +67,7 @@ export function Modal({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.15 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[rgb(27_26_46/0.35)] p-4 backdrop-blur-[2px]"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
             onClick={(event) => {
                 // Backdrop click closes; clicks inside the panel don't bubble here.
                 if (event.target === event.currentTarget) onClose()
@@ -82,7 +82,7 @@ export function Modal({
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby={titleId}
-                className="w-full max-w-[420px] rounded-[26px] bg-card p-7 outline-none neu-raised"
+                className="w-full max-w-[420px] rounded-[26px] p-7 outline-none ff-solid"
             >
                 <div className="mb-5 flex items-center justify-between">
                     <h2 id={titleId} className="font-sans text-sm font-bold text-foreground">{title}</h2>

@@ -320,8 +320,8 @@ export default function ManagerDashboardPage() {
     }
 
     return (
-        <div className="ff-dash flex min-h-screen bg-background font-sans text-foreground">
-            <div className="ff-dash-ambient" aria-hidden="true" />
+        <div className="ff-dash ff-room flex min-h-screen bg-background font-sans text-foreground">
+            <div className="ff-room-bg" aria-hidden="true" />
             <DashboardSidebar
                 roleLabel="Manager"
                 groups={MANAGER_NAV}
@@ -343,7 +343,7 @@ export default function ManagerDashboardPage() {
                 onCloseMobile={() => setMobileNavOpen(false)}
             />
 
-            <main className="relative min-h-screen flex-1 overflow-y-auto bg-background">
+            <main className="relative z-[1] min-h-screen min-w-0 flex-1">
                 {/* Top bar */}
                 <div className="sticky top-0 z-40 grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-1.5 bg-background/85 px-7 py-2.5 backdrop-blur-md max-sm:px-4 sm:flex sm:h-[76px] sm:justify-between sm:py-0">
                     <div className="contents sm:flex sm:items-center sm:gap-3">
@@ -380,10 +380,10 @@ export default function ManagerDashboardPage() {
                 <div className="px-8 py-7 max-md:px-4">
                     {apiError && (
                         <div className="mb-[18px] flex items-center gap-3 rounded-2xl neu-inset px-5 py-4">
-                            <p role="alert" className="text-[13px] font-medium text-red-700">{apiError}</p>
+                            <p role="alert" className="text-[13px] font-medium text-destructive">{apiError}</p>
                             <button
                                 onClick={() => setApiError(null)}
-                                className="ml-auto cursor-pointer bg-transparent p-1 text-destructive hover:text-red-700"
+                                className="ml-auto cursor-pointer bg-transparent p-1 text-destructive hover:text-destructive"
                             >
                                 ✕
                             </button>
