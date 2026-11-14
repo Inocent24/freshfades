@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
+import { useRiseOnScroll } from "@/components/dashboard/use-rise-on-scroll"
 import { useDashboardTitle } from "@/lib/use-route-effects"
 import { motion } from "motion/react"
 import { navigate } from "@/lib/router"
@@ -61,6 +62,8 @@ const VIEW_TITLES: Record<ManagerView, string> = {
 }
 
 export default function ManagerDashboardPage() {
+    const rootRef = useRef<HTMLDivElement>(null)
+    useRiseOnScroll(rootRef)
     // Branch is locked to the signed-in manager's branch (set at login).
     const branch = BRANCHES.find((b) => b.id === localStorage.getItem("ff_branch")) ?? BRANCHES[1]
 
@@ -320,8 +323,7 @@ export default function ManagerDashboardPage() {
     }
 
     return (
-        <div className="ff-dash ff-room flex min-h-screen bg-background font-sans text-foreground">
-            <div className="ff-room-bg" aria-hidden="true" />
+        <div ref={rootRef} className="ff-dash flex min-h-screen bg-background font-sans text-foreground">
             <DashboardSidebar
                 roleLabel="Manager"
                 groups={MANAGER_NAV}

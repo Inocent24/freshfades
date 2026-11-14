@@ -411,191 +411,31 @@ a:focus-visible,
 }
 
 /* ------------------------------------------------------------------------------------------------
-   Owner and Manager dashboards: a light frosted glass room: pale ground with pastel light, milky
-   white glass, ink text. Real backdrop blur only on the sidebar, sticky top bar and dialogs/popovers
-   (>=1024px); cards are tinted glass without blur so scrolling stays smooth on low-end phones.
-   `.ff-room` sits next to `.ff-dash` on the two dashboard roots only, so the login, change-password
-   and reset-password pages keep the light soft-UI look above.
+   Owner and Manager dashboards: real neumorphism (same tokens as login). Overview stage classes
+   below are neumorphic surfaces. No backdrop-filter. Cards marked by `useRiseOnScroll` rise as they scroll in.
    ------------------------------------------------------------------------------------------------ */
-.ff-dash.ff-room {
-    color-scheme: light;
-    --tile: rgb(255 255 255 / 0.55);    /* resting milky glass */
-    --tile-hi: rgb(255 255 255 / 0.78); /* hovered and selected */
-    --frame: rgb(255 255 255 / 0.5);    /* the window frame */
-    --edge: rgb(255 255 255 / 0.75);    /* 1px glass border */
-    --solid: #f7f8fc;                   /* opaque glass: dialogs, popovers, the phone drawer */
-    --well: rgb(255 255 255 / 0.7);     /* pressed-in areas: fields, tracks, the window's inner panel */
-    --cobalt: #0038ff;                  /* button fill; white text on it */
-    --shadow-soft: rgb(40 48 90 / 0.12);
-    --shadow-deep: rgb(40 48 90 / 0.2);
-
-    --background: #eef0f7;
-    --foreground: #16130f;
-    --card: var(--tile);
-    --card-foreground: #16130f;
-    --popover: var(--solid);
-    --popover-foreground: #16130f;
-    --primary: #0038ff;
-    --primary-foreground: #ffffff;
-    --secondary: rgb(22 19 15 / 0.05);
-    --secondary-foreground: #16130f;
-    --muted: rgb(22 19 15 / 0.05);
-    --muted-foreground: #464b58;
-    --accent: rgb(0 56 255 / 0.08);
-    --accent-foreground: #0029c2;
-    --destructive: #b42318;
-    --destructive-foreground: #ffffff;
-    --border: rgb(22 19 15 / 0.1);
-    --input: rgb(22 19 15 / 0.45); /* field edge */
-    --ring: #0038ff;
-    --ok: #0a7a43;
-    --ok-soft: rgb(10 122 67 / 0.1);
-    --warn: #8a5a00;
-    --warn-soft: rgb(196 140 0 / 0.12);
-    --danger-soft: rgb(180 35 24 / 0.08);
-    --glass-ease: cubic-bezier(0.25, 1, 0.45, 1);
-    background-color: var(--background);
-    color: var(--foreground);
-}
-
-/* The room itself: fixed behind everything, static pastel light on a pale ground. */
-.ff-room-bg {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    background:
-        radial-gradient(55% 50% at 85% 8%, rgb(143 168 255 / 0.55), transparent 70%),
-        radial-gradient(45% 45% at 8% 30%, rgb(255 179 209 / 0.5), transparent 70%),
-        radial-gradient(50% 50% at 70% 92%, rgb(255 209 176 / 0.55), transparent 70%),
-        radial-gradient(40% 40% at 25% 85%, rgb(201 182 255 / 0.45), transparent 70%),
-        linear-gradient(160deg, #f4f5fb 0%, #eef0f7 50%, #e8ebf4 100%);
-}
-.ff-room .ff-dash-ambient { display: none; }
-
-/* Sidebar: milky glass. Phones and fallbacks get a near-opaque version (rules further down). */
-.ff-dash.ff-room .ff-side.ff-glass {
-    background: linear-gradient(165deg, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0) 40%), #f7f8fc;
+/* Sidebar solid, no blur. Out-specifies the earlier .ff-side.ff-glass rules, including the >=1024px one. */
+.ff-dash .ff-side.ff-glass {
+    background-color: #0e3b2e;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-    border: 1px solid rgb(255 255 255 / 0.8);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 30px 60px -30px var(--shadow-deep);
 }
-/* Sidebar tokens inside the room (.ff-side defaults to Emerald Ink). */
-.ff-dash.ff-room .ff-side {
-    --background: var(--solid);
-    --card: var(--solid);
-    --foreground: #16130f;
-    --card-foreground: #16130f;
-    --muted: rgb(22 19 15 / 0.05);
-    --muted-foreground: #464b58;
-    --primary: #0038ff;
-    --primary-foreground: #fff;
-    --accent: rgb(0 56 255 / 0.08);
-    --accent-foreground: #0029c2;
-    --border: rgb(22 19 15 / 0.1);
-    --ring: #0038ff;
-    color: #16130f;
-    background-color: var(--solid);
+/* Dialogs and popovers. */
+.ff-dash .ff-solid {
+    background: var(--card);
+    border: 1px solid var(--border);
+    box-shadow: 12px 12px 24px var(--neu-shade), -12px -12px 24px var(--neu-light);
 }
-/* Opaque-ish glass for anything that sits on top of page content. */
-.ff-dash.ff-room .ff-solid,
-.ff-dash.ff-room .ff-side.ff-glass.ff-solid {
-    background: #f7f8fc;
-    border: 1px solid rgb(255 255 255 / 0.85);
-    box-shadow: inset 0 1px 0 #fff, 0 40px 80px -30px var(--shadow-deep);
+/* The phone drawer stays emerald. */
+.ff-dash .ff-side.ff-glass.ff-solid {
+    background-color: #0e3b2e;
+    border: none;
+    box-shadow: none;
 }
-/* Sticky page header (only used inside the room). */
-.ff-dash.ff-room .ff-topbar {
-    background: rgb(246 247 252 / 0.96);
-    box-shadow: 0 1px 0 rgb(22 19 15 / 0.06), 0 18px 30px -24px var(--shadow-soft);
-}
-/* Real blur, desktop only, on exactly these three surfaces. */
-@media (min-width: 1024px) {
-    @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-        .ff-dash.ff-room .ff-side.ff-glass {
-            background: linear-gradient(165deg, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0) 40%), rgb(255 255 255 / 0.45);
-            -webkit-backdrop-filter: blur(20px) saturate(160%);
-            backdrop-filter: blur(20px) saturate(160%);
-        }
-        .ff-dash.ff-room .ff-topbar {
-            background: rgb(246 247 252 / 0.72);
-            -webkit-backdrop-filter: blur(18px) saturate(160%);
-            backdrop-filter: blur(18px) saturate(160%);
-        }
-        .ff-dash.ff-room .ff-solid,
-        .ff-dash.ff-room .ff-side.ff-glass.ff-solid {
-            background: rgb(250 251 255 / 0.86);
-            -webkit-backdrop-filter: blur(24px) saturate(160%);
-            backdrop-filter: blur(24px) saturate(160%);
-        }
-    }
-}
-/* Reduced transparency: back to the opaque surfaces. A separate override rather than a
-   `not (prefers-reduced-transparency)` wrapper, because browsers that don't know the feature
-   (Firefox) treat that whole `not (...)` query as false and would never get the blur. */
-@media (prefers-reduced-transparency: reduce) {
-    .ff-dash.ff-room .ff-side.ff-glass,
-    .ff-dash.ff-room .ff-solid,
-    .ff-dash.ff-room .ff-side.ff-glass.ff-solid {
-        background: #f7f8fc;
-        -webkit-backdrop-filter: none;
-        backdrop-filter: none;
-    }
-    .ff-dash.ff-room .ff-topbar {
-        background: rgb(246 247 252 / 0.96);
-        -webkit-backdrop-filter: none;
-        backdrop-filter: none;
-    }
-}
-
-@layer components {
-    .ff-room .neu-raised {
-        background-image: linear-gradient(160deg, rgb(255 255 255 / 0.6), rgb(255 255 255 / 0) 45%);
-        border: 1px solid var(--edge);
-        box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 24px 50px -26px var(--shadow-deep), 0 0 0 1px rgb(22 19 15 / 0.04);
-    }
-    .ff-room .neu-raised-sm {
-        background-image: linear-gradient(160deg, rgb(255 255 255 / 0.6), rgb(255 255 255 / 0) 45%);
-        border: 1px solid var(--edge);
-        box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 10px 18px -12px var(--shadow-soft), 0 0 0 1px rgb(22 19 15 / 0.04);
-    }
-    .ff-room .neu-inset {
-        background-color: var(--well);
-        box-shadow: inset 0 1px 3px rgb(40 48 90 / 0.12);
-    }
-    .ff-room .neu-btn {
-        background: linear-gradient(160deg, rgb(255 255 255 / 0.6), rgb(255 255 255 / 0) 45%), var(--tile);
-        color: var(--foreground);
-        border: 1px solid var(--edge);
-        box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 10px 18px -12px var(--shadow-soft), 0 0 0 1px rgb(22 19 15 / 0.04);
-        transition: background-color 180ms var(--glass-ease), transform 180ms var(--glass-ease);
-    }
-    @media (hover: hover) {
-        .ff-room .neu-btn:hover {
-            background-color: var(--tile-hi);
-            box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 10px 18px -12px var(--shadow-soft), 0 0 0 1px rgb(22 19 15 / 0.04);
-        }
-    }
-    .ff-room .neu-btn:active {
-        box-shadow: inset 0 2px 5px rgb(40 48 90 / 0.18);
-        transform: translateY(1px);
-    }
-    .ff-room .neu-btn-primary {
-        background: linear-gradient(160deg, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0) 45%), var(--cobalt);
-        color: #fff;
-        border: 1px solid #0038ff;
-        box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 14px 26px -14px rgb(0 56 255 / 0.55);
-    }
-    .ff-room .neu-btn-primary:active {
-        box-shadow: inset 0 2px 6px rgb(0 0 0 / 0.3);
-        transform: translateY(1px);
-    }
-    .ff-room .neu-btn:focus-visible,
-    .ff-room .neu-btn-primary:focus-visible {
-        outline: 2px solid var(--ring);
-        outline-offset: 3px;
-    }
+/* Sticky page header, opaque. */
+.ff-topbar {
+    background: var(--background);
+    box-shadow: 0 1px 0 var(--border), 0 10px 20px -16px var(--neu-shade);
 }
 
 /* Overview stage: a framed window with tab pills hanging above it, a wall of section tiles beside it
@@ -603,18 +443,17 @@ a:focus-visible,
 .ff-frame {
     border-radius: 26px;
     padding: 12px;
-    border: 1px solid var(--edge);
-    background: linear-gradient(165deg, rgb(255 255 255 / 0.6), rgb(255 255 255 / 0) 45%), var(--frame);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 40px 70px -34px var(--shadow-deep), 0 0 0 1px rgb(22 19 15 / 0.04);
+    background: var(--card);
+    box-shadow: 12px 12px 24px var(--neu-shade), -12px -12px 24px var(--neu-light);
 }
 .ff-pane {
     border-radius: 16px;
     overflow: hidden;
-    background: radial-gradient(70% 80% at 35% 50%, #ffffff, #f1f3fa 60%, #e4e8f2);
-    box-shadow: inset 0 2px 8px rgb(40 48 90 / 0.12);
+    background: #edf1ef;
+    box-shadow: inset 6px 6px 12px var(--neu-shade), inset -6px -6px 12px var(--neu-light);
 }
 .ff-pane-layer {
-    animation: ff-pane-in 0.5s var(--glass-ease) both;
+    animation: ff-pane-in 0.5s var(--neu-ease) both;
 }
 @keyframes ff-pane-in {
     from { opacity: 0; transform: translateY(10px); }
@@ -628,61 +467,64 @@ a:focus-visible,
     margin-bottom: 8px;
     padding: 0 18px;
     border-radius: 999px;
-    border: 1px solid var(--edge);
-    background: linear-gradient(160deg, rgb(255 255 255 / 0.6), rgb(255 255 255 / 0) 45%), var(--tile);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 10px 18px -12px var(--shadow-soft), 0 0 0 1px rgb(22 19 15 / 0.04);
-    color: #16130f;
+    border: none;
+    background: var(--card);
+    box-shadow: 5px 5px 11px var(--neu-shade), -5px -5px 11px var(--neu-light);
+    color: var(--foreground);
     font-size: 13px;
     font-weight: 500;
     white-space: nowrap;
     cursor: pointer;
     transition: height 0.5s cubic-bezier(0.3, 1.25, 0.5, 1), padding 0.5s cubic-bezier(0.3, 1.25, 0.5, 1),
-        font-size 0.5s cubic-bezier(0.3, 1.25, 0.5, 1), background-color 0.3s var(--glass-ease);
+        font-size 0.5s cubic-bezier(0.3, 1.25, 0.5, 1), background-color 0.3s var(--neu-ease);
 }
-.ff-pill:hover { background-color: var(--tile-hi); }
+.ff-pill:hover { box-shadow: 7px 7px 14px var(--neu-shade), -7px -7px 14px var(--neu-light); }
 .ff-pill[aria-selected="true"] {
     height: 50px;
     margin-bottom: 0;
     padding: 0 26px;
-    background-color: var(--tile-hi);
-    color: #16130f;
+    box-shadow: inset 4px 4px 8px var(--neu-shade), inset -4px -4px 8px var(--neu-light);
+    color: var(--primary);
     font-size: 16px;
     font-weight: 600;
 }
-/* The stem joins the selected pill to the window frame below it. */
-.ff-pill[aria-selected="true"]::after {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: 100%;
-    width: 26px;
-    height: 13px;
-    margin-left: -13px;
-    background: var(--frame);
-    border-left: 1px solid var(--edge);
-    border-right: 1px solid var(--edge);
-}
 .ff-tile {
     border-radius: 18px;
-    border: 1px solid var(--edge);
-    background: linear-gradient(160deg, rgb(255 255 255 / 0.6), rgb(255 255 255 / 0) 45%), var(--tile);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 24px 50px -26px var(--shadow-deep), 0 0 0 1px rgb(22 19 15 / 0.04);
-    color: #16130f;
+    border: none;
+    background: var(--card);
+    box-shadow: 12px 12px 24px var(--neu-shade), -12px -12px 24px var(--neu-light);
+    color: var(--foreground);
     cursor: pointer;
-    transition: transform 0.45s cubic-bezier(0.25, 1.3, 0.45, 1), background-color 0.3s var(--glass-ease);
+    transition: transform 0.45s cubic-bezier(0.25, 1.3, 0.45, 1), background-color 0.3s var(--neu-ease);
 }
 @media (hover: hover) {
-    .ff-tile:hover { transform: translateY(-4px); background-color: var(--tile-hi); }
+    .ff-tile:hover {
+        transform: translateY(-4px);
+        box-shadow: 16px 16px 30px var(--neu-shade), -16px -16px 30px var(--neu-light);
+    }
 }
+
+/* Set by useRiseOnScroll: "flat" while a card is entering, "up" once it is in view. */
+.ff-dash [data-rise] {
+    transition: box-shadow 600ms var(--neu-ease), transform 600ms var(--neu-ease), background-color 300ms var(--neu-ease);
+}
+.ff-dash [data-rise="flat"] {
+    box-shadow: 2px 2px 4px var(--neu-shade), -2px -2px 4px var(--neu-light);
+    transform: translateY(8px);
+}
+@media (prefers-reduced-motion: reduce) {
+    .ff-dash [data-rise] { transition: none; }
+}
+
 .ff-pop {
     border-radius: 20px;
-    border: 1px solid rgb(255 255 255 / 0.9);
-    background: linear-gradient(160deg, rgb(255 255 255 / 0.7), rgb(255 255 255 / 0) 40%), rgb(255 255 255 / 0.82);
-    box-shadow: inset 0 1px 0 #fff, 0 34px 60px -24px var(--shadow-deep);
-    color: #16130f;
+    border: none;
+    background: var(--card);
+    box-shadow: 16px 16px 32px var(--neu-shade), -16px -16px 32px var(--neu-light);
+    color: var(--foreground);
     cursor: pointer;
 }
-.ff-pop .ff-pop-arrow { transition: transform 0.3s var(--glass-ease); }
+.ff-pop .ff-pop-arrow { transition: transform 0.3s var(--neu-ease); }
 .ff-pop:hover .ff-pop-arrow { transform: translate(3px, -3px); }
 .ff-pill:focus-visible, .ff-tile:focus-visible, .ff-pop:focus-visible {
     outline: 2px solid var(--ring);
@@ -697,39 +539,6 @@ a:focus-visible,
     .ff-pane-layer { animation: none; }
     .ff-pill, .ff-tile, .ff-pop .ff-pop-arrow { transition: none; }
     .ff-tile:hover { transform: none; }
-}
-
-/* Fields are wells in the glass. */
-.ff-dash.ff-room input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
-.ff-dash.ff-room select,
-.ff-dash.ff-room textarea {
-    background-color: var(--well);
-    border: 1px solid var(--input);
-    box-shadow: inset 0 1px 3px rgb(40 48 90 / 0.1);
-    color: var(--foreground);
-}
-.ff-dash.ff-room ::placeholder {
-    color: #626877;
-    opacity: 1;
-}
-/* shadcn <Button>: no soft-UI shadow here; the filled variant is Hyper Cobalt like every other button. */
-.ff-dash.ff-room [data-slot="button"] {
-    box-shadow: none;
-}
-.ff-dash.ff-room [data-slot="button"]:active {
-    box-shadow: none;
-    transform: translateY(1px);
-}
-.ff-dash.ff-room [data-slot="button"].bg-primary {
-    background-color: var(--cobalt);
-    color: #fff;
-    border-color: #0038ff;
-}
-.ff-dash.ff-room [data-slot="button"].border-border {
-    border-color: var(--input);
-}
-@media (prefers-reduced-motion: reduce) {
-    .ff-room .neu-btn:active, .ff-room .neu-btn-primary:active, .ff-dash.ff-room [data-slot="button"]:active { transform: none; }
 }
 
 /* Landing page — warm beige ground, ink type, flat colour blocks. Scoped so the

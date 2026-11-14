@@ -67,7 +67,7 @@ export function NotificationBell({ branchId }: { branchId?: string }) {
                     </div>
                 )}
             </PopoverTrigger>
-            <PopoverContent align="end" sideOffset={8} className="ff-dash ff-room ff-solid w-[340px] rounded-2xl p-0">
+            <PopoverContent align="end" sideOffset={8} className="ff-dash ff-solid w-[340px] rounded-2xl p-0">
                 <div className="flex items-center justify-between border-b border-border px-4 py-3">
                     <h2 className="text-sm font-bold text-foreground">Notifications</h2>
                     <button

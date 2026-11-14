@@ -123,7 +123,7 @@ export function DashboardSidebar<V extends string>({
                                         {active && (
                                             <motion.span
                                                 layoutId={`${roleLabel.toLowerCase()}-nav-active`}
-                                                className="absolute inset-0 -z-0 rounded-xl bg-white/80 shadow-[inset_0_1px_0_rgb(255_255_255/0.9),0_6px_14px_-8px_rgb(40_48_90/0.25)]"
+                                                className="absolute inset-0 -z-0 rounded-xl bg-white/12 shadow-[inset_0_1px_0_rgb(255_255_255/0.10)]"
                                                 transition={{ type: "spring", duration: 0.3, bounce: 0 }}
                                             />
                                         )}
