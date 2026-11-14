@@ -310,7 +310,7 @@ export function ManagerRecordPayment({
                             <div>
                                 <FieldLabel id={`${fieldId}-services-label`}>Services rendered</FieldLabel>
                                 <div role="group" aria-labelledby={`${fieldId}-services-label`} className="max-h-[220px] overflow-y-auto rounded-xl neu-inset bg-card">
-                                    <p className="border-b border-border bg-muted px-3 py-1.5 text-[11px] font-bold text-muted-foreground">
+                                    <p className="border-b border-border bg-muted px-3 py-1.5 text-[11px] font-bold text-foreground">
                                         In-shop
                                     </p>
                                     {inShopOptions.map((option) => (
@@ -330,7 +330,7 @@ export function ManagerRecordPayment({
                                             <span className="whitespace-nowrap text-xs text-muted-foreground">{option.price}</span>
                                         </label>
                                     ))}
-                                    <p className="border-b border-t border-border bg-muted px-3 py-1.5 text-[11px] font-bold text-muted-foreground">
+                                    <p className="border-b border-t border-border bg-muted px-3 py-1.5 text-[11px] font-bold text-foreground">
                                         Outdoor / mobile
                                     </p>
                                     {outdoorOptions.map((option) => (
