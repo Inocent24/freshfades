@@ -249,6 +249,47 @@ describe("period resolution", () => {
         expect(status({ period: ["today"] })).toBe(400)
         expect(status({ period: "custom", from: "2026-03-01", to: "2026-03-02" })).toBe(0)
     })
+
+    it("snaps any day to its Monday-Sunday week, across month and year ends", () => {
+        const week = (iso: string) => resolveCommissionPeriod({ period: "this_week" }, new Date(`${iso}T10:00:00Z`))
+        expect(week("2026-03-04")).toEqual({ period: "this_week", from: "2026-03-02", to: "2026-03-08" }) // Wednesday
+        expect(week("2026-03-02")).toEqual({ period: "this_week", from: "2026-03-02", to: "2026-03-08" }) // Monday
+        expect(week("2026-03-08")).toEqual({ period: "this_week", from: "2026-03-02", to: "2026-03-08" }) // Sunday
+        expect(week("2026-03-31")).toEqual({ period: "this_week", from: "2026-03-30", to: "2026-04-05" }) // month end
+        expect(week("2026-12-30")).toEqual({ period: "this_week", from: "2026-12-28", to: "2027-01-03" }) // year end
+        expect(resolveCommissionPeriod({ period: "last_week" }, new Date("2026-01-01T10:00:00Z"))).toEqual({
+            period: "last_week",
+            from: "2025-12-22",
+            to: "2025-12-28",
+        })
+    })
+
+    it("accepts the leap day and rejects impossible or out-of-range dates with the same 400 message", () => {
+        const custom = (from: string, to: string) => resolveCommissionPeriod({ period: "custom", from, to })
+        expect(custom("2028-02-29", "2028-02-29")).toEqual({ period: "custom", from: "2028-02-29", to: "2028-02-29" })
+        for (const bad of ["2026-02-29", "2026-02-31", "2026-13-01", "2026-00-10", "2026-01-00"]) {
+            try {
+                custom(bad, "2027-01-01")
+                expect.unreachable(bad)
+            } catch (error) {
+                expect(error).toBeInstanceOf(ApiError)
+                expect((error as ApiError).status).toBe(400)
+                expect((error as ApiError).message).toBe("from/to must be valid YYYY-MM-DD dates")
+            }
+        }
+    })
+
+    it("returns 400 over HTTP for an out-of-range month", async () => {
+        const res = await get("/api/payments/commissions/report?period=custom&from=2026-13-01&to=2026-12-01", "owner")
+        expect(res.status).toBe(400)
+        expect(res.body.message ?? res.body.error).toBe("from/to must be valid YYYY-MM-DD dates")
+    })
+
+    it("default period starts on a Monday and spans seven days", () => {
+        const { from, to } = resolveCommissionPeriod({})
+        expect(new Date(`${from}T00:00:00Z`).getUTCDay()).toBe(1)
+        expect((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86400000).toBe(6)
+    })
 })
 
 describe("audit trail", () => {

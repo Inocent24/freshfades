@@ -1,4 +1,5 @@
 import { ApiError } from "../middleware/errorHandler"
+import { addDays, isRealDate } from "./booking-date"
 
 // Pay-week and period maths for the commission report. Everything works on the
 // Africa/Blantyre calendar date using UTC Date objects, so the host time zone
@@ -13,9 +14,6 @@ export interface ResolvedPeriod {
     from: string
     to: string
 }
-
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
-const DAY_MS = 24 * 60 * 60 * 1000
 
 const blantyreFormat = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Africa/Blantyre",
@@ -37,18 +35,10 @@ function formatDate(date: Date): string {
     return date.toISOString().slice(0, 10)
 }
 
-function addDays(date: Date, days: number): Date {
-    return new Date(date.getTime() + days * DAY_MS)
-}
-
-function isRealDate(value: string): boolean {
-    return DATE_RE.test(value) && formatDate(parseDate(value)) === value
-}
-
-/** Monday of the week containing the date (UTC day 0 = Sunday). */
-function mondayOf(date: Date): Date {
-    const offset = (date.getUTCDay() + 6) % 7
-    return addDays(date, -offset)
+/** Monday (YYYY-MM-DD) of the week containing the date (UTC day 0 = Sunday). */
+function mondayOf(ymd: string): string {
+    const offset = (parseDate(ymd).getUTCDay() + 6) % 7
+    return addDays(ymd, -offset)
 }
 
 /** A Blantyre Monday opens a new pay week; its first thing to look at is the week just closed. */
@@ -82,21 +72,22 @@ export function resolveCommissionPeriod(
     }
     if (hasRange) throw new ApiError(400, "from/to are only allowed with a custom period")
 
-    const today = parseDate(blantyreDate(now))
+    const today = blantyreDate(now)
     switch (period) {
         case "today":
-            return { period, from: formatDate(today), to: formatDate(today) }
+            return { period, from: today, to: today }
         case "this_week": {
             const monday = mondayOf(today)
-            return { period, from: formatDate(monday), to: formatDate(addDays(monday, 6)) }
+            return { period, from: monday, to: addDays(monday, 6) }
         }
         case "last_week": {
             const monday = addDays(mondayOf(today), -7)
-            return { period, from: formatDate(monday), to: formatDate(addDays(monday, 6)) }
+            return { period, from: monday, to: addDays(monday, 6) }
         }
         default: {
-            const first = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1))
-            const last = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() + 1, 0))
+            const todayDate = parseDate(today)
+            const first = new Date(Date.UTC(todayDate.getUTCFullYear(), todayDate.getUTCMonth(), 1))
+            const last = new Date(Date.UTC(todayDate.getUTCFullYear(), todayDate.getUTCMonth() + 1, 0))
             return { period, from: formatDate(first), to: formatDate(last) }
         }
     }
