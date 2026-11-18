@@ -31,15 +31,33 @@ function formatLastLogin(lastLoginAt: string | null): string {
     })
 }
 
-/** Shows a freshly generated temp password once, with a copy button and an email-status note. */
+/** Shows a freshly generated temp password once, with a copy button, only when the email failed; otherwise confirms it was emailed. */
 function TempPasswordPanel({ result, onDone }: { result: CreateUserResult; onDone: () => void }) {
     const [copied, setCopied] = useState(false)
 
     const copy = () => {
+        if (!result.tempPassword) return
         navigator.clipboard.writeText(result.tempPassword).then(() => {
             setCopied(true)
             setTimeout(() => setCopied(false), 1500)
         })
+    }
+
+    if (!result.tempPassword) {
+        return (
+            <div>
+                <p className="mb-5 text-[13px] text-muted-foreground">
+                    A temporary password has been emailed to{" "}
+                    <strong className="text-foreground">{result.user.email ?? result.user.username}</strong>.
+                </p>
+                <button
+                    onClick={onDone}
+                    className="neu-btn-primary w-full cursor-pointer rounded-xl p-3 text-[12px] font-bold"
+                >
+                    Done
+                </button>
+            </div>
+        )
     }
 
     return (
@@ -62,9 +80,7 @@ function TempPasswordPanel({ result, onDone }: { result: CreateUserResult; onDon
                 Shown only once — share it securely.
             </p>
             <p className="mb-5 text-[12px] text-muted-foreground">
-                {result.emailSent
-                    ? "Welcome email sent."
-                    : "Email could not be sent — share the password manually."}
+                The email could not be sent — share the password manually.
             </p>
             <button
                 onClick={onDone}

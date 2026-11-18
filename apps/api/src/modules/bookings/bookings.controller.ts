@@ -7,6 +7,7 @@ import { createAuditEntry } from "../audit/audit.service"
 import {
     BarberBranchMismatchError,
     BarberForbiddenError,
+    PhoneBookingLimitError,
     SlotFullError,
     UnknownServiceError,
     createBooking,
@@ -36,7 +37,7 @@ export async function create(req: Request, res: Response, next: NextFunction) {
             throw new ApiError(403, "Cannot access another branch")
         }
         const services = body.services ?? [body.service!]
-        const booking = await createBooking({ ...body, services })
+        const booking = await createBooking({ ...body, services, enforcePhoneLimit: !req.user })
         // Bookings arrive unauthenticated, so the audit entry is written
         // server-side rather than trusting a client POST to /api/audit.
         void createAuditEntry({
@@ -49,6 +50,10 @@ export async function create(req: Request, res: Response, next: NextFunction) {
     } catch (error) {
         if (error instanceof BarberForbiddenError) {
             next(new ApiError(403, error.message))
+            return
+        }
+        if (error instanceof PhoneBookingLimitError) {
+            next(new ApiError(409, error.message))
             return
         }
         if (error instanceof BarberBranchMismatchError || error instanceof UnknownServiceError) {

@@ -16,7 +16,8 @@ export interface ManagedUser {
 
 export interface CreateUserResult {
     user: ManagedUser
-    tempPassword: string
+    /** Only present when the email could not be sent. */
+    tempPassword?: string
     emailSent: boolean
 }
 

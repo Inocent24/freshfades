@@ -30,7 +30,8 @@ export async function postUser(req: Request, res: Response, next: NextFunction) 
             emailSent = false
         }
 
-        res.status(201).json({ user, tempPassword, emailSent })
+        // The temp password only travels in the response when the email failed, so the owner can pass it on.
+        res.status(201).json(emailSent ? { user, emailSent } : { user, tempPassword, emailSent })
     } catch (error) {
         next(error)
     }
@@ -65,7 +66,7 @@ export async function resetUserPassword(req: Request, res: Response, next: NextF
             emailSent = false
         }
 
-        res.json({ user, tempPassword, emailSent })
+        res.json(emailSent ? { user, emailSent } : { user, tempPassword, emailSent })
     } catch (error) {
         next(error)
     }

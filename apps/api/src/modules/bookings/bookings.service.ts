@@ -60,6 +60,17 @@ type Db = Pick<typeof pool, "query">
 
 export class SlotFullError extends Error {}
 
+/** One phone number may hold at most this many upcoming, non-cancelled bookings (public endpoint only). */
+export const MAX_ACTIVE_BOOKINGS_PER_PHONE = 2
+
+export class PhoneBookingLimitError extends Error {
+    constructor() {
+        super(
+            `You already have ${MAX_ACTIVE_BOOKINGS_PER_PHONE} upcoming bookings. Please cancel one or call the shop to book more.`,
+        )
+    }
+}
+
 export interface CreateBookingInput {
     branchId: string
     services: string[]
@@ -69,6 +80,8 @@ export interface CreateBookingInput {
     bookingDate?: string
     timeSlot: string
     notes?: string
+    /** Apply the per-phone cap. Set for the public endpoint only; staff-created bookings skip it. */
+    enforcePhoneLimit?: boolean
 }
 
 /**
@@ -134,6 +147,24 @@ async function slotCapacity(db: Db, branchId: string): Promise<number> {
     return Math.max(1, Number(result.rows[0].count))
 }
 
+/**
+ * Rejects a booking when the phone already holds the maximum number of upcoming bookings
+ * that still count (anything not cancelled, no-show or completed), across all branches.
+ * The phone lock serialises parallel requests for the same number until the transaction ends.
+ */
+async function assertPhoneUnderLimit(db: Db, phone: string): Promise<void> {
+    await db.query("SELECT pg_advisory_xact_lock(hashtext('phone:' || $1))", [phone])
+    const now = nowInBlantyre()
+    const result = await db.query<{ count: string }>(
+        `SELECT count(*) AS count FROM bookings
+         WHERE customer_phone = $1
+           AND status NOT IN ('cancelled', 'no_show', 'completed')
+           AND (booking_date > $2::date OR (booking_date = $2::date AND time_slot >= $3))`,
+        [phone, now.date, now.time],
+    )
+    if (Number(result.rows[0].count) >= MAX_ACTIVE_BOOKINGS_PER_PHONE) throw new PhoneBookingLimitError()
+}
+
 async function assertSlotHasRoom(db: Db, branchId: string, date: string, timeSlot: string): Promise<void> {
     const booked = await db.query<{ count: string }>(
         `SELECT count(*) AS count FROM bookings
@@ -151,6 +182,7 @@ export async function createBooking(input: CreateBookingInput): Promise<Booking>
     try {
         await client.query("BEGIN")
         await lockSlot(client, input.branchId, bookingDate, input.timeSlot)
+        if (input.enforcePhoneLimit && input.customerPhone) await assertPhoneUnderLimit(client, input.customerPhone)
         await assertSlotHasRoom(client, input.branchId, bookingDate, input.timeSlot)
         const result = await client.query<BookingRow>(
             `INSERT INTO bookings (branch_id, services, barber, customer_name, customer_phone, booking_date, time_slot, price, notes)
