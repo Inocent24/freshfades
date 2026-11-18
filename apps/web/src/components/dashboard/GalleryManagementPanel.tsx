@@ -30,7 +30,8 @@ function GalleryCardSkeleton() {
     )
 }
 
-export function GalleryManagementPanel() {
+/** `branchId` is set for manager dashboards (they may only delete their own branch's uploads); omit for the owner. */
+export function GalleryManagementPanel({ branchId }: { branchId?: string }) {
     const [photos, setPhotos] = useState<GalleryPhoto[]>([])
     const [loading, setLoading] = useState(true)
     const [showUpload, setShowUpload] = useState(false)
@@ -124,6 +125,7 @@ export function GalleryManagementPanel() {
                                             className="aspect-square w-full rounded-lg object-cover"
                                         />
                                     )}
+                                    {(branchId === undefined || photo.uploaderBranchId === branchId) && (
                                     <button
                                         onClick={() => setDeleteTarget(photo)}
                                         title="Delete photo"
@@ -132,6 +134,7 @@ export function GalleryManagementPanel() {
                                     >
                                         ×
                                     </button>
+                                    )}
                                     {!(photo.category === "before-after" && photo.afterUrl) && (
                                         <div className="mt-2 flex items-center gap-1.5">
                                             <Badge tone={CATEGORY_TONES[photo.category]}>{CATEGORY_LABELS[photo.category]}</Badge>

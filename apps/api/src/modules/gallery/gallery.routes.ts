@@ -4,7 +4,7 @@ import path from "path"
 import fs from "fs"
 import { z } from "zod"
 import { validate } from "../../middleware/validate"
-import { requireAuth } from "../../middleware/auth"
+import { optionalAuth, requireAuth } from "../../middleware/auth"
 import { ApiError } from "../../middleware/errorHandler"
 import { assertImageBytes, createImageUpload } from "../../lib/upload"
 import { create, list, remove } from "./gallery.controller"
@@ -42,7 +42,7 @@ const uploadSchema = z.object({
 
 export const galleryRoutes = Router()
 
-galleryRoutes.get("/", list)
+galleryRoutes.get("/", optionalAuth, list)
 galleryRoutes.post("/upload", requireAuth, uploadFields, validate(uploadSchema), create)
 galleryRoutes.delete("/:id", requireAuth, remove)
 

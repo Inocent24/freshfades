@@ -436,7 +436,7 @@ export default function ManagerDashboardPage() {
                                 </div>
                             </>
                         )}
-                        {view === "gallery" && <GalleryManagementPanel />}
+                        {view === "gallery" && <GalleryManagementPanel branchId={branch.id} />}
                         {view === "shopPhotos" && <ProductPhotosPanel />}
                         {view === "report" && (
                             <ManagerReport

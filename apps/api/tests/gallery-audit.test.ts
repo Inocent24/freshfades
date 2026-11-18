@@ -94,14 +94,6 @@ describe("gallery audit", () => {
         expect(rows[0].description).toContain(`#${id}`)
     })
 
-    it("lets a manager delete a photo uploaded at another branch", async () => {
-        const { id } = await upload("mgr-kamuzu")
-        const res = await request(server).delete(`/api/gallery/${id}`).set("Authorization", `Bearer ${tokenFor("mgr-mulanje")}`)
-        expect(res.status).toBe(200)
-        const rows = await auditRows("gallery_photo_deleted", 1)
-        expect(rows[0].branch_id).toBe("mulanje")
-    })
-
     it("shows a manager their own entries but not the owner's null-branch one; the owner sees both", async () => {
         await upload("mgr-mulanje")
         await upload("owner")

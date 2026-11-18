@@ -18,8 +18,12 @@ function deleteUploadedFile(url: string) {
 export async function list(req: Request, res: Response, next: NextFunction) {
     try {
         const category = typeof req.query.category === "string" ? req.query.category : undefined
-        // uploadedBy is an internal user id; the public listing doesn't need it.
-        const photos = (await listPhotos({ category })).map(({ uploadedBy: _uploadedBy, ...photo }) => photo)
+        const all = await listPhotos({ category })
+        // uploadedBy is an internal user id and uploaderBranchId only drives staff delete rights;
+        // the public listing gets neither. Signed-in staff (optionalAuth) get uploaderBranchId.
+        const photos = all.map(({ uploadedBy: _uploadedBy, uploaderBranchId, ...photo }) =>
+            req.user ? { ...photo, uploaderBranchId } : photo,
+        )
         res.json({ photos })
     } catch (error) {
         next(error)
@@ -76,6 +80,15 @@ export async function remove(req: Request, res: Response, next: NextFunction) {
 
         const existing = await findPhotoById(id)
         if (!existing) throw new ApiError(404, "Photo not found")
+
+        // Owners may delete anything; managers only photos uploaded from their own branch.
+        const user = req.user!
+        if (user.role === "manager") {
+            if (!user.branchId) throw new ApiError(403, "Manager account has no branch assigned")
+            if (existing.uploaderBranchId !== user.branchId) {
+                throw new ApiError(403, "You can only delete photos uploaded by your branch.")
+            }
+        }
 
         await deletePhoto(id)
         deleteUploadedFile(existing.url)

@@ -9,6 +9,8 @@ export interface GalleryPhoto {
     category: "fades" | "designs" | "before-after"
     caption: string | null
     uploadedBy: number | null
+    /** Only present for signed-in staff; the uploader's branch (null = owner/unknown). */
+    uploaderBranchId?: string | null
     createdAt: string
 }
 

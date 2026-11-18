@@ -7,6 +7,8 @@ export interface GalleryPhoto {
     category: string
     caption: string | null
     uploadedBy: number | null
+    /** Branch of the uploading user (null for owner uploads, deleted uploaders, legacy rows). Staff-only. */
+    uploaderBranchId: string | null
     createdAt: string
 }
 
@@ -17,6 +19,7 @@ interface GalleryPhotoRow {
     category: string
     caption: string | null
     uploaded_by: number | null
+    uploader_branch_id?: string | null
     created_at: string
 }
 
@@ -28,6 +31,7 @@ function toGalleryPhoto(row: GalleryPhotoRow): GalleryPhoto {
         category: row.category,
         caption: row.caption,
         uploadedBy: row.uploaded_by,
+        uploaderBranchId: row.uploader_branch_id ?? null,
         createdAt: row.created_at,
     }
 }
@@ -42,11 +46,14 @@ export async function listPhotos(filters: ListPhotosFilters): Promise<GalleryPho
 
     if (filters.category) {
         params.push(filters.category)
-        where = "WHERE category = $1"
+        where = "WHERE g.category = $1"
     }
 
     const result = await pool.query<GalleryPhotoRow>(
-        `SELECT * FROM gallery_photos ${where} ORDER BY created_at DESC`,
+        `SELECT g.*, u.branch_id AS uploader_branch_id
+         FROM gallery_photos g
+         LEFT JOIN users u ON u.id = g.uploaded_by
+         ${where} ORDER BY g.created_at DESC`,
         params,
     )
     return result.rows.map(toGalleryPhoto)
@@ -71,7 +78,10 @@ export async function createPhoto(input: CreatePhotoInput): Promise<GalleryPhoto
 }
 
 export async function findPhotoById(id: number): Promise<GalleryPhoto | null> {
-    const result = await pool.query<GalleryPhotoRow>("SELECT * FROM gallery_photos WHERE id = $1", [id])
+    const result = await pool.query<GalleryPhotoRow>(`SELECT g.*, u.branch_id AS uploader_branch_id
+         FROM gallery_photos g
+         LEFT JOIN users u ON u.id = g.uploaded_by
+         WHERE g.id = $1`, [id])
     return result.rows[0] ? toGalleryPhoto(result.rows[0]) : null
 }
 
