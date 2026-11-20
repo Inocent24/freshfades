@@ -52,9 +52,8 @@
     --color-ff-signal-blue: #0057ff;
     /* Hyper Cobalt: every button, public site and dashboards. Porcelain text on it (about 7:1). */
     --color-ff-cobalt: #0038ff;
-    /* Public-site accent: Electric Violet. Deep, so text ON it is porcelain (5.5:1); as text on ink it
-       only reaches 3.2:1, so the footer uses it for lines and underlines, not text. */
-    --color-ff-electric-violet: #8f00ff;
+    /* Public-site second colour: deep teal. Porcelain text on it (about 5.8:1). */
+    --color-ff-deep-teal: #0b6e69;
     /* Footer background. */
     --color-ff-obsidian: #0b1215;
     --radius-sm: calc(var(--radius) - 4px);

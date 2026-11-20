@@ -151,7 +151,7 @@ export function ReviewsSection() {
                 </div>
 
                 <div className="flex flex-wrap items-start gap-6">
-                    <div className="min-w-[240px] flex-[0_0_260px] rounded-[20px] border-2 border-ff-ink bg-ff-electric-violet p-8 text-center max-md:flex-1">
+                    <div className="min-w-[240px] flex-[0_0_260px] rounded-[20px] border-2 border-ff-ink bg-ff-deep-teal p-8 text-center max-md:flex-1">
                         <p className="font-condensed text-[72px] leading-[0.92] text-ff-porcelain">
                             {(Math.round(average * 10) / 10).toFixed(1)}
                             <span className="text-xl text-ff-porcelain">/5</span>
