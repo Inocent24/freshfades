@@ -52,8 +52,9 @@
     --color-ff-signal-blue: #0057ff;
     /* Hyper Cobalt: every button, public site and dashboards. Porcelain text on it (about 7:1). */
     --color-ff-cobalt: #0038ff;
-    /* Public-site second colour: deep forest green. Porcelain text on it (about 9:1). */
-    --color-ff-forest: #2d4f47;
+    /* Public-site second colour is ff-teal (ink text on it). ff-teal-text is a shade deeper so the
+       teal hero word stays readable on the beige background (about 3.4:1, large text). */
+    --color-ff-teal-text: #0f8a83;
     /* Footer background. */
     --color-ff-obsidian: #0b1215;
     --radius-sm: calc(var(--radius) - 4px);

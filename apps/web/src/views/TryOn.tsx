@@ -93,7 +93,7 @@ export default function TryOnPage() {
                                 className={cn(
                                     "relative flex aspect-[3/4] w-full max-w-[420px] cursor-pointer flex-col items-center justify-center gap-3.5 overflow-hidden rounded-[20px] transition-transform duration-[250ms] motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-6 motion-safe:duration-700 motion-safe:fill-mode-both motion-safe:delay-150",
                                     dragOver
-                                        ? "scale-[1.015] border-2 border-solid border-ff-ink bg-ff-forest/15"
+                                        ? "scale-[1.015] border-2 border-solid border-ff-ink bg-ff-teal/15"
                                         : "border-2 border-dashed border-ff-ink/70 bg-card",
                                 )}
                             >

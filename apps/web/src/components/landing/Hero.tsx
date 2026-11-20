@@ -14,7 +14,7 @@ export function Hero() {
             <div className="mx-auto grid min-h-[calc(100svh-68px)] max-w-[1400px] items-center gap-10 px-6 py-12 md:px-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
                 <div className="flex flex-col items-start text-left">
                     <h1 className="mb-0 font-condensed text-[calc((100vw-48px)/5)] font-normal uppercase leading-[0.88] tracking-[-0.02em] text-foreground md:text-[calc((100vw-96px)/5)] lg:text-[calc((min(100vw,1400px)-136px)/12)]">
-                        {HERO_COPY.headline[0]}
+                        {HERO_COPY.headline[0]} <span className="text-ff-teal-text">{HERO_COPY.headlineAccent}</span>
                         <br />
                         {HERO_COPY.headline[1]}
                     </h1>
