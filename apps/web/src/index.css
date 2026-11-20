@@ -52,8 +52,8 @@
     --color-ff-signal-blue: #0057ff;
     /* Hyper Cobalt: every button, public site and dashboards. Porcelain text on it (about 7:1). */
     --color-ff-cobalt: #0038ff;
-    /* Public-site second colour: glacier blue. Light, so ink text on it (about 11:1). */
-    --color-ff-glacier-blue: #8ec5e8;
+    /* Public-site second colour: deep forest green. Porcelain text on it (about 9:1). */
+    --color-ff-forest: #2d4f47;
     /* Footer background. */
     --color-ff-obsidian: #0b1215;
     --radius-sm: calc(var(--radius) - 4px);

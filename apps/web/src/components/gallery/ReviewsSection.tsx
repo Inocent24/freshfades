@@ -151,13 +151,13 @@ export function ReviewsSection() {
                 </div>
 
                 <div className="flex flex-wrap items-start gap-6">
-                    <div className="min-w-[240px] flex-[0_0_260px] rounded-[20px] border-2 border-ff-ink bg-ff-glacier-blue p-8 text-center max-md:flex-1">
-                        <p className="font-condensed text-[72px] leading-[0.92] text-ff-ink">
+                    <div className="min-w-[240px] flex-[0_0_260px] rounded-[20px] border-2 border-ff-ink bg-ff-forest p-8 text-center max-md:flex-1">
+                        <p className="font-condensed text-[72px] leading-[0.92] text-ff-porcelain">
                             {(Math.round(average * 10) / 10).toFixed(1)}
-                            <span className="text-xl text-ff-ink">/5</span>
+                            <span className="text-xl text-ff-porcelain">/5</span>
                         </p>
                         <Stars rating={Math.round(average)} className="my-3 text-lg tracking-[3px]" light />
-                        <p className="text-xs tracking-[0.5px] text-ff-ink">
+                        <p className="text-xs tracking-[0.5px] text-ff-porcelain">
                             Based on {reviews.length} reviews
                         </p>
                     </div>
