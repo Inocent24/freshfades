@@ -8,7 +8,7 @@ interface FeaturedService {
     price: string
 }
 
-const CARD_TONES = ["bg-ff-deep-teal text-ff-porcelain", "bg-ff-orange text-ff-ink", "bg-ff-ink text-ff-porcelain", "bg-ff-lime text-ff-ink"]
+const CARD_TONES = ["bg-ff-glacier-blue text-ff-ink", "bg-ff-orange text-ff-ink", "bg-ff-ink text-ff-porcelain", "bg-ff-lime text-ff-ink"]
 
 const FEATURED_SERVICES: FeaturedService[] = [
     {

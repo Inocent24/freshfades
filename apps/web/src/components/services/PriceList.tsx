@@ -94,10 +94,10 @@ export function PriceList() {
                     </>
                 )}
 
-                <div className="rounded-[20px] bg-ff-deep-teal px-[26px] py-3.5">
-                    <h2 className="font-condensed text-lg font-normal uppercase tracking-[0.06em] text-ff-porcelain">
+                <div className="rounded-[20px] bg-ff-glacier-blue px-[26px] py-3.5">
+                    <h2 className="font-condensed text-lg font-normal uppercase tracking-[0.06em] text-ff-ink">
                         OUTDOOR / MOBILE SERVICES{" "}
-                        <span className="font-sans text-[13px] font-normal normal-case tracking-normal text-ff-porcelain">
+                        <span className="font-sans text-[13px] font-normal normal-case tracking-normal text-ff-ink">
                             (within 20km)
                         </span>
                     </h2>

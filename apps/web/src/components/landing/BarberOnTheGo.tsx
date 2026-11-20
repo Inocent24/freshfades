@@ -17,8 +17,8 @@ export function BarberOnTheGo() {
                             style={{ top: "-2.5%", left: "-2.5%", width: "105%", height: "105%" }}
                         />
                     </div>
-                    <div className="absolute bottom-8 left-6 max-w-[240px] rounded-[20px] bg-ff-deep-teal px-[18px] py-3">
-                        <p className="text-sm font-semibold leading-[1.4] text-ff-porcelain">Fresh cutz just a call away</p>
+                    <div className="absolute bottom-8 left-6 max-w-[240px] rounded-[20px] bg-ff-glacier-blue px-[18px] py-3">
+                        <p className="text-sm font-semibold leading-[1.4] text-ff-ink">Fresh cutz just a call away</p>
                     </div>
                 </div>
 
