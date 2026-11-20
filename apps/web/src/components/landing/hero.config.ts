@@ -48,7 +48,7 @@ export const HERO_PANELS: HeroPanel[] = [
 export const HERO_COPY = {
     headline: ["Sharp hairstyles.", "Every time."],
     subheading: "Great hair doesn't happen by chance. Book your appointment and elevate your style.",
-    cta: "BOOK YOUR CHAIR",
+    cta: "REQUEST A CONSULTATION",
 }
 
 export const HERO_TIMING = {
