@@ -19,7 +19,7 @@ export const TONE_CLASS: Record<PanelTone, { bg: string; fg: string }> = {
     yellow: { bg: "bg-ff-teal", fg: "text-ff-ink" },
     pink: { bg: "bg-ff-pink", fg: "text-ff-ink" },
     purple: { bg: "bg-ff-purple", fg: "text-ff-beige" },
-    lime: { bg: "bg-ff-lime", fg: "text-ff-ink" },
+    lime: { bg: "bg-ff-teal-light", fg: "text-ff-ink" },
     ink: { bg: "bg-ff-ink", fg: "text-ff-beige" },
 }
 
@@ -47,7 +47,7 @@ export const HERO_PANELS: HeroPanel[] = [
 
 export const HERO_COPY = {
     headline: ["Sharp", "Every time."],
-    headlineAccent: "hairstyles.",
+    headlineAccent: "haircutz.",
     subheading: "Great hair doesn't happen by chance. Book your appointment and elevate your style.",
     cta: "BOOK YOUR CHAIR",
 }

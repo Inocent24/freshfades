@@ -27,7 +27,7 @@ function LocationCard({ branch }: { branch: Branch }) {
                 <span
                     className={cn(
                         "absolute right-3.5 top-3.5 rounded-full px-2.5 py-[5px] text-[11px] font-bold tracking-[1.2px]",
-                        open ? "bg-ff-lime text-ff-ink" : "bg-ff-ink text-ff-beige",
+                        open ? "bg-ff-teal-light text-ff-ink" : "bg-ff-ink text-ff-beige",
                     )}
                 >
                     {open ? "OPEN NOW" : "CLOSED"}

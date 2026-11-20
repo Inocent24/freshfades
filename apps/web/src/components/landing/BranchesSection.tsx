@@ -36,7 +36,7 @@ export function BranchesSection() {
                                 <span
                                     className={cn(
                                         "absolute right-3 top-3 rounded-full px-[9px] py-1 text-[13px] font-bold",
-                                        isOpenNow(branch.hours) ? "bg-ff-lime text-ff-ink" : "bg-ff-ink text-ff-beige",
+                                        isOpenNow(branch.hours) ? "bg-ff-teal-light text-ff-ink" : "bg-ff-ink text-ff-beige",
                                     )}
                                 >
                                     {isOpenNow(branch.hours) ? "OPEN NOW" : "CLOSED"}

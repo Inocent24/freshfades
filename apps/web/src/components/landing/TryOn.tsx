@@ -113,7 +113,7 @@ export function TryOn() {
                                         </button>
                                     </div>
                                     <div className="mt-3 flex items-center gap-2">
-                                        <span className="flex h-[17px] w-[17px] shrink-0 items-center justify-center rounded-full bg-ff-lime">
+                                        <span className="flex h-[17px] w-[17px] shrink-0 items-center justify-center rounded-full bg-ff-teal-light">
                                             <svg aria-hidden="true" width="9" height="9" viewBox="0 0 12 12" fill="none">
                                                 <path d="M2 6.5L4.8 9L10 3.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-ff-ink" />
                                             </svg>
