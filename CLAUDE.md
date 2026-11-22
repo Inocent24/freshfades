@@ -40,14 +40,30 @@ venv/bin/python -m unittest discover -s tests   # feature tests
 venv/bin/python backtest.py <branch> [--include-seed]   # holdout backtest
 ```
 
-Docker (optional, repo root — Postgres 16 on 127.0.0.1:5433 + forecast container; web and API stay native):
+Docker (optional, repo root; db + forecast as before, web/API can also run in containers):
 
 ```bash
-docker compose up -d --build                       # start (FORECAST_HOST_PORT=5002 if a native forecast holds 5001)
-docker compose down                                # stop, keep data (pgdata volume); add -v to wipe
+docker compose up -d --build                       # db (127.0.0.1:5433) + forecast only; web/API stay native (FORECAST_HOST_PORT=5002 if a native forecast holds 5001)
+docker compose down                                # stop, keep data (pgdata volume); never add -v unless you mean to wipe the DB
 pg_dump --no-owner --no-privileges -d freshfades_dev | docker compose exec -T db psql -q -U freshfades -d freshfades_dev   # copy native dev data in (empty DB only)
-# point the API at it: DATABASE_URL=postgresql://freshfades:freshfades@127.0.0.1:5433/freshfades_dev
+
+# Dev in Docker with live reload (api 127.0.0.1:4000, web 127.0.0.1:5173). One-time: cp .env.docker.example .env.docker, set JWT_SECRET (32+ chars) and NODE_ENV=development
+docker compose -f docker-compose.yml -f compose.dev.yaml up -d --build
+docker compose -f docker-compose.yml -f compose.dev.yaml logs -f api-dev web-dev
+docker compose -f docker-compose.yml -f compose.dev.yaml down
+# after changing package.json/lockfile: rebuild, then docker volume rm freshfades_api_node_modules (or freshfades_web_node_modules)
+
+# Migrations (not run automatically, no demo seed): dev stack running, then
+docker compose -f docker-compose.yml -f compose.dev.yaml exec api-dev npm run migrate
+# prod image has no ts-node: docker compose --profile prod run --rm api node dist/migrate.js
+
+# Production-style images (api :4000, nginx web 127.0.0.1:8080, uploads in the "uploads" volume). Not deployed yet.
+# Needs .env.docker with production values; VITE_API_BASE / WEB_BUILD_SCRIPT are read from the shell (build:prod rejects localhost URLs, use WEB_BUILD_SCRIPT=build for a local smoke test)
+docker compose --profile prod up -d --build
+docker compose --profile prod down
 ```
+
+Only 127.0.0.1 ports are published. Port clashes with native processes: API_HOST_PORT, WEB_DEV_HOST_PORT, WEB_HOST_PORT, FORECAST_HOST_PORT. Web dev container uses apps/web/vite.config.docker.ts (polling file watch); native `npm run dev` is unchanged.
 
 ## Workflow — Plan, Delegate, Review
 

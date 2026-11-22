@@ -1,3 +1,6 @@
 
 # Graphify knowledge graph (generated)
 graphify-out/
+
+# Docker env (secrets)
+.env.docker

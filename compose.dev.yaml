@@ -1,0 +1,45 @@
+# Dev overlay: api + web with live reload, source bind-mounted.
+#   docker compose -f docker-compose.yml -f compose.dev.yaml up --build
+# node_modules live in named volumes (never the Mac's). After changing
+# package.json/lockfile: rebuild, then `docker volume rm freshfades_api_node_modules`
+# (or freshfades_web_node_modules) so the volume is repopulated.
+# Needs .env.docker (copy .env.docker.example; NODE_ENV=development, any 32+ char JWT_SECRET).
+services:
+  api-dev:
+    build:
+      context: ./apps/api
+      target: dev
+    command: ["npx", "ts-node-dev", "--respawn", "--poll", "--interval", "500", "src/index.ts"]
+    env_file:
+      - path: .env.docker
+        required: false
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: postgresql://freshfades:freshfades@db:5432/freshfades_dev
+      FORECAST_URL: http://forecast:5001
+      PORT: "4000"
+      WEB_URL: http://localhost:5173
+    ports:
+      - "127.0.0.1:${API_HOST_PORT:-4000}:4000"
+    volumes:
+      - ./apps/api:/app
+      - api_node_modules:/app/node_modules
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web-dev:
+    build:
+      context: ./apps/web
+      target: dev
+    environment:
+      VITE_API_BASE: http://localhost:${API_HOST_PORT:-4000}/api
+    ports:
+      - "127.0.0.1:${WEB_DEV_HOST_PORT:-5173}:5173"
+    volumes:
+      - ./apps/web:/app
+      - web_node_modules:/app/node_modules
+
+volumes:
+  api_node_modules:
+  web_node_modules:

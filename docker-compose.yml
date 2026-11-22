@@ -1,10 +1,14 @@
-# Dev services: Postgres + forecast. The web app and API still run natively
-# (npm run dev) for fast hot reload. Postgres is on 5433 so it can run alongside
-# a Homebrew Postgres on 5432.
+# Services: db (Postgres) + forecast always; web + api in Docker are opt-in.
 #
-#   docker compose up -d --build     # start
+#   docker compose up -d --build     # db + forecast only (web/API run natively: npm run dev)
 #   docker compose down              # stop (data kept in the pgdata volume)
 #   docker compose down -v           # stop AND wipe the database
+#
+# Dev in Docker, live reload (api :4000, web :5173; see compose.dev.yaml):
+#   docker compose -f docker-compose.yml -f compose.dev.yaml up --build
+# Production-style images (api :4000, nginx web :8080; needs .env.docker):
+#   docker compose --profile prod up -d --build
+# Postgres is on 5433 so it can run alongside a Homebrew Postgres on 5432.
 name: freshfades
 
 services:
@@ -35,5 +39,35 @@ services:
       db:
         condition: service_healthy
 
+  # --- Production-style images (profile "prod"; not started by a plain `up`) ---
+  api:
+    profiles: [prod]
+    build: ./apps/api
+    env_file:
+      - path: .env.docker
+        required: false
+    environment:
+      DATABASE_URL: postgresql://freshfades:freshfades@db:5432/freshfades_dev
+      FORECAST_URL: http://forecast:5001
+      PORT: "4000"
+    ports:
+      - "127.0.0.1:${API_HOST_PORT:-4000}:4000"
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    profiles: [prod]
+    build:
+      context: ./apps/web
+      args:
+        VITE_API_BASE: ${VITE_API_BASE:-http://localhost:4000/api}
+        WEB_BUILD_SCRIPT: ${WEB_BUILD_SCRIPT:-build:prod}
+    ports:
+      - "127.0.0.1:${WEB_HOST_PORT:-8080}:8080"
+
 volumes:
   pgdata:
+  uploads:
