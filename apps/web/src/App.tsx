@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react"
 import { useRoute } from "@/lib/router"
 import { Toaster } from "@/components/ui/toast"
 import { ErrorBoundary } from "@/components/ErrorBoundary"
+import { BackToTop } from "@/components/BackToTop"
 import { useAnalytics } from "@/lib/use-analytics"
 import { useRouteEffects } from "@/lib/use-route-effects"
 import LandingPage from "@/pages/LandingPage"
@@ -37,6 +38,7 @@ function App() {
             <Suspense fallback={<div style={{ background: "#111111", minHeight: "100vh" }} />}>
                 <ErrorBoundary>{renderRoute(route)}</ErrorBoundary>
             </Suspense>
+            <BackToTop />
         </>
     )
 }
