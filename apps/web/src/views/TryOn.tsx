@@ -80,7 +80,7 @@ export default function TryOnPage() {
                                 Try a Style On<br />Your Own Photo
                             </h1>
                             <p className="mx-auto max-w-[60ch] text-base leading-[1.75] text-foreground motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-6 motion-safe:duration-700 motion-safe:fill-mode-both motion-safe:delay-75">
-                                Upload a clear front-facing photo and preview a style instantly. Your photo never leaves your browser — nothing is uploaded anywhere.
+                                Upload a clear front-facing photo and preview a style instantly.
                             </p>
                         </div>
 
