@@ -7,8 +7,10 @@ import { Field } from "@/components/login/Field"
 
 type Mode = "signin" | "forgot"
 
-// Demo logins exist only in dev builds: the lazy import is dead code in production, so the chunk is never emitted.
-const DemoCredentials = import.meta.env.DEV
+// Demo logins show only on localhost: hidden in production builds (the lazy import is dead code, so the chunk is never
+// emitted) and when the dev server is reached through a public tunnel.
+const SHOW_DEMO_ACCOUNTS = ["localhost", "127.0.0.1"].includes(window.location.hostname)
+const DemoCredentials = import.meta.env.DEV && SHOW_DEMO_ACCOUNTS
     ? lazy(() => import("@/components/login/DemoCredentials").then((m) => ({ default: m.DemoCredentials })))
     : null
 
