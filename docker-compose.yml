@@ -8,12 +8,14 @@
 #   docker compose -f docker-compose.yml -f compose.dev.yaml up --build
 # Production-style images (api :4000, nginx web :8080; needs .env.docker):
 #   docker compose --profile prod up -d --build
+# Every service has restart: unless-stopped.
 # Postgres is on 5433 so it can run alongside a Homebrew Postgres on 5432.
 name: freshfades
 
 services:
   db:
     image: postgres:16
+    restart: unless-stopped
     environment:
       POSTGRES_USER: freshfades
       POSTGRES_PASSWORD: freshfades
@@ -30,6 +32,7 @@ services:
 
   forecast:
     build: ./apps/forecast
+    restart: unless-stopped
     environment:
       DATABASE_URL: postgresql://freshfades:freshfades@db:5432/freshfades_dev
     ports:
@@ -42,6 +45,7 @@ services:
   # --- Production-style images (profile "prod"; not started by a plain `up`) ---
   api:
     profiles: [prod]
+    restart: unless-stopped
     build: ./apps/api
     env_file:
       - path: .env.docker
@@ -60,6 +64,7 @@ services:
 
   web:
     profiles: [prod]
+    restart: unless-stopped
     build:
       context: ./apps/web
       args:
