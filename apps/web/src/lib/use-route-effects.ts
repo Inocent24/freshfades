@@ -11,6 +11,7 @@ const ROUTE_TITLES: Record<Exclude<Route, "manager" | "owner">, string> = {
     locations: `Locations · ${SITE}`,
     shop: `Shop · ${SITE}`,
     login: `Sign in · ${SITE}`,
+    admin: `Sign in · ${SITE}`,
     book: `Book an appointment · ${SITE}`,
     "try-on": `Try a style · ${SITE}`,
     "reset-password": `Reset password · ${SITE}`,

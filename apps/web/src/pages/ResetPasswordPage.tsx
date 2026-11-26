@@ -69,7 +69,7 @@ export default function ResetPasswordPage() {
                             This reset link is invalid or has expired. Request a new one from the sign-in page.
                         </p>
                         <button
-                            onClick={() => navigate("login")}
+                            onClick={() => navigate("admin")}
                             className="neu-btn-primary w-full cursor-pointer rounded-xl p-3.5 text-[13px] font-bold"
                         >
                             Request a new link
@@ -138,7 +138,7 @@ export default function ResetPasswordPage() {
                             Your password has been changed. Sign in with your new password.
                         </p>
                         <button
-                            onClick={() => navigate("login")}
+                            onClick={() => navigate("admin")}
                             className="neu-btn-primary w-full cursor-pointer rounded-xl p-3.5 text-[13px] font-bold"
                         >
                             Sign in

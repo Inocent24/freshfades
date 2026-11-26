@@ -30,7 +30,7 @@ function signOut() {
     localStorage.removeItem("ff_role")
     localStorage.removeItem("ff_branch")
     localStorage.removeItem("ff_user")
-    navigate("login")
+    navigate("admin")
 }
 
 /**

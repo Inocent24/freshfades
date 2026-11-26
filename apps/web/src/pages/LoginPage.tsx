@@ -5,7 +5,7 @@ import { useEffect } from "react"
 import { preloadDashboards } from "@/lib/dashboard-pages"
 
 /**
- * Staff portal sign-in (#/login) — deliberately spans both themes:
+ * Staff portal sign-in (#/admin, #/login still works) — deliberately spans both themes:
  * emerald-ink brand panel, neumorphic form.
  */
 export default function LoginPage() {

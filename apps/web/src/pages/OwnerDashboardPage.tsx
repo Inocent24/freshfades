@@ -78,7 +78,7 @@ export default function OwnerDashboardPage() {
 
     useEffect(() => {
         const role = localStorage.getItem("ff_role")
-        if (!role) navigate("login")
+        if (!role) navigate("admin")
         else if (localStorage.getItem("ff_must_change") === "1") navigate("change-password")
         // Managers who land here get their own dashboard, not a half-broken owner shell.
         else if (role !== "OWNER") navigate("manager")
@@ -87,7 +87,7 @@ export default function OwnerDashboardPage() {
     /** 401 bounces to login (stale/expired token); everything else surfaces as the error banner. */
     function handleLoadError(error: unknown, fallback: string) {
         if (error instanceof ApiRequestError && error.status === 401) {
-            navigate("login")
+            navigate("admin")
             return
         }
         setApiError(error instanceof ApiRequestError ? error.message : fallback)

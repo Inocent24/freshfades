@@ -239,7 +239,7 @@ export function BarberCommissionPanel({ allowBranchFilter = false }: { allowBran
             .catch((err: unknown) => {
                 if (cancelled) return
                 if (err instanceof ApiRequestError && err.status === 401) {
-                    navigate("login")
+                    navigate("admin")
                     return
                 }
                 setResult({ query, error: err instanceof ApiRequestError ? err.message : "Could not load commission." })
@@ -281,7 +281,7 @@ export function BarberCommissionPanel({ allowBranchFilter = false }: { allowBran
             saveCsv(`freshfades-commission-${report.from}-to-${report.to}.csv`, await apiCsv(`/exports/commissions${csvQuery}`))
         } catch (err) {
             if (err instanceof ApiRequestError && err.status === 401) {
-                navigate("login")
+                navigate("admin")
                 return
             }
             setDownloadError(err instanceof ApiRequestError ? err.message : "Export failed — try again.")
@@ -310,7 +310,7 @@ export function BarberCommissionPanel({ allowBranchFilter = false }: { allowBran
             }
         } catch (err) {
             if (err instanceof ApiRequestError && err.status === 401) {
-                navigate("login")
+                navigate("admin")
                 return
             }
             // Includes a 409 ("already marked paid", changed amount): show the server's message.

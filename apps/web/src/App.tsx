@@ -54,6 +54,7 @@ function renderRoute(route: ReturnType<typeof useRoute>) {
         case "shop":
             return <ShopPage />
         case "login":
+        case "admin":
             return <LoginPage />
         case "book":
             return <BookingPage />

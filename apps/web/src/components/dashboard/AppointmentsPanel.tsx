@@ -55,7 +55,7 @@ export function AppointmentsPanel({
             .then(setBookings)
             .catch((err: unknown) => {
                 if (err instanceof ApiRequestError && err.status === 401) {
-                    navigate("login")
+                    navigate("admin")
                     return
                 }
                 setError(err instanceof ApiRequestError ? err.message : "Could not load today's bookings.")

@@ -22,7 +22,7 @@ export default function ChangePasswordPage() {
     const [loading, setLoading] = useState(false)
 
     useEffect(() => {
-        if (!localStorage.getItem("ff_token")) navigate("login")
+        if (!localStorage.getItem("ff_token")) navigate("admin")
     }, [])
 
     const submit = async () => {

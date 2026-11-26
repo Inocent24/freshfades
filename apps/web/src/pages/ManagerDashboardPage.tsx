@@ -89,7 +89,7 @@ export default function ManagerDashboardPage() {
 
     useEffect(() => {
         const role = localStorage.getItem("ff_role")
-        if (!role) navigate("login")
+        if (!role) navigate("admin")
         else if (localStorage.getItem("ff_must_change") === "1") navigate("change-password")
         // Owners who land here get their own dashboard (it has no branch JWT scoping).
         else if (role !== "MANAGER") navigate("owner")
@@ -98,7 +98,7 @@ export default function ManagerDashboardPage() {
     /** 401 bounces to login (stale/expired token); everything else surfaces as the error banner. */
     function handleLoadError(error: unknown, fallback: string) {
         if (error instanceof ApiRequestError && error.status === 401) {
-            navigate("login")
+            navigate("admin")
             return
         }
         setApiError(error instanceof ApiRequestError ? error.message : fallback)
