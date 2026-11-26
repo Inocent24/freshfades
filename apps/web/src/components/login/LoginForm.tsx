@@ -186,11 +186,11 @@ export function LoginForm() {
 
                 <div className="mb-2.5 flex flex-col gap-4">
                     <Field
-                        label="Username"
+                        label="Email or username"
                         autoComplete="username"
                         describedBy={error ? "login-error" : undefined}
                         value={username}
-                        placeholder="Enter username"
+                        placeholder="you@example.com or username"
                         onChange={(value) => { setUsername(value); setError(null) }}
                     />
                     <div>

@@ -67,6 +67,9 @@ export async function migrateAuth() {
         );
     `)
 
+    // 'reset' = forgot-password / owner reset link, 'invite' = first-time account setup link.
+    await pool.query(`ALTER TABLE password_reset_tokens ADD COLUMN IF NOT EXISTS purpose TEXT NOT NULL DEFAULT 'reset';`)
+
     if (env.NODE_ENV !== "production") {
         const DEMO_EMAILS: [string, string][] = [
             ["owner", "owner@freshfades.dev"],

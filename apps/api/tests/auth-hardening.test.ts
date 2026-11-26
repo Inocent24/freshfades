@@ -75,7 +75,7 @@ describe("login throttling and timing", () => {
         try {
             const res = await login("ghost-user", "whatever-pass", "192.0.2.200")
             expect(res.status).toBe(401)
-            expect(res.body.error).toBe("Incorrect username or password")
+            expect(res.body.error).toBe("Incorrect email/username or password")
             expect(compare).toHaveBeenCalledTimes(1)
             expect(compare.mock.calls[0][1]).toMatch(/^\$2[aby]\$10\$/)
         } finally {

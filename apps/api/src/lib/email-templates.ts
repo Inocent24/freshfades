@@ -58,42 +58,39 @@ export function passwordResetEmailHtml(resetUrl: string): string {
     )
 }
 
-export function welcomeEmailHtml(username: string, tempPassword: string): string {
-    const loginUrl = `${env.WEB_URL}/#/login`
+export function accountInviteEmailHtml(username: string, inviteUrl: string): string {
     return shell(
-        "Your FreshFades account",
+        "Set up your FreshFades account",
         `
             <p style="margin:0 0 12px;font-size:14px;color:#333333;line-height:1.6;">
-                An account has been created for you on the FreshFades staff dashboard.
+                An account has been created for you on FreshFades. Use the button below to choose your password.
             </p>
             <p style="margin:0 0 4px;font-size:12px;color:#666666;">USERNAME</p>
             <p style="margin:0 0 12px;font-size:15px;font-weight:bold;color:#111111;font-family:monospace;">${escapeHtml(username)}</p>
-            <p style="margin:0 0 4px;font-size:12px;color:#666666;">TEMPORARY PASSWORD</p>
-            <p style="margin:0 0 12px;font-size:15px;font-weight:bold;color:#111111;font-family:monospace;">${escapeHtml(tempPassword)}</p>
-            <p style="margin:12px 0 0;font-size:13px;color:#333333;line-height:1.6;">
-                You'll be asked to set a new password the first time you sign in.
+            <p style="margin:0 0 4px;font-size:13px;color:#333333;line-height:1.6;">
+                You can sign in with this username or with your email address.
             </p>
-            ${button(loginUrl, "SIGN IN")}
+            ${button(inviteUrl, "SET YOUR PASSWORD")}
+            <p style="margin:16px 0 0;font-size:12px;color:#666666;word-break:break-all;">
+                Or paste this link into your browser: ${escapeHtml(inviteUrl)}
+            </p>
+            <p style="margin:16px 0 0;font-size:12px;color:#999999;">This link works once and expires in 48 hours.</p>
         `,
     )
 }
 
-export function passwordWasResetEmailHtml(username: string, tempPassword: string): string {
+export function passwordSetEmailHtml(username: string): string {
     const loginUrl = `${env.WEB_URL}/#/login`
     return shell(
-        "Your FreshFades password was reset",
+        "Your FreshFades password was set",
         `
             <p style="margin:0 0 12px;font-size:14px;color:#333333;line-height:1.6;">
-                An owner has reset the password on your FreshFades account.
-            </p>
-            <p style="margin:0 0 4px;font-size:12px;color:#666666;">USERNAME</p>
-            <p style="margin:0 0 12px;font-size:15px;font-weight:bold;color:#111111;font-family:monospace;">${escapeHtml(username)}</p>
-            <p style="margin:0 0 4px;font-size:12px;color:#666666;">NEW TEMPORARY PASSWORD</p>
-            <p style="margin:0 0 12px;font-size:15px;font-weight:bold;color:#111111;font-family:monospace;">${escapeHtml(tempPassword)}</p>
-            <p style="margin:12px 0 0;font-size:13px;color:#333333;line-height:1.6;">
-                You'll be asked to set a new password the next time you sign in.
+                The password for your FreshFades account <strong>${escapeHtml(username)}</strong> was just set or changed.
             </p>
             ${button(loginUrl, "SIGN IN")}
+            <p style="margin:8px 0 0;font-size:12px;color:#999999;">
+                If this wasn't you, ask an owner to reset your password right away.
+            </p>
         `,
     )
 }

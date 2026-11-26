@@ -18,6 +18,16 @@ const envSchema = z.object({
     MAILTRAP_PORT: z.coerce.number().optional(),
     MAILTRAP_USER: z.string().optional(),
     MAILTRAP_PASS: z.string().optional(),
+    // Generic SMTP (e.g. Gmail: smtp.gmail.com / 465 / app password). Used in any NODE_ENV when host, user and pass are set.
+    SMTP_HOST: z.string().optional(),
+    SMTP_PORT: z.preprocess((v) => (v === "" ? undefined : v), z.coerce.number().int().positive().optional()),
+    SMTP_USER: z.string().optional(),
+    SMTP_PASS: z.string().optional(),
+    // "true"/"false"/"1"/"0"; when unset, defaults to true for port 465.
+    SMTP_SECURE: z
+        .string()
+        .optional()
+        .transform((value) => (value === undefined || value === "" ? undefined : ["true", "1", "yes"].includes(value.toLowerCase()))),
     RESEND_API_KEY: z.string().optional(),
     MAIL_FROM: z.string().default("FreshFades <no-reply@freshfades.dev>"),
     WEB_URL: z.string().default("http://localhost:5173"),
@@ -36,7 +46,9 @@ export function parseEnv(raw: NodeJS.ProcessEnv) {
     const parsed = envSchema.parse(raw)
     if (parsed.NODE_ENV === "production") {
         const problems: string[] = []
-        if (!parsed.RESEND_API_KEY) problems.push("RESEND_API_KEY must be set (password reset email)")
+        if (!parsed.RESEND_API_KEY && !(parsed.SMTP_HOST && parsed.SMTP_USER && parsed.SMTP_PASS)) {
+            problems.push("Email must be configured: set RESEND_API_KEY or SMTP_HOST/SMTP_USER/SMTP_PASS")
+        }
         if (!raw.MAIL_FROM) problems.push("MAIL_FROM must be set explicitly (the default domain isn't verified)")
         if (!raw.WEB_URL) {
             problems.push("WEB_URL must be set explicitly")

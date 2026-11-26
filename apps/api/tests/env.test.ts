@@ -21,8 +21,19 @@ describe("parseEnv", () => {
         expect(parsed.TRUST_PROXY_HOPS).toBe(1)
     })
 
+    it("accepts SMTP instead of Resend in production", () => {
+        const raw: NodeJS.ProcessEnv = { ...validProduction, SMTP_HOST: "smtp.gmail.com", SMTP_USER: "u", SMTP_PASS: "p" }
+        delete raw.RESEND_API_KEY
+        expect(parseEnv(raw).SMTP_HOST).toBe("smtp.gmail.com")
+    })
+
+    it("rejects production with neither Resend nor a full SMTP trio", () => {
+        const raw: NodeJS.ProcessEnv = { ...validProduction, SMTP_HOST: "smtp.gmail.com", SMTP_USER: "u" }
+        delete raw.RESEND_API_KEY
+        expect(() => parseEnv(raw)).toThrow("Email must be configured: set RESEND_API_KEY or SMTP_HOST/SMTP_USER/SMTP_PASS")
+    })
+
     it.each([
-        ["RESEND_API_KEY", "RESEND_API_KEY"],
         ["MAIL_FROM", "MAIL_FROM"],
         ["WEB_URL", "WEB_URL"],
         ["TRUST_PROXY_HOPS", "TRUST_PROXY_HOPS"],
@@ -38,7 +49,7 @@ describe("parseEnv", () => {
 
     it("lists every problem at once", () => {
         expect(() => parseEnv({ ...base, NODE_ENV: "production" })).toThrow(
-            /RESEND_API_KEY[\s\S]*MAIL_FROM[\s\S]*WEB_URL[\s\S]*TRUST_PROXY_HOPS/,
+            /Email must be configured[\s\S]*MAIL_FROM[\s\S]*WEB_URL[\s\S]*TRUST_PROXY_HOPS/,
         )
     })
 

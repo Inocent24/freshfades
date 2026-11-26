@@ -81,13 +81,24 @@ export async function changePassword(userId: number, newPassword: string): Promi
     return result.rows[0]
 }
 
+export type ResetTokenPurpose = "reset" | "invite"
+
 interface PasswordResetTokenRow {
     id: number
     user_id: number
+    purpose: ResetTokenPurpose
 }
 
-/** Invalidates any outstanding tokens for this user, then issues a fresh one (1h expiry). */
-export async function createResetToken(userId: number): Promise<string> {
+export interface CreateResetTokenOptions {
+    purpose?: ResetTokenPurpose
+    /** Lifetime in hours; defaults to 1 for a reset and 48 for an invite. */
+    hours?: number
+}
+
+/** Invalidates any outstanding tokens for this user, then issues a fresh one (reset: 1h, invite: 48h). */
+export async function createResetToken(userId: number, opts: CreateResetTokenOptions = {}): Promise<string> {
+    const purpose = opts.purpose ?? "reset"
+    const hours = opts.hours ?? (purpose === "invite" ? 48 : 1)
     await pool.query(
         "UPDATE password_reset_tokens SET used_at = now() WHERE user_id = $1 AND used_at IS NULL",
         [userId],
@@ -95,9 +106,9 @@ export async function createResetToken(userId: number): Promise<string> {
     const rawToken = crypto.randomBytes(32).toString("hex")
     const tokenHash = crypto.createHash("sha256").update(rawToken).digest("hex")
     await pool.query(
-        `INSERT INTO password_reset_tokens (user_id, token_hash, expires_at)
-         VALUES ($1, $2, now() + interval '1 hour')`,
-        [userId, tokenHash],
+        `INSERT INTO password_reset_tokens (user_id, token_hash, expires_at, purpose)
+         VALUES ($1, $2, now() + make_interval(hours => $3), $4)`,
+        [userId, tokenHash, hours, purpose],
     )
     return rawToken
 }
@@ -119,7 +130,7 @@ export async function revokeTokens(userId: number): Promise<void> {
 export async function findValidResetToken(rawToken: string): Promise<PasswordResetTokenRow | null> {
     const tokenHash = crypto.createHash("sha256").update(rawToken).digest("hex")
     const result = await pool.query<PasswordResetTokenRow>(
-        `SELECT id, user_id FROM password_reset_tokens
+        `SELECT id, user_id, purpose FROM password_reset_tokens
          WHERE token_hash = $1 AND used_at IS NULL AND expires_at > now()`,
         [tokenHash],
     )
@@ -132,7 +143,7 @@ export async function claimResetToken(rawToken: string): Promise<PasswordResetTo
     const result = await pool.query<PasswordResetTokenRow>(
         `UPDATE password_reset_tokens SET used_at = now()
          WHERE token_hash = $1 AND used_at IS NULL AND expires_at > now()
-         RETURNING id, user_id`,
+         RETURNING id, user_id, purpose`,
         [tokenHash],
     )
     return result.rows[0] ?? null

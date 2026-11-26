@@ -16,9 +16,11 @@ export interface ManagedUser {
 
 export interface CreateUserResult {
     user: ManagedUser
-    /** Only present when the email could not be sent. */
-    tempPassword?: string
     emailSent: boolean
+    /** Only present when the invite email could not be sent. */
+    inviteUrl?: string
+    /** Only present when the reset email could not be sent. */
+    resetUrl?: string
 }
 
 export async function fetchUsers(): Promise<ManagedUser[]> {
@@ -29,8 +31,8 @@ export async function fetchUsers(): Promise<ManagedUser[]> {
 export async function createUser(payload: {
     username: string
     email: string
-    role: "manager"
-    branchId: string
+    role: "owner" | "manager"
+    branchId?: string
 }): Promise<CreateUserResult> {
     return api<CreateUserResult>("/users", { method: "POST", body: payload })
 }

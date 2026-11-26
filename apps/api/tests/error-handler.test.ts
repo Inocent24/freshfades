@@ -2,7 +2,7 @@ import { afterAll, describe, expect, it } from "vitest"
 import request from "supertest"
 import { app } from "../src/app"
 import { pool } from "../src/config/db"
-import { escapeHtml, welcomeEmailHtml } from "../src/lib/email-templates"
+import { escapeHtml, accountInviteEmailHtml } from "../src/lib/email-templates"
 
 afterAll(async () => {
     await pool.end()
@@ -25,7 +25,7 @@ describe("error handler", () => {
 describe("email HTML escaping", () => {
     it("escapes markup in interpolated values", () => {
         expect(escapeHtml(`<a href="x">&'`)).toBe("&lt;a href=&quot;x&quot;&gt;&amp;&#39;")
-        const html = welcomeEmailHtml("<script>x</script>", "p&ss<")
+        const html = accountInviteEmailHtml("<script>x</script>", "https://x.test/#/p&ss<")
         expect(html).not.toContain("<script>")
         expect(html).toContain("&lt;script&gt;x&lt;/script&gt;")
         expect(html).toContain("p&amp;ss&lt;")

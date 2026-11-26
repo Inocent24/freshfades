@@ -31,24 +31,29 @@ function formatLastLogin(lastLoginAt: string | null): string {
     })
 }
 
-/** Shows a freshly generated temp password once, with a copy button, only when the email failed; otherwise confirms it was emailed. */
-function TempPasswordPanel({ result, onDone }: { result: CreateUserResult; onDone: () => void }) {
+/** Confirms an invite/reset email went out; when it failed, shows the one-time link to copy and pass on. */
+function LinkSentPanel({ result, kind, onDone }: { result: CreateUserResult; kind: "invite" | "reset"; onDone: () => void }) {
     const [copied, setCopied] = useState(false)
+    const link = result.inviteUrl ?? result.resetUrl
+    const email = result.user.email ?? result.user.username
 
     const copy = () => {
-        if (!result.tempPassword) return
-        navigator.clipboard.writeText(result.tempPassword).then(() => {
+        if (!link) return
+        navigator.clipboard.writeText(link).then(() => {
             setCopied(true)
             setTimeout(() => setCopied(false), 1500)
         })
     }
 
-    if (!result.tempPassword) {
+    if (result.emailSent || !link) {
         return (
             <div>
                 <p className="mb-5 text-[13px] text-muted-foreground">
-                    A temporary password has been emailed to{" "}
-                    <strong className="text-foreground">{result.user.email ?? result.user.username}</strong>.
+                    {kind === "invite" ? (
+                        <>Invite sent to <strong className="text-foreground">{email}</strong>. The link works for 48 hours.</>
+                    ) : (
+                        <>Reset link sent to <strong className="text-foreground">{email}</strong>.</>
+                    )}
                 </p>
                 <button
                     onClick={onDone}
@@ -63,12 +68,16 @@ function TempPasswordPanel({ result, onDone }: { result: CreateUserResult; onDon
     return (
         <div>
             <p className="mb-4 text-[13px] text-muted-foreground">
-                Temporary password for <strong className="text-foreground">{result.user.username}</strong>:
+                Email could not be sent. Copy this link and send it to them yourself. It works once.
             </p>
-            <div className="mb-2 flex items-center gap-2 rounded-md border border-border bg-muted px-3 py-2.5">
-                <code className="flex-1 truncate text-[13px] font-bold text-foreground">
-                    {result.tempPassword}
-                </code>
+            <div className="mb-4 flex items-center gap-2 rounded-md border border-border bg-muted px-3 py-2.5">
+                <input
+                    readOnly
+                    value={link}
+                    aria-label={kind === "invite" ? "Invite link" : "Reset link"}
+                    onFocus={(e) => e.currentTarget.select()}
+                    className="min-w-0 flex-1 bg-transparent text-[12px] font-bold text-foreground outline-none"
+                />
                 <button
                     onClick={copy}
                     className="neu-btn cursor-pointer whitespace-nowrap rounded-xl px-2.5 py-1 text-[11px] font-semibold text-foreground"
@@ -76,12 +85,6 @@ function TempPasswordPanel({ result, onDone }: { result: CreateUserResult; onDon
                     {copied ? "Copied ✓" : "Copy"}
                 </button>
             </div>
-            <p className="mb-4 text-[11px] font-semibold text-warn">
-                Shown only once — share it securely.
-            </p>
-            <p className="mb-5 text-[12px] text-muted-foreground">
-                The email could not be sent — share the password manually.
-            </p>
             <button
                 onClick={onDone}
                 className="neu-btn-primary w-full cursor-pointer rounded-xl p-3 text-[12px] font-bold"
@@ -95,11 +98,12 @@ function TempPasswordPanel({ result, onDone }: { result: CreateUserResult; onDon
 interface UserFormState {
     username: string
     email: string
+    role: "owner" | "manager"
     branchId: string
     isActive: boolean
 }
 
-const EMPTY_FORM: UserFormState = { username: "", email: "", branchId: BRANCHES[0].id, isActive: true }
+const EMPTY_FORM: UserFormState = { username: "", email: "", role: "manager", branchId: BRANCHES[0].id, isActive: true }
 
 export function OwnerManageUsers() {
     const [users, setUsers] = useState<ManagedUser[] | null>(null)
@@ -114,7 +118,7 @@ export function OwnerManageUsers() {
     const [resetTarget, setResetTarget] = useState<ManagedUser | null>(null)
     const [resetting, setResetting] = useState(false)
 
-    const [tempPasswordResult, setTempPasswordResult] = useState<CreateUserResult | null>(null)
+    const [linkResult, setLinkResult] = useState<{ result: CreateUserResult; kind: "invite" | "reset" } | null>(null)
 
     const refresh = () => {
         fetchUsers()
@@ -132,7 +136,7 @@ export function OwnerManageUsers() {
 
     const openEdit = (user: ManagedUser) => {
         setEditingUser(user)
-        setForm({ username: user.username, email: user.email ?? "", branchId: user.branchId ?? BRANCHES[0].id, isActive: user.isActive })
+        setForm({ username: user.username, email: user.email ?? "", role: user.role, branchId: user.branchId ?? BRANCHES[0].id, isActive: user.isActive })
         setFormError(null)
         setModal("edit")
     }
@@ -158,11 +162,11 @@ export function OwnerManageUsers() {
                 const result = await createUser({
                     username: form.username.trim(),
                     email: form.email.trim(),
-                    role: "manager",
-                    branchId: form.branchId,
+                    role: form.role,
+                    ...(form.role === "manager" ? { branchId: form.branchId } : {}),
                 })
                 closeModal()
-                setTempPasswordResult(result)
+                setLinkResult({ result, kind: "invite" })
                 refresh()
             } else if (modal === "edit" && editingUser) {
                 await updateUser(editingUser.id, {
@@ -196,7 +200,7 @@ export function OwnerManageUsers() {
         try {
             const result = await resetUserPassword(resetTarget.id)
             setResetTarget(null)
-            setTempPasswordResult(result)
+            setLinkResult({ result, kind: "reset" })
             refresh()
         } catch {
             setResetTarget(null)
@@ -304,14 +308,26 @@ export function OwnerManageUsers() {
                             <input
                                 value={form.email}
                                 onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
-                                placeholder="name@freshfades.dev"
+                                placeholder="name@example.com" type="email"
                                 className={inputClass}
                             />
                         </div>
                         <div>
                             <p className="mb-[5px] text-xs font-medium text-muted-foreground">Role</p>
-                            <input value="Manager" disabled className={cn(inputClass, "cursor-not-allowed opacity-60")} />
+                            {modal === "add" ? (
+                                <select
+                                    value={form.role}
+                                    onChange={(e) => setForm((f) => ({ ...f, role: e.target.value as "owner" | "manager" }))}
+                                    className={cn(inputClass, "cursor-pointer")}
+                                >
+                                    <option value="manager">Manager</option>
+                                    <option value="owner">Owner</option>
+                                </select>
+                            ) : (
+                                <input value={form.role === "owner" ? "Owner" : "Manager"} disabled className={cn(inputClass, "cursor-not-allowed opacity-60")} />
+                            )}
                         </div>
+                        {form.role === "manager" && (
                         <div>
                             <p className="mb-[5px] text-xs font-medium text-muted-foreground">Branch</p>
                             <select
@@ -324,6 +340,7 @@ export function OwnerManageUsers() {
                                 ))}
                             </select>
                         </div>
+                        )}
                         {modal === "edit" && (
                             <label className="flex cursor-pointer items-center gap-2 text-[13px] text-foreground">
                                 <input
@@ -339,7 +356,7 @@ export function OwnerManageUsers() {
                             disabled={saving}
                             className="neu-btn-primary mt-1.5 w-full cursor-pointer rounded-xl p-3 text-[12px] font-bold disabled:opacity-60"
                         >
-                            {saving ? "Saving…" : modal === "add" ? "Create user" : "Save changes"}
+                            {saving ? "Saving…" : modal === "add" ? "Send invite" : "Save changes"}
                         </button>
                     </div>
                 </Modal>
@@ -348,8 +365,8 @@ export function OwnerManageUsers() {
             {resetTarget && (
                 <Modal title="Reset password" onClose={() => setResetTarget(null)}>
                     <p className="mb-5 text-[13px] text-muted-foreground">
-                        Generate a new temporary password for <strong className="text-foreground">{resetTarget.username}</strong>{" "}
-                        and email it?
+                        Email a password reset link to <strong className="text-foreground">{resetTarget.username}</strong>? The link
+                        works for 1 hour and signs them out everywhere.
                     </p>
                     <div className="flex gap-2.5">
                         <button
@@ -357,7 +374,7 @@ export function OwnerManageUsers() {
                             disabled={resetting}
                             className="neu-btn-primary flex-1 cursor-pointer rounded-xl p-3 text-[12px] font-bold disabled:opacity-60"
                         >
-                            {resetting ? "Generating…" : "Generate"}
+                            {resetting ? "Sending…" : "Send link"}
                         </button>
                         <button
                             onClick={() => setResetTarget(null)}
@@ -369,9 +386,9 @@ export function OwnerManageUsers() {
                 </Modal>
             )}
 
-            {tempPasswordResult && (
-                <Modal title="Temporary password" onClose={() => setTempPasswordResult(null)}>
-                    <TempPasswordPanel result={tempPasswordResult} onDone={() => setTempPasswordResult(null)} />
+            {linkResult && (
+                <Modal title={linkResult.kind === "invite" ? "Invite" : "Reset link"} onClose={() => setLinkResult(null)}>
+                    <LinkSentPanel result={linkResult.result} kind={linkResult.kind} onDone={() => setLinkResult(null)} />
                 </Modal>
             )}
         </Card>

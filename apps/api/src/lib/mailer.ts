@@ -1,6 +1,6 @@
 import nodemailer from "nodemailer"
 import { env } from "../config/env"
-import { passwordResetEmailHtml, passwordWasResetEmailHtml, welcomeEmailHtml } from "./email-templates"
+import { accountInviteEmailHtml, passwordResetEmailHtml, passwordSetEmailHtml } from "./email-templates"
 
 interface SendMailInput {
     to: string
@@ -15,8 +15,8 @@ function toPlainText(html: string): string {
 }
 
 /**
- * Sends an email via (in order of preference): Resend in production, Mailtrap SMTP when
- * configured, or nodemailer's jsonTransport in dev so flows never crash without credentials.
+ * Sends an email via (in order of preference): Resend in production, generic SMTP
+ * (SMTP_HOST/USER/PASS, e.g. Gmail) in any environment, Mailtrap SMTP when configured, or nodemailer's jsonTransport in dev so flows never crash without credentials.
  */
 export async function sendMail({ to, subject, html, text }: SendMailInput): Promise<void> {
     const plainText = text ?? toPlainText(html)
@@ -34,6 +34,18 @@ export async function sendMail({ to, subject, html, text }: SendMailInput): Prom
             const body = await response.text().catch(() => "")
             throw new Error(`Resend request failed (${response.status}): ${body}`)
         }
+        return
+    }
+
+    if (env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASS) {
+        const port = env.SMTP_PORT ?? 465
+        const transport = nodemailer.createTransport({
+            host: env.SMTP_HOST,
+            port,
+            secure: env.SMTP_SECURE ?? port === 465,
+            auth: { user: env.SMTP_USER, pass: env.SMTP_PASS },
+        })
+        await transport.sendMail({ from: env.MAIL_FROM, to, subject, html, text: plainText })
         return
     }
 
@@ -62,18 +74,18 @@ export async function sendPasswordResetEmail(to: string, resetUrl: string): Prom
     })
 }
 
-export async function sendWelcomeEmail(to: string, username: string, tempPassword: string): Promise<void> {
+export async function sendAccountInviteEmail(to: string, username: string, inviteUrl: string): Promise<void> {
     await sendMail({
         to,
-        subject: "Your FreshFades account",
-        html: welcomeEmailHtml(username, tempPassword),
+        subject: "Set up your FreshFades account",
+        html: accountInviteEmailHtml(username, inviteUrl),
     })
 }
 
-export async function sendPasswordWasResetEmail(to: string, username: string, tempPassword: string): Promise<void> {
+export async function sendPasswordSetEmail(to: string, username: string): Promise<void> {
     await sendMail({
         to,
-        subject: "Your FreshFades password was reset",
-        html: passwordWasResetEmailHtml(username, tempPassword),
+        subject: "Your FreshFades password was set",
+        html: passwordSetEmailHtml(username),
     })
 }

@@ -10,6 +10,7 @@ type Status = "checking" | "valid" | "invalid" | "done"
 export default function ResetPasswordPage() {
     const token = resetPasswordToken()
 
+    const [purpose, setPurpose] = useState<"reset" | "invite">("reset")
     const [status, setStatus] = useState<Status>(token ? "checking" : "invalid")
     const [password, setPassword] = useState("")
     const [confirm, setConfirm] = useState("")
@@ -21,8 +22,11 @@ export default function ResetPasswordPage() {
 
     useEffect(() => {
         if (!token) return
-        api<{ valid: boolean }>(`/auth/reset-password/${token}`)
-            .then(() => setStatus("valid"))
+        api<{ valid: boolean; purpose?: "reset" | "invite" }>(`/auth/reset-password/${token}`)
+            .then((res) => {
+                setPurpose(res.purpose === "invite" ? "invite" : "reset")
+                setStatus("valid")
+            })
             .catch(() => setStatus("invalid"))
     }, [token])
 
@@ -75,8 +79,14 @@ export default function ResetPasswordPage() {
 
                 {status === "valid" && (
                     <>
-                        <h1 className="mb-1.5 font-sans text-[22px] font-bold text-foreground">Reset your password</h1>
-                        <p className="mb-8 text-[13px] text-muted-foreground">Choose a new password to sign in with.</p>
+                        <h1 className="mb-1.5 font-sans text-[22px] font-bold text-foreground">
+                            {purpose === "invite" ? "Set your password" : "Reset your password"}
+                        </h1>
+                        <p className="mb-8 text-[13px] text-muted-foreground">
+                            {purpose === "invite"
+                                ? "Choose a password to finish setting up your FreshFades account."
+                                : "Choose a new password to sign in with."}
+                        </p>
 
                         {error && (
                             <div role="alert" className="mb-5 flex items-center gap-2 rounded-xl neu-inset px-3.5 py-3">
@@ -116,7 +126,7 @@ export default function ResetPasswordPage() {
                                     : "neu-btn-primary cursor-pointer rounded-xl",
                             )}
                         >
-                            {loading ? "Updating…" : "Update password"}
+                            {loading ? (purpose === "invite" ? "Saving…" : "Updating…") : purpose === "invite" ? "Set password" : "Update password"}
                         </button>
                     </>
                 )}

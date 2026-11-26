@@ -71,6 +71,7 @@ describe("token invalidation on password change", () => {
     })
 
     it("an owner reset invalidates the manager's earlier tokens", async () => {
+        await pool.query("UPDATE users SET email = 'mgr@example.test' WHERE id = 2")
         const old = staleToken()
         const res = await request(app)
             .patch("/api/users/2/reset-password")
