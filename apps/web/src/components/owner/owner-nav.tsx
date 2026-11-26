@@ -51,6 +51,16 @@ export const OWNER_NAV: NavGroup<OwnerView>[] = [
                 ),
             },
             {
+                view: "expenses",
+                label: "Expenses",
+                icon: (
+                    <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" className="shrink-0">
+                        <path d="M2 4l4 4 3-3 5 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                        <path d="M14 7.5V11h-3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                ),
+            },
+            {
                 view: "commission",
                 label: "Barber Commission",
                 icon: NAV_ICONS.commission,

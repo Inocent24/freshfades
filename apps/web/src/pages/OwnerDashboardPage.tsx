@@ -13,6 +13,7 @@ import { AppointmentsPanel } from "@/components/dashboard/AppointmentsPanel"
 import { OwnerStaff } from "@/components/owner/OwnerStaff"
 import { BarbersPanel } from "@/components/dashboard/BarbersPanel"
 import { OwnerRevenue } from "@/components/owner/OwnerRevenue"
+import { OwnerExpenses } from "@/components/owner/OwnerExpenses"
 import { OwnerAnalytics } from "@/components/owner/OwnerAnalytics"
 import { OwnerBranchStock } from "@/components/owner/OwnerBranchStock"
 import { OwnerRestockRequests } from "@/components/owner/OwnerRestockRequests"
@@ -39,7 +40,7 @@ import {
 } from "@/lib/inventory"
 import { fetchRestockRequests, reviewRestockRequestApi, type RestockRequest } from "@/lib/restock"
 
-export type OwnerView = "overview" | "appts" | "staff" | "barbers" | "revenue" | "commission" | "analytics" | "services" | "inventory" | "stock" | "gallery" | "shopPhotos" | "settings" | "audit" | "exports"
+export type OwnerView = "overview" | "appts" | "staff" | "barbers" | "revenue" | "expenses" | "commission" | "analytics" | "services" | "inventory" | "stock" | "gallery" | "shopPhotos" | "settings" | "audit" | "exports"
 
 const VIEW_TITLES: Record<OwnerView, string> = {
     overview: "Overview",
@@ -47,6 +48,7 @@ const VIEW_TITLES: Record<OwnerView, string> = {
     staff: "Staff",
     barbers: "Barbers",
     revenue: "Revenue",
+    expenses: "Expenses",
     commission: "Barber Commission",
     analytics: "Analytics",
     services: "Services & Pricing",
@@ -240,6 +242,7 @@ export default function OwnerDashboardPage() {
                         {view === "staff" && <OwnerStaff />}
                         {view === "barbers" && <BarbersPanel />}
                         {view === "revenue" && <OwnerRevenue monthLabel={monthLabel} />}
+                        {view === "expenses" && <OwnerExpenses />}
                         {view === "commission" && <BarberCommissionPanel allowBranchFilter />}
                         {view === "analytics" && <OwnerAnalytics />}
                         {view === "services" && <ServicesPricingPanel />}

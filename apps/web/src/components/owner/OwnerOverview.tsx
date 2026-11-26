@@ -10,6 +10,7 @@ import { OverviewStage, PercentIcon, ReportIcon, type StageTab, type StageTile }
 import { fetchPaymentsFiltered, fetchPaymentSummary, sumAmount, type Payment } from "@/lib/payments"
 import { BOOKING_STATUS_LABEL, fetchBookings, todayInBlantyre, type Booking } from "@/lib/bookings"
 import { ApiRequestError } from "@/lib/api"
+import { fetchExpenseSummary } from "@/lib/expenses"
 import type { OwnerView } from "@/pages/OwnerDashboardPage"
 
 const WEEK_DAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
@@ -68,6 +69,8 @@ export function OwnerOverview({
     const [bookings, setBookings] = useState<Booking[] | null>(null)
     const [error, setError] = useState<string | null>(null)
     const [hoverDay, setHoverDay] = useState<number | null>(null)
+    const [expensesToday, setExpensesToday] = useState<number | null>(null)
+    const [expensesWeek, setExpensesWeek] = useState<number | null>(null)
 
     const [loadedBranchId, setLoadedBranchId] = useState(branchId)
     if (loadedBranchId !== branchId) {
@@ -75,6 +78,8 @@ export function OwnerOverview({
         setRevenueToday(null)
         setWeekPayments(null)
         setBookings(null)
+        setExpensesToday(null)
+        setExpensesWeek(null)
     }
 
     useEffect(() => {
@@ -90,6 +95,20 @@ export function OwnerOverview({
                 setRevenueToday(row?.today ?? 0)
             })
             .catch((err: unknown) => fail(err, "Could not load the revenue summary."))
+
+        // Expenses for the same branch and the same day / 7-day windows as the revenue shown.
+        const weekDays = last7Days()
+        const todayDay = weekDays[6]
+        fetchExpenseSummary({ branchId, from: todayDay, to: todayDay })
+            .then((result) => {
+                if (!cancelled) setExpensesToday(result.total)
+            })
+            .catch(() => undefined)
+        fetchExpenseSummary({ branchId, from: weekDays[0], to: todayDay })
+            .then((result) => {
+                if (!cancelled) setExpensesWeek(result.total)
+            })
+            .catch(() => undefined)
 
         // 14 days: the visible 7 plus the 7 before, for the week-over-week comparisons.
         const priorDays = last7Days(7)
@@ -131,6 +150,24 @@ export function OwnerOverview({
     const noShows = sortedBookings.filter((booking) => booking.status === "no_show")
     const heatmap = bookingsByHour(bookings ?? [])
     const heatmapMax = Math.max(1, ...heatmap.map((slot) => slot.count))
+
+    const profitTiles = (revenue: number | null, expenses: number | null, label: string) =>
+        [
+            { label: `Expenses ${label}`, value: expenses === null ? null : formatMk(expenses), negative: false },
+            {
+                label: `Net profit ${label}`,
+                value: revenue === null || expenses === null ? null : `${revenue - expenses < 0 ? "−" : ""}${formatMk(Math.abs(revenue - expenses))}`,
+                negative: revenue !== null && expenses !== null && revenue - expenses < 0,
+            },
+        ].map((stat) => (
+            <div key={stat.label} className="rounded-2xl neu-inset p-4">
+                <dt className="text-xs text-muted-foreground">{stat.label}</dt>
+                <dd className={cn("mt-1.5 text-[26px] font-semibold leading-none tabular-nums", stat.negative ? "text-destructive" : "text-foreground")}>
+                    {stat.value === null ? <Skeleton className="h-7 w-24" /> : stat.value}
+                </dd>
+                <dd className="mt-1.5 text-[11px] text-muted-foreground">{stat.negative ? "Loss: expenses exceed revenue" : "Revenue minus expenses"}</dd>
+            </div>
+        ))
 
     const figureClass =
         "mt-2 font-sans text-[clamp(40px,4.6vw,64px)] font-light leading-none tracking-[-0.02em] tabular-nums text-foreground"
@@ -230,6 +267,7 @@ export function OwnerOverview({
                                 <dd className="mt-1.5 text-[11px] text-muted-foreground">{stat.note}</dd>
                             </div>
                         ))}
+                        {profitTiles(revenueToday, expensesToday, "today")}
                     </dl>
                 </>
             ),
@@ -248,6 +286,9 @@ export function OwnerOverview({
                             </div>
                         )}
                     </div>
+                    <dl className="mt-6 grid grid-cols-2 gap-3">
+                        {profitTiles(weekPayments === null ? null : weekTotal, expensesWeek, "(7 days)")}
+                    </dl>
                     <div className="mt-auto pt-8">{weekChart}</div>
                 </>
             ),

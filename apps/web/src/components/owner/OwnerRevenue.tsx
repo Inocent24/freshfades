@@ -7,6 +7,8 @@ import { TopSellersPanels } from "@/components/dashboard/TopSellers"
 import { RevenueBreakdown } from "@/components/dashboard/RevenueBreakdown"
 import { BRANCHES } from "@/constants/branches"
 import { ApiRequestError } from "@/lib/api"
+import { fetchExpenseSummary } from "@/lib/expenses"
+import { todayInBlantyre } from "@/lib/bookings"
 import {
     METHOD_FROM_API,
     fetchPaymentSummary,
@@ -29,8 +31,15 @@ export function OwnerRevenue({ monthLabel }: { monthLabel: string }) {
     // Real recorded payments across all branches, from GET /api/payments/summary.
     const [summary, setSummary] = useState<PaymentSummaryResponse | null>(null)
     const [error, setError] = useState<string | null>(null)
+    // Expenses for the same period as "This month" (all branches).
+    const [expensesMonth, setExpensesMonth] = useState<number | null>(null)
 
     useEffect(() => {
+        const month = todayInBlantyre().slice(0, 7)
+        const lastDay = new Date(Number(month.slice(0, 4)), Number(month.slice(5)), 0).getDate()
+        fetchExpenseSummary({ from: `${month}-01`, to: `${month}-${String(lastDay).padStart(2, "0")}` })
+            .then((result) => setExpensesMonth(result.total))
+            .catch(() => setExpensesMonth(null))
         fetchPaymentSummary()
             .then(setSummary)
             .catch((err) =>
@@ -68,6 +77,16 @@ export function OwnerRevenue({ monthLabel }: { monthLabel: string }) {
             value: <AnimatedMoney value={totals.product.today} />,
             note: `${formatMk(totals.product.week)} this week · ${formatMk(totals.product.month)} this month`,
         },
+        ...(expensesMonth === null
+            ? []
+            : [
+                  { label: "Expenses this month", value: <AnimatedMoney value={expensesMonth} />, note: "recorded under Expenses" },
+                  {
+                      label: "Net profit this month",
+                      value: <span className={cn(totals.month - expensesMonth < 0 && "text-destructive")}>{totals.month - expensesMonth < 0 ? "−" : ""}<AnimatedMoney value={Math.abs(totals.month - expensesMonth)} /></span>,
+                      note: totals.month - expensesMonth < 0 ? "loss: expenses exceed revenue" : "revenue minus expenses",
+                  },
+              ]),
     ]
 
     // Every branch appears even with zero payments recorded.

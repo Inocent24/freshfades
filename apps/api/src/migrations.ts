@@ -2,6 +2,7 @@ import { migrateAuth } from "./modules/auth/auth.migration"
 import { migrateBookings } from "./modules/bookings/bookings.migration"
 import { migratePayments } from "./modules/payments/payments.migration"
 import { migrateInventory } from "./modules/inventory/inventory.migration"
+import { migrateExpenses } from "./modules/expenses/expenses.migration"
 import { migrateRestock } from "./modules/restock/restock.migration"
 import { migrateOrders } from "./modules/orders/orders.migration"
 import { migrateStaff, migrateBarbers } from "./modules/staff/staff.migration"
@@ -20,6 +21,7 @@ export async function runMigrations() {
     await migrateAuth()
     await migrateBookings()
     await migrateInventory()
+    await migrateExpenses()
     await migrateRestock()
     await migrateOrders()
     // After orders (and inventory): payments reference product_orders / inventory_items.
