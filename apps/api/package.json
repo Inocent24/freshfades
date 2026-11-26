@@ -10,6 +10,7 @@
     "migrate": "ts-node-dev --transpile-only src/migrate.ts",
     "create-owner": "ts-node-dev --transpile-only src/create-owner.ts",
     "seed:demo": "ts-node-dev --transpile-only src/seed-demo.ts",
+    "uploads:import": "ts-node-dev --transpile-only src/import-uploads.ts",
     "cleanup:legacy": "ts-node src/cleanup-legacy.ts",
     "test": "vitest run"
   },

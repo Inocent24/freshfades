@@ -15,6 +15,7 @@ import { migrateServices } from "./modules/services/services.migration"
 import { migrateAudit } from "./modules/audit/audit.migration"
 import { migrateAnalytics } from "./modules/analytics/analytics.migration"
 import { migrateBranchDays } from "./modules/branch-days/branch-days.migration"
+import { migrateFiles } from "./modules/files/files.migration"
 
 /** Runs all module migrations in order (does not close the pool). */
 export async function runMigrations() {
@@ -37,4 +38,5 @@ export async function runMigrations() {
     await migrateAudit()
     await migrateAnalytics()
     await migrateBranchDays()
+    await migrateFiles()
 }

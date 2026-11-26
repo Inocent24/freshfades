@@ -1,0 +1,55 @@
+# Render Blueprint: API + forecast as two free Docker web services.
+# Database is Neon, web is Cloudflare Pages (see deploy/README.md).
+services:
+  - type: web
+    name: freshfades-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: ./apps/api
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: RUN_MIGRATIONS_ON_START
+        value: "true"
+      - key: TRUST_PROXY_HOPS
+        value: "1"
+      - key: DATABASE_URL # Neon pooled string is fine here
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: WEB_URL # Cloudflare Pages origin, e.g. https://freshfades.pages.dev
+        sync: false
+      - key: FORECAST_URL # https://freshfades-forecast.onrender.com
+        sync: false
+      - key: FORECAST_TOKEN # same value as on freshfades-forecast
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+
+  - type: web
+    name: freshfades-forecast
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./apps/forecast/Dockerfile
+    dockerContext: ./apps/forecast
+    healthCheckPath: /health
+    envVars:
+      - key: FORECAST_HOST
+        value: 0.0.0.0
+      # Neon DIRECT (non-pooled) connection string: the forecast service sends a startup option (statement_timeout), which the pooler rejects.
+      - key: DATABASE_URL
+        sync: false
+      - key: FORECAST_TOKEN # same value as on freshfades-api
+        sync: false

@@ -1,7 +1,7 @@
-import fs from "fs"
 import multer from "multer"
 import path from "path"
 import { ApiError } from "../middleware/errorHandler"
+import { deleteUpload, saveUpload } from "./file-store"
 
 /** Allowed image MIME types and the file extension each one is stored with. */
 export const MIME_EXTENSIONS: Record<string, string> = {
@@ -19,20 +19,10 @@ export function extensionForMime(mime: string): string {
     return ext
 }
 
-/** Multer instance that stores allowed images in `dir`, named from the sanitised original name. */
-export function createImageUpload(dir: string, maxBytes: number) {
-    const storage = multer.diskStorage({
-        destination: (_req, _file, cb) => cb(null, dir),
-        filename: (_req, file, cb) => {
-            const safeBase = path
-                .basename(file.originalname, path.extname(file.originalname))
-                .replace(/[^a-zA-Z0-9_-]/g, "_")
-                .slice(0, 60)
-            cb(null, `${Date.now()}-${safeBase}${extensionForMime(file.mimetype)}`)
-        },
-    })
+/** Multer instance that keeps allowed images in memory (saved to the database after validation). */
+export function createImageUpload(maxBytes: number) {
     return multer({
-        storage,
+        storage: multer.memoryStorage(),
         limits: { fileSize: maxBytes },
         fileFilter: (_req, file, cb) => {
             if (!ALLOWED_MIME_TYPES.includes(file.mimetype)) {
@@ -57,20 +47,30 @@ function matchesMime(head: Buffer, mime: string): boolean {
     return false
 }
 
-/**
- * Checks the first bytes of a stored upload against the type the client declared.
- * On a mismatch the file is deleted and a 400 is thrown, so nothing unverified stays on disk.
- */
-export async function assertImageBytes(filePath: string, mime: string): Promise<void> {
-    const head = Buffer.alloc(12)
-    const handle = await fs.promises.open(filePath, "r")
-    try {
-        await handle.read(head, 0, 12, 0)
-    } finally {
-        await handle.close()
-    }
-    if (!matchesMime(head, mime)) {
-        await fs.promises.rm(filePath, { force: true })
+/** Checks the first bytes of an uploaded image against the type the client declared; throws a 400 on a mismatch. */
+export function assertImageBytes(buffer: Buffer, mime: string): void {
+    if (!matchesMime(buffer.subarray(0, 12), mime)) {
         throw new ApiError(400, "That file isn't a valid image")
+    }
+}
+
+/**
+ * Verifies each file's bytes, then stores it in the database. Sets file.path to the public
+ * path and file.filename to its basename so controllers can build URLs as before.
+ * Files already saved are removed again if a later one fails.
+ */
+export async function verifyAndStoreImages(feature: string, files: Express.Multer.File[]): Promise<void> {
+    for (const file of files) assertImageBytes(file.buffer, file.mimetype)
+    const saved: string[] = []
+    try {
+        for (const file of files) {
+            const publicPath = await saveUpload(feature, file)
+            saved.push(publicPath)
+            file.path = publicPath
+            file.filename = path.posix.basename(publicPath)
+        }
+    } catch (error) {
+        await Promise.all(saved.map((p) => deleteUpload(p).catch(() => false)))
+        throw error
     }
 }

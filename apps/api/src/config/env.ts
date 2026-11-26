@@ -14,6 +14,13 @@ const envSchema = z.object({
     // 5001 rather than 5000 — macOS AirPlay Receiver squats on 5000 and
     // answers 403 to everything, which used to masquerade as a forecast error.
     FORECAST_URL: z.string().default("http://127.0.0.1:5001"),
+    // Shared secret sent as X-Forecast-Token; must equal the forecast service's FORECAST_TOKEN.
+    FORECAST_TOKEN: z.string().optional(),
+    // Run all migrations before listening (hosts without a shell, e.g. Render free).
+    RUN_MIGRATIONS_ON_START: z
+        .string()
+        .default("false")
+        .transform((value) => ["true", "1", "yes"].includes(value.toLowerCase())),
     MAILTRAP_HOST: z.string().optional(),
     MAILTRAP_PORT: z.coerce.number().optional(),
     MAILTRAP_USER: z.string().optional(),
@@ -60,6 +67,9 @@ export function parseEnv(raw: NodeJS.ProcessEnv) {
         }
         if (parsed.JWT_SECRET === EXAMPLE_JWT_SECRET || parsed.JWT_SECRET.startsWith("local-dev")) {
             problems.push("JWT_SECRET must be a freshly generated secret, not the example or a local-dev value")
+        }
+        if (parsed.FORECAST_URL.startsWith("https://") && !parsed.FORECAST_TOKEN) {
+            problems.push("FORECAST_TOKEN must be set when FORECAST_URL is a public https:// address")
         }
         if (problems.length > 0) {
             throw new Error(`Invalid production environment:\n- ${problems.join("\n- ")}`)

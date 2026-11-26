@@ -1,7 +1,6 @@
 import express from "express"
 import cors from "cors"
 import helmet from "helmet"
-import path from "path"
 import { env } from "./config/env"
 import { errorHandler } from "./middleware/errorHandler"
 import { apiLimiter, authLimiter } from "./middleware/rateLimiters"
@@ -24,6 +23,7 @@ import { serviceRoutes } from "./modules/services/services.routes"
 import { auditRoutes } from "./modules/audit/audit.routes"
 import { analyticsRoutes } from "./modules/analytics/analytics.routes"
 import { commissionPayoutRoutes } from "./modules/commission-payouts/commission-payouts.routes"
+import { uploadsRoutes } from "./modules/files/files.routes"
 import { branchDaysRoutes } from "./modules/branch-days/branch-days.routes"
 
 export const app = express()
@@ -35,32 +35,7 @@ app.use(express.json())
 
 app.use("/api", apiLimiter)
 
-app.use(
-    "/uploads/gallery",
-    (_req, res, next) => {
-        res.set("Cross-Origin-Resource-Policy", "cross-origin")
-        next()
-    },
-    express.static(path.join(__dirname, "../uploads/gallery")),
-)
-
-app.use(
-    "/uploads/products",
-    (_req, res, next) => {
-        res.set("Cross-Origin-Resource-Policy", "cross-origin")
-        next()
-    },
-    express.static(path.join(__dirname, "../uploads/products")),
-)
-
-app.use(
-    "/uploads/service-photos",
-    (_req, res, next) => {
-        res.set("Cross-Origin-Resource-Policy", "cross-origin")
-        next()
-    },
-    express.static(path.join(__dirname, "../uploads/service-photos")),
-)
+app.use("/uploads", uploadsRoutes)
 
 app.get("/api/health", (_req, res) => {
     res.json({ status: "ok", version: "1.0.0" })

@@ -1,12 +1,11 @@
 import type { NextFunction, Request, Response } from "express"
 import { Router } from "express"
-import path from "path"
-import fs from "fs"
 import { z } from "zod"
 import { validate } from "../../middleware/validate"
 import { requireAuth } from "../../middleware/auth"
 import { ApiError } from "../../middleware/errorHandler"
-import { assertImageBytes, createImageUpload } from "../../lib/upload"
+import { deleteUpload } from "../../lib/file-store"
+import { createImageUpload, verifyAndStoreImages } from "../../lib/upload"
 import { adjust, catalog, create, list, remove, update, uploadImage } from "./inventory.controller"
 
 // Only an uploaded product image (served from /uploads/) or nothing: never an arbitrary URL.
@@ -36,9 +35,7 @@ const adjustSchema = z.object({
     delta: z.number().int(),
 })
 
-const UPLOAD_DIR = path.join(__dirname, "../../../uploads/products")
-
-const upload = createImageUpload(UPLOAD_DIR, 3 * 1024 * 1024)
+const upload = createImageUpload(3 * 1024 * 1024)
 
 /** Wraps multer's single-file upload so its errors (bad type, too large, not a real image) surface as clean 400s. */
 function uploadSingle(req: Request, res: Response, next: NextFunction) {
@@ -48,7 +45,7 @@ function uploadSingle(req: Request, res: Response, next: NextFunction) {
             return
         }
         try {
-            if (req.file) await assertImageBytes(req.file.path, req.file.mimetype)
+            if (req.file) await verifyAndStoreImages("products", [req.file])
             next()
         } catch (error) {
             next(error)
@@ -71,9 +68,9 @@ inventoryRoutes.delete("/:id", remove)
 
 /**
  * Cleans up an orphaned upload if a later step rejects the request after
- * multer already wrote the file.
+ * the upload was already stored.
  */
 inventoryRoutes.use("/upload-image", (err: unknown, req: Request, _res: Response, next: NextFunction) => {
-    if (req.file?.path) fs.unlink(req.file.path, () => {})
+    if (req.file?.path) void deleteUpload(req.file.path).catch(() => {})
     next(err)
 })

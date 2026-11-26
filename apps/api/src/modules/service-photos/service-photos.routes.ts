@@ -1,18 +1,14 @@
 import type { NextFunction, Request, Response } from "express"
 import { Router } from "express"
-import path from "path"
-import fs from "fs"
 import { z } from "zod"
 import { validate } from "../../middleware/validate"
 import { requireAuth } from "../../middleware/auth"
 import { ApiError } from "../../middleware/errorHandler"
-import { assertImageBytes, createImageUpload } from "../../lib/upload"
+import { deleteUpload } from "../../lib/file-store"
+import { createImageUpload, verifyAndStoreImages } from "../../lib/upload"
 import { create, list, remove } from "./service-photos.controller"
 
-const UPLOAD_DIR = path.join(__dirname, "../../../uploads/service-photos")
-fs.mkdirSync(UPLOAD_DIR, { recursive: true })
-
-const upload = createImageUpload(UPLOAD_DIR, 5 * 1024 * 1024)
+const upload = createImageUpload(5 * 1024 * 1024)
 
 /** Wraps multer's single-file upload so its errors (bad type, too large, not a real image) surface as clean 400s. */
 function uploadSingle(req: Request, res: Response, next: NextFunction) {
@@ -22,7 +18,7 @@ function uploadSingle(req: Request, res: Response, next: NextFunction) {
             return
         }
         try {
-            if (req.file) await assertImageBytes(req.file.path, req.file.mimetype)
+            if (req.file) await verifyAndStoreImages("service-photos", [req.file])
             next()
         } catch (error) {
             next(error)
@@ -43,11 +39,9 @@ servicePhotoRoutes.delete("/:id", requireAuth, remove)
 
 /**
  * Cleans up an orphaned upload if a later step (validation, or the DB insert
- * in create()) rejects the request after multer already wrote the file.
+ * in create()) rejects the request after the upload was already stored.
  */
 servicePhotoRoutes.use("/", (err: unknown, req: Request, _res: Response, next: NextFunction) => {
-    if (req.file?.path) {
-        fs.unlink(req.file.path, () => {})
-    }
+    if (req.file?.path) void deleteUpload(req.file.path).catch(() => {})
     next(err)
 })

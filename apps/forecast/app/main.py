@@ -1,3 +1,5 @@
+import hmac
+import os
 import threading
 import time
 
@@ -55,6 +57,18 @@ def _full_forecast(branch_id: str) -> dict:
                 _key_locks.pop(old, None)
             _cache[key] = (time.monotonic(), body)
         return body
+
+
+@app.before_request
+def require_token():
+    """When FORECAST_TOKEN is set, everything but /health needs it in X-Forecast-Token (read per request so tests can set it)."""
+    token = os.getenv("FORECAST_TOKEN")
+    if not token or request.path == "/health":
+        return None
+    supplied = request.headers.get("X-Forecast-Token", "")
+    if not hmac.compare_digest(supplied.encode(), token.encode()):
+        return jsonify({"error": "Unauthorized"}), 401
+    return None
 
 
 @app.get("/health")

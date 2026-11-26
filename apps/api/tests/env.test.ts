@@ -64,4 +64,15 @@ describe("parseEnv", () => {
     ])("rejects a placeholder production JWT_SECRET %s", (secret) => {
         expect(() => parseEnv({ ...validProduction, JWT_SECRET: secret })).toThrow(/JWT_SECRET/)
     })
+
+    it("requires FORECAST_TOKEN when the forecast URL is public https", () => {
+        const raw = { ...validProduction, FORECAST_URL: "https://freshfades-forecast.onrender.com" }
+        expect(() => parseEnv(raw)).toThrow(/FORECAST_TOKEN/)
+        expect(parseEnv({ ...raw, FORECAST_TOKEN: "x" }).FORECAST_TOKEN).toBe("x")
+    })
+
+    it("defaults RUN_MIGRATIONS_ON_START to false and parses true", () => {
+        expect(parseEnv(base).RUN_MIGRATIONS_ON_START).toBe(false)
+        expect(parseEnv({ ...base, RUN_MIGRATIONS_ON_START: "true" }).RUN_MIGRATIONS_ON_START).toBe(true)
+    })
 })

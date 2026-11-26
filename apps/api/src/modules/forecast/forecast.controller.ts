@@ -26,6 +26,7 @@ export async function getForecast(req: Request, res: Response, next: NextFunctio
             // First uncached request can fit a model and take several seconds.
             response = await fetch(`${env.FORECAST_URL}/forecast/${branchId}?horizon=${horizon}`, {
                 signal: AbortSignal.timeout(60_000),
+                headers: env.FORECAST_TOKEN ? { "X-Forecast-Token": env.FORECAST_TOKEN } : undefined,
             })
         } catch (e) {
             console.error("[forecast] request to the forecast service failed:", e)

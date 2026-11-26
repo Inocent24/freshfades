@@ -2,15 +2,17 @@ import type { NextFunction, Request, Response } from "express"
 import fs from "fs"
 import path from "path"
 import { ApiError } from "../../middleware/errorHandler"
+import { deleteUpload } from "../../lib/file-store"
 import { BRANCH_IDS } from "../../constants/directory"
 import { createPhoto, deletePhoto, findPhotoById, listPhotos, type ServicePhoto } from "./service-photos.service"
 
 const UPLOAD_DIR = path.join(__dirname, "../../../uploads/service-photos")
 
-/** Best-effort cleanup of a photo's file on disk. */
+/** Best-effort cleanup of a photo's stored file (database row, plus the legacy disk copy if any). */
 function deleteUploadedFile(url: string) {
     const match = url.match(/\/uploads\/service-photos\/([^/]+)$/)
     if (!match) return
+    void deleteUpload(url).catch(() => {})
     fs.unlink(path.join(UPLOAD_DIR, match[1]), () => {})
 }
 

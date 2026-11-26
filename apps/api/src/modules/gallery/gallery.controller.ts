@@ -2,15 +2,17 @@ import type { NextFunction, Request, Response } from "express"
 import fs from "fs"
 import path from "path"
 import { ApiError } from "../../middleware/errorHandler"
+import { deleteUpload } from "../../lib/file-store"
 import { createAuditEntry } from "../audit/audit.service"
 import { createPhoto, deletePhoto, findPhotoById, listPhotos } from "./gallery.service"
 
 const UPLOAD_DIR = path.join(__dirname, "../../../uploads/gallery")
 
-/** Best-effort cleanup of a photo's file on disk — only for photos we uploaded ourselves (legacy/seed photos live in apps/web, not here). */
+/** Best-effort cleanup of a photo's stored file (database row, plus the legacy disk copy if any) — only for photos we uploaded ourselves (seed photos live in apps/web, not here). */
 function deleteUploadedFile(url: string) {
     const match = url.match(/\/uploads\/gallery\/([^/]+)$/)
     if (!match) return
+    void deleteUpload(url).catch(() => {})
     fs.unlink(path.join(UPLOAD_DIR, match[1]), () => {})
 }
 
@@ -46,7 +48,7 @@ export async function create(req: Request, res: Response, next: NextFunction) {
 
         // A stray afterImage on a non-before-after upload isn't persisted — clean it up, best-effort.
         if (!isBeforeAfter && afterImage) {
-            fs.unlink(afterImage.path, () => {})
+            void deleteUpload(afterImage.path).catch(() => {})
         }
 
         // Stored relative — the web app prefixes the API origin, so URLs survive host changes.

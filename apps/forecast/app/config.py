@@ -17,7 +17,8 @@ def require_database_url() -> str:
 
 # 5001 by default — macOS AirPlay Receiver listens on 5000 and answers 403,
 # which made the dashboard report "Forecast service error" instead of the truth.
-PORT: int = int(os.getenv("FORECAST_PORT", "5001"))
+# FORECAST_PORT, else PORT (hosts like Render inject it), else 5001.
+PORT: int = int(os.getenv("FORECAST_PORT") or os.getenv("PORT") or "5001")
 # 127.0.0.1 for local runs; the Docker image sets 0.0.0.0 so the port can be published.
 HOST: str = os.getenv("FORECAST_HOST", "127.0.0.1")
 

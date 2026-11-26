@@ -67,6 +67,41 @@ class ForecastEndpointTests(unittest.TestCase):
         self.assertEqual(self.client.get("/forecast/mulanje?horizon=0").status_code, 400)
 
 
+class ForecastTokenTests(unittest.TestCase):
+    def setUp(self):
+        main._cache.clear()
+        self.client = main.app.test_client()
+        patches = [
+            mock.patch.object(main, "fetch_daily_split", return_value=[]),
+            mock.patch.object(main, "fetch_branch_days", return_value={}),
+            mock.patch.object(main, "build_daily_table", return_value=None),
+            mock.patch.object(main, "revenue_forecast", return_value=fake_result()),
+            mock.patch.object(main, "today_local", return_value=date(2026, 1, 1)),
+        ]
+        for patch in patches:
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def test_no_token_configured_leaves_routes_open(self):
+        with mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("FORECAST_TOKEN", None)
+            self.assertEqual(self.client.get("/forecast/mulanje").status_code, 200)
+
+    def test_token_required_when_configured(self):
+        with mock.patch.dict(os.environ, {"FORECAST_TOKEN": "s3cret"}):
+            missing = self.client.get("/forecast/mulanje")
+            wrong = self.client.get("/forecast/mulanje", headers={"X-Forecast-Token": "nope"})
+            right = self.client.get("/forecast/mulanje", headers={"X-Forecast-Token": "s3cret"})
+        self.assertEqual(missing.status_code, 401)
+        self.assertEqual(missing.get_json(), {"error": "Unauthorized"})
+        self.assertEqual(wrong.status_code, 401)
+        self.assertEqual(right.status_code, 200)
+
+    def test_health_is_exempt(self):
+        with mock.patch.dict(os.environ, {"FORECAST_TOKEN": "s3cret"}):
+            self.assertEqual(self.client.get("/health").status_code, 200)
+
+
 class ConfigTests(unittest.TestCase):
     def test_payday_window_falls_back_on_a_bad_value(self):
         from app.config import _parse_window_days
@@ -75,6 +110,26 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(_parse_window_days("abc"), 2)
         self.assertEqual(_parse_window_days(""), 2)
         self.assertEqual(_parse_window_days("-4"), 2)
+
+    def test_port_prefers_forecast_port_then_port_then_5001(self):
+        import importlib
+
+        from app import config
+
+        def port_with(env: dict) -> int:
+            with mock.patch.dict(os.environ, env, clear=False):
+                for key in ("FORECAST_PORT", "PORT"):
+                    if key not in env:
+                        os.environ.pop(key, None)
+                with mock.patch("dotenv.load_dotenv"):  # ignore a developer's local .env
+                    return importlib.reload(config).PORT
+
+        try:
+            self.assertEqual(port_with({"FORECAST_PORT": "6001", "PORT": "10000"}), 6001)
+            self.assertEqual(port_with({"PORT": "10000"}), 10000)
+            self.assertEqual(port_with({}), 5001)
+        finally:
+            importlib.reload(config)
 
     def test_missing_database_url_is_a_clear_error(self):
         from app import config
