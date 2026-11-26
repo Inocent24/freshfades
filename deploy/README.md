@@ -41,7 +41,8 @@ Create a project and copy two connection strings: the pooled one (host contains 
 | api | `WEB_URL` | the Pages origin, e.g. `https://freshfades.pages.dev` (no trailing slash) |
 | api | `FORECAST_URL` | `https://freshfades-forecast.onrender.com` |
 | api | `FORECAST_TOKEN` | the same value as on forecast |
-| api | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | your mail account (Gmail: `smtp.gmail.com`, `465`, app password) |
+| api | `BREVO_API_KEY` | Brevo API key (Render free blocks outbound SMTP, so Gmail SMTP times out; Brevo goes over HTTPS and takes priority). The address in `MAIL_FROM` must be a verified Brevo sender |
+| api | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | your mail account (SMTP only works on hosts that allow it; not Render free) (Gmail: `smtp.gmail.com`, `465`, app password) |
 | forecast | `DATABASE_URL` | Neon **direct** string (the pooler rejects the `statement_timeout` startup option the forecast service sends) |
 | forecast | `FORECAST_TOKEN` | the same value as on api |
 

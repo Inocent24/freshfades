@@ -17,6 +17,7 @@ export default defineConfig({
             MAILTRAP_USER: "",
             MAILTRAP_PASS: "",
             RESEND_API_KEY: "",
+            BREVO_API_KEY: "",
         },
     },
 })

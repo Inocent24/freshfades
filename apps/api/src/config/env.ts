@@ -36,6 +36,8 @@ const envSchema = z.object({
         .optional()
         .transform((value) => (value === undefined || value === "" ? undefined : ["true", "1", "yes"].includes(value.toLowerCase()))),
     RESEND_API_KEY: z.string().optional(),
+    // Brevo transactional email API (HTTPS). Takes priority over every other transport; use where outbound SMTP is blocked (e.g. Render free).
+    BREVO_API_KEY: z.string().optional(),
     MAIL_FROM: z.string().default("FreshFades <no-reply@freshfades.dev>"),
     WEB_URL: z.string().default("http://localhost:5173"),
     NODE_ENV: z.string().default("development"),
@@ -53,8 +55,8 @@ export function parseEnv(raw: NodeJS.ProcessEnv) {
     const parsed = envSchema.parse(raw)
     if (parsed.NODE_ENV === "production") {
         const problems: string[] = []
-        if (!parsed.RESEND_API_KEY && !(parsed.SMTP_HOST && parsed.SMTP_USER && parsed.SMTP_PASS)) {
-            problems.push("Email must be configured: set RESEND_API_KEY or SMTP_HOST/SMTP_USER/SMTP_PASS")
+        if (!parsed.RESEND_API_KEY && !parsed.BREVO_API_KEY && !(parsed.SMTP_HOST && parsed.SMTP_USER && parsed.SMTP_PASS)) {
+            problems.push("Email must be configured: set RESEND_API_KEY, BREVO_API_KEY or SMTP_HOST/SMTP_USER/SMTP_PASS")
         }
         if (!raw.MAIL_FROM) problems.push("MAIL_FROM must be set explicitly (the default domain isn't verified)")
         if (!raw.WEB_URL) {

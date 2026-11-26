@@ -26,6 +26,8 @@ services:
         sync: false
       - key: FORECAST_TOKEN # same value as on freshfades-forecast
         sync: false
+      - key: BREVO_API_KEY # Render free blocks SMTP; Brevo API goes over HTTPS
+        sync: false
       - key: SMTP_HOST
         sync: false
       - key: SMTP_PORT

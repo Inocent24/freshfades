@@ -27,10 +27,16 @@ describe("parseEnv", () => {
         expect(parseEnv(raw).SMTP_HOST).toBe("smtp.gmail.com")
     })
 
+    it("accepts only BREVO_API_KEY for email in production", () => {
+        const raw: NodeJS.ProcessEnv = { ...validProduction, BREVO_API_KEY: "xkeysib-test" }
+        delete raw.RESEND_API_KEY
+        expect(parseEnv(raw).BREVO_API_KEY).toBe("xkeysib-test")
+    })
+
     it("rejects production with neither Resend nor a full SMTP trio", () => {
         const raw: NodeJS.ProcessEnv = { ...validProduction, SMTP_HOST: "smtp.gmail.com", SMTP_USER: "u" }
         delete raw.RESEND_API_KEY
-        expect(() => parseEnv(raw)).toThrow("Email must be configured: set RESEND_API_KEY or SMTP_HOST/SMTP_USER/SMTP_PASS")
+        expect(() => parseEnv(raw)).toThrow("Email must be configured: set RESEND_API_KEY, BREVO_API_KEY or SMTP_HOST/SMTP_USER/SMTP_PASS")
     })
 
     it.each([
