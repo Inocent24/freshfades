@@ -71,6 +71,12 @@ export class PhoneBookingLimitError extends Error {
     }
 }
 
+export class PhoneDayBookingLimitError extends Error {
+    constructor() {
+        super("You already have a booking on this day. Please choose another day or call the shop.")
+    }
+}
+
 export interface CreateBookingInput {
     branchId: string
     services: string[]
@@ -165,6 +171,22 @@ async function assertPhoneUnderLimit(db: Db, phone: string): Promise<void> {
     if (Number(result.rows[0].count) >= MAX_ACTIVE_BOOKINGS_PER_PHONE) throw new PhoneBookingLimitError()
 }
 
+/**
+ * Rejects a booking when the phone already has one on the same calendar day (any branch).
+ * Cancelled and no-show bookings do not count; completed ones do. Must run after
+ * assertPhoneUnderLimit, whose phone lock serialises parallel requests. excludeId is for edits.
+ */
+async function assertPhoneFreeOnDay(db: Db, phone: string, date: string, excludeId?: number): Promise<void> {
+    const result = await db.query<{ count: string }>(
+        `SELECT count(*) AS count FROM bookings
+         WHERE customer_phone = $1 AND booking_date = $2::date
+           AND status NOT IN ('cancelled', 'no_show')
+           AND ($3::int IS NULL OR id <> $3)`,
+        [phone, date, excludeId ?? null],
+    )
+    if (Number(result.rows[0].count) > 0) throw new PhoneDayBookingLimitError()
+}
+
 async function assertSlotHasRoom(db: Db, branchId: string, date: string, timeSlot: string): Promise<void> {
     const booked = await db.query<{ count: string }>(
         `SELECT count(*) AS count FROM bookings
@@ -182,7 +204,10 @@ export async function createBooking(input: CreateBookingInput): Promise<Booking>
     try {
         await client.query("BEGIN")
         await lockSlot(client, input.branchId, bookingDate, input.timeSlot)
-        if (input.enforcePhoneLimit && input.customerPhone) await assertPhoneUnderLimit(client, input.customerPhone)
+        if (input.enforcePhoneLimit && input.customerPhone) {
+            await assertPhoneUnderLimit(client, input.customerPhone)
+            await assertPhoneFreeOnDay(client, input.customerPhone, bookingDate)
+        }
         await assertSlotHasRoom(client, input.branchId, bookingDate, input.timeSlot)
         const result = await client.query<BookingRow>(
             `INSERT INTO bookings (branch_id, services, barber, customer_name, customer_phone, booking_date, time_slot, price, notes)

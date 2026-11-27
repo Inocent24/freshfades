@@ -57,3 +57,10 @@ export function tokenFor(username: string): string {
         algorithm: "HS256",
     })
 }
+
+let phoneCounter = 0
+/** A fresh valid Malawi mobile number per call, so tests that book many times don't trip the per-phone limits. */
+export function nextPhone(): string {
+    phoneCounter += 1
+    return `+26599${String(Date.now() % 100).padStart(2, "0")}${String(phoneCounter).padStart(5, "0")}`
+}

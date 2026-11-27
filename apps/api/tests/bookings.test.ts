@@ -4,7 +4,7 @@ import { app } from "../src/app"
 import { pool } from "../src/config/db"
 import { addDays } from "../src/lib/booking-date"
 import { generateBranchSlots, nowInBlantyre } from "../src/modules/bookings/bookings.slots"
-import { resetDb, seedBarbers, seedUsers, setupTestDb, tokenFor } from "./helpers"
+import { resetDb, seedBarbers, seedUsers, setupTestDb, tokenFor, nextPhone } from "./helpers"
 
 // Pin every connection's session time zone to one whose calendar date differs from Blantyre's right now,
 // so the "default date" test is meaningful at any time of day (Blantyre is UTC+2, hour >= 12 -> UTC+14).
@@ -35,7 +35,7 @@ function body(overrides: Record<string, unknown> = {}) {
         services: ["Haircut & Shave"],
         barber: "Chisomo Phiri",
         customerName: "Customer",
-        customerPhone: "+265999123456",
+        customerPhone: nextPhone(),
         bookingDate: tomorrow(),
         timeSlot: slots[0],
         ...overrides,

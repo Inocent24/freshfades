@@ -4,7 +4,7 @@ import { app } from "../src/app"
 import { pool } from "../src/config/db"
 import { addDays } from "../src/lib/booking-date"
 import { generateBranchSlots, nowInBlantyre } from "../src/modules/bookings/bookings.slots"
-import { resetDb, seedBarbers, seedUsers, setupTestDb, tokenFor } from "./helpers"
+import { resetDb, seedBarbers, seedUsers, setupTestDb, tokenFor, nextPhone } from "./helpers"
 
 beforeAll(setupTestDb)
 
@@ -27,7 +27,7 @@ function body(overrides: Record<string, unknown> = {}) {
         services: ["Haircut & Shave"],
         barber: "Chisomo Phiri",
         customerName: "Customer",
-        customerPhone: "+265999123456",
+        customerPhone: nextPhone(),
         bookingDate: tomorrow(),
         timeSlot: slots[0],
         ...overrides,
