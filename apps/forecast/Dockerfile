@@ -16,7 +16,7 @@ ENV FORECAST_HOST=0.0.0.0 \
 EXPOSE 5001
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-    CMD python -c "import os, urllib.request; urllib.request.urlopen('http://127.0.0.1:%s/health' % os.environ.get('FORECAST_PORT') or os.environ.get('PORT') or '5001', timeout=3)" || exit 1
+    CMD python -c "import os, urllib.request; urllib.request.urlopen('http://127.0.0.1:%s/health' % (os.environ.get('FORECAST_PORT') or os.environ.get('PORT') or '5001'), timeout=3)" || exit 1
 
 RUN useradd --create-home forecast
 USER forecast

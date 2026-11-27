@@ -1,3 +1,10 @@
 # Unlisted lecturer demo: keep search engines out. Remove at public launch.
+# The API origin in the CSP below (img-src and connect-src) must match VITE_API_BASE.
 /*
   X-Robots-Tag: noindex, nofollow
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://freshfades-api.onrender.com; font-src 'self' data:; connect-src 'self' https://freshfades-api.onrender.com; manifest-src 'self'; worker-src 'self'; frame-src 'none'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests
