@@ -1,7 +1,8 @@
-const CACHE = "freshfades-v2";
+const CACHE = "freshfades-v3";
 const MAX_ASSET_ENTRIES = 80;
 const PRECACHE = [
   "/offline.html",
+  "/offline.js",
   "/pwa/icon-192.png",
   "/pwa/icon-512.png",
   "/pwa/icon-maskable-512.png",
@@ -43,7 +44,7 @@ self.addEventListener("fetch", (event) => {
   if (request.mode === "navigate") {
     // Network only so a new release shows immediately; HTML is never cached.
     event.respondWith(
-      fetch(request).catch(() => caches.match("/offline.html")),
+      fetch(request).catch(() => offlineFallback()),
     );
     return;
   }
@@ -67,6 +68,13 @@ self.addEventListener("fetch", (event) => {
     );
   }
 });
+
+// Cloudflare redirects /offline.html, and Chrome rejects a redirected response for a navigation, so serve a fresh copy.
+async function offlineFallback() {
+  const cached = await caches.match("/offline.html");
+  if (!cached) return Response.error();
+  return new Response(await cached.blob(), { status: 200, headers: cached.headers });
+}
 
 // Cache the asset, then drop the oldest /assets/ entries beyond the limit (keys() is oldest first).
 async function storeAsset(request, response) {
