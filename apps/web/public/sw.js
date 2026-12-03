@@ -1,4 +1,4 @@
-const CACHE = "freshfades-v3";
+const CACHE = "freshfades-v4";
 const MAX_ASSET_ENTRIES = 80;
 const PRECACHE = [
   "/offline.html",
@@ -46,6 +46,12 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(request).catch(() => offlineFallback()),
     );
+    return;
+  }
+
+  if (PRECACHE.includes(url.pathname)) {
+    // Offline page script and icons: cache-first so they work with no connection.
+    event.respondWith(caches.match(request).then((hit) => hit || fetch(request)));
     return;
   }
 
