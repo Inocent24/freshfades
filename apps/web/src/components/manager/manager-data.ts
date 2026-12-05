@@ -13,7 +13,6 @@ export interface StaffMember {
     clientsToday: number
     /** Formatted revenue from today's service payments. */
     revenueToday: string
-    rating: string
     /** This barber's share of today's branch revenue, 0–100. */
     sharePct: number
 }

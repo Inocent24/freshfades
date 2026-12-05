@@ -108,14 +108,6 @@ export function BarberStep({
                                                 ))}
                                             </span>
                                         </span>
-                                        <span className="block shrink-0 text-right">
-                                            <span className="mb-1 flex justify-end gap-0.5">
-                                                {Array.from({ length: barber.rating }).map((_, index) => (
-                                                    <span key={index} className={cn("text-[11px]", active ? "text-ff-beige" : "text-ff-ink")}>★</span>
-                                                ))}
-                                            </span>
-                                            <span className={cn("block text-[11px]", active ? "text-ff-beige/80" : "text-muted-foreground")}>{barber.clientCount} clients</span>
-                                        </span>
                                     </span>
                                 </button>
                             )

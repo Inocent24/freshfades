@@ -212,7 +212,6 @@ export default function ManagerDashboardPage() {
                     : "—",
                 clientsToday: mine.length,
                 revenueToday: formatMk(revenue),
-                rating: barber.rating.toFixed(1),
                 sharePct: revenueToday > 0 ? Math.round((revenue / revenueToday) * 100) : 0,
             }
         })

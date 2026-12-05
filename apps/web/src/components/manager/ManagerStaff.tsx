@@ -76,15 +76,6 @@ export function ManagerStaff({
                                         {formatMk(commissions.find((c) => c.barber === member.name)?.commission ?? 0)}
                                     </span>
                                 </div>
-                                <StatRow
-                                    label="Avg rating"
-                                    value={
-                                        <span className="flex items-center gap-1">
-                                            <span className="text-primary">★</span>
-                                            {member.rating}
-                                        </span>
-                                    }
-                                />
                             </div>
                             <div>
                                 <div className="mb-[5px] flex justify-between">
