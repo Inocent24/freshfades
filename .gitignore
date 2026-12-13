@@ -7,3 +7,13 @@ graphify-out/
 
 # Server env (secrets)
 .env.server
+
+# Local AI tool files
+.agents/
+.claude/
+CLAUDE.md
+AGENTS.md
+skills-lock.json
+graphify-out/
+.impeccable/
+.taste-skill/
