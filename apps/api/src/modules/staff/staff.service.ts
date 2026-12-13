@@ -1,6 +1,5 @@
 import { pool } from "../../config/db"
 import { ApiError } from "../../middleware/errorHandler"
-import { BARBER_NAMES } from "../../constants/directory"
 
 export type ClockAction = "in" | "out"
 
@@ -19,11 +18,6 @@ interface LatestEventRow {
 interface LatestInRow {
     barber_id: string
     created_at: string
-}
-
-/** Barber ids valid for clocking in/out — excludes the "Any Available" placeholder. */
-export function isValidBarberId(barberId: string): boolean {
-    return barberId !== "any" && barberId in BARBER_NAMES
 }
 
 /** One derived status per barber with clock events today at this branch. */
@@ -62,9 +56,15 @@ async function statusFor(branchId: string, barberId: string): Promise<ClockStatu
     )
 }
 
-/** Records a clock-in/out event; rejects a no-op transition (already in/out) as 409. */
+/** Records a clock-in/out event for an active barber of this branch; rejects a no-op transition (already in/out) as 409. */
 export async function recordClock(branchId: string, barberId: string, action: ClockAction): Promise<ClockStatus> {
-    if (!isValidBarberId(barberId)) throw new ApiError(400, "Unknown barber")
+    const barber = await pool.query<{ branch_id: string; active: boolean }>(
+        "SELECT branch_id, active FROM barbers WHERE id = $1",
+        [barberId],
+    )
+    if (!barber.rows[0]) throw new ApiError(400, "Unknown barber")
+    if (barber.rows[0].branch_id !== branchId) throw new ApiError(403, "This barber belongs to another branch")
+    if (!barber.rows[0].active) throw new ApiError(400, "This barber is no longer active")
 
     const current = await statusFor(branchId, barberId)
     if (current.clockedIn === (action === "in")) {

@@ -1,3 +1,5 @@
+import { useId } from "react"
+
 /** Small labeled input used across the login, reset-password, and change-password panels. */
 export function Field({
     label,
@@ -6,6 +8,9 @@ export function Field({
     placeholder,
     onChange,
     onEnter,
+    error,
+    describedBy,
+    autoComplete,
 }: {
     label: string
     type?: string
@@ -13,18 +18,36 @@ export function Field({
     placeholder: string
     onChange: (value: string) => void
     onEnter?: () => void
+    /** Field-level message shown under the input and announced as an alert. */
+    error?: string
+    /** Id of a message elsewhere on the page that describes this field (e.g. a form-level error). */
+    describedBy?: string
+    /** "username", "current-password" or "new-password" so password managers behave. */
+    autoComplete?: "username" | "current-password" | "new-password" | "email"
 }) {
+    const errorId = useId()
+    const describedIds = [error ? errorId : undefined, describedBy].filter(Boolean).join(" ") || undefined
     return (
         <div>
-            <p className="mb-[7px] text-[11px] font-semibold tracking-[0.5px] text-muted-foreground">{label}</p>
-            <input
-                type={type}
-                value={value}
-                placeholder={placeholder}
-                onChange={(event) => onChange(event.target.value)}
-                onKeyDown={(event) => event.key === "Enter" && onEnter?.()}
-                className="w-full rounded-lg border border-input bg-card px-3.5 py-[11px] text-sm text-foreground outline-none transition-[border,box-shadow] duration-150 placeholder:text-muted-foreground/60 focus:border-primary focus:shadow-[0_0_0_3px_rgba(201,168,76,0.12)]"
-            />
+            <label className="block">
+                <span className="mb-[7px] block text-[13px] font-medium text-muted-foreground">{label}</span>
+                <input
+                    type={type}
+                    value={value}
+                    placeholder={placeholder}
+                    autoComplete={autoComplete}
+                    onChange={(event) => onChange(event.target.value)}
+                    onKeyDown={(event) => event.key === "Enter" && onEnter?.()}
+                    aria-invalid={error ? true : undefined}
+                    aria-describedby={describedIds}
+                    className="w-full rounded-xl border-none bg-background px-4 py-3 text-sm text-foreground outline-none neu-inset placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+                />
+            </label>
+            {error && (
+                <p id={errorId} role="alert" className="mt-1.5 text-[13px] font-medium text-destructive">
+                    {error}
+                </p>
+            )}
         </div>
     )
 }

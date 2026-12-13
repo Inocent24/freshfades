@@ -23,6 +23,9 @@ export async function migrateQueue() {
         );
     `)
 
+    // The barber's id; older rows only have the free-text `barber` name, so this stays nullable.
+    await pool.query("ALTER TABLE walkin_queue ADD COLUMN IF NOT EXISTS barber_id TEXT")
+
     await pool.query(
         "CREATE INDEX IF NOT EXISTS walkin_queue_branch_status_idx ON walkin_queue (branch_id, status)",
     )

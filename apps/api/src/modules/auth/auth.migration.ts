@@ -35,6 +35,8 @@ export async function migrateAuth() {
     await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS must_change_password BOOLEAN NOT NULL DEFAULT false;`)
     await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS is_active BOOLEAN NOT NULL DEFAULT true;`)
     await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS last_login_at TIMESTAMPTZ;`)
+    // Bumped on every password change/reset so tokens issued before it stop working.
+    await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS token_version INTEGER NOT NULL DEFAULT 0;`)
     await pool.query(
         `CREATE UNIQUE INDEX IF NOT EXISTS users_email_lower_idx ON users (lower(email)) WHERE email IS NOT NULL;`,
     )
@@ -64,6 +66,9 @@ export async function migrateAuth() {
             created_at TIMESTAMPTZ NOT NULL DEFAULT now()
         );
     `)
+
+    // 'reset' = forgot-password / owner reset link, 'invite' = first-time account setup link.
+    await pool.query(`ALTER TABLE password_reset_tokens ADD COLUMN IF NOT EXISTS purpose TEXT NOT NULL DEFAULT 'reset';`)
 
     if (env.NODE_ENV !== "production") {
         const DEMO_EMAILS: [string, string][] = [

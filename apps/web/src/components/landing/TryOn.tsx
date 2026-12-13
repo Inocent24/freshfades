@@ -13,37 +13,22 @@ import hairstyle6 from "@/assets/hairstyles/hairstyle-6-bald-beard.webp"
 
 interface TryOnStyle {
     name: string
-    tagline: string
     image: string
     /** Closest match among the real overlay styles rendered on #/try-on (fade | haircut | loc-retwist | beard-trim). */
     styleId: string
 }
 
 const TRY_STYLES: TryOnStyle[] = [
-    { name: "Mini Twists Fade", tagline: "Defined twists + low fade", image: hairstyle1, styleId: "mini-twists" },
-    { name: "Cornrows Fade", tagline: "Braided cornrows + razor fade", image: hairstyle2, styleId: "cornrows" },
-    { name: "Curly Fade", tagline: "Natural curls + clean fade", image: hairstyle3, styleId: "curly-fade" },
-    { name: "Low Tape Fade", tagline: "Clean low taper + sharp edge-up", image: hairstyle4, styleId: "low-tape" },
-    { name: "High Top Taper", tagline: "High top + tapered sides", image: hairstyle5, styleId: "high-top" },
-    { name: "Bald + Beard", tagline: "Clean shave + full thick beard", image: hairstyle6, styleId: "bald-beard" },
+    { name: "Mini Twists Fade", image: hairstyle1, styleId: "mini-twists" },
+    { name: "Cornrows Fade", image: hairstyle2, styleId: "cornrows" },
+    { name: "Curly Fade", image: hairstyle3, styleId: "curly-fade" },
+    { name: "Low Tape Fade", image: hairstyle4, styleId: "low-tape" },
+    { name: "High Top Taper", image: hairstyle5, styleId: "high-top" },
+    { name: "Bald + Beard", image: hairstyle6, styleId: "bald-beard" },
 ]
 
 const MAX_PHOTO_BYTES = 10 * 1024 * 1024
 
-const TRUST_ITEMS = [
-    {
-        label: "AI-generated previews for visualization only",
-        icon: <path d="M12 3l2.1 5.4L20 9l-4.3 3.9L17 19l-5-3.2L7 19l1.3-6.1L4 9l5.9-.6L12 3z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />,
-    },
-    {
-        label: "Trusted by modern barbers & grooming studios",
-        icon: <path d="M12 3l7 3v5c0 4.4-3 8.4-7 9.5C8 19.4 5 15.4 5 11V6l7-3z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />,
-    },
-    {
-        label: "Instant style simulation before your haircut",
-        icon: <path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />,
-    },
-]
 
 export function TryOn() {
     const [photoSrc, setPhotoSrc] = useState<string | null>(null)
@@ -86,30 +71,18 @@ export function TryOn() {
     }
 
     return (
-        <section id="tryon" className="relative scroll-mt-[68px] overflow-hidden bg-neutral-950 px-[clamp(20px,5vw,48px)] pb-[104px] pt-24">
-            <div className="pointer-events-none absolute -top-[140px] -right-[100px] h-[460px] w-[460px] bg-[radial-gradient(circle,rgba(201,168,76,.08)_0%,transparent_68%)]" />
-            <div className="pointer-events-none absolute -bottom-[160px] -left-[120px] h-[520px] w-[520px] bg-[radial-gradient(circle,rgba(201,168,76,.05)_0%,transparent_68%)]" />
-
-            <div className="relative mx-auto max-w-[1100px]">
+        <section id="tryon" className="relative scroll-mt-[68px] overflow-hidden bg-ff-paper px-[clamp(20px,5vw,48px)] pb-[104px] pt-24">
+            <div className="relative mx-auto max-w-[1304px]">
                 <div className="mb-14 text-center">
-                    <div className="mb-[22px] inline-flex items-center gap-2 rounded-[20px] border border-primary/25 bg-primary/[0.08] px-4 py-[7px]">
-                        <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-primary" />
-                        <span className="text-[10px] font-bold tracking-[3px] text-primary">
-                            <span className="font-serif italic tracking-widest">Shaves</span>
-                            <span className="text-foreground/40 mx-1">&</span>
-                            <span className="font-serif italic tracking-widest">Cuts</span>
-                            {" "}AI · VIRTUAL TRY-ON
-                        </span>
-                    </div>
-                    <h2 className="mb-4 font-serif text-[clamp(30px,4.5vw,52px)] leading-[1.12] text-foreground">
-                        <span className="text-primary">See It First.</span><br />Then Own The Look.
+                    <h2 className="mb-4 font-condensed text-[clamp(36px,6vw,84px)] font-normal uppercase leading-[0.92] text-foreground">
+                        Try a style<br />before the cut.
                     </h2>
-                    <p className="mx-auto max-w-[470px] text-[15px] leading-[1.75] text-muted-foreground">
-                        Upload one clear front-facing photo. Our AI keeps your face exactly as it is — and previews all five signature styles.
+                    <p className="mx-auto max-w-[60ch] text-base leading-[1.75] text-foreground">
+                        Upload a clear, front-facing photo then pick one of the six styles below to see it on you.
                     </p>
                     <button
                         onClick={() => navigate("try-on")}
-                        className="mt-7 cursor-pointer rounded-[4px] bg-primary px-8 py-[15px] text-[11px] font-bold tracking-[2px] text-primary-foreground hover:brightness-110 active:brightness-90"
+                        className="mt-7 min-h-[48px] cursor-pointer rounded-[14px] bg-ff-cobalt px-10 py-4 font-condensed text-lg uppercase tracking-[0.06em] text-ff-porcelain transition-[transform,background-color] duration-150 hover:-translate-y-0.5 active:translate-y-0 hover:brightness-95"
                     >
                         TRY ON A STYLE →
                     </button>
@@ -118,55 +91,46 @@ export function TryOn() {
                 <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>
                     <div className="mx-auto flex max-w-[1060px] flex-wrap items-start gap-7">
                         <div className="min-w-[280px] max-w-[400px] flex-[1_1_280px]">
-                            <p className="mb-3 text-[9px] font-bold tracking-[2.5px] text-primary">STEP 1 — UPLOAD YOUR PHOTO</p>
+                            <p className="mb-3 text-base font-semibold text-foreground">Step 1: Upload your photo</p>
 
                             {photoSrc ? (
                                 <div>
-                                    <div className="relative aspect-[3/4] overflow-hidden rounded-xl border border-white/[0.08] bg-background">
+                                    <div className="relative aspect-[3/4] overflow-hidden rounded-[20px] bg-ff-beige">
                                         <div
                                             className="absolute inset-0 bg-cover bg-top"
                                             style={{ backgroundImage: `url("${photoSrc}")` }}
                                         />
-                                        <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent to-40%" />
-                                        <div className="absolute left-3.5 top-3.5 h-5 w-5 border-l-2 border-t-2 border-primary" />
-                                        <div className="absolute right-3.5 top-3.5 h-5 w-5 border-r-2 border-t-2 border-primary" />
-                                        <div className="absolute bottom-3.5 left-3.5 h-5 w-5 border-b-2 border-l-2 border-primary" />
-                                        <div className="absolute bottom-3.5 right-3.5 h-5 w-5 border-b-2 border-r-2 border-primary" />
+                                        <div className="absolute left-3.5 top-3.5 h-5 w-5 border-l-2 border-t-2 border-ff-ink" />
+                                        <div className="absolute right-3.5 top-3.5 h-5 w-5 border-r-2 border-t-2 border-ff-ink" />
+                                        <div className="absolute bottom-3.5 left-3.5 h-5 w-5 border-b-2 border-l-2 border-ff-ink" />
+                                        <div className="absolute bottom-3.5 right-3.5 h-5 w-5 border-b-2 border-r-2 border-ff-ink" />
                                         <button
                                             aria-label="Remove photo"
                                             onClick={reset}
-                                            className="absolute right-11 top-2.5 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-white/[0.18] bg-black/70 text-[15px] text-foreground"
+                                            className="absolute right-11 top-2.5 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-ff-beige text-[15px] text-ff-ink"
                                         >
                                             ×
                                         </button>
                                     </div>
                                     <div className="mt-3 flex items-center gap-2">
-                                        <span className="flex h-[17px] w-[17px] shrink-0 items-center justify-center rounded-full border border-primary/50 bg-primary/15">
-                                            <svg width="9" height="9" viewBox="0 0 12 12" fill="none">
-                                                <path d="M2 6.5L4.8 9L10 3.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary" />
+                                        <span className="flex h-[17px] w-[17px] shrink-0 items-center justify-center rounded-full bg-ff-teal-light">
+                                            <svg aria-hidden="true" width="9" height="9" viewBox="0 0 12 12" fill="none">
+                                                <path d="M2 6.5L4.8 9L10 3.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-ff-ink" />
                                             </svg>
                                         </span>
-                                        <span className="text-[11px] tracking-[0.5px] text-primary">Photo ready — AI can read your features</span>
+                                        <span className="text-sm text-foreground">Photo ready</span>
                                     </div>
-                                    <motion.button
+                                    <button
                                         onClick={goToRealTryOn}
                                         disabled={!selectedStyle}
-                                        animate={selectedStyle ? {
-                                            boxShadow: [
-                                                "0 0 0 rgba(201,168,76,0)",
-                                                "0 0 26px rgba(201,168,76,.30)",
-                                                "0 0 0 rgba(201,168,76,0)",
-                                            ],
-                                        } : undefined}
-                                        transition={{ duration: 3, ease: "easeInOut", repeat: Infinity }}
                                         className={cn(
-                                            "mt-3 w-full cursor-pointer rounded-[4px] bg-primary p-[15px] text-[11px] font-bold tracking-[2px] text-primary-foreground hover:brightness-110 active:brightness-90",
-                                            !selectedStyle && "cursor-not-allowed opacity-50",
+                                            "mt-3 min-h-[48px] w-full cursor-pointer rounded-[14px] bg-ff-cobalt p-[15px] font-condensed text-lg uppercase tracking-[0.06em] text-ff-porcelain transition-colors duration-150 hover:brightness-95",
+                                            !selectedStyle && "cursor-not-allowed !bg-muted text-muted-foreground hover:brightness-100",
                                         )}
                                     >
                                         {selectedStyle ? "SEE YOUR PREVIEW →" : "PICK A STYLE BELOW"}
-                                    </motion.button>
-                                    {error && <p className="mt-[9px] text-center text-[11px] text-destructive">{error}</p>}
+                                    </button>
+                                    {error && <p className="mt-[9px] text-center text-sm text-destructive">{error}</p>}
                                 </div>
                             ) : (
                                 <label
@@ -174,25 +138,25 @@ export function TryOn() {
                                     onDragOver={(event) => { event.preventDefault(); setDragOver(true) }}
                                     onDragLeave={(event) => { event.preventDefault(); setDragOver(false) }}
                                     className={cn(
-                                        "relative flex aspect-[3/4] cursor-pointer flex-col items-center justify-center gap-3.5 overflow-hidden rounded-[14px] backdrop-blur-lg transition-all duration-[250ms]",
+                                        "relative flex aspect-[3/4] cursor-pointer flex-col items-center justify-center gap-3.5 overflow-hidden rounded-[14px] transition-all duration-[250ms]",
                                         dragOver
-                                            ? "scale-[1.015] border-2 border-solid border-primary bg-primary/[0.08] shadow-[0_0_34px_rgba(201,168,76,.25),inset_0_0_30px_rgba(201,168,76,.06)]"
-                                            : "border-2 border-dashed border-primary/[0.28] bg-white/[0.02] shadow-[0_8px_30px_rgba(0,0,0,.3)]",
+                                            ? "scale-[1.015] border-2 border-solid border-ff-ink bg-ff-cobalt/10"
+                                            : "border-2 border-dashed border-ff-ink/40 bg-ff-beige",
                                     )}
                                 >
-                                    <div className="pointer-events-none flex h-[54px] w-[54px] items-center justify-center rounded-full border border-primary/[0.18] bg-primary/[0.07]">
-                                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-                                            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-primary" />
+                                    <div className="pointer-events-none flex h-[54px] w-[54px] items-center justify-center rounded-full bg-ff-cobalt">
+                                        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none">
+                                            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-ff-porcelain" />
                                         </svg>
                                     </div>
                                     <div className="pointer-events-none px-5 text-center">
-                                        <p className="mb-1.5 font-serif text-[17px] text-foreground">
+                                        <p className="mb-1.5 font-condensed text-lg uppercase text-foreground">
                                             {dragOver ? "Release to upload" : "Drop your photo here"}
                                         </p>
-                                        <p className="text-xs text-muted-foreground">or click to browse</p>
+                                        <p className="text-sm text-muted-foreground">or click to browse</p>
                                     </div>
-                                    <p className="pointer-events-none text-[9px] tracking-[1.5px] text-muted-foreground/50">
-                                        FRONT-FACING · JPG, PNG OR WEBP · MAX 10MB
+                                    <p className="pointer-events-none px-5 text-center text-[13px] text-muted-foreground">
+                                        Front-facing · JPG, PNG or WEBP · max 10MB
                                     </p>
                                     <input
                                         ref={fileInputRef}
@@ -201,23 +165,22 @@ export function TryOn() {
                                         onChange={(event) => loadFile(event.target.files?.[0])}
                                         className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
                                     />
-                                    {error && <p className="pointer-events-none text-[11px] text-destructive">{error}</p>}
+                                    {error && <p className="pointer-events-none text-sm text-destructive">{error}</p>}
                                 </label>
                             )}
                         </div>
 
                         <div className="min-w-[300px] flex-[1.8_1_400px]">
                             <div className="mb-3 flex flex-wrap items-baseline justify-between gap-3">
-                                <p className="text-[9px] font-bold tracking-[2.5px] text-primary">STEP 2 — AI HAIRSTYLE SAMPLES</p>
-                                <p className="text-[10px] text-muted-foreground/60">AI-generated samples — for visualization only</p>
+                                <p className="text-base font-semibold text-foreground">Step 2: Pick a style</p>
                             </div>
                             <div className="grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-4">
                                 {TRY_STYLES.map((style, index) => (
                                     <div
                                         key={style.name}
                                         className={cn(
-                                            "group relative aspect-[3/4] w-full overflow-hidden rounded-xl border-2 bg-card shadow-[0_6px_24px_rgba(0,0,0,.35)] transition-all duration-[250ms] hover:-translate-y-[5px] hover:shadow-[0_18px_44px_rgba(0,0,0,.55),0_0_24px_rgba(201,168,76,.16)]",
-                                            selectedStyle === style.name ? "border-primary" : "border-white/[0.09] hover:border-primary/45",
+                                            "group relative aspect-[3/4] w-full overflow-hidden rounded-[20px] border-2 bg-ff-beige transition-all duration-[250ms] hover:-translate-y-[5px]",
+                                            selectedStyle === style.name ? "border-ff-ink" : "border-transparent hover:border-ff-ink/40",
                                         )}
                                     >
                                         <img
@@ -227,48 +190,32 @@ export function TryOn() {
                                             className="absolute inset-0 h-full w-full object-cover object-top"
                                             style={{ imageRendering: "auto" }}
                                         />
-                                        <div
-                                            className="absolute inset-0"
-                                            style={{ background: "linear-gradient(to top, rgba(0,0,0,0.85) 0%, transparent 50%)" }}
-                                        />
-                                        <div className="absolute bottom-[7px] left-[7px] right-[7px] flex items-center gap-[9px]">
-                                            <span className="flex h-[21px] w-[21px] shrink-0 items-center justify-center rounded-full border border-primary bg-black/50 text-[10px] font-bold text-white">
+                                        <div className="absolute inset-x-0 bottom-0 flex items-center gap-[9px] bg-ff-ink/55 p-[9px]">
+                                            <span className="flex h-[24px] w-[24px] shrink-0 items-center justify-center rounded-full bg-ff-beige text-[13px] font-bold text-ff-ink">
                                                 {index + 1}
                                             </span>
                                             <div className="min-w-0">
-                                                <p className="overflow-hidden text-ellipsis whitespace-nowrap text-xs font-semibold text-white">{style.name}</p>
-                                                <p className="mt-px text-[9.5px] leading-[1.45] text-white/[0.58]">{style.tagline}</p>
+                                                <p className="overflow-hidden text-ellipsis whitespace-nowrap text-[13px] font-semibold text-ff-beige">{style.name}</p>
                                             </div>
                                         </div>
                                         <div
                                             onClick={() => { setSelectedStyle(style.name); if (!photoSrc) fileInputRef.current?.click() }}
-                                            className="absolute inset-0 flex cursor-pointer items-center justify-center bg-gradient-to-t from-black/55 to-black/25 opacity-0 transition-opacity duration-[250ms] group-hover:opacity-100"
+                                            className="absolute inset-0 flex cursor-pointer items-center justify-center bg-ff-ink/55 opacity-0 transition-opacity duration-[250ms] group-hover:opacity-100"
                                         >
-                                            <span className="-translate-y-3.5 rounded-[20px] border border-primary/55 bg-neutral-950/80 px-4 py-2.5 text-[10px] font-bold tracking-[1.8px] text-primary backdrop-blur-sm">
+                                            <span className="-translate-y-3.5 rounded-[14px] bg-ff-cobalt px-4 py-2.5 font-condensed text-base uppercase tracking-[0.06em] text-ff-porcelain">
                                                 TRY THIS STYLE →
                                             </span>
                                         </div>
                                     </div>
                                 ))}
                             </div>
-                            <p className="mt-3.5 text-[10px] leading-[1.65] text-muted-foreground/50">
-                                Fictional AI models shown for style reference. Your skin tone, face shape and facial hair stay exactly as they are — only the hairstyle changes.
+                            <p className="mt-3.5 max-w-[60ch] text-[13px] leading-[1.65] text-ff-ink">
+                                The people in these sample photos are AI-generated.
                             </p>
                         </div>
                     </div>
                 </motion.div>
 
-                <div className="mt-14 flex flex-wrap items-center justify-center gap-x-10 gap-y-3.5 rounded-[14px] border border-white/[0.07] bg-white/[0.025] px-7 py-[18px] shadow-[0_10px_34px_rgba(0,0,0,.3)] backdrop-blur-md">
-                    {TRUST_ITEMS.map((item, index) => (
-                        <div key={item.label} className="flex items-center gap-x-10">
-                            {index > 0 && <div className="hidden h-4 w-px shrink-0 bg-white/10 sm:block" />}
-                            <div className="flex items-center gap-2.5">
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" className="text-primary">{item.icon}</svg>
-                                <span className="text-[11px] tracking-[0.3px] text-muted-foreground">{item.label}</span>
-                            </div>
-                        </div>
-                    ))}
-                </div>
             </div>
         </section>
     )

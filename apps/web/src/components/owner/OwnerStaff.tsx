@@ -28,18 +28,18 @@ export function OwnerStaff() {
 
             {/* Leaderboard — this week's recorded service payments, all branches */}
             <Card className="p-[22px]">
-                <h3 className="mb-[18px] font-sans text-sm font-bold text-foreground">Performance Leaderboard — This Week</h3>
+                <h2 className="mb-[18px] font-sans text-sm font-bold text-foreground">Performance leaderboard — this week</h2>
                 {commissionsFailed && (
-                    <p className="text-[13px] font-medium text-red-600">Could not load this week's commissions.</p>
+                    <p className="text-[13px] font-medium text-destructive">Could not load this week's commissions.</p>
                 )}
                 {!commissionsFailed && !commissions && (
                     <p className="text-[13px] text-muted-foreground">Loading leaderboard…</p>
                 )}
                 {commissions && (
                     <>
-                        <div className={`${LEADERBOARD_GRID} rounded-t-lg bg-muted px-4 py-2.5`}>
-                            {["#", "BARBER", "SERVICES", "REVENUE", "COMMISSION", "RATE"].map((header) => (
-                                <span key={header} className="text-[10px] font-bold tracking-[0.5px] text-muted-foreground">
+                        <div className={cn(LEADERBOARD_GRID, "rounded-t-lg bg-muted px-4 py-2.5")}>
+                            {["#", "Barber", "Services", "Revenue", "Commission", "Rate"].map((header) => (
+                                <span key={header} className="text-xs font-medium text-muted-foreground">
                                     {header}
                                 </span>
                             ))}
@@ -51,7 +51,7 @@ export function OwnerStaff() {
                                 return (
                                     <div
                                         key={`${row.barber}-${row.branchId}`}
-                                        className={`${LEADERBOARD_GRID} border-b border-muted px-4 py-3.5 last:border-b-0`}
+                                        className={cn(LEADERBOARD_GRID, "border-b border-muted px-4 py-3.5 last:border-b-0")}
                                     >
                                         <span className={cn("text-sm font-bold", RANK_CLASSES[index] ?? "text-muted-foreground")}>
                                             {index + 1}

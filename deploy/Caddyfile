@@ -1,0 +1,6 @@
+# The noindex header is for the unlisted lecturer demo; remove it at public launch.
+{$API_DOMAIN} {
+    encode gzip
+    header X-Robots-Tag "noindex, nofollow"
+    reverse_proxy api:4000
+}

@@ -15,10 +15,11 @@ export interface UserRow {
     must_change_password: boolean
     is_active: boolean
     last_login_at: string | null
+    token_version: number
 }
 
 const USER_COLUMNS =
-    "id, username, password_hash, role, branch_id, email, must_change_password, is_active, last_login_at"
+    "id, username, password_hash, role, branch_id, email, must_change_password, is_active, last_login_at, token_version"
 
 export async function findUserByUsername(username: string): Promise<UserRow | null> {
     const result = await pool.query<UserRow>(`SELECT ${USER_COLUMNS} FROM users WHERE username = $1`, [username])
@@ -60,6 +61,7 @@ export function signToken(user: UserRow): string {
         username: user.username,
         role: user.role,
         branchId: user.branch_id,
+        ver: user.token_version,
     }
     return jwt.sign(payload, env.JWT_SECRET, { expiresIn: "1d", algorithm: "HS256" })
 }
@@ -68,21 +70,35 @@ export async function updateLastLogin(id: number): Promise<void> {
     await pool.query("UPDATE users SET last_login_at = now() WHERE id = $1", [id])
 }
 
-export async function changePassword(userId: number, newPassword: string): Promise<void> {
+/** Sets a new password and bumps token_version so every token issued earlier is rejected. Returns the updated row. */
+export async function changePassword(userId: number, newPassword: string): Promise<UserRow> {
     const passwordHash = await bcrypt.hash(newPassword, 10)
-    await pool.query(
-        "UPDATE users SET password_hash = $1, must_change_password = false WHERE id = $2",
+    const result = await pool.query<UserRow>(
+        `UPDATE users SET password_hash = $1, must_change_password = false, token_version = token_version + 1
+         WHERE id = $2 RETURNING ${USER_COLUMNS}`,
         [passwordHash, userId],
     )
+    return result.rows[0]
 }
+
+export type ResetTokenPurpose = "reset" | "invite"
 
 interface PasswordResetTokenRow {
     id: number
     user_id: number
+    purpose: ResetTokenPurpose
 }
 
-/** Invalidates any outstanding tokens for this user, then issues a fresh one (1h expiry). */
-export async function createResetToken(userId: number): Promise<string> {
+export interface CreateResetTokenOptions {
+    purpose?: ResetTokenPurpose
+    /** Lifetime in hours; defaults to 1 for a reset and 48 for an invite. */
+    hours?: number
+}
+
+/** Invalidates any outstanding tokens for this user, then issues a fresh one (reset: 1h, invite: 48h). */
+export async function createResetToken(userId: number, opts: CreateResetTokenOptions = {}): Promise<string> {
+    const purpose = opts.purpose ?? "reset"
+    const hours = opts.hours ?? (purpose === "invite" ? 48 : 1)
     await pool.query(
         "UPDATE password_reset_tokens SET used_at = now() WHERE user_id = $1 AND used_at IS NULL",
         [userId],
@@ -90,23 +106,45 @@ export async function createResetToken(userId: number): Promise<string> {
     const rawToken = crypto.randomBytes(32).toString("hex")
     const tokenHash = crypto.createHash("sha256").update(rawToken).digest("hex")
     await pool.query(
-        `INSERT INTO password_reset_tokens (user_id, token_hash, expires_at)
-         VALUES ($1, $2, now() + interval '1 hour')`,
-        [userId, tokenHash],
+        `INSERT INTO password_reset_tokens (user_id, token_hash, expires_at, purpose)
+         VALUES ($1, $2, now() + make_interval(hours => $3), $4)`,
+        [userId, tokenHash, hours, purpose],
     )
     return rawToken
+}
+
+/** True when a reset token (used or not) was issued for this user in the last 5 minutes. */
+export async function hasRecentResetToken(userId: number): Promise<boolean> {
+    const result = await pool.query(
+        "SELECT 1 FROM password_reset_tokens WHERE user_id = $1 AND created_at > now() - interval '5 minutes' LIMIT 1",
+        [userId],
+    )
+    return result.rows.length > 0
+}
+
+/** Bumps token_version so every token issued so far (including the caller's) stops working. */
+export async function revokeTokens(userId: number): Promise<void> {
+    await pool.query("UPDATE users SET token_version = token_version + 1 WHERE id = $1", [userId])
 }
 
 export async function findValidResetToken(rawToken: string): Promise<PasswordResetTokenRow | null> {
     const tokenHash = crypto.createHash("sha256").update(rawToken).digest("hex")
     const result = await pool.query<PasswordResetTokenRow>(
-        `SELECT id, user_id FROM password_reset_tokens
+        `SELECT id, user_id, purpose FROM password_reset_tokens
          WHERE token_hash = $1 AND used_at IS NULL AND expires_at > now()`,
         [tokenHash],
     )
     return result.rows[0] ?? null
 }
 
-export async function consumeResetToken(id: number): Promise<void> {
-    await pool.query("UPDATE password_reset_tokens SET used_at = now() WHERE id = $1", [id])
+/** Atomically claims a valid token (single use): only one concurrent caller gets the row. */
+export async function claimResetToken(rawToken: string): Promise<PasswordResetTokenRow | null> {
+    const tokenHash = crypto.createHash("sha256").update(rawToken).digest("hex")
+    const result = await pool.query<PasswordResetTokenRow>(
+        `UPDATE password_reset_tokens SET used_at = now()
+         WHERE token_hash = $1 AND used_at IS NULL AND expires_at > now()
+         RETURNING id, user_id, purpose`,
+        [tokenHash],
+    )
+    return result.rows[0] ?? null
 }

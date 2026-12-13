@@ -12,11 +12,15 @@ function assertKnownBranch(branchId: string): string {
     return branchId
 }
 
-/** Branch for a write — managers their own, owners must name a valid one. */
+/**
+ * Branch for a write — managers their own (naming a different branch is a 403,
+ * never silently pinned), owners must name a valid one.
+ */
 export function resolveWriteBranch(req: Request, bodyBranchId?: string): string {
     const user = req.user!
     if (user.role === "manager") {
         if (!user.branchId) throw new ApiError(403, "Manager account has no branch assigned")
+        if (bodyBranchId && bodyBranchId !== user.branchId) throw new ApiError(403, "Cannot access another branch")
         return user.branchId
     }
     if (!bodyBranchId) throw new ApiError(400, "branchId is required for owner accounts")
@@ -24,15 +28,22 @@ export function resolveWriteBranch(req: Request, bodyBranchId?: string): string 
 }
 
 /**
- * Branch filter for a list/report — managers always their own branch (a
- * manager without a branch gets 403, never an unscoped view), owners all
- * branches or a single valid one via query param.
+ * Branch filter for a list/report. A manager is always scoped to their own
+ * branch (without one: 403, never an unscoped view) and naming another branch is
+ * a 403 rather than being silently pinned; owners get all branches, or one valid
+ * branch via query param.
  */
-export function resolveListBranch(req: Request, queryBranchId?: unknown): string | undefined {
+export function resolveStrictListBranch(req: Request, queryBranchId?: unknown): string | undefined {
     const user = req.user!
     if (user.role === "manager") {
         if (!user.branchId) throw new ApiError(403, "Manager account has no branch assigned")
-        return user.branchId
+        if (queryBranchId === undefined || queryBranchId === "" || queryBranchId === user.branchId) return user.branchId
+        throw new ApiError(403, "Cannot access another branch")
     }
-    return typeof queryBranchId === "string" && queryBranchId !== "" ? assertKnownBranch(queryBranchId) : undefined
+    if (user.role === "owner") {
+        if (queryBranchId === undefined || queryBranchId === "") return undefined
+        if (typeof queryBranchId !== "string") throw new ApiError(400, "Unknown branch")
+        return assertKnownBranch(queryBranchId)
+    }
+    throw new ApiError(403, "Access denied")
 }

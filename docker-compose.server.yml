@@ -1,0 +1,52 @@
+# Azure VM stack: Caddy (HTTPS) -> api -> forecast. Database is external (Neon), so no db service.
+#
+#   docker compose -f docker-compose.server.yml --env-file .env.server up -d --build
+#   docker compose -f docker-compose.server.yml --env-file .env.server exec api node dist/migrate.js
+#   docker compose -f docker-compose.server.yml --env-file .env.server exec \
+#     -e OWNER_USERNAME=owner -e OWNER_PASSWORD='change-me' -e OWNER_EMAIL=you@example.com \
+#     api node dist/create-owner.js
+#   docker compose -f docker-compose.server.yml --env-file .env.server logs -f api
+name: freshfades-server
+
+services:
+  api:
+    build: ./apps/api
+    restart: unless-stopped
+    env_file: .env.server
+    environment:
+      FORECAST_URL: http://forecast:5001
+      PORT: "4000"
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      forecast:
+        condition: service_started
+
+  forecast:
+    build: ./apps/forecast
+    restart: unless-stopped
+    environment:
+      # Neon DIRECT connection string (the pooler rejects the statement_timeout startup option).
+      DATABASE_URL: ${FORECAST_DATABASE_URL:-${DATABASE_URL}}
+      FORECAST_HOST: 0.0.0.0
+      FORECAST_PORT: "5001"
+
+  caddy:
+    image: caddy:2.8-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      API_DOMAIN: ${API_DOMAIN}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - api
+
+volumes:
+  uploads:
+  caddy_data:
+  caddy_config:

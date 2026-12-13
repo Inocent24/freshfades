@@ -30,7 +30,8 @@ function GalleryCardSkeleton() {
     )
 }
 
-export function GalleryManagementPanel() {
+/** `branchId` is set for manager dashboards (they may only delete their own branch's uploads); omit for the owner. */
+export function GalleryManagementPanel({ branchId }: { branchId?: string }) {
     const [photos, setPhotos] = useState<GalleryPhoto[]>([])
     const [loading, setLoading] = useState(true)
     const [showUpload, setShowUpload] = useState(false)
@@ -47,7 +48,6 @@ export function GalleryManagementPanel() {
 
     useEffect(() => {
         refetch()
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
 
     const confirmDelete = async () => {
@@ -66,7 +66,7 @@ export function GalleryManagementPanel() {
         <div>
             <div className="mb-[18px] flex items-center justify-between">
                 <div>
-                    <h2 className="font-serif text-base font-bold text-foreground">Gallery Management</h2>
+                    <h2 className="font-sans text-base font-bold text-foreground">Gallery management</h2>
                     <p className="mt-0.5 text-[13px] text-muted-foreground">
                         Upload and manage photos for the public gallery
                     </p>
@@ -103,8 +103,8 @@ export function GalleryManagementPanel() {
                                                     alt={photo.caption ? `${photo.caption} — before` : "Before"}
                                                     className="h-full w-full object-cover"
                                                 />
-                                                <span className="absolute bottom-1 left-1 rounded bg-black/50 px-1.5 py-0.5 text-[9px] font-bold tracking-wide text-white/80">
-                                                    BEFORE
+                                                <span className="absolute bottom-1 left-1 rounded bg-black/50 px-1.5 py-0.5 text-[11px] font-bold text-white/80">
+                                                    Before
                                                 </span>
                                             </div>
                                             <div className="relative h-full w-1/2">
@@ -113,8 +113,8 @@ export function GalleryManagementPanel() {
                                                     alt={photo.caption ? `${photo.caption} — after` : "After"}
                                                     className="h-full w-full object-cover"
                                                 />
-                                                <span className="absolute bottom-1 right-1 rounded bg-black/50 px-1.5 py-0.5 text-[9px] font-bold tracking-wide text-white/80">
-                                                    AFTER
+                                                <span className="absolute bottom-1 right-1 rounded bg-black/50 px-1.5 py-0.5 text-[11px] font-bold text-white/80">
+                                                    After
                                                 </span>
                                             </div>
                                         </div>
@@ -125,20 +125,22 @@ export function GalleryManagementPanel() {
                                             className="aspect-square w-full rounded-lg object-cover"
                                         />
                                     )}
+                                    {(branchId === undefined || photo.uploaderBranchId === branchId) && (
                                     <button
                                         onClick={() => setDeleteTarget(photo)}
                                         title="Delete photo"
                                         aria-label="Delete photo"
-                                        className="absolute right-1.5 top-1.5 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border-none bg-black/50 text-sm leading-none text-white/80 transition-colors hover:bg-black/70 hover:text-red-500"
+                                        className="absolute right-1.5 top-1.5 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border-none bg-black/50 text-sm leading-none text-white/80 transition-colors hover:bg-black/70 hover:text-destructive"
                                     >
                                         ×
                                     </button>
+                                    )}
                                     {!(photo.category === "before-after" && photo.afterUrl) && (
                                         <div className="mt-2 flex items-center gap-1.5">
                                             <Badge tone={CATEGORY_TONES[photo.category]}>{CATEGORY_LABELS[photo.category]}</Badge>
                                         </div>
                                     )}
-                                    <p className="mt-1.5 text-[11px] text-muted-foreground/70">{uploadedOn}</p>
+                                    <p className="mt-1.5 text-[11px] text-muted-foreground">{uploadedOn}</p>
                                 </div>
                             )
                         })}

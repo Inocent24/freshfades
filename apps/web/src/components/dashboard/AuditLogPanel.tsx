@@ -1,7 +1,8 @@
 import { useState } from "react"
+import { cn } from "@/lib/utils"
 import { Badge, Card, type BadgeTone } from "@/components/dashboard/primitives"
 import { TableRow, EmptyState } from "@/components/dashboard/table"
-import { AUDIT_ACTION_LABEL, type AuditAction, type AuditEntry } from "@/lib/audit"
+import { AUDIT_ACTION_LABEL, isAuditAction, type AuditAction, type AuditEntry } from "@/lib/audit"
 import { downloadCsv } from "@/lib/csv"
 import { BRANCHES } from "@/constants/branches"
 
@@ -9,6 +10,7 @@ const ACTION_TONE: Record<AuditAction, BadgeTone> = {
     payment_recorded: "green",
     product_sale_recorded: "gold",
     payment_deleted: "red",
+    order_reverted: "red",
     inventory_updated: "amber",
     clock_in: "blue",
     clock_out: "neutral",
@@ -17,9 +19,27 @@ const ACTION_TONE: Record<AuditAction, BadgeTone> = {
     walkin_removed: "neutral",
     booking_created: "blue",
     inventory_low: "amber",
+    shift_opened: "green",
+    shift_closed: "neutral",
+    shop_closed: "neutral",
+    commission_viewed: "neutral",
+    commission_exported: "blue",
+    commission_paid: "green",
+    commission_payout_voided: "red",
+    gallery_photo_uploaded: "green",
+    gallery_photo_deleted: "red",
 }
 
-function branchName(branchId: string): string {
+function actionLabel(action: string): string {
+    return isAuditAction(action) ? AUDIT_ACTION_LABEL[action] : action
+}
+
+function actionTone(action: string): BadgeTone {
+    return isAuditAction(action) ? ACTION_TONE[action] : "neutral"
+}
+
+function branchName(branchId: string | null): string {
+    if (branchId === null || branchId === "all") return "All branches"
     return BRANCHES.find((branch) => branch.id === branchId)?.name ?? branchId
 }
 
@@ -51,7 +71,7 @@ export function AuditLogPanel({
                 new Date(entry.timestamp).toLocaleString("en-GB"),
                 entry.actor,
                 branchName(entry.branchId),
-                AUDIT_ACTION_LABEL[entry.action],
+                actionLabel(entry.action),
                 entry.description,
             ]),
         )
@@ -60,10 +80,11 @@ export function AuditLogPanel({
     return (
         <Card className="overflow-hidden">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
-                <h3 className="font-sans text-sm font-bold text-foreground">Audit Log</h3>
+                <h2 className="font-sans text-sm font-bold text-foreground">Audit log</h2>
                 <div className="flex items-center gap-2.5">
                     {allowBranchFilter && (
                         <select
+                            aria-label="Filter by branch"
                             value={branchFilter}
                             onChange={(event) => setBranchFilter(event.target.value)}
                             className="cursor-pointer rounded-md border border-border bg-card px-3 py-[7px] text-[13px] text-foreground outline-none focus:border-primary"
@@ -77,18 +98,18 @@ export function AuditLogPanel({
                     <button
                         onClick={exportCsv}
                         disabled={filtered.length === 0}
-                        className="cursor-pointer rounded-md border-none bg-foreground px-4 py-2 text-[11px] font-bold tracking-[1px] text-primary disabled:cursor-default disabled:opacity-40"
+                        className="neu-btn-primary cursor-pointer rounded-xl px-4 py-2 text-[11px] font-bold disabled:cursor-default disabled:opacity-40"
                     >
-                        EXPORT CSV ↓
+                        Export CSV ↓
                     </button>
                 </div>
             </div>
-            <div className={`${grid} sticky top-0 z-10 border-b border-border bg-muted px-5 py-3`}>
+            <div className={cn(grid, "sticky top-0 z-10 border-b border-border bg-muted px-5 py-3")}>
                 {(allowBranchFilter
-                    ? ["TIME", "ACTOR", "BRANCH", "ACTION", "DESCRIPTION"]
-                    : ["TIME", "ACTOR", "ACTION", "DESCRIPTION"]
+                    ? ["Time", "Actor", "Branch", "Action", "Description"]
+                    : ["Time", "Actor", "Action", "Description"]
                 ).map((header) => (
-                    <span key={header} className="text-[10px] font-bold tracking-[0.8px] text-muted-foreground">
+                    <span key={header} className="text-xs font-medium text-muted-foreground">
                         {header}
                     </span>
                 ))}
@@ -103,7 +124,7 @@ export function AuditLogPanel({
                         <span className="truncate text-xs text-muted-foreground">{branchName(entry.branchId)}</span>
                     )}
                     <span>
-                        <Badge tone={ACTION_TONE[entry.action]}>{AUDIT_ACTION_LABEL[entry.action].toUpperCase()}</Badge>
+                        <Badge tone={actionTone(entry.action)}>{actionLabel(entry.action)}</Badge>
                     </span>
                     <span className="truncate text-xs text-muted-foreground" title={entry.description}>
                         {entry.description}

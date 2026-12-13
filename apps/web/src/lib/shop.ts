@@ -1,5 +1,6 @@
 import { api } from "@/lib/api"
 import { PRODUCT_COPY, type Product } from "@/constants/products"
+import { formatMK } from "@/lib/money"
 
 // Public shop catalog — GET /api/inventory/catalog (products deduped across
 // branches, priced from the inventory table so the shop can never drift from
@@ -16,7 +17,7 @@ interface CatalogProduct {
 }
 
 function formatPrice(product: CatalogProduct): string {
-    const base = `MK${product.price.toLocaleString()}`
+    const base = formatMK(product.price)
     return product.priceMax > product.price ? `${base}+` : base
 }
 

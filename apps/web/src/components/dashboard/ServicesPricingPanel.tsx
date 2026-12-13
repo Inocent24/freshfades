@@ -23,7 +23,7 @@ function ServiceGroup({
     return (
         <Card className="mb-[18px] overflow-hidden">
             <div className="border-b border-border px-5 py-3.5">
-                <h3 className="text-[11px] font-bold tracking-[1.5px] text-muted-foreground">{title.toUpperCase()}</h3>
+                <h3 className="text-xs font-medium text-muted-foreground">{title}</h3>
             </div>
             {sorted.length === 0 ? (
                 <EmptyState message="No services in this category yet." />
@@ -35,11 +35,11 @@ function ServiceGroup({
                                 <div className="flex items-center gap-2">
                                     <span className="truncate text-[13px] font-semibold text-foreground">{service.name}</span>
                                     <Badge tone={service.active ? "green" : "neutral"}>
-                                        {service.active ? "ACTIVE" : "INACTIVE"}
+                                        {service.active ? "Active" : "Inactive"}
                                     </Badge>
                                 </div>
                                 {service.description && (
-                                    <p className="mt-0.5 truncate text-[11px] text-muted-foreground/70">{service.description}</p>
+                                    <p className="mt-0.5 truncate text-[11px] text-muted-foreground">{service.description}</p>
                                 )}
                             </div>
                             <span className="shrink-0 text-[13px] font-bold tabular-nums text-foreground">
@@ -97,7 +97,7 @@ export function ServicesPricingPanel() {
         <div>
             <div className="mb-[18px] flex items-center justify-between">
                 <div>
-                    <h2 className="font-serif text-base font-bold text-foreground">Services & Pricing</h2>
+                    <h2 className="font-sans text-base font-bold text-foreground">Services & pricing</h2>
                     <p className="mt-0.5 text-[13px] text-muted-foreground">Manage the public price list</p>
                 </div>
                 <Button variant="default" onClick={() => setShowForm(true)}>

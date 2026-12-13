@@ -8,8 +8,8 @@ type DateRange = "today" | "week" | "month" | "custom"
 
 const RANGE_OPTIONS: { value: DateRange; label: string }[] = [
     { value: "today", label: "Today" },
-    { value: "week", label: "This Week" },
-    { value: "month", label: "This Month" },
+    { value: "week", label: "This week" },
+    { value: "month", label: "This month" },
     { value: "custom", label: "Custom Range" },
 ]
 
@@ -124,17 +124,17 @@ export function OwnerExports() {
         <div>
             {/* Date range filter */}
             <Card className="mb-[18px] flex flex-wrap items-center gap-2.5 px-5 py-4">
-                <span className="text-[10px] font-semibold tracking-[1.5px] text-muted-foreground">DATE RANGE</span>
+                <span className="text-xs font-medium text-muted-foreground">Date range</span>
                 <div className="flex flex-wrap gap-2">
                     {RANGE_OPTIONS.map((option) => (
                         <button
                             key={option.value}
                             onClick={() => setRange(option.value)}
                             className={cn(
-                                "cursor-pointer rounded-md px-3.5 py-2 text-xs font-semibold",
+                                "cursor-pointer rounded-xl px-3.5 py-2 text-xs font-semibold",
                                 range === option.value
-                                    ? "border-none bg-primary text-primary-foreground"
-                                    : "border border-border bg-card text-muted-foreground hover:text-foreground",
+                                    ? "neu-btn-primary"
+                                    : "neu-btn text-muted-foreground",
                             )}
                         >
                             {option.label}
@@ -152,7 +152,7 @@ export function OwnerExports() {
 
             {error && (
                 <Card className="mb-[18px] px-5 py-4">
-                    <p className="text-[13px] font-medium text-red-600">{error}</p>
+                    <p className="text-[13px] font-medium text-destructive">{error}</p>
                 </Card>
             )}
 
@@ -160,20 +160,20 @@ export function OwnerExports() {
             <div className="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-4">
                 {exports.map((item) => (
                     <Card key={item.title} className="flex flex-col p-[22px]">
-                        <h3 className="mb-1 font-sans text-sm font-bold text-foreground">{item.title}</h3>
+                        <h2 className="mb-1 font-sans text-sm font-bold text-foreground">{item.title}</h2>
                         <p className="mb-3 text-[11px] leading-relaxed text-muted-foreground">{item.description}</p>
                         <p className="mb-4 text-xs font-semibold text-foreground">{item.count}</p>
                         <button
                             onClick={item.run}
                             disabled={item.disabled}
                             className={cn(
-                                "mt-auto w-full rounded-md border-none py-2.5 text-[11px] font-bold tracking-[1.5px]",
+                                "mt-auto w-full rounded-xl border-none py-2.5 text-[11px] font-bold",
                                 item.disabled
                                     ? "cursor-not-allowed bg-border text-muted-foreground"
-                                    : "cursor-pointer bg-foreground text-primary hover:brightness-110",
+                                    : "neu-btn-primary cursor-pointer",
                             )}
                         >
-                            EXPORT CSV ↓
+                            Export CSV ↓
                         </button>
                     </Card>
                 ))}

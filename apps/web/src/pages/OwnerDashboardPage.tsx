@@ -1,15 +1,20 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
+import { useRiseOnScroll } from "@/components/dashboard/use-rise-on-scroll"
+import { useDashboardTitle } from "@/lib/use-route-effects"
+import { motion } from "motion/react"
 import { navigate } from "@/lib/router"
 import { BRANCHES } from "@/constants/branches"
-import { Button } from "@/components/ui/button"
-import { OwnerSidebar } from "@/components/owner/OwnerSidebar"
+import { DashboardTopBar } from "@/components/dashboard/DashboardTopBar"
+import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar"
+import { OWNER_NAV } from "@/components/owner/owner-nav"
+import { OwnerSidebarTop } from "@/components/owner/OwnerSidebarTop"
 import { OwnerOverview } from "@/components/owner/OwnerOverview"
-import { OwnerAppointments } from "@/components/owner/OwnerAppointments"
+import { AppointmentsPanel } from "@/components/dashboard/AppointmentsPanel"
 import { OwnerStaff } from "@/components/owner/OwnerStaff"
-import { OwnerBarbers } from "@/components/owner/OwnerBarbers"
+import { BarbersPanel } from "@/components/dashboard/BarbersPanel"
 import { OwnerRevenue } from "@/components/owner/OwnerRevenue"
+import { OwnerExpenses } from "@/components/owner/OwnerExpenses"
 import { OwnerAnalytics } from "@/components/owner/OwnerAnalytics"
-import { OwnerLoyalty } from "@/components/owner/OwnerLoyalty"
 import { OwnerBranchStock } from "@/components/owner/OwnerBranchStock"
 import { OwnerRestockRequests } from "@/components/owner/OwnerRestockRequests"
 import { OwnerBranchSettings } from "@/components/owner/OwnerBranchSettings"
@@ -18,6 +23,7 @@ import { InventoryPanel } from "@/components/dashboard/InventoryPanel"
 import { GalleryManagementPanel } from "@/components/dashboard/GalleryManagementPanel"
 import { ProductPhotosPanel } from "@/components/dashboard/ProductPhotosPanel"
 import { ServicesPricingPanel } from "@/components/dashboard/ServicesPricingPanel"
+import { BarberCommissionPanel } from "@/components/dashboard/BarberCommissionPanel"
 import { AuditLogPanel } from "@/components/dashboard/AuditLogPanel"
 import { NotificationBell } from "@/components/dashboard/NotificationBell"
 import { Skeleton } from "@/components/dashboard/primitives"
@@ -34,7 +40,7 @@ import {
 } from "@/lib/inventory"
 import { fetchRestockRequests, reviewRestockRequestApi, type RestockRequest } from "@/lib/restock"
 
-export type OwnerView = "overview" | "appts" | "staff" | "barbers" | "revenue" | "analytics" | "services" | "inventory" | "loyalty" | "stock" | "gallery" | "shopPhotos" | "settings" | "audit" | "exports"
+export type OwnerView = "overview" | "appts" | "staff" | "barbers" | "revenue" | "expenses" | "commission" | "analytics" | "services" | "inventory" | "stock" | "gallery" | "shopPhotos" | "settings" | "audit" | "exports"
 
 const VIEW_TITLES: Record<OwnerView, string> = {
     overview: "Overview",
@@ -42,10 +48,11 @@ const VIEW_TITLES: Record<OwnerView, string> = {
     staff: "Staff",
     barbers: "Barbers",
     revenue: "Revenue",
+    expenses: "Expenses",
+    commission: "Barber Commission",
     analytics: "Analytics",
     services: "Services & Pricing",
     inventory: "Inventory",
-    loyalty: "Loyalty Programme",
     stock: "Branch Stock",
     gallery: "Gallery",
     shopPhotos: "Product Photos",
@@ -55,7 +62,10 @@ const VIEW_TITLES: Record<OwnerView, string> = {
 }
 
 export default function OwnerDashboardPage() {
+    const rootRef = useRef<HTMLDivElement>(null)
+    useRiseOnScroll(rootRef)
     const [view, setView] = useState<OwnerView>("overview")
+    useDashboardTitle(VIEW_TITLES[view], "Owner")
     const [branchId, setBranchId] = useState(BRANCHES[0].id)
     const [inventory, setInventory] = useState<InventoryItem[]>([])
     const [inventoryLoading, setInventoryLoading] = useState(true)
@@ -68,7 +78,7 @@ export default function OwnerDashboardPage() {
 
     useEffect(() => {
         const role = localStorage.getItem("ff_role")
-        if (!role) navigate("login")
+        if (!role) navigate("admin")
         else if (localStorage.getItem("ff_must_change") === "1") navigate("change-password")
         // Managers who land here get their own dashboard, not a half-broken owner shell.
         else if (role !== "OWNER") navigate("manager")
@@ -77,7 +87,7 @@ export default function OwnerDashboardPage() {
     /** 401 bounces to login (stale/expired token); everything else surfaces as the error banner. */
     function handleLoadError(error: unknown, fallback: string) {
         if (error instanceof ApiRequestError && error.status === 401) {
-            navigate("login")
+            navigate("admin")
             return
         }
         setApiError(error instanceof ApiRequestError ? error.message : fallback)
@@ -172,98 +182,101 @@ export default function OwnerDashboardPage() {
     const monthLabel = now.toLocaleDateString("en-GB", { month: "long", year: "numeric" })
 
     return (
-        <div className="flex min-h-screen bg-background font-sans text-foreground">
-            <OwnerSidebar
-                activeBranch={branchId}
-                onSelectBranch={setBranchId}
+        <div ref={rootRef} className="ff-dash flex min-h-screen bg-background font-sans text-foreground">
+            <DashboardSidebar
+                roleLabel="Owner"
+                groups={OWNER_NAV}
                 view={view}
                 onNav={setView}
-                pendingRestockCount={pendingRestockCount}
+                top={<OwnerSidebarTop activeBranch={branchId} onSelectBranch={setBranchId} />}
+                footerDetail={<p className="text-[11px] text-muted-foreground">All Branches</p>}
+                badges={{ stock: pendingRestockCount }}
                 mobileOpen={mobileNavOpen}
                 onCloseMobile={() => setMobileNavOpen(false)}
             />
 
-            <main className="min-h-screen flex-1 overflow-y-auto">
-                {/* Top bar */}
-                <div className="sticky top-0 z-40 flex h-[60px] items-center justify-between border-b border-border bg-card px-7">
-                    <div className="flex items-center gap-3">
-                        <Button
-                            variant="ghost"
-                            size="icon"
-                            className="lg:hidden"
-                            onClick={() => setMobileNavOpen(true)}
-                            aria-label="Open navigation"
-                        >
-                            <svg width="18" height="18" viewBox="0 0 16 16" fill="none">
-                                <path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-                            </svg>
-                        </Button>
-                        <div>
-                            <h1 className="font-serif text-base font-bold text-foreground">{VIEW_TITLES[view]}</h1>
-                            <p className="mt-px text-[11px] text-muted-foreground">{branch.name} · {today}</p>
-                        </div>
-                    </div>
-                    <div className="flex items-center gap-2.5">
-                        <NotificationBell />
+            <main className="relative z-[1] min-h-screen min-w-0 flex-1">
+                <DashboardTopBar
+                    title={VIEW_TITLES[view]}
+                    subtitle={`${branch.name} · ${today}`}
+                    onOpenNav={() => setMobileNavOpen(true)}
+                    bell={<NotificationBell />}
+                    action={
                         <button
                             onClick={() => navigate("home")}
-                            className="cursor-pointer whitespace-nowrap rounded-[4px] border-none bg-foreground px-4 py-2 text-[11px] font-semibold tracking-[1px] text-primary"
+                            className="neu-btn-primary cursor-pointer whitespace-nowrap rounded-xl px-4 py-2 text-[13px] font-semibold sm:text-xs"
                         >
-                            VIEW SITE ↗
+                            View site ↗
                         </button>
-                    </div>
-                </div>
+                    }
+                />
 
-                <div className="px-7 py-6 max-md:px-4">
+
+                <div className="relative overflow-x-auto px-8 py-7 max-md:px-4">
                     {apiError && (
-                        <div className="mb-[18px] flex items-center gap-3 rounded-xl border border-red-500/30 bg-red-50 px-5 py-4">
-                            <p className="text-[13px] font-medium text-red-700">{apiError}</p>
+                        <div className="mb-[18px] flex items-center gap-3 rounded-2xl neu-inset px-5 py-4">
+                            <p role="alert" className="text-[13px] font-medium text-destructive">{apiError}</p>
                             <button
                                 onClick={() => setApiError(null)}
-                                className="ml-auto cursor-pointer bg-transparent p-1 text-red-400 hover:text-red-700"
+                                className="ml-auto cursor-pointer bg-transparent p-1 text-destructive hover:text-destructive"
                             >
                                 ✕
                             </button>
                         </div>
                     )}
-                    {view === "overview" && <OwnerOverview branchId={branch.id} branchName={branch.name} onNav={setView} />}
-                    {view === "appts" && <OwnerAppointments />}
-                    {view === "staff" && <OwnerStaff />}
-                    {view === "barbers" && <OwnerBarbers />}
-                    {view === "revenue" && <OwnerRevenue monthLabel={monthLabel} />}
-                    {view === "analytics" && <OwnerAnalytics />}
-                    {view === "services" && <ServicesPricingPanel />}
-                    {view === "inventory" &&
-                        (inventoryLoading ? (
-                            <div className="space-y-2.5">
-                                {Array.from({ length: 5 }).map((_, index) => (
-                                    <Skeleton key={index} className="h-12 w-full" />
-                                ))}
-                            </div>
-                        ) : (
-                            <InventoryPanel
-                                inventory={inventory}
-                                onAdjust={(item, delta) => void adjustItem(item, delta)}
-                                onAddItem={(input) => void addItem(input)}
-                                onRemove={(item) => removeItem(item)}
-                                onEdit={(item) => editItem(item)}
-                            />
-                        ))}
-                    {view === "loyalty" && <OwnerLoyalty />}
-                    {view === "stock" && (
-                        <>
-                            <OwnerRestockRequests
-                                requests={restockRequests}
-                                onReview={(r, s, n) => reviewRestockRequest(r, s, n)}
-                            />
-                            <OwnerBranchStock />
-                        </>
-                    )}
-                    {view === "gallery" && <GalleryManagementPanel />}
-                    {view === "shopPhotos" && <ProductPhotosPanel />}
-                    {view === "settings" && <OwnerBranchSettings key={branch.id} branchId={branch.id} branchName={branch.name} />}
-                    {view === "audit" && <AuditLogPanel entries={auditEntries} allowBranchFilter />}
-                    {view === "exports" && <OwnerExports />}
+                    <motion.div
+                        key={view}
+                        // No blur/filter here: a leftover filter would trap the fixed-position modals inside this box.
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+                    >
+                        {view === "overview" && <OwnerOverview
+                                branchId={branch.id}
+                                branchName={branch.name}
+                                onNav={setView}
+                                lowStockCount={inventoryLoading ? null : inventory.filter((item) => item.stock <= 5).length}
+                                pendingRestock={pendingRestockCount}
+                            />}
+                        {view === "appts" && <AppointmentsPanel />}
+                        {view === "staff" && <OwnerStaff />}
+                        {view === "barbers" && <BarbersPanel />}
+                        {view === "revenue" && <OwnerRevenue monthLabel={monthLabel} />}
+                        {view === "expenses" && <OwnerExpenses />}
+                        {view === "commission" && <BarberCommissionPanel allowBranchFilter />}
+                        {view === "analytics" && <OwnerAnalytics />}
+                        {view === "services" && <ServicesPricingPanel />}
+                        {view === "inventory" &&
+                            (inventoryLoading ? (
+                                <div className="space-y-2.5">
+                                    {Array.from({ length: 5 }).map((_, index) => (
+                                        <Skeleton key={index} className="h-12 w-full" />
+                                    ))}
+                                </div>
+                            ) : (
+                                <InventoryPanel
+                                    inventory={inventory}
+                                    onAdjust={(item, delta) => void adjustItem(item, delta)}
+                                    onAddItem={(input) => void addItem(input)}
+                                    onRemove={(item) => removeItem(item)}
+                                    onEdit={(item) => editItem(item)}
+                                />
+                            ))}
+                        {view === "stock" && (
+                            <>
+                                <OwnerRestockRequests
+                                    requests={restockRequests}
+                                    onReview={(r, s, n) => reviewRestockRequest(r, s, n)}
+                                />
+                                <OwnerBranchStock />
+                            </>
+                        )}
+                        {view === "gallery" && <GalleryManagementPanel />}
+                        {view === "shopPhotos" && <ProductPhotosPanel />}
+                        {view === "settings" && <OwnerBranchSettings key={branch.id} branchId={branch.id} branchName={branch.name} />}
+                        {view === "audit" && <AuditLogPanel entries={auditEntries} allowBranchFilter />}
+                        {view === "exports" && <OwnerExports />}
+                    </motion.div>
                 </div>
             </main>
         </div>

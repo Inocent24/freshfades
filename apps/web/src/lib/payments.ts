@@ -27,7 +27,10 @@ export interface Payment {
     service: string
     /** Empty for product sales. */
     barber: string
+    /** Amount charged (the service price, or quantity x unit price for products). */
     amount: number
+    /** Service payments: price of the services, sent only for ranged or quoted ones. */
+    servicePrice?: number
     /** Product sales only. */
     quantity?: number
     unitPrice?: number
@@ -38,6 +41,7 @@ export interface Payment {
     timestamp: string
 }
 
+/** Total shop revenue of payments. */
 export function sumAmount(payments: Payment[]): number {
     return payments.reduce((sum, payment) => sum + payment.amount, 0)
 }
@@ -48,7 +52,7 @@ export function isToday(iso: string): boolean {
     return date.toDateString() === now.toDateString()
 }
 
-/** First numeric value in a display price ("MK10,000 – MK20,000" → 10000); null if none. */
+/** First numeric value in a display price ("MK10000 – MK20000" → 10000); null if none. */
 export function priceToAmount(price: string): number | null {
     const match = price.match(/[\d][\d,]*/)
     return match ? parseInt(match[0].replace(/,/g, ""), 10) : null
@@ -81,6 +85,7 @@ interface ApiPayment {
     serviceName: string | null
     productName: string | null
     barberId: string | null
+    barberName?: string | null
     quantity: number | null
     unitPrice: number | null
     totalAmount: number
@@ -91,9 +96,7 @@ interface ApiPayment {
 }
 
 function fromApiPayment(payment: ApiPayment): Payment {
-    const barberName = payment.barberId
-        ? (BARBERS.find((barber) => barber.id === payment.barberId)?.name ?? payment.barberId)
-        : ""
+    const barberName = payment.barberName || payment.barberId || ""
     return {
         id: String(payment.id),
         branchId: payment.branchId,
@@ -134,19 +137,20 @@ export async function recordPaymentApi(input: Omit<Payment, "id" | "timestamp">)
         method: METHOD_TO_API[input.method],
         referenceNumber: input.reference || undefined,
         notes: input.notes || undefined,
-        totalAmount: input.amount,
     }
     const body =
         input.type === "service"
             ? {
                   ...shared,
                   type: "service",
-                  serviceName: input.service,
+                  services: input.service.split(" + "),
+                  servicePrice: input.servicePrice,
                   barberId: BARBERS.find((barber) => barber.name === input.barber)?.id ?? input.barber,
               }
             : {
                   ...shared,
                   type: "product",
+                  totalAmount: input.amount,
                   productName: input.service,
                   quantity: input.quantity ?? 1,
                   unitPrice: input.unitPrice ?? input.amount,
@@ -155,6 +159,18 @@ export async function recordPaymentApi(input: Omit<Payment, "id" | "timestamp">)
     return fromApiPayment(payment)
 }
 
+/** What DELETE /payments/:id will reverse — shown in the confirmation before anything is deleted. */
+export interface DeletePreview {
+    orderId: number | null
+    payments: { id: number; productName: string | null; serviceName: string | null; quantity: number | null; totalAmount: number }[]
+    stock: { inventoryItemId: number | null; name: string; quantity: number; restored: boolean }[]
+}
+
+export async function fetchDeletePreview(id: string): Promise<DeletePreview> {
+    return api<DeletePreview>(`/payments/${id}/delete-preview`)
+}
+
+/** The API writes the single audit entry for the delete itself. */
 export async function deletePaymentApi(id: string): Promise<void> {
     await api(`/payments/${id}`, { method: "DELETE" })
 }

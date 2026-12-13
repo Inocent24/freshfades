@@ -1,6 +1,8 @@
 import { pool } from "../../config/db"
 import { ApiError } from "../../middleware/errorHandler"
-import { BRANCH_COMMISSION_RATES } from "../../constants/directory"
+import { BRANCH_COMMISSION_RATES, barberName, branchName } from "../../constants/directory"
+import { resolveCommissionPeriod } from "../../lib/commission-period"
+import { createAuditEntry } from "../audit/audit.service"
 
 export type PaymentType = "service" | "product"
 export type PaymentMethod = "mpamba" | "airtel" | "bank" | "cash"
@@ -16,6 +18,8 @@ export interface Payment {
     serviceName: string | null
     productName: string | null
     barberId: string | null
+    /** The barber's display name from the barbers table (falls back to the directory). */
+    barberName: string
     quantity: number | null
     unitPrice: number | null
     totalAmount: number
@@ -34,6 +38,7 @@ interface PaymentRow {
     service_name: string | null
     product_name: string | null
     barber_id: string | null
+    barber_name?: string | null
     quantity: number | null
     unit_price: number | null
     total_amount: number
@@ -41,6 +46,8 @@ interface PaymentRow {
     reference_number: string | null
     notes: string | null
     created_at: string
+    order_id: number | null
+    inventory_item_id: number | null
 }
 
 function toPayment(row: PaymentRow): Payment {
@@ -53,6 +60,7 @@ function toPayment(row: PaymentRow): Payment {
         serviceName: row.service_name,
         productName: row.product_name,
         barberId: row.barber_id,
+        barberName: row.barber_name ?? barberName(row.barber_id),
         quantity: row.quantity,
         unitPrice: row.unit_price,
         totalAmount: row.total_amount,
@@ -72,26 +80,102 @@ export interface CreatePaymentInput {
     productName?: string
     barberId?: string
     quantity?: number
+    /** Ignored for product sales: the amounts come from the inventory item's price. */
     unitPrice?: number
-    totalAmount: number
+    /** Service payments: names from the services table. Falls back to splitting serviceName on " + ". */
+    services?: string[]
+    /** Service payments: only used for ranged or quoted services. */
+    servicePrice?: number
+    /** Ignored: service payments are priced from the services table and product sales from inventory. */
+    totalAmount?: number
     method: PaymentMethod
     referenceNumber?: string
     notes?: string
 }
 
+/**
+ * Prices a service payment from the services table — the client never sets the amount.
+ * Fixed services cost their list price; ranged (price_max) or quoted (price 0, no max) services
+ * accept a client servicePrice within [min, max] (unbounded above for quoted ones).
+ */
+async function priceServicePayment(input: CreatePaymentInput): Promise<{ serviceName: string; total: number }> {
+    const names = input.services ?? (input.serviceName ?? "").split(" + ").map((name) => name.trim()).filter(Boolean)
+    if (names.length === 0) throw new ApiError(400, "At least one service is required")
+
+    const result = await pool.query<{ name: string; price: number; price_max: number | null }>(
+        "SELECT name, price, price_max FROM services WHERE active = true AND name = ANY($1::text[])",
+        [names],
+    )
+    const byName = new Map(result.rows.map((row) => [row.name, row]))
+    let min = 0
+    let max = 0
+    let unbounded = false
+    for (const name of names) {
+        const row = byName.get(name)
+        if (!row) throw new ApiError(400, `Unknown service: ${name}`)
+        min += row.price
+        max += row.price_max ?? row.price
+        if (row.price === 0 && row.price_max === null) unbounded = true
+    }
+
+    let servicePrice = min
+    if (unbounded || min !== max) {
+        const given = input.servicePrice
+        const tooHigh = !unbounded && given !== undefined && given > max
+        if (given === undefined || !Number.isInteger(given) || given < min || tooHigh) {
+            throw new ApiError(
+                400,
+                unbounded ? `Service price must be at least MK${min}` : `Service price must be between MK${min} and MK${max}`,
+            )
+        }
+        servicePrice = given
+    }
+    return { serviceName: names.join(" + "), total: servicePrice }
+}
+
 export async function createPayment(input: CreatePaymentInput): Promise<Payment> {
+    if (input.type === "service") {
+        // Deactivated barbers keep valid history, so only existence and branch are checked.
+        // The web app sends a barber's name for barbers added after launch; store their real id instead.
+        const barber = await pool.query<{ id: string; branch_id: string }>(
+            `SELECT id, branch_id FROM barbers WHERE id = $1 OR lower(name) = lower($1)
+             ORDER BY (id = $1) DESC, (branch_id = $2) DESC, active DESC LIMIT 1`,
+            [input.barberId ?? null, input.branchId],
+        )
+        if (!barber.rows[0]) throw new ApiError(400, "Unknown barber")
+        if (barber.rows[0].branch_id !== input.branchId) throw new ApiError(403, "This barber belongs to another branch")
+        input = { ...input, barberId: barber.rows[0].id }
+        const priced = await priceServicePayment(input)
+        input = { ...input, serviceName: priced.serviceName, totalAmount: priced.total }
+    }
     if (input.type === "product") {
         const client = await pool.connect()
         try {
             await client.query("BEGIN")
 
-            const stockResult = await client.query(
-                `UPDATE inventory_items SET stock = stock - $3, updated_at = now()
-                 WHERE branch_id = $1 AND name = $2 AND stock >= $3
-                 RETURNING id`,
-                [input.branchId, input.productName, input.quantity ?? 0],
+            // Look the item up once by name, then work by id from here on.
+            const item = await client.query<{ id: number; price: number }>(
+                "SELECT id, price FROM inventory_items WHERE branch_id = $1 AND name = $2",
+                [input.branchId, input.productName],
             )
-            if (stockResult.rowCount === 0) {
+            if (!item.rows[0]) {
+                await client.query("ROLLBACK")
+                throw new ApiError(400, "Unknown product at this branch")
+            }
+            const inventoryItemId = item.rows[0].id
+            // The client never sets the amount: it is quantity × the branch's inventory price.
+            const unitPrice = item.rows[0].price
+            const totalAmount = (input.quantity ?? 0) * unitPrice
+            const stockResult =
+                inventoryItemId === null
+                    ? null
+                    : await client.query(
+                          `UPDATE inventory_items SET stock = stock - $2, updated_at = now()
+                           WHERE id = $1 AND stock >= $2
+                           RETURNING id`,
+                          [inventoryItemId, input.quantity ?? 0],
+                      )
+            if (!stockResult || stockResult.rowCount === 0) {
                 await client.query("ROLLBACK")
                 throw new ApiError(400, "Insufficient stock at this branch")
             }
@@ -99,8 +183,8 @@ export async function createPayment(input: CreatePaymentInput): Promise<Payment>
             const result = await client.query<PaymentRow>(
                 `INSERT INTO payments
                     (branch_id, cashier, customer_name, type, service_name, product_name, barber_id,
-                     quantity, unit_price, total_amount, payment_method, reference_number, notes)
-                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+                     quantity, unit_price, total_amount, payment_method, reference_number, notes, inventory_item_id)
+                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
                  RETURNING *`,
                 [
                     input.branchId,
@@ -111,11 +195,12 @@ export async function createPayment(input: CreatePaymentInput): Promise<Payment>
                     input.productName ?? null,
                     input.barberId ?? null,
                     input.quantity ?? null,
-                    input.unitPrice ?? null,
-                    input.totalAmount,
+                    unitPrice,
+                    totalAmount,
                     input.method,
                     input.referenceNumber ?? null,
                     input.notes ?? null,
+                    inventoryItemId,
                 ],
             )
 
@@ -134,7 +219,7 @@ export async function createPayment(input: CreatePaymentInput): Promise<Payment>
             (branch_id, cashier, customer_name, type, service_name, product_name, barber_id,
              quantity, unit_price, total_amount, payment_method, reference_number, notes)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
-         RETURNING *`,
+         RETURNING *, (SELECT name FROM barbers WHERE barbers.id = payments.barber_id) AS barber_name`,
         [
             input.branchId,
             input.cashier,
@@ -145,7 +230,7 @@ export async function createPayment(input: CreatePaymentInput): Promise<Payment>
             input.barberId ?? null,
             input.quantity ?? null,
             input.unitPrice ?? null,
-            input.totalAmount,
+            input.totalAmount!,
             input.method,
             input.referenceNumber ?? null,
             input.notes ?? null,
@@ -163,19 +248,19 @@ export async function listPayments(filter: {
     const params: string[] = []
     if (filter.branchId) {
         params.push(filter.branchId)
-        clauses.push(`branch_id = $${params.length}`)
+        clauses.push(`p.branch_id = $${params.length}`)
     }
     if (filter.from) {
         params.push(filter.from)
-        clauses.push(`created_at >= $${params.length}::date`)
+        clauses.push(`p.created_at >= ($${params.length}::date)::timestamp AT TIME ZONE 'Africa/Blantyre'`)
     }
     if (filter.to) {
         params.push(filter.to)
-        clauses.push(`created_at < $${params.length}::date + interval '1 day'`)
+        clauses.push(`p.created_at < ($${params.length}::date + 1)::timestamp AT TIME ZONE 'Africa/Blantyre'`)
     }
     const where = clauses.length > 0 ? `WHERE ${clauses.join(" AND ")}` : ""
     const result = await pool.query<PaymentRow>(
-        `SELECT * FROM payments ${where} ORDER BY created_at DESC`,
+        `SELECT p.*, b.name AS barber_name FROM payments p LEFT JOIN barbers b ON b.id = p.barber_id ${where} ORDER BY p.created_at DESC`,
         params,
     )
     return result.rows.map(toPayment)
@@ -186,23 +271,130 @@ export async function findPaymentById(id: number): Promise<Payment | null> {
     return result.rows[0] ? toPayment(result.rows[0]) : null
 }
 
-/** Deletes the payment; a deleted product sale restores the sold quantity to branch stock. */
-export async function deletePayment(id: number): Promise<void> {
+export interface DeletePreview {
+    payment: Payment
+    /** Set when the payment belongs to a collected order: deleting it reverses the whole order. */
+    orderId: number | null
+    /** Every payment the delete will remove (the payment itself, plus its order's other payments). */
+    payments: { id: number; productName: string | null; serviceName: string | null; quantity: number | null; totalAmount: number }[]
+    stock: { inventoryItemId: number | null; name: string; quantity: number; restored: boolean }[]
+}
+
+type Db = Pick<typeof pool, "query">
+
+/**
+ * Builds what deleting `id` would do. Pass a transaction client to lock the order row first
+ * or, for a plain sale with no order, the payment row itself.
+ */
+async function planPaymentDeletion(db: Db, id: number, lock: boolean): Promise<{ plan: DeletePreview; rows: PaymentRow[] }> {
+    const found = await db.query<PaymentRow>("SELECT * FROM payments WHERE id = $1", [id])
+    const first = found.rows[0]
+    if (!first) throw new ApiError(404, "Payment not found")
+
+    let rows: PaymentRow[] = [first]
+    const orderId = first.order_id
+    if (orderId === null && lock) {
+        // Serialises concurrent deletes of one sale: the loser finds the row gone and restores nothing.
+        const locked = await db.query("SELECT 1 FROM payments WHERE id = $1 FOR UPDATE", [id])
+        if (locked.rowCount === 0) throw new ApiError(404, "Payment not found")
+    }
+    if (orderId !== null) {
+        // Locking the order serialises concurrent deletes of sibling payments.
+        if (lock) await db.query("SELECT 1 FROM product_orders WHERE id = $1 FOR UPDATE", [orderId])
+        const siblings = await db.query<PaymentRow>("SELECT * FROM payments WHERE order_id = $1 ORDER BY id", [orderId])
+        rows = siblings.rows
+        if (!rows.some((row) => row.id === id)) throw new ApiError(404, "Payment not found")
+    }
+
+    // Aggregate the stock each product line puts back, one entry per inventory item. Only the stored
+    // inventory_item_id counts: a sale without one (legacy, or its item was deleted) restores nothing.
+    const stock = new Map<string, DeletePreview["stock"][number]>()
+    for (const row of rows) {
+        if (row.type !== "product" || !row.product_name || !row.quantity) continue
+        const inventoryItemId = row.inventory_item_id
+        const key = inventoryItemId === null ? `name:${row.branch_id}:${row.product_name}` : `id:${inventoryItemId}`
+        const entry = stock.get(key)
+        if (entry) entry.quantity += row.quantity
+        else stock.set(key, { inventoryItemId, name: row.product_name, quantity: row.quantity, restored: inventoryItemId !== null })
+    }
+
+    return {
+        rows,
+        plan: {
+            payment: toPayment(first),
+            orderId,
+            payments: rows.map((row) => ({
+                id: row.id,
+                productName: row.product_name,
+                serviceName: row.service_name,
+                quantity: row.quantity,
+                totalAmount: row.total_amount,
+            })),
+            stock: [...stock.values()],
+        },
+    }
+}
+
+/** Read-only description of exactly what deletePayment(id) will do. */
+export async function previewPaymentDeletion(id: number): Promise<DeletePreview> {
+    return (await planPaymentDeletion(pool, id, false)).plan
+}
+
+function describeDeletion(plan: DeletePreview): string {
+    const parts = [`Payment #${plan.payment.id} deleted`]
+    if (plan.orderId !== null) {
+        parts.push(`order #${plan.orderId} set back to pending`)
+        parts.push(`reversed payments ${plan.payments.map((p) => `#${p.id}`).join(", ")}`)
+    } else if (plan.payment.type === "service") {
+        parts.push(`${plan.payment.serviceName ?? "service"}, MK${plan.payment.totalAmount}`)
+    }
+    const restored = plan.stock.filter((line) => line.restored)
+    if (restored.length > 0) parts.push(`stock restored: ${restored.map((l) => `${l.quantity}× ${l.name}`).join(", ")}`)
+    const unrestored = plan.stock.filter((line) => !line.restored)
+    if (unrestored.length > 0) {
+        parts.push(
+            `stock NOT restored (no linked inventory item): ${unrestored.map((l) => `${l.quantity}× ${l.name}`).join(", ")} — adjust manually`,
+        )
+    }
+    return parts.join("; ")
+}
+
+/**
+ * Deletes the payment and everything that depends on it, in one transaction.
+ * A payment that belongs to a collected order reverses the WHOLE order: every payment
+ * of that order is deleted, all their stock is restored and the order goes back to
+ * 'pending' (leaving siblings behind would double-charge on the next collection).
+ * Exactly one audit entry describes what was reversed.
+ */
+export async function deletePayment(id: number, actor: string): Promise<DeletePreview> {
     const client = await pool.connect()
     try {
         await client.query("BEGIN")
 
-        const result = await client.query<PaymentRow>("DELETE FROM payments WHERE id = $1 RETURNING *", [id])
-        const deleted = result.rows[0]
-        if (deleted && deleted.type === "product" && deleted.product_name && deleted.quantity) {
-            await client.query(
-                `UPDATE inventory_items SET stock = stock + $3, updated_at = now()
-                 WHERE branch_id = $1 AND name = $2`,
-                [deleted.branch_id, deleted.product_name, deleted.quantity],
-            )
+        const { plan, rows } = await planPaymentDeletion(client, id, true)
+        await client.query("DELETE FROM payments WHERE id = ANY($1::int[])", [rows.map((row) => row.id)])
+        for (const line of plan.stock) {
+            if (line.inventoryItemId === null) continue
+            await client.query("UPDATE inventory_items SET stock = stock + $2, updated_at = now() WHERE id = $1", [
+                line.inventoryItemId,
+                line.quantity,
+            ])
         }
+        if (plan.orderId !== null) {
+            await client.query("UPDATE product_orders SET status = 'pending' WHERE id = $1", [plan.orderId])
+        }
+        await createAuditEntry(
+            {
+                branchId: plan.payment.branchId,
+                actor,
+                action: plan.orderId !== null ? "order_reverted" : "payment_deleted",
+                description: describeDeletion(plan),
+            },
+            client,
+        )
 
         await client.query("COMMIT")
+        return plan
     } catch (error) {
         await client.query("ROLLBACK").catch(() => undefined)
         throw error
@@ -213,6 +405,7 @@ export async function deletePayment(id: number): Promise<void> {
 
 export interface BarberCommission {
     barberId: string
+    barberName: string
     branchId: string
     services: number
     revenue: number
@@ -235,16 +428,25 @@ interface CommissionRow {
     commission: number
 }
 
-/** Per-barber, per-branch commission on this week's service payments. Commission rate is a
- *  branch policy (BRANCH_COMMISSION_RATES) applied to wherever the payment was recorded —
- *  a barber working shifts at more than one branch earns each branch's own rate, not a
- *  personal rate that follows them. */
-export async function weeklyCommissions(branchId?: string): Promise<WeeklyCommissions> {
+/** Per-barber, per-branch commission on service payments. Commission rate is a branch policy
+ *  (BRANCH_COMMISSION_RATES) applied to wherever the payment was recorded — a barber working
+ *  shifts at more than one branch earns each branch's own rate, not a personal rate that follows
+ *  them. `from`/`to` are inclusive Blantyre calendar dates; the bounds are explicit so the result
+ *  never depends on the database session time zone. */
+async function aggregateCommissions(filter: { branchId?: string; from?: string; to?: string }): Promise<CommissionRow[]> {
     const params: (string | number)[] = []
-    let branchClause = ""
-    if (branchId) {
-        params.push(branchId)
-        branchClause = `AND p.branch_id = $${params.length}`
+    const clauses: string[] = []
+    if (filter.branchId) {
+        params.push(filter.branchId)
+        clauses.push(`AND p.branch_id = $${params.length}`)
+    }
+    if (filter.from) {
+        params.push(filter.from)
+        clauses.push(`AND p.created_at >= ($${params.length}::date)::timestamp AT TIME ZONE 'Africa/Blantyre'`)
+    }
+    if (filter.to) {
+        params.push(filter.to)
+        clauses.push(`AND p.created_at < ($${params.length}::date + 1)::timestamp AT TIME ZONE 'Africa/Blantyre'`)
     }
     const rateValuesSql = Object.entries(BRANCH_COMMISSION_RATES)
         .map(([id, rate]) => {
@@ -262,19 +464,27 @@ export async function weeklyCommissions(branchId?: string): Promise<WeeklyCommis
          FROM payments p
          JOIN (VALUES ${rateValuesSql}) AS rates(branch_id, rate) ON rates.branch_id = p.branch_id
          WHERE p.type = 'service' AND p.barber_id IS NOT NULL
-            AND p.created_at >= date_trunc('week', now())
-            ${branchClause}
+            ${clauses.join(" ")}
          GROUP BY p.barber_id, p.branch_id, rates.rate
          ORDER BY commission DESC`,
         params,
     )
-    const weekStart = await pool.query<{ week_start: string }>(
-        "SELECT to_char(date_trunc('week', now()), 'YYYY-MM-DD') AS week_start",
-    )
+    return result.rows
+}
+
+/** This pay week's (Monday, Blantyre) per-barber commissions. */
+export async function weeklyCommissions(branchId?: string): Promise<WeeklyCommissions> {
+    const weekStart = resolveCommissionPeriod({ period: "this_week" }).from
+    const [rows, barbers] = await Promise.all([
+        aggregateCommissions({ branchId, from: weekStart }),
+        pool.query<{ id: string; name: string }>("SELECT id, name FROM barbers"),
+    ])
+    const names = new Map(barbers.rows.map((row) => [row.id, row.name]))
     return {
-        weekStart: weekStart.rows[0].week_start,
-        commissions: result.rows.map((row) => ({
+        weekStart,
+        commissions: rows.map((row) => ({
             barberId: row.barber_id,
+            barberName: names.get(row.barber_id) ?? barberName(row.barber_id),
             branchId: row.branch_id,
             services: row.services,
             revenue: row.revenue,
@@ -282,6 +492,103 @@ export async function weeklyCommissions(branchId?: string): Promise<WeeklyCommis
             commission: row.commission,
         })),
     }
+}
+
+export interface CommissionReportRow {
+    barberId: string
+    barberName: string
+    branchId: string
+    branchName: string
+    services: number
+    revenue: number
+    rate: number
+    commission: number
+}
+
+export interface CommissionTotals {
+    services: number
+    revenue: number
+    commission: number
+}
+
+export interface CommissionBranchSubtotal extends CommissionTotals {
+    branchId: string
+    branchName: string
+}
+
+export interface CommissionReport {
+    rows: CommissionReportRow[]
+    branches: CommissionBranchSubtotal[]
+    totals: CommissionTotals
+}
+
+/** Commission for an inclusive Blantyre date range. Active barbers with no payments still get a
+ *  zero row at their home branch; barbers with payments always appear, active or not. Subtotals
+ *  and totals are summed from the rows so they always match what is shown. */
+export async function commissionReport(filter: { branchId?: string; from: string; to: string }): Promise<CommissionReport> {
+    const aggregated = await aggregateCommissions(filter)
+
+    const barberParams: string[] = filter.branchId ? [filter.branchId] : []
+    const barberScope = filter.branchId ? "AND branch_id = $1" : ""
+    const [active, all] = await Promise.all([
+        pool.query<{ id: string; branch_id: string; name: string }>(
+            `SELECT id, branch_id, name FROM barbers WHERE active = true ${barberScope}`,
+            barberParams,
+        ),
+        pool.query<{ id: string; name: string }>("SELECT id, name FROM barbers"),
+    ])
+    const names = new Map(all.rows.map((row) => [row.id, row.name]))
+    const displayName = (id: string) => names.get(id) ?? barberName(id)
+
+    const rows: CommissionReportRow[] = aggregated.map((row) => ({
+        barberId: row.barber_id,
+        barberName: displayName(row.barber_id),
+        branchId: row.branch_id,
+        branchName: branchName(row.branch_id),
+        services: row.services,
+        revenue: row.revenue,
+        rate: row.rate,
+        commission: row.commission,
+    }))
+
+    const seen = new Set(rows.map((row) => `${row.barberId}|${row.branchId}`))
+    for (const barber of active.rows) {
+        const rate = BRANCH_COMMISSION_RATES[barber.branch_id]
+        if (rate === undefined || seen.has(`${barber.id}|${barber.branch_id}`)) continue
+        rows.push({
+            barberId: barber.id,
+            barberName: displayName(barber.id),
+            branchId: barber.branch_id,
+            branchName: branchName(barber.branch_id),
+            services: 0,
+            revenue: 0,
+            rate,
+            commission: 0,
+        })
+    }
+
+    rows.sort(
+        (a, b) =>
+            a.branchName.localeCompare(b.branchName) ||
+            b.commission - a.commission ||
+            a.barberName.localeCompare(b.barberName),
+    )
+
+    const totals: CommissionTotals = { services: 0, revenue: 0, commission: 0 }
+    const subtotals = new Map<string, CommissionBranchSubtotal>()
+    for (const row of rows) {
+        let subtotal = subtotals.get(row.branchId)
+        if (!subtotal) {
+            subtotal = { branchId: row.branchId, branchName: row.branchName, services: 0, revenue: 0, commission: 0 }
+            subtotals.set(row.branchId, subtotal)
+        }
+        for (const target of [subtotal, totals]) {
+            target.services += row.services
+            target.revenue += row.revenue
+            target.commission += row.commission
+        }
+    }
+    return { rows, branches: [...subtotals.values()], totals }
 }
 
 export interface MethodSummary {
@@ -318,6 +625,13 @@ interface SummaryRow {
     cash_count: number
 }
 
+/** Start of the current day/week/month on Blantyre's calendar, so totals never depend on the database session time zone. */
+const blantyreStartOf = (unit: "day" | "week" | "month") =>
+    `(date_trunc('${unit}', now() AT TIME ZONE 'Africa/Blantyre') AT TIME ZONE 'Africa/Blantyre')`
+const TODAY_START = blantyreStartOf("day")
+const WEEK_START = blantyreStartOf("week")
+const MONTH_START = blantyreStartOf("month")
+
 /** Daily/weekly/monthly totals and this month's payment-method breakdown, grouped by branch. */
 export async function summarizePayments(branchId?: string): Promise<BranchSummary[]> {
     // $1 is reserved for branchId — method placeholders start at $2. The column
@@ -326,19 +640,19 @@ export async function summarizePayments(branchId?: string): Promise<BranchSummar
     // PAYMENT_METHODS constant, never by request input.
     const methodColumns = PAYMENT_METHODS.map(
         (method, i) => `
-            COALESCE(SUM(total_amount) FILTER (WHERE payment_method = $${i + 2} AND created_at >= date_trunc('month', now())), 0)::int AS ${method}_amount,
-            COUNT(*) FILTER (WHERE payment_method = $${i + 2} AND created_at >= date_trunc('month', now()))::int AS ${method}_count`,
+            COALESCE(SUM(total_amount) FILTER (WHERE payment_method = $${i + 2} AND created_at >= ${MONTH_START}), 0)::int AS ${method}_amount,
+            COUNT(*) FILTER (WHERE payment_method = $${i + 2} AND created_at >= ${MONTH_START})::int AS ${method}_count`,
     ).join(",")
 
     const result = await pool.query<SummaryRow>(
         `SELECT branch_id,
-            COALESCE(SUM(total_amount) FILTER (WHERE created_at >= CURRENT_DATE), 0)::int AS today,
-            COALESCE(SUM(total_amount) FILTER (WHERE created_at >= date_trunc('week', now())), 0)::int AS week,
-            COALESCE(SUM(total_amount) FILTER (WHERE created_at >= date_trunc('month', now())), 0)::int AS month,
-            COUNT(*) FILTER (WHERE created_at >= date_trunc('month', now()))::int AS count_month,
-            COALESCE(SUM(total_amount) FILTER (WHERE type = 'product' AND created_at >= CURRENT_DATE), 0)::int AS product_today,
-            COALESCE(SUM(total_amount) FILTER (WHERE type = 'product' AND created_at >= date_trunc('week', now())), 0)::int AS product_week,
-            COALESCE(SUM(total_amount) FILTER (WHERE type = 'product' AND created_at >= date_trunc('month', now())), 0)::int AS product_month,
+            COALESCE(SUM(total_amount) FILTER (WHERE created_at >= ${TODAY_START}), 0)::int AS today,
+            COALESCE(SUM(total_amount) FILTER (WHERE created_at >= ${WEEK_START}), 0)::int AS week,
+            COALESCE(SUM(total_amount) FILTER (WHERE created_at >= ${MONTH_START}), 0)::int AS month,
+            COUNT(*) FILTER (WHERE created_at >= ${MONTH_START})::int AS count_month,
+            COALESCE(SUM(total_amount) FILTER (WHERE type = 'product' AND created_at >= ${TODAY_START}), 0)::int AS product_today,
+            COALESCE(SUM(total_amount) FILTER (WHERE type = 'product' AND created_at >= ${WEEK_START}), 0)::int AS product_week,
+            COALESCE(SUM(total_amount) FILTER (WHERE type = 'product' AND created_at >= ${MONTH_START}), 0)::int AS product_month,
             ${methodColumns}
          FROM payments
          WHERE ($1::text IS NULL OR branch_id = $1)
@@ -381,9 +695,9 @@ export interface TopItemsByPeriod {
 type TopItemPeriod = "today" | "week" | "month"
 
 const TOP_ITEM_PERIOD_CONDITION: Record<TopItemPeriod, string> = {
-    today: "created_at >= CURRENT_DATE",
-    week: "created_at >= date_trunc('week', now())",
-    month: "created_at >= date_trunc('month', now())",
+    today: `created_at >= ${TODAY_START}`,
+    week: `created_at >= ${WEEK_START}`,
+    month: `created_at >= ${MONTH_START}`,
 }
 
 interface TopItemRow {
@@ -433,7 +747,7 @@ async function topByRevenue(
          FROM payments
          WHERE type = $1 AND ${nameColumn} IS NOT NULL
             AND ($2::text IS NULL OR branch_id = $2)
-            AND created_at >= $3::date
+            AND created_at >= ($3::date)::timestamp AT TIME ZONE 'Africa/Blantyre'
          GROUP BY ${nameColumn}
          ORDER BY revenue DESC
          LIMIT 5`,
@@ -447,7 +761,7 @@ export async function revenueBreakdown(branchId?: string, since?: string): Promi
     const cutoff =
         since ??
         (await pool.query<{ since: string }>(
-            "SELECT to_char(date_trunc('month', now()), 'YYYY-MM-DD') AS since",
+            "SELECT to_char(date_trunc('month', now() AT TIME ZONE 'Africa/Blantyre'), 'YYYY-MM-DD') AS since",
         )).rows[0].since
     const [services, products] = await Promise.all([
         topByRevenue("service", cutoff, branchId),
@@ -473,7 +787,7 @@ export async function topItemsByPeriod(type: PaymentType, branchId?: string): Pr
             ${countExpr("month")} AS count_month, ${revenueExpr("month")} AS revenue_month
          FROM payments
          WHERE type = $1 AND ${nameColumn} IS NOT NULL
-            AND created_at >= LEAST(date_trunc('week', now()), date_trunc('month', now()))
+            AND created_at >= LEAST(${WEEK_START}, ${MONTH_START})
             AND ($2::text IS NULL OR branch_id = $2)
          GROUP BY ${nameColumn}`,
         [type, branchId ?? null],

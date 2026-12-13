@@ -1,7 +1,13 @@
 import type { NextFunction, Request, Response } from "express"
 import { ApiError } from "../../middleware/errorHandler"
-import { sendPasswordWasResetEmail, sendWelcomeEmail } from "../../lib/mailer"
-import { createUser, listUsers, resetPassword, updateUser, type UpdateUserInput } from "./users.service"
+import { env } from "../../config/env"
+import { sendAccountInviteEmail, sendPasswordResetEmail } from "../../lib/mailer"
+import { createResetToken } from "../auth/auth.service"
+import { createUser, listUsers, revokeUserAccess, updateUser, type CreateUserInput, type UpdateUserInput } from "./users.service"
+
+function linkFor(token: string): string {
+    return `${env.WEB_URL}/#/reset-password/${token}`
+}
 
 function parseId(req: Request): number {
     const id = Number.parseInt(String(req.params.id), 10)
@@ -19,18 +25,18 @@ export async function getUsers(_req: Request, res: Response, next: NextFunction)
 
 export async function postUser(req: Request, res: Response, next: NextFunction) {
     try {
-        const body = req.body as { username: string; email: string; role: "manager"; branchId: string }
-        const { user, tempPassword } = await createUser(body)
+        const user = await createUser(req.body as CreateUserInput)
+        const inviteUrl = linkFor(await createResetToken(user.id, { purpose: "invite" }))
 
-        let emailSent = true
         try {
-            if (user.email) await sendWelcomeEmail(user.email, user.username, tempPassword)
+            await sendAccountInviteEmail(user.email!, user.username, inviteUrl)
         } catch (error) {
-            console.error("[users] welcome email failed:", error)
-            emailSent = false
+            console.error("[users] invite email failed:", error)
+            // The link only travels in the response when the email failed, so the owner can pass it on.
+            res.status(201).json({ user, emailSent: false, inviteUrl })
+            return
         }
-
-        res.status(201).json({ user, tempPassword, emailSent })
+        res.status(201).json({ user, emailSent: true })
     } catch (error) {
         next(error)
     }
@@ -55,17 +61,18 @@ export async function patchUser(req: Request, res: Response, next: NextFunction)
 export async function resetUserPassword(req: Request, res: Response, next: NextFunction) {
     try {
         const id = parseId(req)
-        const { user, tempPassword } = await resetPassword(id)
+        const user = await revokeUserAccess(id)
+        if (!user.email) throw new ApiError(400, "This user has no email address to send a reset link to")
+        const resetUrl = linkFor(await createResetToken(user.id, { purpose: "reset" }))
 
-        let emailSent = true
         try {
-            if (user.email) await sendPasswordWasResetEmail(user.email, user.username, tempPassword)
+            await sendPasswordResetEmail(user.email, resetUrl)
         } catch (error) {
-            console.error("[users] password-reset email failed:", error)
-            emailSent = false
+            console.error("[users] reset email failed:", error)
+            res.json({ user, emailSent: false, resetUrl })
+            return
         }
-
-        res.json({ user, tempPassword, emailSent })
+        res.json({ user, emailSent: true })
     } catch (error) {
         next(error)
     }

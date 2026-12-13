@@ -7,7 +7,7 @@ import { toast } from "@/lib/toast"
 import { fetchBranchSettings, updateBranchSettings, type BranchSettings } from "@/lib/settings"
 
 const inputClass =
-    "w-full rounded-md border border-border bg-card px-2.5 py-2 text-[13px] text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary"
+    "w-full rounded-md border border-border bg-card px-2.5 py-2 text-[13px] text-foreground outline-none placeholder:text-muted-foreground focus:border-primary"
 
 export function OwnerBranchSettings({ branchId, branchName }: { branchId: string; branchName: string }) {
     const [settings, setSettings] = useState<BranchSettings | null>(null)
@@ -62,7 +62,7 @@ export function OwnerBranchSettings({ branchId, branchName }: { branchId: string
         <div>
             <Card className="max-w-md overflow-hidden">
                 <div className="border-b border-border px-[22px] py-[18px]">
-                    <h3 className="font-sans text-sm font-bold text-foreground">Daily Revenue Target — {branchName}</h3>
+                    <h2 className="font-sans text-sm font-bold text-foreground">Daily revenue target — {branchName}</h2>
                     <p className="mt-0.5 text-[11px] text-muted-foreground">
                         Sets the target shown on this branch's manager overview.
                     </p>
@@ -74,8 +74,8 @@ export function OwnerBranchSettings({ branchId, branchName }: { branchId: string
                     ) : (
                         <>
                             <div className="mb-4">
-                                <p className="mb-[5px] text-[10px] font-semibold text-muted-foreground">CURRENT TARGET</p>
-                                <p className="font-serif text-xl font-bold tabular-nums text-foreground">
+                                <p className="mb-[5px] text-xs font-medium text-muted-foreground">Current target</p>
+                                <p className="font-sans text-xl font-semibold tabular-nums tracking-[-0.02em] text-foreground">
                                     {settings?.dailyRevenueTarget !== null && settings?.dailyRevenueTarget !== undefined
                                         ? formatMk(settings.dailyRevenueTarget)
                                         : "No target set"}
@@ -83,7 +83,7 @@ export function OwnerBranchSettings({ branchId, branchName }: { branchId: string
                             </div>
 
                             <div className="mb-3">
-                                <p className="mb-[5px] text-[10px] font-semibold text-muted-foreground">SET TARGET (MK)</p>
+                                <p className="mb-[5px] text-xs font-medium text-muted-foreground">Set target (MK)</p>
                                 <input
                                     type="number"
                                     min={1}
@@ -94,23 +94,23 @@ export function OwnerBranchSettings({ branchId, branchName }: { branchId: string
                                 />
                             </div>
 
-                            {error && <p className="mb-3 text-[12px] font-medium text-red-600">{error}</p>}
+                            {error && <p className="mb-3 text-[12px] font-medium text-destructive">{error}</p>}
 
                             <div className="flex gap-2">
                                 <button
                                     onClick={handleSave}
                                     disabled={saving}
-                                    className="cursor-pointer whitespace-nowrap rounded-md border-none bg-foreground px-[18px] py-[9px] text-[11px] font-bold text-primary disabled:opacity-50"
+                                    className="neu-btn-primary cursor-pointer whitespace-nowrap rounded-xl px-[18px] py-[9px] text-[11px] font-bold disabled:opacity-50"
                                 >
-                                    {saving ? "SAVING…" : "SAVE"}
+                                    {saving ? "Saving…" : "Save"}
                                 </button>
                                 {settings?.dailyRevenueTarget !== null && (
                                     <button
                                         onClick={() => setConfirmRemove(true)}
                                         disabled={saving}
-                                        className="cursor-pointer whitespace-nowrap rounded-md border border-border bg-transparent px-[18px] py-[9px] text-[11px] font-semibold text-muted-foreground disabled:opacity-50"
+                                        className="neu-btn cursor-pointer whitespace-nowrap rounded-xl px-[18px] py-[9px] text-[11px] font-semibold text-muted-foreground disabled:opacity-50"
                                     >
-                                        REMOVE TARGET
+                                        Remove target
                                     </button>
                                 )}
                             </div>

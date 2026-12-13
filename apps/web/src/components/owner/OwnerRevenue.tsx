@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react"
 import { cn } from "@/lib/utils"
 import { Card } from "@/components/dashboard/primitives"
+import { AnimatedMoney } from "@/components/dashboard/MoneyMotion"
 import { formatMk } from "@/components/dashboard/dashboard-data"
 import { TopSellersPanels } from "@/components/dashboard/TopSellers"
 import { RevenueBreakdown } from "@/components/dashboard/RevenueBreakdown"
-import { OwnerOrdersSummary } from "@/components/owner/OwnerOrdersSummary"
 import { BRANCHES } from "@/constants/branches"
 import { ApiRequestError } from "@/lib/api"
+import { fetchExpenseSummary } from "@/lib/expenses"
+import { todayInBlantyre } from "@/lib/bookings"
 import {
     METHOD_FROM_API,
     fetchPaymentSummary,
@@ -14,10 +16,12 @@ import {
     type PaymentSummaryResponse,
 } from "@/lib/payments"
 
+// Validated with the dataviz palette checker on the card surface (milky white glass): every colour
+// >= 3:1 contrast and Mpamba/Airtel stay distinguishable for colour-blind readers.
 const METHOD_BAR_CLASS: Record<ApiPaymentMethod, string> = {
-    mpamba: "bg-green-500",
-    airtel: "bg-red-500",
-    bank: "bg-blue-500",
+    mpamba: "bg-ok",
+    airtel: "bg-destructive",
+    bank: "bg-warn",
     cash: "bg-primary",
 }
 
@@ -27,8 +31,15 @@ export function OwnerRevenue({ monthLabel }: { monthLabel: string }) {
     // Real recorded payments across all branches, from GET /api/payments/summary.
     const [summary, setSummary] = useState<PaymentSummaryResponse | null>(null)
     const [error, setError] = useState<string | null>(null)
+    // Expenses for the same period as "This month" (all branches).
+    const [expensesMonth, setExpensesMonth] = useState<number | null>(null)
 
     useEffect(() => {
+        const month = todayInBlantyre().slice(0, 7)
+        const lastDay = new Date(Number(month.slice(0, 4)), Number(month.slice(5)), 0).getDate()
+        fetchExpenseSummary({ from: `${month}-01`, to: `${month}-${String(lastDay).padStart(2, "0")}` })
+            .then((result) => setExpensesMonth(result.total))
+            .catch(() => setExpensesMonth(null))
         fetchPaymentSummary()
             .then(setSummary)
             .catch((err) =>
@@ -39,7 +50,7 @@ export function OwnerRevenue({ monthLabel }: { monthLabel: string }) {
     if (error) {
         return (
             <Card className="px-5 py-4">
-                <p className="text-[13px] font-medium text-red-600">{error}</p>
+                <p className="text-[13px] font-medium text-destructive">{error}</p>
             </Card>
         )
     }
@@ -54,18 +65,28 @@ export function OwnerRevenue({ monthLabel }: { monthLabel: string }) {
     const { totals, branches } = summary
 
     const cards = [
-        { label: "REVENUE TODAY", value: formatMk(totals.today), note: "services + product sales" },
-        { label: "THIS WEEK", value: formatMk(totals.week), note: "from recorded payments" },
+        { label: "Revenue today", value: <AnimatedMoney value={totals.today} />, note: `services + product sales` },
+        { label: "This week", value: <AnimatedMoney value={totals.week} />, note: `from recorded payments` },
         {
-            label: "THIS MONTH",
-            value: formatMk(totals.month),
+            label: "This month",
+            value: <AnimatedMoney value={totals.month} />,
             note: `${totals.countMonth} ${totals.countMonth === 1 ? "payment" : "payments"} recorded`,
         },
         {
-            label: "PRODUCT SALES",
-            value: formatMk(totals.product.today),
+            label: "Product sales",
+            value: <AnimatedMoney value={totals.product.today} />,
             note: `${formatMk(totals.product.week)} this week · ${formatMk(totals.product.month)} this month`,
         },
+        ...(expensesMonth === null
+            ? []
+            : [
+                  { label: "Expenses this month", value: <AnimatedMoney value={expensesMonth} />, note: "recorded under Expenses" },
+                  {
+                      label: "Net profit this month",
+                      value: <span className={cn(totals.month - expensesMonth < 0 && "text-destructive")}>{totals.month - expensesMonth < 0 ? "−" : ""}<AnimatedMoney value={Math.abs(totals.month - expensesMonth)} /></span>,
+                      note: totals.month - expensesMonth < 0 ? "loss: expenses exceed revenue" : "revenue minus expenses",
+                  },
+              ]),
     ]
 
     // Every branch appears even with zero payments recorded.
@@ -79,7 +100,7 @@ export function OwnerRevenue({ monthLabel }: { monthLabel: string }) {
         }
     }).sort((a, b) => b.total - a.total)
     const maxBranchTotal = Math.max(1, ...branchRows.map((row) => row.total))
-    const branchBarClasses = ["bg-primary", "bg-primary/60", "bg-border"]
+    const branchBarClasses = ["bg-primary", "bg-primary/60", "bg-primary/30"]
     const monthTotal = Math.max(1, totals.month)
 
     return (
@@ -88,8 +109,8 @@ export function OwnerRevenue({ monthLabel }: { monthLabel: string }) {
             <div className="mb-[18px] grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3.5">
                 {cards.map((item) => (
                     <Card key={item.label} className="p-5">
-                        <p className="mb-2.5 text-[11px] font-semibold tracking-[0.5px] text-muted-foreground">{item.label}</p>
-                        <p className="font-serif text-[26px] font-bold tabular-nums text-foreground">{item.value}</p>
+                        <p className="mb-2.5 text-xs font-medium text-muted-foreground">{item.label}</p>
+                        <p className="font-sans text-[26px] font-semibold tabular-nums tracking-[-0.02em] text-foreground">{item.value}</p>
                         <p className="mt-1.5 text-[11px] text-muted-foreground">{item.note}</p>
                     </Card>
                 ))}
@@ -107,7 +128,7 @@ export function OwnerRevenue({ monthLabel }: { monthLabel: string }) {
             <div className="grid grid-cols-[3fr_2fr] gap-4 max-md:grid-cols-1">
                 {/* Branch revenue comparison */}
                 <Card className="p-6">
-                    <h3 className="mb-1 font-sans text-sm font-bold text-foreground">All-Branch Revenue — {monthLabel}</h3>
+                    <h2 className="mb-1 font-sans text-sm font-bold text-foreground">All-branch revenue — {monthLabel}</h2>
                     <p className="mb-6 text-[11px] text-muted-foreground">Recorded payments across all {BRANCHES.length} locations</p>
                     <div className="flex flex-col gap-[18px]">
                         {branchRows.map((branch, index) => (
@@ -133,7 +154,7 @@ export function OwnerRevenue({ monthLabel }: { monthLabel: string }) {
 
                 {/* Payment method breakdown */}
                 <Card className="p-6">
-                    <h3 className="mb-1 font-sans text-sm font-bold text-foreground">Payment Methods — {monthLabel}</h3>
+                    <h2 className="mb-1 font-sans text-sm font-bold text-foreground">Payment methods — {monthLabel}</h2>
                     <p className="mb-6 text-[11px] text-muted-foreground">Mpamba vs Airtel vs Bank vs Cash</p>
                     <div className="flex flex-col gap-[18px]">
                         {METHOD_ORDER.map((method) => {
@@ -170,10 +191,6 @@ export function OwnerRevenue({ monthLabel }: { monthLabel: string }) {
 
             <div className="mt-4">
                 <RevenueBreakdown />
-            </div>
-
-            <div className="mt-4">
-                <OwnerOrdersSummary />
             </div>
         </div>
     )

@@ -6,7 +6,7 @@ export function CancelButton({ onCancel }: { onCancel?: () => void }) {
     return (
         <button
             onClick={() => (onCancel ? onCancel() : navigate("home"))}
-            className="ml-auto cursor-pointer border-none bg-transparent px-4 py-3.5 text-xs font-semibold tracking-[1px] text-red-400/70 hover:text-red-400"
+            className="ml-auto min-h-[44px] cursor-pointer border-none bg-transparent px-4 py-3.5 font-condensed text-base uppercase tracking-[0.06em] text-muted-foreground hover:text-foreground hover:underline"
         >
             CANCEL
         </button>
@@ -17,7 +17,7 @@ export function BackButton({ onClick }: { onClick: () => void }) {
     return (
         <button
             onClick={onClick}
-            className="cursor-pointer rounded-[4px] border border-white/[0.18] bg-transparent px-7 py-3.5 text-xs font-semibold tracking-[1px] text-muted-foreground hover:text-foreground"
+            className="min-h-[44px] cursor-pointer rounded-[14px] bg-ff-cobalt px-7 py-3.5 font-condensed text-base uppercase tracking-[0.06em] text-ff-porcelain transition-transform duration-150 hover:-translate-y-0.5"
         >
             ← BACK
         </button>
@@ -38,10 +38,10 @@ export function ContinueButton({
             onClick={onClick}
             disabled={!enabled}
             className={cn(
-                "rounded-[4px] bg-primary px-11 py-3.5 text-xs font-bold tracking-[2px] text-primary-foreground",
+                "min-h-[44px] rounded-[14px] px-11 py-3.5 font-condensed text-base uppercase tracking-[0.06em] transition-transform duration-150",
                 enabled
-                    ? "cursor-pointer hover:brightness-110 active:brightness-90"
-                    : "cursor-not-allowed opacity-50",
+                    ? "cursor-pointer bg-ff-cobalt text-ff-porcelain hover:-translate-y-0.5"
+                    : "cursor-not-allowed bg-muted text-muted-foreground",
             )}
         >
             {children}

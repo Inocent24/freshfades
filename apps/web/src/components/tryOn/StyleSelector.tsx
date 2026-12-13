@@ -4,25 +4,26 @@ import { TRY_ON_STYLES, type TryOnStyle } from "@/components/tryOn/styles"
 export function StyleSelector({ selectedId, onSelect }: { selectedId: string; onSelect: (style: TryOnStyle) => void }) {
     return (
         <div className="grid grid-cols-3 gap-3">
-            {TRY_ON_STYLES.map((style) => (
-                <div
+            {TRY_ON_STYLES.map((style, index) => (
+                <button
                     key={style.id}
+                    type="button"
                     onClick={() => onSelect(style)}
+                    aria-pressed={selectedId === style.id}
+                    style={{ animationDelay: `${250 + index * 70}ms` }}
                     className={cn(
-                        "relative aspect-[3/4] cursor-pointer overflow-hidden rounded-lg border-2",
-                        selectedId === style.id ? "border-primary" : "border-transparent",
+                        "group relative aspect-[3/4] cursor-pointer overflow-hidden rounded-[20px] border-2 p-0 transition-transform duration-200 hover:-translate-y-1 active:translate-y-0 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-6 motion-safe:duration-700 motion-safe:fill-mode-both",
+                        selectedId === style.id ? "border-ff-ink" : "border-transparent",
                     )}
                 >
                     <img
                         src={style.src}
-                        alt={style.name}
+                        alt=""
                         loading="lazy"
-                        className="block h-full w-full object-cover object-top"
+                        className="block h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.04]"
                     />
-                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent px-2 pb-2 pt-3">
-                        <p className="text-center text-[0.7rem] font-semibold text-white">{style.name}</p>
-                    </div>
-                </div>
+                    <span className="absolute inset-x-0 bottom-0 bg-ff-ink/70 px-2 py-2 text-center text-[13px] font-semibold text-white">{style.name}</span>
+                </button>
             ))}
         </div>
     )

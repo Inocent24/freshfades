@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { cn } from "@/lib/utils"
 import { Badge, Card, Modal } from "@/components/dashboard/primitives"
 import { Button } from "@/components/ui/button"
 import { ConfirmDialog } from "@/components/dashboard/ConfirmDialog"
@@ -12,13 +13,13 @@ const GRID = "grid grid-cols-[2fr_1fr_120px_1fr_1fr_120px] items-center gap-2"
 const MAX_FILE_BYTES = 3 * 1024 * 1024
 
 const inputClass =
-    "w-full rounded-md border border-border bg-card px-2.5 py-2 text-[13px] text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary"
+    "w-full rounded-md border border-border bg-card px-2.5 py-2 text-[13px] text-foreground outline-none placeholder:text-muted-foreground focus:border-primary"
 
 function StepperButton({ label, onClick }: { label: string; onClick: () => void }) {
     return (
         <button
             onClick={onClick}
-            className="flex h-[22px] w-[22px] cursor-pointer items-center justify-center rounded-[4px] border border-border bg-card text-sm leading-none text-muted-foreground hover:text-foreground"
+            className="neu-btn flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl text-sm leading-none text-muted-foreground hover:text-foreground"
         >
             {label}
         </button>
@@ -28,8 +29,8 @@ function StepperButton({ label, onClick }: { label: string; onClick: () => void 
 /** Stroke-based "product" glyph placeholder, matching the dashed empty-state icon style used elsewhere. */
 function ProductPlaceholder({ className }: { className?: string }) {
     return (
-        <div className={`flex shrink-0 items-center justify-center rounded-md border border-dashed border-border bg-muted text-muted-foreground/50 ${className ?? ""}`}>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+        <div className={cn("flex shrink-0 items-center justify-center rounded-md border border-dashed border-border bg-muted text-muted-foreground", className)}>
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none">
                 <path
                     d="M3 9.5L12 4l9 5.5M3 9.5V18a1.5 1.5 0 0 0 1.5 1.5h15A1.5 1.5 0 0 0 21 18V9.5M3 9.5l4.5 3M21 9.5l-4.5 3M7.5 12.5h9"
                     stroke="currentColor"
@@ -222,14 +223,14 @@ export function InventoryPanel({
     return (
         <div>
             {lowCount > 0 && (
-                <div className="mb-[18px] flex items-center gap-3 rounded-xl border border-amber-500/30 bg-amber-50 px-5 py-4">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-500/15">
-                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <div className="mb-[18px] flex items-center gap-3 rounded-xl border border-warn/30 bg-warn-soft px-5 py-4">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-warn-soft">
+                        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none">
                             <path d="M8 2L14 13H2L8 2Z" className="stroke-amber-500" strokeWidth="1.5" strokeLinejoin="round" />
                             <path d="M8 7v3M8 11.5v.5" className="stroke-amber-500" strokeWidth="1.5" strokeLinecap="round" />
                         </svg>
                     </div>
-                    <p className="text-[13px] font-medium text-amber-900">
+                    <p className="text-[13px] font-medium text-warn">
                         <strong>{lowCount} {lowCount === 1 ? "item" : "items"}</strong>{" "}
                         {canRequestRestock
                             ? "running low — request restocking from owner."
@@ -240,17 +241,17 @@ export function InventoryPanel({
 
             <Card>
                 <div className="flex items-center justify-between border-b border-border px-5 py-3.5">
-                    <h3 className="font-sans text-sm font-bold text-foreground">Stock Items</h3>
+                    <h2 className="font-sans text-sm font-bold text-foreground">Stock items</h2>
                     <button
                         onClick={toggleAdd}
-                        className="cursor-pointer rounded-md border-none bg-primary px-4 py-[7px] text-[11px] font-bold tracking-[1px] text-primary-foreground"
+                        className="neu-btn-primary cursor-pointer rounded-xl px-4 py-[7px] text-[11px] font-bold"
                     >
-                        + ADD ITEM
+                        Add item
                     </button>
                 </div>
-                <div className={`${GRID} border-b border-border bg-muted px-5 py-3`}>
-                    {["PRODUCT", "CATEGORY", "IN STOCK", "SELL PRICE", "STATUS", ""].map((header, index) => (
-                        <span key={index} className="text-[10px] font-bold tracking-[0.8px] text-muted-foreground">
+                <div className={cn(GRID, "border-b border-border bg-muted px-5 py-3")}>
+                    {["Product", "Category", "In stock", "Sell price", "Status", ""].map((header, index) => (
+                        <span key={index} className="text-xs font-medium text-muted-foreground">
                             {header}
                         </span>
                     ))}
@@ -258,7 +259,7 @@ export function InventoryPanel({
                 {inventory.map((item) => {
                     const status = stockStatus(item.stock)
                     return (
-                        <div key={item.id} className={`${GRID} border-b border-muted px-5 py-3`}>
+                        <div key={item.id} className={cn(GRID, "border-b border-muted px-5 py-3")}>
                             <span className="flex min-w-0 items-center gap-2.5">
                                 {item.imageUrl ? (
                                     <img src={assetUrl(item.imageUrl)} alt="" className="h-8 w-8 shrink-0 rounded-md object-cover" />
@@ -270,7 +271,7 @@ export function InventoryPanel({
                             <span className="text-xs text-muted-foreground">{item.category}</span>
                             <div className="flex items-center gap-1.5">
                                 <StepperButton label="−" onClick={() => onAdjust(item, -1)} />
-                                <span className={`min-w-5 text-center text-[13px] font-bold ${status.textClass}`}>{item.stock}</span>
+                                <span className={cn("min-w-5 text-center text-[13px] font-bold", status.textClass)}>{item.stock}</span>
                                 <StepperButton label="+" onClick={() => onAdjust(item, 1)} />
                             </div>
                             <span className="text-[13px] tabular-nums text-foreground">{formatMk(item.price)}</span>
@@ -282,7 +283,8 @@ export function InventoryPanel({
                                     <button
                                         onClick={() => onRequestRestock(item)}
                                         title="Request restock"
-                                        className="flex cursor-pointer items-center justify-center rounded-[4px] bg-transparent p-1 text-sm text-muted-foreground/50 hover:text-primary"
+                                        aria-label={`Request restock: ${item.name}`}
+                                        className="flex min-h-7 min-w-7 cursor-pointer items-center justify-center rounded-[4px] bg-transparent p-1 text-sm text-muted-foreground hover:text-primary"
                                     >
                                         ↑
                                     </button>
@@ -290,9 +292,10 @@ export function InventoryPanel({
                                 <button
                                     onClick={() => openEdit(item)}
                                     title="Edit"
-                                    className="flex cursor-pointer items-center justify-center rounded-[4px] bg-transparent p-1 text-muted-foreground/50 hover:text-foreground"
+                                    aria-label={`Edit ${item.name}`}
+                                    className="flex min-h-7 min-w-7 cursor-pointer items-center justify-center rounded-[4px] bg-transparent p-1 text-muted-foreground hover:text-foreground"
                                 >
-                                    <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
+                                    <svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none">
                                         <path
                                             d="M11.3 2.3a1.5 1.5 0 0 1 2.1 2.1L5.5 12.3l-2.9.7.7-2.9 7.9-7.8Z"
                                             stroke="currentColor"
@@ -305,7 +308,8 @@ export function InventoryPanel({
                                 <button
                                     onClick={() => setDeleteTarget(item)}
                                     title="Remove"
-                                    className="flex cursor-pointer items-center justify-center rounded-[4px] bg-transparent p-1 text-base text-muted-foreground/40 hover:text-red-500"
+                                    aria-label={`Remove ${item.name}`}
+                                    className="flex min-h-7 min-w-7 cursor-pointer items-center justify-center rounded-[4px] bg-transparent p-1 text-base text-muted-foreground hover:text-destructive"
                                 >
                                     ✕
                                 </button>
@@ -315,14 +319,14 @@ export function InventoryPanel({
                 })}
                 {showAdd && (
                     <div className="border-t-2 border-dashed border-border bg-muted/50 px-5 py-[18px]">
-                        <p className="mb-3.5 text-[10px] font-bold tracking-[1.5px] text-muted-foreground">NEW ITEM</p>
+                        <p className="mb-3.5 text-xs font-medium text-muted-foreground">New item</p>
                         <div className="mb-3.5 flex items-center gap-3">
                             {newImagePreview ? (
                                 <img src={newImagePreview} alt="" className="h-12 w-12 rounded-md object-cover" />
                             ) : (
                                 <ProductPlaceholder className="h-12 w-12" />
                             )}
-                            <label className="cursor-pointer rounded-md border border-border bg-card px-3 py-[7px] text-[11px] font-semibold text-muted-foreground hover:text-foreground">
+                            <label className="neu-btn cursor-pointer rounded-xl px-3 py-[7px] text-[11px] font-semibold text-muted-foreground hover:text-foreground">
                                 Choose image…
                                 <input
                                     type="file"
@@ -335,36 +339,36 @@ export function InventoryPanel({
                         </div>
                         <div className="grid grid-cols-[2fr_1fr_1fr_1fr_auto] items-end gap-2.5 max-md:grid-cols-2">
                             <div>
-                                <p className="mb-[5px] text-[10px] font-semibold text-muted-foreground">PRODUCT NAME</p>
+                                <p className="mb-[5px] text-xs font-medium text-muted-foreground">Product name</p>
                                 <input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="e.g. Hair Pomade" className={inputClass} />
                             </div>
                             <div>
-                                <p className="mb-[5px] text-[10px] font-semibold text-muted-foreground">CATEGORY</p>
-                                <select value={newCategory} onChange={(e) => setNewCategory(e.target.value)} className={`${inputClass} cursor-pointer`}>
+                                <p className="mb-[5px] text-xs font-medium text-muted-foreground">Category</p>
+                                <select value={newCategory} onChange={(e) => setNewCategory(e.target.value)} className={cn(inputClass, "cursor-pointer")}>
                                     {STOCK_CATEGORIES.map((category) => (
                                         <option key={category}>{category}</option>
                                     ))}
                                 </select>
                             </div>
                             <div>
-                                <p className="mb-[5px] text-[10px] font-semibold text-muted-foreground">IN STOCK</p>
+                                <p className="mb-[5px] text-xs font-medium text-muted-foreground">In stock</p>
                                 <input value={newStock} onChange={(e) => setNewStock(e.target.value)} type="number" placeholder="0" className={inputClass} />
                             </div>
                             <div>
-                                <p className="mb-[5px] text-[10px] font-semibold text-muted-foreground">PRICE (MK)</p>
+                                <p className="mb-[5px] text-xs font-medium text-muted-foreground">Price (MK)</p>
                                 <input value={newPrice} onChange={(e) => setNewPrice(e.target.value)} placeholder="e.g. 15000" className={inputClass} />
                             </div>
                             <div className="flex gap-2">
                                 <button
                                     onClick={() => void addItem()}
                                     disabled={addSaving}
-                                    className="cursor-pointer whitespace-nowrap rounded-md border-none bg-foreground px-[18px] py-[9px] text-[11px] font-bold text-primary disabled:cursor-not-allowed disabled:opacity-60"
+                                    className="neu-btn-primary cursor-pointer whitespace-nowrap rounded-xl px-[18px] py-[9px] text-[11px] font-bold disabled:cursor-not-allowed disabled:opacity-60"
                                 >
-                                    {addSaving ? "UPLOADING…" : "SAVE"}
+                                    {addSaving ? "Uploading…" : "Save"}
                                 </button>
                                 <button
                                     onClick={toggleAdd}
-                                    className="cursor-pointer rounded-md border border-border bg-transparent px-3 py-[9px] text-[13px] text-muted-foreground"
+                                    className="neu-btn cursor-pointer rounded-xl px-3 py-[9px] text-[13px] text-muted-foreground"
                                 >
                                     ✕
                                 </button>
@@ -375,10 +379,10 @@ export function InventoryPanel({
             </Card>
 
             {editTarget && (
-                <Modal title="Edit Item" onClose={closeEdit}>
+                <Modal title="Edit item" onClose={closeEdit}>
                     <div className="space-y-3.5">
                         <div>
-                            <p className="mb-[5px] text-[10px] font-semibold text-muted-foreground">IMAGE</p>
+                            <p className="mb-[5px] text-xs font-medium text-muted-foreground">Image</p>
                             <div className="flex items-center gap-3">
                                 {editImagePreview ? (
                                     <img src={editImagePreview} alt="" className="h-14 w-14 rounded-md object-cover" />
@@ -387,7 +391,7 @@ export function InventoryPanel({
                                 ) : (
                                     <ProductPlaceholder className="h-14 w-14" />
                                 )}
-                                <label className="cursor-pointer rounded-md border border-border bg-card px-3 py-[7px] text-[11px] font-semibold text-muted-foreground hover:text-foreground">
+                                <label className="neu-btn cursor-pointer rounded-xl px-3 py-[7px] text-[11px] font-semibold text-muted-foreground hover:text-foreground">
                                     Choose image…
                                     <input
                                         type="file"
@@ -400,19 +404,19 @@ export function InventoryPanel({
                             {editImageError && <p className="mt-1.5 text-xs text-destructive">{editImageError}</p>}
                         </div>
                         <div>
-                            <p className="mb-[5px] text-[10px] font-semibold text-muted-foreground">PRODUCT NAME</p>
+                            <p className="mb-[5px] text-xs font-medium text-muted-foreground">Product name</p>
                             <input value={editName} onChange={(e) => setEditName(e.target.value)} className={inputClass} />
                         </div>
                         <div>
-                            <p className="mb-[5px] text-[10px] font-semibold text-muted-foreground">CATEGORY</p>
-                            <select value={editCategory} onChange={(e) => setEditCategory(e.target.value)} className={`${inputClass} cursor-pointer`}>
+                            <p className="mb-[5px] text-xs font-medium text-muted-foreground">Category</p>
+                            <select value={editCategory} onChange={(e) => setEditCategory(e.target.value)} className={cn(inputClass, "cursor-pointer")}>
                                 {STOCK_CATEGORIES.map((category) => (
                                     <option key={category}>{category}</option>
                                 ))}
                             </select>
                         </div>
                         <div>
-                            <p className="mb-[5px] text-[10px] font-semibold text-muted-foreground">PRICE (MK)</p>
+                            <p className="mb-[5px] text-xs font-medium text-muted-foreground">Price (MK)</p>
                             <input value={editPrice} onChange={(e) => setEditPrice(e.target.value)} className={inputClass} />
                         </div>
                     </div>

@@ -1,13 +1,18 @@
 import type { NextFunction, Request, Response } from "express"
 import { Router } from "express"
-import multer from "multer"
-import path from "path"
-import fs from "fs"
 import { z } from "zod"
 import { validate } from "../../middleware/validate"
 import { requireAuth } from "../../middleware/auth"
 import { ApiError } from "../../middleware/errorHandler"
+import { deleteUpload } from "../../lib/file-store"
+import { createImageUpload, verifyAndStoreImages } from "../../lib/upload"
 import { adjust, catalog, create, list, remove, update, uploadImage } from "./inventory.controller"
+
+// Only an uploaded product image (served from /uploads/) or nothing: never an arbitrary URL.
+const imageUrlSchema = z
+    .string()
+    .refine((value) => value === "" || value.startsWith("/uploads/"), "imageUrl must be empty or start with /uploads/")
+    .optional()
 
 const createSchema = z.object({
     branchId: z.string().min(1).optional(),
@@ -15,7 +20,7 @@ const createSchema = z.object({
     category: z.string().min(1, "category is required"),
     stock: z.number().int().nonnegative(),
     price: z.number().int().nonnegative(),
-    imageUrl: z.string().optional(),
+    imageUrl: imageUrlSchema,
 })
 
 const updateSchema = z.object({
@@ -23,49 +28,28 @@ const updateSchema = z.object({
     category: z.string().min(1).optional(),
     stock: z.number().int().nonnegative().optional(),
     price: z.number().int().nonnegative().optional(),
-    imageUrl: z.string().optional(),
+    imageUrl: imageUrlSchema,
 })
 
 const adjustSchema = z.object({
     delta: z.number().int(),
 })
 
-const UPLOAD_DIR = path.join(__dirname, "../../../uploads/products")
+const upload = createImageUpload(3 * 1024 * 1024)
 
-const storage = multer.diskStorage({
-    destination: (_req, _file, cb) => cb(null, UPLOAD_DIR),
-    filename: (_req, file, cb) => {
-        const ext = path.extname(file.originalname).toLowerCase()
-        const safeBase = path
-            .basename(file.originalname, ext)
-            .replace(/[^a-zA-Z0-9_-]/g, "_")
-            .slice(0, 60)
-        cb(null, `${Date.now()}-${safeBase}${ext}`)
-    },
-})
-
-const ALLOWED_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"]
-
-const upload = multer({
-    storage,
-    limits: { fileSize: 3 * 1024 * 1024 },
-    fileFilter: (_req, file, cb) => {
-        if (!ALLOWED_MIME_TYPES.includes(file.mimetype)) {
-            cb(new Error("Only JPG, PNG, and WEBP images are allowed"))
-            return
-        }
-        cb(null, true)
-    },
-})
-
-/** Wraps multer's single-file upload so its errors (bad type, too large) surface as clean 400s. */
+/** Wraps multer's single-file upload so its errors (bad type, too large, not a real image) surface as clean 400s. */
 function uploadSingle(req: Request, res: Response, next: NextFunction) {
-    upload.single("image")(req, res, (err) => {
+    upload.single("image")(req, res, async (err) => {
         if (err) {
             next(new ApiError(400, err instanceof Error ? err.message : "Upload failed"))
             return
         }
-        next()
+        try {
+            if (req.file) await verifyAndStoreImages("products", [req.file])
+            next()
+        } catch (error) {
+            next(error)
+        }
     })
 }
 
@@ -84,9 +68,9 @@ inventoryRoutes.delete("/:id", remove)
 
 /**
  * Cleans up an orphaned upload if a later step rejects the request after
- * multer already wrote the file.
+ * the upload was already stored.
  */
 inventoryRoutes.use("/upload-image", (err: unknown, req: Request, _res: Response, next: NextFunction) => {
-    if (req.file?.path) fs.unlink(req.file.path, () => {})
+    if (req.file?.path) void deleteUpload(req.file.path).catch(() => {})
     next(err)
 })

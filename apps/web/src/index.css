@@ -23,21 +23,48 @@
     --color-border: var(--border);
     --color-input: var(--input);
     --color-ring: var(--ring);
+    /* Status colours for the staff screens: good / caution, each with a soft fill. Danger uses --destructive. */
+    --color-ok: var(--ok);
+    --color-ok-soft: var(--ok-soft);
+    --color-warn: var(--warn);
+    --color-warn-soft: var(--warn-soft);
+    --color-danger-soft: var(--danger-soft);
     --font-serif: Georgia, "Times New Roman", serif;
     --font-sans: Inter, system-ui, -apple-system, sans-serif;
     --font-display: "Cinzel", Georgia, serif;
+    --font-condensed: "Anton", "Arial Narrow", Impact, sans-serif;
+
+    /* Landing-page flat colour system (see hero.config.ts). Text pairing for AA:
+       ink text on orange/teal/yellow/pink/lime/beige; beige text on purple/ink. */
+    --color-ff-beige: #ede6d8;
+    --color-ff-paper: #f6f1e7;
+    --color-ff-ink: #16130f;
+    --color-ff-orange: #ff5b1f;
+    --color-ff-teal: #13a39b;
+    --color-ff-yellow: #ffd023;
+    --color-ff-pink: #ff4f9a;
+    --color-ff-purple: #6a48d6;
+    --color-ff-teal-light: #7fd6cf; /* light teal variation, ink text on it */
+    --color-ff-teal-mid: #49bcb5; /* halfway between ff-teal and ff-teal-light, ink text on it */
+    --color-ff-night-violet: #1e1033;
+    --color-ff-dragon-fruit: #ff4696;
+    --color-ff-emerald-ink: #0e3b2e;
+    --color-ff-porcelain: #f8f7ff;
+    --color-ff-signal-blue: #0057ff;
+    /* Hyper Cobalt: every button, public site and dashboards. Porcelain text on it (about 7:1). */
+    --color-ff-cobalt: #0038ff;
+    /* Public-site second colour is ff-teal (ink text on it). ff-teal-text is a shade deeper so the
+       teal hero word stays readable on the beige background (about 3.4:1, large text). */
+    --color-ff-teal-text: #0f8a83;
+    /* Footer background. */
+    --color-ff-obsidian: #0b1215;
     --radius-sm: calc(var(--radius) - 4px);
     --radius-md: calc(var(--radius) - 2px);
     --radius-lg: var(--radius);
     --radius-xl: calc(var(--radius) + 4px);
-    --animate-ticker: ticker 36s linear infinite;
     --animate-pulse-dot: pulse-dot 2s ease-in-out infinite;
     --animate-carousel: carousel 18s ease-in-out infinite;
 
-    @keyframes ticker {
-        0% { transform: translateX(0); }
-        100% { transform: translateX(-50%); }
-    }
     @keyframes pulse-dot {
         0%, 100% { opacity: 0.2; }
         50% { opacity: 1; }
@@ -51,8 +78,15 @@
     }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+    html {
+        scroll-behavior: smooth;
+    }
+}
+
+/* The fixed navbar is 68px tall; keep anchored and focused elements clear of it. */
 html {
-    scroll-behavior: smooth;
+    scroll-padding-top: 84px;
 }
 
 /* Global focus-visible ring for interactive elements without their own explicit
@@ -63,7 +97,7 @@ a:focus-visible,
 [role="button"]:focus-visible {
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
-    border-radius: 2px;
+    /* No border-radius here: the outline follows each element's own corners (rounded buttons stay rounded). */
 }
 
 /* Universal Ken Burns zoom-out: starts at native clarity (scale 1) so images are never
@@ -88,12 +122,6 @@ a:focus-visible,
     overflow: hidden;
     width: 100%;
     height: 100%;
-}
-
-/* The live-activity ticker runs continuously (36s infinite), unlike the
-   short hover transitions elsewhere, so will-change is actually worth it here. */
-.ticker-track {
-    will-change: transform;
 }
 
 /* Carousel-specific Ken Burns: faster and more noticeable than the base .ken-burns above.
@@ -132,8 +160,7 @@ a:focus-visible,
 @media (prefers-reduced-motion: reduce) {
     .ken-burns,
     .ken-burns-carousel,
-    .ken-burns-breathe,
-    .ticker-track {
+    .ken-burns-breathe {
         animation: none;
     }
 }
@@ -185,6 +212,393 @@ a:focus-visible,
     --ring: #c9a84c;
 }
 
+/* Staff dashboards — real neumorphism on a mid-tone ground. Scoped so other pages keep :root / .dark / .ff-landing. */
+.ff-dash {
+    --background: #e3e9e6;
+    --foreground: #0e3b2e;
+    --card: #f8f7ff;
+    --card-foreground: #0e3b2e;
+    --popover: #f8f7ff;
+    --popover-foreground: #0e3b2e;
+    --primary: #0038ff;
+    --primary-foreground: #ffffff;
+    --secondary: #d9e0dc;
+    --secondary-foreground: #0e3b2e;
+    --muted: #d9e0dc;
+    --muted-foreground: #4b5d55;
+    --accent: #d6e2ff;
+    --accent-foreground: #0040bd;
+    --destructive: #c4321f;
+    --destructive-foreground: #ffffff;
+    --border: #cdd6d1;
+    --input: #cdd6d1;
+    --ring: #0038ff;
+    --ok: #15803d;
+    --ok-soft: #f0fdf4;
+    --warn: #92400e;
+    --warn-soft: #fffbeb;
+    --danger-soft: #fef2f2;
+    /* Light sources: one light (top-left), one shade (bottom-right). */
+    --neu-light: #ffffff;
+    --neu-shade: #a3b1aa;
+    --neu-ease: cubic-bezier(0.23, 1, 0.32, 1);
+    background-color: var(--background);
+    color: var(--foreground);
+}
+
+/* Staff screens: the top-level page title (h1) uses the public site's Anton, condensed capitals, so
+   the two sides match. Card titles, tables and labels (h2..h6) stay Inter bold for dense-screen
+   readability. Unlayered, so it beats the per-element font utilities. */
+.ff-dash h1 {
+    font-family: var(--font-condensed);
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    line-height: 1;
+}
+.ff-dash :is(h2, h3, h4, h5, h6) {
+    font-family: var(--font-sans);
+}
+
+/* The left side (dashboard sidebar, login brand panel): one solid Emerald Ink, porcelain type, flat. */
+.ff-side {
+    --background: #0e3b2e;
+    --card: #0e3b2e;
+    --foreground: #f8f7ff;
+    --card-foreground: #f8f7ff;
+    --muted: rgb(248 247 255 / 0.08);
+    --muted-foreground: #a9b9b2;
+    --primary: #f8f7ff;
+    --primary-foreground: #0e3b2e;
+    --accent: rgb(248 247 255 / 0.12);
+    --accent-foreground: #f8f7ff;
+    --border: rgb(248 247 255 / 0.1);
+    --ring: #f8f7ff;
+    background-color: #0e3b2e;
+    color: #f8f7ff;
+}
+
+/* Ambient colour field behind the desktop glass sidebar so its blur has something to show. Static. */
+.ff-dash-ambient {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    width: 240px;
+    height: calc(100vh - 24px);
+    border-radius: 24px;
+    overflow: hidden;
+    z-index: 0;
+    pointer-events: none;
+    /* Sits exactly behind the desktop sidebar (same box and radius), so it never shows around it.
+       Darker, sharper-edged shapes so the blur has something to show and white text stays readable. */
+    background:
+        radial-gradient(150px 170px at 78% 12%, rgb(0 56 255 / 0.85), transparent 62%),
+        radial-gradient(170px 190px at 12% 42%, rgb(19 163 155 / 0.80), transparent 62%),
+        radial-gradient(160px 180px at 85% 66%, rgb(0 56 255 / 0.70), transparent 62%),
+        radial-gradient(180px 200px at 20% 90%, rgb(19 163 155 / 0.75), transparent 62%),
+        linear-gradient(180deg, #0a2e24 0%, #0e3b2e 50%, #082a20 100%);
+}
+@media (max-width: 1023.98px) {
+    .ff-dash-ambient { display: none; }
+}
+
+/* Glass sidebar (dashboards only). Unlayered and doubled up so it beats .ff-side's solid background. */
+.ff-side.ff-glass {
+    background-color: rgb(14 59 46 / 0.8); /* mobile drawer: light page behind, so keep the heavy tint */
+    -webkit-backdrop-filter: blur(22px) saturate(170%);
+    backdrop-filter: blur(22px) saturate(170%);
+    border: 1px solid rgb(255 255 255 / 0.18);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), inset 1px 0 0 rgb(255 255 255 / 0.08), 0 18px 40px rgb(14 59 46 / 0.22);
+    --muted-foreground: #d3ded9; /* 4.92:1 worst case (white behind), 9:1 on solid emerald */
+}
+/* Desktop: the dark ambient sits behind, so the tint can be lighter and the glass shows. */
+@media (min-width: 1024px) {
+    .ff-side.ff-glass { background-color: rgb(14 59 46 / 0.62); }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .ff-side.ff-glass { background-color: #0e3b2e; }
+}
+@media (prefers-reduced-transparency: reduce) {
+    .ff-side.ff-glass {
+        background-color: #0e3b2e;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+}
+
+/* In the components layer so a button's own Tailwind text/bg utilities (e.g. a red hover on a
+   "Decline" button) still win over these defaults. */
+@layer components {
+    .neu-raised {
+        box-shadow: 12px 12px 24px var(--neu-shade), -12px -12px 24px var(--neu-light);
+    }
+    .neu-raised-sm {
+        box-shadow: 6px 6px 12px var(--neu-shade), -6px -6px 12px var(--neu-light);
+    }
+    .neu-inset {
+        background-color: #edf1ef;
+        box-shadow: inset 6px 6px 12px var(--neu-shade), inset -6px -6px 12px var(--neu-light);
+    }
+    /* Neutral soft button: raised at rest, deeper on hover, pressed (inset) while held. */
+    .neu-btn {
+        background: var(--card);
+        color: var(--foreground);
+        box-shadow: 5px 5px 11px var(--neu-shade), -5px -5px 11px var(--neu-light);
+        transition: box-shadow 180ms var(--neu-ease), transform 180ms var(--neu-ease), color 180ms var(--neu-ease);
+    }
+    @media (hover: hover) {
+        .neu-btn:hover { box-shadow: 7px 7px 14px var(--neu-shade), -7px -7px 14px var(--neu-light); }
+    }
+    .neu-btn:active {
+        box-shadow: inset 4px 4px 8px var(--neu-shade), inset -4px -4px 8px var(--neu-light);
+        transform: scale(0.985);
+    }
+    /* Primary action: Signal Blue fill, presses in the same way. */
+    .neu-btn-primary {
+        background: var(--primary);
+        color: var(--primary-foreground);
+        box-shadow: 6px 6px 14px var(--neu-shade), -6px -6px 14px var(--neu-light),
+            inset 1px 1px 0 rgb(255 255 255 / 0.25);
+        transition: box-shadow 180ms var(--neu-ease), transform 180ms var(--neu-ease), filter 180ms var(--neu-ease);
+    }
+    @media (hover: hover) {
+        .neu-btn-primary:hover { filter: brightness(1.07); }
+    }
+    .neu-btn-primary:active {
+        box-shadow: inset 4px 4px 9px rgb(0 0 0 / 0.28), inset -3px -3px 7px rgb(255 255 255 / 0.15);
+        transform: scale(0.985);
+    }
+    .neu-btn:focus-visible, .neu-btn-primary:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 3px;
+    }
+}
+
+/* Hyper Cobalt #0038FF for fills (buttons, chips, active states) and small blue text alike: it is
+   dark enough to pass contrast (5.2:1 on the darkest surface, #d9e0dc; 6.6:1 on porcelain).
+   The emerald side keeps its own porcelain "primary". */
+.ff-dash .text-primary {
+    color: var(--primary);
+}
+.ff-dash .ff-side .text-primary {
+    color: var(--primary);
+}
+
+/* Form fields inside the dashboards are wells: inset shadow plus a thin mid-grey edge (3:1 against the
+   page) so the field boundary is visible without flattening the soft-UI look; blue focus ring. */
+.ff-dash input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
+.ff-dash select,
+.ff-dash textarea {
+    background-color: #ffffff;
+    border: 1px solid #7a8a83;
+    box-shadow: inset 5px 5px 10px var(--neu-shade), inset -5px -5px 10px var(--neu-light);
+}
+.ff-dash input:focus-visible, .ff-dash select:focus-visible, .ff-dash textarea:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+}
+/* shadcn <Button> inside the dashboards takes the soft-UI treatment too. */
+.ff-dash [data-slot="button"] {
+    box-shadow: 5px 5px 11px var(--neu-shade), -5px -5px 11px var(--neu-light);
+    transition: box-shadow 180ms var(--neu-ease), transform 180ms var(--neu-ease);
+}
+.ff-dash [data-slot="button"]:active {
+    box-shadow: inset 5px 5px 10px var(--neu-shade), inset -5px -5px 10px var(--neu-light);
+    transform: scale(0.985);
+}
+@media (prefers-reduced-motion: reduce) {
+    .neu-btn, .neu-btn-primary, .ff-dash [data-slot="button"] { transition: none; }
+    .neu-btn:active, .neu-btn-primary:active, .ff-dash [data-slot="button"]:active { transform: none; }
+}
+
+/* ------------------------------------------------------------------------------------------------
+   Owner and Manager dashboards: real neumorphism (same tokens as login). Overview stage classes
+   below are neumorphic surfaces. No backdrop-filter. Cards marked by `useRiseOnScroll` rise as they scroll in.
+   ------------------------------------------------------------------------------------------------ */
+/* Sidebar solid, no blur. Out-specifies the earlier .ff-side.ff-glass rules, including the >=1024px one. */
+.ff-dash .ff-side.ff-glass {
+    background-color: #0e3b2e;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+/* Dialogs and popovers. */
+.ff-dash .ff-solid {
+    background: var(--card);
+    border: 1px solid var(--border);
+    box-shadow: 12px 12px 24px var(--neu-shade), -12px -12px 24px var(--neu-light);
+}
+/* The phone drawer stays emerald. */
+.ff-dash .ff-side.ff-glass.ff-solid {
+    background-color: #0e3b2e;
+    border: none;
+    box-shadow: none;
+}
+/* Sticky page header, opaque. */
+.ff-topbar {
+    background: var(--background);
+    box-shadow: 0 1px 0 var(--border), 0 10px 20px -16px var(--neu-shade);
+}
+
+/* Overview stage: a framed window with tab pills hanging above it, a wall of section tiles beside it
+   and one card popped out over the window's edge. */
+.ff-frame {
+    border-radius: 26px;
+    padding: 12px;
+    background: var(--card);
+    box-shadow: 12px 12px 24px var(--neu-shade), -12px -12px 24px var(--neu-light);
+}
+.ff-pane {
+    border-radius: 16px;
+    overflow: hidden;
+    background: #edf1ef;
+    box-shadow: inset 6px 6px 12px var(--neu-shade), inset -6px -6px 12px var(--neu-light);
+}
+.ff-pane-layer {
+    animation: ff-pane-in 0.5s var(--neu-ease) both;
+}
+@keyframes ff-pane-in {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+}
+.ff-pill {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    height: 40px;
+    margin-bottom: 8px;
+    padding: 0 18px;
+    border-radius: 999px;
+    border: none;
+    background: var(--card);
+    box-shadow: 5px 5px 11px var(--neu-shade), -5px -5px 11px var(--neu-light);
+    color: var(--foreground);
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: height 0.5s cubic-bezier(0.3, 1.25, 0.5, 1), padding 0.5s cubic-bezier(0.3, 1.25, 0.5, 1),
+        font-size 0.5s cubic-bezier(0.3, 1.25, 0.5, 1), background-color 0.3s var(--neu-ease);
+}
+.ff-pill:hover { box-shadow: 7px 7px 14px var(--neu-shade), -7px -7px 14px var(--neu-light); }
+.ff-pill[aria-selected="true"] {
+    height: 50px;
+    margin-bottom: 0;
+    padding: 0 26px;
+    box-shadow: inset 4px 4px 8px var(--neu-shade), inset -4px -4px 8px var(--neu-light);
+    color: var(--primary);
+    font-size: 16px;
+    font-weight: 600;
+}
+.ff-tile {
+    border-radius: 18px;
+    border: none;
+    background: var(--card);
+    box-shadow: 12px 12px 24px var(--neu-shade), -12px -12px 24px var(--neu-light);
+    color: var(--foreground);
+    cursor: pointer;
+    transition: transform 0.45s cubic-bezier(0.25, 1.3, 0.45, 1), background-color 0.3s var(--neu-ease);
+}
+@media (hover: hover) {
+    .ff-tile:hover {
+        transform: translateY(-4px);
+        box-shadow: 16px 16px 30px var(--neu-shade), -16px -16px 30px var(--neu-light);
+    }
+}
+
+/* Set by useRiseOnScroll: "flat" while a card is entering, "up" once it is in view. */
+.ff-dash [data-rise] {
+    transition: box-shadow 600ms var(--neu-ease), transform 600ms var(--neu-ease), background-color 300ms var(--neu-ease);
+}
+.ff-dash [data-rise="flat"] {
+    box-shadow: 2px 2px 4px var(--neu-shade), -2px -2px 4px var(--neu-light);
+    transform: translateY(8px);
+}
+@media (prefers-reduced-motion: reduce) {
+    .ff-dash [data-rise] { transition: none; }
+}
+
+.ff-pop {
+    border-radius: 20px;
+    border: none;
+    background: var(--card);
+    box-shadow: 16px 16px 32px var(--neu-shade), -16px -16px 32px var(--neu-light);
+    color: var(--foreground);
+    cursor: pointer;
+}
+.ff-pop .ff-pop-arrow { transition: transform 0.3s var(--neu-ease); }
+.ff-pop:hover .ff-pop-arrow { transform: translate(3px, -3px); }
+.ff-pill:focus-visible, .ff-tile:focus-visible, .ff-pop:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+}
+@media (max-width: 1023.98px) {
+    .ff-pill { height: 44px; }
+    .ff-pill[aria-selected="true"] { height: 50px; font-size: 15px; padding: 0 20px; }
+    .ff-frame { padding: 8px; border-radius: 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .ff-pane-layer { animation: none; }
+    .ff-pill, .ff-tile, .ff-pop .ff-pop-arrow { transition: none; }
+    .ff-tile:hover { transform: none; }
+}
+
+/* Landing page — warm beige ground, ink type, flat colour blocks. Scoped so the
+   shared Navbar re-themes on the home page only; other public pages stay `.dark`.
+   Wrap any block that must keep the dark/gold look in `.dark` (Footer, Try-On). */
+.ff-landing {
+    --background: #ede6d8;
+    --foreground: #16130f;
+    --card: #f6f1e7;
+    --card-foreground: #16130f;
+    --popover: #f6f1e7;
+    --popover-foreground: #16130f;
+    --primary: #16130f;
+    --primary-foreground: #ede6d8;
+    --secondary: #e3dac8;
+    --secondary-foreground: #16130f;
+    --muted: #e3dac8;
+    --muted-foreground: #5b5448;
+    --accent: #ff5b1f;
+    --accent-foreground: #16130f;
+    --destructive: #b42318;
+    --destructive-foreground: #ffffff;
+    --border: #d6ccb8;
+    --input: #d6ccb8;
+    --ring: #16130f;
+}
+
+/* Hero panel stage. --pw (panel width) is in viewport units so the cluster scales
+   with the screen, never fixed pixels; HeroPanels writes transforms as multiples of it. */
+.hero-stage {
+    --pw: min(40vw, 30svh);
+}
+/* The 3D layer sits inside the stage: the stage may clip and be positioned, but the element that
+   sets the perspective is never clipped or transformed itself, which keeps the 3D motion steady. */
+.hero-3d {
+    perspective: calc(var(--pw) * 5.5);
+    perspective-origin: 50% 45%;
+}
+@media (min-width: 1024px) {
+    .hero-stage {
+        --pw: min(18.5vw, 35svh, 20rem);
+    }
+}
+.hero-panel {
+    width: var(--pw);
+    height: calc(var(--pw) * 1.5);
+    margin-left: calc(var(--pw) * -0.5);
+    margin-top: calc(var(--pw) * -0.75);
+    will-change: transform, opacity;
+    backface-visibility: hidden;
+}
+/* Panel type scales with the panel itself. */
+.hero-panel .hp-word {
+    font-size: calc(var(--pw) * 0.3);
+}
+.hero-panel .hp-kicker {
+    font-size: max(9px, calc(var(--pw) * 0.055));
+}
+
 @layer base {
     * {
         @apply border-border outline-ring/50;
@@ -195,4 +609,17 @@ a:focus-visible,
     h1, h2, h3, h4, h5, h6 {
         @apply font-serif;
     }
+}
+/* iOS Safari zooms the page when a focused field's text is under 16px; keep fields at 16px on phones. */
+@media (max-width: 767px) {
+    input:not([type="checkbox"]):not([type="radio"]),
+    select,
+    textarea {
+        font-size: 16px !important;
+    }
+}
+
+/* Headings, the main region and dialogs take focus from script only (tabindex -1); no ring needed there. */
+[tabindex="-1"]:focus {
+    outline: none;
 }

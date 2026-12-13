@@ -114,7 +114,7 @@ export interface BookingPayload {
     barber: string
     timeSlot: string
     customerName: string
-    customerPhone?: string
+    customerPhone: string
     price?: string
     bookingDate?: string
 }

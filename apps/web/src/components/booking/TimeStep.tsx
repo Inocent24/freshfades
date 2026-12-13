@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react"
+import { useEffect, useId, useState } from "react"
 import { cn } from "@/lib/utils"
 import { BackButton, CancelButton, ContinueButton } from "@/components/booking/StepControls"
 import { ApiRequestError } from "@/lib/api"
 import { fetchAvailableSlots, todayInBlantyre } from "@/lib/bookings"
+import { MAX_BOOKING_DAYS_AHEAD, addDays, bookingDateError } from "@/lib/booking-date"
 
 export function TimeStep({
     contextLine,
@@ -29,12 +30,25 @@ export function TimeStep({
     const [slots, setSlots] = useState<string[]>([])
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState<string | null>(null)
+    const dateId = useId()
+    const dateErrorId = useId()
+    const today = todayInBlantyre()
+    // A typed date can be unreal (31 Feb), past, or years away; only a valid one loads times.
+    const dateError = date ? bookingDateError(date, today) : "Please choose a date."
+
+    const slotsKey = branchId && barberName && date && !dateError ? `${branchId}|${barberName}|${date}` : null
+    const [slotsRequestedFor, setSlotsRequestedFor] = useState<string | null>(null)
+    if (slotsRequestedFor !== slotsKey) {
+        setSlotsRequestedFor(slotsKey)
+        if (slotsKey) {
+            setLoading(true)
+            setError(null)
+        }
+    }
 
     useEffect(() => {
-        if (!branchId || !barberName || !date) return
+        if (!branchId || !barberName || !date || dateError) return
         let cancelled = false
-        setLoading(true)
-        setError(null)
         fetchAvailableSlots({ branchId, barber: barberName, date })
             .then((result) => {
                 if (cancelled) return
@@ -51,33 +65,42 @@ export function TimeStep({
         return () => {
             cancelled = true
         }
-    }, [branchId, barberName, date])
+    }, [branchId, barberName, date, dateError])
 
     return (
         <section className="min-h-[400px] bg-card px-12 pb-16 pt-[52px] max-md:px-6">
             <div className="mx-auto max-w-[680px]">
-                <h2 className="mb-2 font-serif text-[26px] text-foreground">Choose a Time</h2>
-                <p className="mb-9 text-sm text-muted-foreground/60">{contextLine}</p>
+                <h2 className="mb-2 font-condensed text-[clamp(28px,4vw,44px)] uppercase leading-[0.92] text-foreground">Choose a Time</h2>
+                <p className="mb-9 text-sm text-muted-foreground">{contextLine}</p>
 
                 <div className="mb-7">
-                    <label className="mb-2.5 block text-[10px] tracking-[2px] text-muted-foreground">DATE</label>
+                    <label htmlFor={dateId} className="mb-2.5 block text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">DATE</label>
                     <input
+                        id={dateId}
                         type="date"
-                        min={todayInBlantyre()}
+                        min={today}
+                        max={addDays(today, MAX_BOOKING_DAYS_AHEAD)}
+                        aria-invalid={!!dateError}
+                        aria-describedby={dateError ? dateErrorId : undefined}
                         value={date}
                         onChange={(event) => onDateChange(event.target.value)}
-                        className="w-full rounded-md border border-white/[0.12] bg-white/[0.04] px-4 py-3.5 font-sans text-[15px] text-foreground outline-none [color-scheme:dark] focus:border-primary"
+                        className="w-full rounded-[14px] border-2 border-ff-ink/70 bg-ff-paper px-4 py-3.5 font-sans text-[15px] text-foreground focus:border-ff-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ff-ink"
                     />
+                    {dateError && (
+                        <p id={dateErrorId} role="alert" className="mt-2 text-[13px] font-medium text-destructive">
+                            {dateError}
+                        </p>
+                    )}
                 </div>
 
-                {loading ? (
-                    <div className="mb-10 py-10 text-center text-sm text-muted-foreground">Loading available times…</div>
+                {dateError ? null : loading ? (
+                    <div role="status" className="mb-10 py-10 text-center text-sm text-muted-foreground">Loading available times…</div>
                 ) : error ? (
-                    <div className="mb-10 flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-3.5 py-3">
-                        <p className="text-[13px] font-medium text-destructive">{error}</p>
+                    <div className="mb-10 flex items-center gap-2 rounded-[20px] border-2 border-destructive bg-ff-paper px-3.5 py-3">
+                        <p role="alert" className="text-[13px] font-medium text-destructive">{error}</p>
                     </div>
                 ) : slots.length === 0 ? (
-                    <div className="mb-10 py-10 text-center text-sm text-muted-foreground">
+                    <div role="status" className="mb-10 py-10 text-center text-sm text-muted-foreground">
                         No available slots for this date. Please choose another date or barber.
                     </div>
                 ) : (
@@ -87,12 +110,14 @@ export function TimeStep({
                             return (
                                 <button
                                     key={slot}
+                                    type="button"
+                                    aria-pressed={active}
                                     onClick={() => onSelect(slot)}
                                     className={cn(
-                                        "cursor-pointer rounded-xl py-3.5 text-center font-sans text-[15px] font-medium tabular-nums",
+                                        "cursor-pointer rounded-[14px] py-3.5 text-center font-sans text-[15px] font-medium tabular-nums",
                                         active
-                                            ? "border-2 border-primary bg-primary/[0.08] text-foreground"
-                                            : "border border-white/[0.08] bg-white/[0.025] text-muted-foreground hover:text-foreground",
+                                            ? "border-2 border-ff-ink bg-ff-ink text-ff-beige"
+                                            : "border-2 border-ff-ink/20 bg-card text-foreground hover:border-ff-ink",
                                     )}
                                 >
                                     {slot}
@@ -104,7 +129,7 @@ export function TimeStep({
 
                 <div className="flex gap-3">
                     <BackButton onClick={onBack} />
-                    <ContinueButton enabled={selected !== null} onClick={onContinue}>
+                    <ContinueButton enabled={selected !== null && !dateError} onClick={onContinue}>
                         CONTINUE →
                     </ContinueButton>
                     <CancelButton />

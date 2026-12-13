@@ -10,27 +10,36 @@ type Status = "checking" | "valid" | "invalid" | "done"
 export default function ResetPasswordPage() {
     const token = resetPasswordToken()
 
+    const [purpose, setPurpose] = useState<"reset" | "invite">("reset")
     const [status, setStatus] = useState<Status>(token ? "checking" : "invalid")
     const [password, setPassword] = useState("")
     const [confirm, setConfirm] = useState("")
     const [error, setError] = useState<string | null>(null)
+    // Validation messages belong to the field that caused them; API failures use the banner.
+    const [passwordError, setPasswordError] = useState<string | undefined>()
+    const [confirmError, setConfirmError] = useState<string | undefined>()
     const [loading, setLoading] = useState(false)
 
     useEffect(() => {
         if (!token) return
-        api<{ valid: boolean }>(`/auth/reset-password/${token}`)
-            .then(() => setStatus("valid"))
+        api<{ valid: boolean; purpose?: "reset" | "invite" }>(`/auth/reset-password/${token}`)
+            .then((res) => {
+                setPurpose(res.purpose === "invite" ? "invite" : "reset")
+                setStatus("valid")
+            })
             .catch(() => setStatus("invalid"))
     }, [token])
 
     const submit = async () => {
         setError(null)
+        setPasswordError(undefined)
+        setConfirmError(undefined)
         if (password.length < 8) {
-            setError("Password must be at least 8 characters.")
+            setPasswordError("Password must be at least 8 characters.")
             return
         }
         if (password !== confirm) {
-            setError("Passwords do not match.")
+            setConfirmError("Passwords do not match.")
             return
         }
         setLoading(true)
@@ -45,8 +54,8 @@ export default function ResetPasswordPage() {
     }
 
     return (
-        <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-secondary to-border p-6 font-sans">
-            <div className="w-full max-w-[380px] rounded-xl border border-border bg-card p-9 shadow-sm">
+        <div className="ff-dash flex min-h-screen items-center justify-center bg-background p-6 font-sans">
+            <div className="w-full max-w-[420px] rounded-[28px] bg-card p-9 neu-raised">
                 <div className="mb-5 h-0.5 w-7 bg-primary" />
 
                 {status === "checking" && (
@@ -55,44 +64,54 @@ export default function ResetPasswordPage() {
 
                 {status === "invalid" && (
                     <>
-                        <h2 className="mb-1.5 font-sans text-[22px] font-bold text-foreground">Link expired</h2>
+                        <h1 className="mb-1.5 font-sans text-[22px] font-bold text-foreground">Link expired</h1>
                         <p className="mb-8 text-[13px] text-muted-foreground">
                             This reset link is invalid or has expired. Request a new one from the sign-in page.
                         </p>
                         <button
-                            onClick={() => navigate("login")}
-                            className="w-full cursor-pointer rounded-lg border-none bg-foreground p-3.5 text-[13px] font-bold tracking-[2px] text-primary hover:brightness-110"
+                            onClick={() => navigate("admin")}
+                            className="neu-btn-primary w-full cursor-pointer rounded-xl p-3.5 text-[13px] font-bold"
                         >
-                            REQUEST A NEW LINK
+                            Request a new link
                         </button>
                     </>
                 )}
 
                 {status === "valid" && (
                     <>
-                        <h2 className="mb-1.5 font-sans text-[22px] font-bold text-foreground">Reset your password</h2>
-                        <p className="mb-8 text-[13px] text-muted-foreground">Choose a new password to sign in with.</p>
+                        <h1 className="mb-1.5 font-sans text-[22px] font-bold text-foreground">
+                            {purpose === "invite" ? "Set your password" : "Reset your password"}
+                        </h1>
+                        <p className="mb-8 text-[13px] text-muted-foreground">
+                            {purpose === "invite"
+                                ? "Choose a password to finish setting up your FreshFades account."
+                                : "Choose a new password to sign in with."}
+                        </p>
 
                         {error && (
-                            <div className="mb-5 flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-3.5 py-3">
+                            <div role="alert" className="mb-5 flex items-center gap-2 rounded-xl neu-inset px-3.5 py-3">
                                 <p className="text-[13px] font-medium text-destructive">{error}</p>
                             </div>
                         )}
 
                         <div className="mb-6 flex flex-col gap-4">
                             <Field
-                                label="NEW PASSWORD"
+                                label="New password"
                                 type="password"
+                                autoComplete="new-password"
+                                error={passwordError}
                                 value={password}
                                 placeholder="At least 8 characters"
-                                onChange={(value) => { setPassword(value); setError(null) }}
+                                onChange={(value) => { setPassword(value); setError(null); setPasswordError(undefined) }}
                             />
                             <Field
-                                label="CONFIRM PASSWORD"
+                                label="Confirm password"
                                 type="password"
+                                autoComplete="new-password"
+                                error={confirmError}
                                 value={confirm}
                                 placeholder="Re-enter password"
-                                onChange={(value) => { setConfirm(value); setError(null) }}
+                                onChange={(value) => { setConfirm(value); setError(null); setConfirmError(undefined) }}
                                 onEnter={() => void submit()}
                             />
                         </div>
@@ -101,28 +120,28 @@ export default function ResetPasswordPage() {
                             onClick={() => void submit()}
                             disabled={loading}
                             className={cn(
-                                "w-full rounded-lg border-none p-3.5 text-[13px] font-bold tracking-[2px] transition-all duration-200",
+                                "w-full p-3.5 text-[13px] font-bold",
                                 loading
-                                    ? "cursor-default bg-border text-muted-foreground"
-                                    : "cursor-pointer bg-foreground text-primary hover:brightness-110 active:brightness-90",
+                                    ? "cursor-default rounded-xl neu-inset text-muted-foreground"
+                                    : "neu-btn-primary cursor-pointer rounded-xl",
                             )}
                         >
-                            {loading ? "UPDATING…" : "UPDATE PASSWORD"}
+                            {loading ? (purpose === "invite" ? "Saving…" : "Updating…") : purpose === "invite" ? "Set password" : "Update password"}
                         </button>
                     </>
                 )}
 
                 {status === "done" && (
                     <>
-                        <h2 className="mb-1.5 font-sans text-[22px] font-bold text-foreground">Password updated</h2>
+                        <h1 className="mb-1.5 font-sans text-[22px] font-bold text-foreground">Password updated</h1>
                         <p className="mb-8 text-[13px] text-muted-foreground">
                             Your password has been changed. Sign in with your new password.
                         </p>
                         <button
-                            onClick={() => navigate("login")}
-                            className="w-full cursor-pointer rounded-lg border-none bg-foreground p-3.5 text-[13px] font-bold tracking-[2px] text-primary hover:brightness-110"
+                            onClick={() => navigate("admin")}
+                            className="neu-btn-primary w-full cursor-pointer rounded-xl p-3.5 text-[13px] font-bold"
                         >
-                            SIGN IN →
+                            Sign in
                         </button>
                     </>
                 )}

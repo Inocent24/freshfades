@@ -7,6 +7,7 @@ export type Route =
     | "locations"
     | "shop"
     | "login"
+    | "admin"
     | "book"
     | "manager"
     | "owner"
@@ -23,6 +24,7 @@ const HASH_TO_ROUTE: Record<string, Route> = {
     "#/locations": "locations",
     "#/shop": "shop",
     "#/login": "login",
+    "#/admin": "admin",
     "#/book": "book",
     "#/manager": "manager",
     "#/owner": "owner",

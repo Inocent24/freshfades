@@ -16,36 +16,39 @@ export function BranchStep({
     return (
         <section className="min-h-[400px] bg-card px-12 pb-16 pt-[52px] max-md:px-6">
             <div className="mx-auto max-w-[680px]">
-                <h2 className="mb-8 font-serif text-[26px] text-foreground">Choose a Branch</h2>
+                <h2 className="mb-8 font-condensed text-[clamp(28px,4vw,44px)] uppercase leading-[0.92] text-foreground">Choose a Branch</h2>
                 <div className="mb-10 flex flex-col gap-3">
                     {BRANCHES.map((branch) => {
                         const active = selected?.id === branch.id
                         return (
-                            <div
+                            <button
+                                type="button"
                                 key={branch.id}
                                 onClick={() => onSelect(branch)}
+                                aria-pressed={active}
                                 className={cn(
-                                    "cursor-pointer rounded-xl px-[22px] py-5",
+                                    "block w-full cursor-pointer rounded-[20px] px-[22px] py-5 text-left",
                                     active
-                                        ? "border-2 border-primary bg-primary/[0.08]"
-                                        : "border border-white/[0.08] bg-white/[0.025]",
+                                        ? "border-2 border-ff-ink bg-ff-ink text-ff-beige"
+                                        : "border-2 border-ff-ink/20 bg-card text-foreground",
                                 )}
                             >
-                                <div className="flex items-center justify-between">
-                                    <div>
-                                        <h3 className="mb-1 font-serif text-lg text-foreground">{branch.name}</h3>
-                                        <p className="text-[13px] text-muted-foreground/60">{branch.address[0]}</p>
-                                    </div>
-                                    <div
+                                <span className="flex items-center justify-between">
+                                    <span className="block">
+                                        <span className="mb-1 block font-condensed text-2xl uppercase leading-[0.92]">{branch.name}</span>
+                                        <span className={cn("block text-[13px]", active ? "text-ff-beige/80" : "text-muted-foreground")}>{branch.address[0]}</span>
+                                    </span>
+                                    <span
+                                        aria-hidden="true"
                                         className={cn(
                                             "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2",
-                                            active ? "border-primary" : "border-white/20",
+                                            active ? "border-ff-beige" : "border-ff-ink/40",
                                         )}
                                     >
-                                        {active && <div className="h-2.5 w-2.5 rounded-full bg-primary" />}
-                                    </div>
-                                </div>
-                            </div>
+                                        {active && <span className="block h-2.5 w-2.5 rounded-full bg-ff-beige" />}
+                                    </span>
+                                </span>
+                            </button>
                         )
                     })}
                 </div>

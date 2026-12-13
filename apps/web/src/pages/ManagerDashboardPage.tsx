@@ -1,26 +1,30 @@
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
+import { useRiseOnScroll } from "@/components/dashboard/use-rise-on-scroll"
+import { useDashboardTitle } from "@/lib/use-route-effects"
+import { motion } from "motion/react"
 import { navigate } from "@/lib/router"
 import { BRANCHES } from "@/constants/branches"
-import { Button } from "@/components/ui/button"
-import { ManagerSidebar } from "@/components/manager/ManagerSidebar"
+import { DashboardTopBar } from "@/components/dashboard/DashboardTopBar"
+import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar"
+import { MANAGER_NAV } from "@/components/manager/manager-nav"
+import { ManagerSidebarTop } from "@/components/manager/ManagerSidebarTop"
 import { ManagerOverview } from "@/components/manager/ManagerOverview"
-import { ManagerAppointments } from "@/components/manager/ManagerAppointments"
+import { AppointmentsPanel } from "@/components/dashboard/AppointmentsPanel"
 import { ManagerStaff } from "@/components/manager/ManagerStaff"
-import { ManagerBarbers } from "@/components/manager/ManagerBarbers"
+import { BarbersPanel } from "@/components/dashboard/BarbersPanel"
 import { InventoryPanel } from "@/components/dashboard/InventoryPanel"
 import { GalleryManagementPanel } from "@/components/dashboard/GalleryManagementPanel"
 import { ProductPhotosPanel } from "@/components/dashboard/ProductPhotosPanel"
 import { ManagerReport } from "@/components/manager/ManagerReport"
 import { ManagerRecordPayment } from "@/components/manager/ManagerRecordPayment"
-import { ManagerWalkInQueue } from "@/components/manager/ManagerWalkInQueue"
-import { ManagerOrders } from "@/components/manager/ManagerOrders"
 import { RestockRequestModal } from "@/components/manager/RestockRequestModal"
+import { ConfirmDialog } from "@/components/dashboard/ConfirmDialog"
 import { ManagerRestockRequests } from "@/components/manager/ManagerRestockRequests"
 import { AuditLogPanel } from "@/components/dashboard/AuditLogPanel"
 import { NotificationBell } from "@/components/dashboard/NotificationBell"
 import { formatMk } from "@/components/dashboard/dashboard-data"
 import type { StaffMember } from "@/components/manager/manager-data"
-import { barbersForBranch } from "@/constants/barbers"
+import { toDisplayBarber } from "@/constants/barbers"
 import { fetchBranchPayments, isToday, sumAmount, type Payment } from "@/lib/payments"
 import { fetchBookings, todayInBlantyre, type Booking } from "@/lib/bookings"
 import { ApiRequestError } from "@/lib/api"
@@ -33,15 +37,15 @@ import {
     updateInventoryItem,
     type InventoryItem,
 } from "@/lib/inventory"
-import { addToQueueApi, fetchQueue, removeQueueEntryApi, seatQueueEntryApi, type QueueEntry } from "@/lib/queue"
-import { clockApi, fetchClockStatuses, type ClockStatus } from "@/lib/staff"
+import { clockApi, fetchActiveBarbersForBranch, fetchClockStatuses, type Barber as ApiBarber, type ClockStatus } from "@/lib/staff"
+import { BarberCommissionPanel } from "@/components/dashboard/BarberCommissionPanel"
 import { fetchAudit, logAudit, type AuditEntry } from "@/lib/audit"
 import { fetchWeeklyCommissions, type BarberCommission } from "@/lib/commissions"
-import { fetchOrders, setOrderStatusApi, type OrderStatus, type ProductOrder } from "@/lib/orders"
 import { fetchRestockRequests, type RestockRequest } from "@/lib/restock"
 import { fetchBranchSettings } from "@/lib/settings"
+import { fetchBranchDayToday, setBranchDayToday, type BranchDay } from "@/lib/branch-days"
 
-export type ManagerView = "overview" | "appts" | "payments" | "staff" | "barbers" | "inventory" | "orders" | "gallery" | "shopPhotos" | "report" | "audit"
+export type ManagerView = "overview" | "appts" | "payments" | "staff" | "barbers" | "inventory" | "gallery" | "shopPhotos" | "report" | "commission" | "audit"
 
 const VIEW_TITLES: Record<ManagerView, string> = {
     overview: "Today's Overview",
@@ -50,44 +54,42 @@ const VIEW_TITLES: Record<ManagerView, string> = {
     staff: "Staff & Clock-In",
     barbers: "Barbers",
     inventory: "Inventory",
-    orders: "Product Orders",
     gallery: "Gallery",
     shopPhotos: "Product Photos",
     report: "Shift Report",
+    commission: "Barber Commission",
     audit: "Audit Log",
 }
 
-interface PaymentPrefill {
-    id: number
-    customer: string
-    service: string
-    barber: string
-}
-
 export default function ManagerDashboardPage() {
+    const rootRef = useRef<HTMLDivElement>(null)
+    useRiseOnScroll(rootRef)
     // Branch is locked to the signed-in manager's branch (set at login).
     const branch = BRANCHES.find((b) => b.id === localStorage.getItem("ff_branch")) ?? BRANCHES[1]
 
     const [view, setView] = useState<ManagerView>("overview")
-    const [shiftOpen, setShiftOpen] = useState(true)
+    useDashboardTitle(VIEW_TITLES[view], "Manager")
+    const [branchDay, setBranchDay] = useState<BranchDay | null>(null)
+    // Open = the shop trades today and the shift has not been closed yet.
+    const shiftOpen = branchDay?.status === "open" && !branchDay.closedAt
     const [clockStatusList, setClockStatusList] = useState<ClockStatus[]>([])
     const [inventory, setInventory] = useState<InventoryItem[]>([])
     const [payments, setPayments] = useState<Payment[]>([])
+    const [paymentsLoaded, setPaymentsLoaded] = useState(false)
     const [todaysBookings, setTodaysBookings] = useState<Booking[]>([])
-    const [queue, setQueue] = useState<QueueEntry[]>([])
     const [commissions, setCommissions] = useState<BarberCommission[]>([])
-    const [orders, setOrders] = useState<ProductOrder[]>([])
     const [restockRequests, setRestockRequests] = useState<RestockRequest[]>([])
     const [restockModalItem, setRestockModalItem] = useState<InventoryItem | null>(null)
-    const [paymentPrefill, setPaymentPrefill] = useState<PaymentPrefill | null>(null)
     const [apiError, setApiError] = useState<string | null>(null)
     const [dailyTarget, setDailyTarget] = useState<number | null>(null)
     const [mobileNavOpen, setMobileNavOpen] = useState(false)
+    const [confirmShopClosed, setConfirmShopClosed] = useState(false)
     const [auditEntries, setAuditEntries] = useState<AuditEntry[]>([])
+    const [branchBarbers, setBranchBarbers] = useState<ApiBarber[]>([])
 
     useEffect(() => {
         const role = localStorage.getItem("ff_role")
-        if (!role) navigate("login")
+        if (!role) navigate("admin")
         else if (localStorage.getItem("ff_must_change") === "1") navigate("change-password")
         // Owners who land here get their own dashboard (it has no branch JWT scoping).
         else if (role !== "MANAGER") navigate("owner")
@@ -96,7 +98,7 @@ export default function ManagerDashboardPage() {
     /** 401 bounces to login (stale/expired token); everything else surfaces as the error banner. */
     function handleLoadError(error: unknown, fallback: string) {
         if (error instanceof ApiRequestError && error.status === 401) {
-            navigate("login")
+            navigate("admin")
             return
         }
         setApiError(error instanceof ApiRequestError ? error.message : fallback)
@@ -114,12 +116,6 @@ export default function ManagerDashboardPage() {
             .catch((error: unknown) => handleLoadError(error, "Could not load clock-in statuses."))
     }, [])
 
-    const refreshOrders = useCallback(() => {
-        fetchOrders()
-            .then(setOrders)
-            .catch((error: unknown) => handleLoadError(error, "Could not load product orders."))
-    }, [])
-
     const refreshRestockRequests = useCallback(() => {
         fetchRestockRequests()
             .then(setRestockRequests)
@@ -129,19 +125,22 @@ export default function ManagerDashboardPage() {
     // Payments, inventory, queue, clock statuses, and commissions all come from the API.
     useEffect(() => {
         fetchBranchPayments()
-            .then(setPayments)
+            .then((loaded) => {
+                setPayments(loaded)
+                setPaymentsLoaded(true)
+            })
             .catch((error: unknown) => handleLoadError(error, "Could not load payments."))
     }, [])
 
     useEffect(() => {
-        refreshInventory()
-    }, [refreshInventory])
+        fetchBranchDayToday(branch.id)
+            .then(setBranchDay)
+            .catch((error: unknown) => handleLoadError(error, "Could not load today's shift status."))
+    }, [branch.id])
 
     useEffect(() => {
-        fetchQueue()
-            .then(setQueue)
-            .catch((error: unknown) => handleLoadError(error, "Could not load the walk-in queue."))
-    }, [])
+        refreshInventory()
+    }, [refreshInventory])
 
     useEffect(() => {
         fetchBookings(todayInBlantyre())
@@ -160,10 +159,6 @@ export default function ManagerDashboardPage() {
     }, [])
 
     useEffect(() => {
-        refreshOrders()
-    }, [refreshOrders])
-
-    useEffect(() => {
         refreshRestockRequests()
     }, [refreshRestockRequests])
 
@@ -175,6 +170,13 @@ export default function ManagerDashboardPage() {
             .catch((error: unknown) => handleLoadError(error, "Could not load the audit log."))
     }, [view])
 
+    // Refetched on every view change so a barber added in the Barbers view shows up elsewhere.
+    useEffect(() => {
+        fetchActiveBarbersForBranch(branch.id)
+            .then(setBranchBarbers)
+            .catch((error: unknown) => handleLoadError(error, "Could not load barbers."))
+    }, [branch.id, view])
+
     useEffect(() => {
         fetchBranchSettings(branch.id)
             .then((settings) => setDailyTarget(settings.dailyRevenueTarget))
@@ -183,16 +185,21 @@ export default function ManagerDashboardPage() {
 
     const todaysPayments = payments.filter((payment) => isToday(payment.timestamp))
     const revenueToday = sumAmount(todaysPayments)
+    const lastWeekSameDay = new Date()
+    lastWeekSameDay.setDate(lastWeekSameDay.getDate() - 7)
+    const revenueSameDayLastWeek = sumAmount(
+        payments.filter((payment) => new Date(payment.timestamp).toDateString() === lastWeekSameDay.toDateString()),
+    )
     const servicesToday = todaysPayments.filter((payment) => payment.type === "service").length
     const noShowsToday = todaysBookings.filter((booking) => booking.status === "no_show").length
 
     // This branch's barbers with today's real stats from recorded payments and clock events.
-    const staff: StaffMember[] = barbersForBranch(branch.id)
-        .filter((barber) => barber.id !== "any")
+    const staff: StaffMember[] = branchBarbers
+        .map((barber) => toDisplayBarber(barber.id, barber.branchId, barber.name))
         .map((barber) => {
             const status = clockStatusList.find((s) => s.barberId === barber.id)
             const mine = todaysPayments.filter(
-                (payment) => payment.type === "service" && payment.barber === barber.name,
+                (payment) => payment.type === "service" && (payment.barber === barber.name || payment.barber === barber.id),
             )
             const revenue = sumAmount(mine)
             return {
@@ -222,11 +229,6 @@ export default function ManagerDashboardPage() {
         year: "numeric",
     })
 
-    // Clear a stale walk-in prefill when leaving the payment form.
-    const nav = (next: ManagerView) => {
-        setView(next)
-        if (next !== "payments") setPaymentPrefill(null)
-    }
 
     const toggleClock = async (index: number) => {
         const member = staff[index]
@@ -312,190 +314,146 @@ export default function ManagerDashboardPage() {
         }
     }
 
-    const addWalkIn = async (customer: string, service: string, barber: string) => {
-        try {
-            const entry = await addToQueueApi({ customer, service, barber })
-            setQueue((current) => [...current, entry])
-            logAudit(branch.id, "walkin_added", `${entry.customer} · ${entry.service} · ${entry.barber}`)
-        } catch (error) {
-            handleLoadError(error, "Could not add the walk-in.")
-        }
+    function saveBranchDay(status: "open" | "closed", shiftEnded = false) {
+        setBranchDayToday(branch.id, status, shiftEnded)
+            .then(setBranchDay)
+            .catch((error: unknown) => {
+                toast.error(error instanceof ApiRequestError ? error.message : "Could not save the shift status.")
+            })
     }
-
-    const seatWalkIn = async (entry: QueueEntry) => {
-        try {
-            const seated = await seatQueueEntryApi(entry.id)
-            setQueue((current) => current.filter((item) => item.id !== entry.id))
-            logAudit(branch.id, "walkin_seated", `${seated.customer} · ${seated.service} · ${seated.barber}`)
-            setPaymentPrefill({ id: seated.id, customer: seated.customer, service: seated.service, barber: seated.barber })
-            setView("payments")
-            window.scrollTo(0, 0)
-        } catch (error) {
-            handleLoadError(error, "Could not seat the walk-in.")
-        }
-    }
-
-    const removeWalkIn = async (entry: QueueEntry) => {
-        try {
-            await removeQueueEntryApi(entry.id)
-            setQueue((current) => current.filter((item) => item.id !== entry.id))
-            logAudit(branch.id, "walkin_removed", `${entry.customer} · ${entry.service} · ${entry.barber}`)
-        } catch (error) {
-            handleLoadError(error, "Could not remove the walk-in.")
-        }
-    }
-
-    const setOrderStatus = async (order: ProductOrder, status: OrderStatus): Promise<boolean> => {
-        try {
-            const updated = await setOrderStatusApi(order.id, status)
-            setOrders((current) => current.map((o) => (o.id === updated.id ? updated : o)))
-            return true
-        } catch (error) {
-            handleLoadError(error, "Could not update the order status.")
-            return false
-        }
-    }
-
-    const pendingOrdersCount = orders.filter((o) => o.status === "pending").length
 
     return (
-        <div className="flex min-h-screen bg-background font-sans text-foreground">
-            <ManagerSidebar
-                branchName={branch.name}
+        <div ref={rootRef} className="ff-dash flex min-h-screen bg-background font-sans text-foreground">
+            <DashboardSidebar
+                roleLabel="Manager"
+                groups={MANAGER_NAV}
                 view={view}
-                onNav={nav}
-                shiftOpen={shiftOpen}
-                onToggleShift={() => setShiftOpen((open) => !open)}
-                pendingOrdersCount={pendingOrdersCount}
+                onNav={setView}
+                top={
+                    <ManagerSidebarTop
+                        branchName={branch.name}
+                        shiftOpen={shiftOpen}
+                        shopClosed={branchDay?.status === "closed"}
+                        shiftNotStarted={branchDay !== null && branchDay.status === null}
+                        shiftLoaded={branchDay !== null}
+                        onToggleShift={() => saveBranchDay("open", shiftOpen)}
+                        onMarkShopClosed={() => setConfirmShopClosed(true)}
+                    />
+                }
+                footerDetail={<p className="truncate text-[11px] text-muted-foreground">{branch.name}</p>}
                 mobileOpen={mobileNavOpen}
                 onCloseMobile={() => setMobileNavOpen(false)}
             />
 
-            <main className="min-h-screen flex-1 overflow-y-auto">
-                {/* Top bar */}
-                <div className="sticky top-0 z-40 flex h-[60px] items-center justify-between border-b border-border bg-card px-7">
-                    <div className="flex items-center gap-3">
-                        <Button
-                            variant="ghost"
-                            size="icon"
-                            className="lg:hidden"
-                            onClick={() => setMobileNavOpen(true)}
-                            aria-label="Open navigation"
-                        >
-                            <svg width="18" height="18" viewBox="0 0 16 16" fill="none">
-                                <path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-                            </svg>
-                        </Button>
-                        <div>
-                            <h1 className="font-serif text-base font-bold text-foreground">{VIEW_TITLES[view]}</h1>
-                            <p className="mt-px text-[11px] text-muted-foreground">{branch.name} · {today}</p>
-                        </div>
-                    </div>
-                    <div className="flex items-center gap-2.5">
-                        <NotificationBell branchId={branch.id} />
+            <main className="relative z-[1] min-h-screen min-w-0 flex-1">
+                <DashboardTopBar
+                    title={VIEW_TITLES[view]}
+                    subtitle={`${branch.name} · ${today}`}
+                    onOpenNav={() => setMobileNavOpen(true)}
+                    bell={<NotificationBell branchId={branch.id} />}
+                    action={
                         <button
-                            onClick={() => nav("report")}
-                            className="cursor-pointer whitespace-nowrap rounded-[4px] border-none bg-foreground px-4 py-2 text-[11px] font-semibold tracking-[1px] text-primary"
+                            onClick={() => setView("report")}
+                            className="neu-btn-primary cursor-pointer whitespace-nowrap rounded-xl px-4 py-2 text-[13px] font-semibold sm:text-xs"
                         >
-                            + END-OF-DAY REPORT
+                            <span className="sm:hidden">Day report</span>
+                            <span className="max-sm:hidden">End-of-day report</span>
                         </button>
-                    </div>
-                </div>
+                    }
+                />
 
-                <div className="px-7 py-6 max-md:px-4">
+
+                <div className="relative overflow-x-auto px-8 py-7 max-md:px-4">
                     {apiError && (
-                        <div className="mb-[18px] flex items-center gap-3 rounded-xl border border-red-500/30 bg-red-50 px-5 py-4">
-                            <p className="text-[13px] font-medium text-red-700">{apiError}</p>
+                        <div className="mb-[18px] flex items-center gap-3 rounded-2xl neu-inset px-5 py-4">
+                            <p role="alert" className="text-[13px] font-medium text-destructive">{apiError}</p>
                             <button
                                 onClick={() => setApiError(null)}
-                                className="ml-auto cursor-pointer bg-transparent p-1 text-red-400 hover:text-red-700"
+                                className="ml-auto cursor-pointer bg-transparent p-1 text-destructive hover:text-destructive"
                             >
                                 ✕
                             </button>
                         </div>
                     )}
-                    {view === "overview" && (
-                        <ManagerOverview
-                            staff={staff}
-                            clockedIn={clockedIn}
-                            onNav={nav}
-                            revenueToday={revenueToday}
-                            servicesToday={servicesToday}
-                            paymentsToday={todaysPayments.length}
-                            dailyTarget={dailyTarget}
-                            appointments={todaysBookings}
-                            walkInsWaiting={queue.length}
-                            noShowsToday={noShowsToday}
-                            walkInQueue={
-                                <ManagerWalkInQueue
-                                    queue={queue}
-                                    staff={staff}
-                                    onAdd={(customer, service, barber) => void addWalkIn(customer, service, barber)}
-                                    onSeat={(entry) => void seatWalkIn(entry)}
-                                    onRemove={(entry) => void removeWalkIn(entry)}
-                                />
-                            }
-                        />
-                    )}
-                    {view === "appts" && <ManagerAppointments branchId={branch.id} />}
-                    {view === "payments" && (
-                        <ManagerRecordPayment
-                            key={paymentPrefill?.id ?? "blank"}
-                            branchId={branch.id}
-                            staff={staff}
-                            payments={payments}
-                            onChange={setPayments}
-                            inventory={inventory}
-                            onInventoryRefresh={refreshInventory}
-                            initial={paymentPrefill ?? undefined}
-                        />
-                    )}
-                    {view === "staff" && (
-                        <ManagerStaff
-                            staff={staff}
-                            clockedIn={clockedIn}
-                            clockInTimes={clockInTimes}
-                            onToggleClock={(index) => void toggleClock(index)}
-                            revenueToday={formatMk(revenueToday)}
-                            commissions={commissions}
-                        />
-                    )}
-                    {view === "barbers" && <ManagerBarbers branch={branch} />}
-                    {view === "inventory" && (
-                        <>
-                            <InventoryPanel
-                                inventory={inventory}
-                                onAdjust={(item, delta) => void adjustInventory(item, delta)}
-                                onAddItem={(input) => void addInventoryItem(input)}
-                                onRemove={(item) => removeInventoryItem(item)}
-                                onEdit={(item) => editInventoryItem(item)}
-                                canRequestRestock
-                                onRequestRestock={(item) => setRestockModalItem(item)}
+                    <motion.div
+                        key={view}
+                        // No blur/filter here: a leftover filter would trap the fixed-position modals inside this box.
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+                    >
+                        {view === "overview" && (
+                            <ManagerOverview
+                                staff={staff}
+                                clockedIn={clockedIn}
+                                onNav={setView}
+                                revenueToday={revenueToday}
+                                revenueSameDayLastWeek={revenueSameDayLastWeek}
+                                paymentsLoaded={paymentsLoaded}
+                                servicesToday={servicesToday}
+                                paymentsToday={todaysPayments.length}
+                                dailyTarget={dailyTarget}
+                                appointments={todaysBookings}
+                                noShowsToday={noShowsToday}
+                                lowStockCount={inventory.filter((item) => item.stock <= 5).length}
                             />
-                            <div className="mt-5">
-                                <ManagerRestockRequests requests={restockRequests} />
-                            </div>
-                        </>
-                    )}
-                    {view === "orders" && (
-                        <ManagerOrders orders={orders} onSetStatus={(order, status) => setOrderStatus(order, status)} />
-                    )}
-                    {view === "gallery" && <GalleryManagementPanel />}
-                    {view === "shopPhotos" && <ProductPhotosPanel />}
-                    {view === "report" && (
-                        <ManagerReport
-                            branchName={branch.name}
-                            today={today}
-                            shiftOpen={shiftOpen}
-                            staff={staff}
-                            clockedIn={clockedIn}
-                            commissions={commissions}
-                            revenueToday={revenueToday}
-                            clientsToday={todaysPayments.length}
-                            noShowsToday={noShowsToday}
-                        />
-                    )}
-                    {view === "audit" && <AuditLogPanel entries={auditEntries} />}
+                        )}
+                        {view === "appts" && <AppointmentsPanel branchId={branch.id} canCreate canMarkDone />}
+                        {view === "payments" && (
+                            <ManagerRecordPayment
+                                branchId={branch.id}
+                                staff={staff}
+                                payments={payments}
+                                onChange={setPayments}
+                                inventory={inventory}
+                                onInventoryRefresh={refreshInventory}
+                            />
+                        )}
+                        {view === "staff" && (
+                            <ManagerStaff
+                                staff={staff}
+                                clockedIn={clockedIn}
+                                clockInTimes={clockInTimes}
+                                onToggleClock={(index) => void toggleClock(index)}
+                                revenueToday={formatMk(revenueToday)}
+                                commissions={commissions}
+                            />
+                        )}
+                        {view === "barbers" && <BarbersPanel branchId={branch.id} />}
+                        {view === "inventory" && (
+                            <>
+                                <InventoryPanel
+                                    inventory={inventory}
+                                    onAdjust={(item, delta) => void adjustInventory(item, delta)}
+                                    onAddItem={(input) => void addInventoryItem(input)}
+                                    onRemove={(item) => removeInventoryItem(item)}
+                                    onEdit={(item) => editInventoryItem(item)}
+                                    canRequestRestock
+                                    onRequestRestock={(item) => setRestockModalItem(item)}
+                                />
+                                <div className="mt-5">
+                                    <ManagerRestockRequests requests={restockRequests} />
+                                </div>
+                            </>
+                        )}
+                        {view === "gallery" && <GalleryManagementPanel branchId={branch.id} />}
+                        {view === "shopPhotos" && <ProductPhotosPanel />}
+                        {view === "report" && (
+                            <ManagerReport
+                                branchName={branch.name}
+                                today={today}
+                                shiftOpen={shiftOpen}
+                                staff={staff}
+                                clockedIn={clockedIn}
+                                commissions={commissions}
+                                revenueToday={revenueToday}
+                                clientsToday={todaysPayments.length}
+                                noShowsToday={noShowsToday}
+                            />
+                        )}
+                        {view === "commission" && <BarberCommissionPanel />}
+                        {view === "audit" && <AuditLogPanel entries={auditEntries} />}
+                    </motion.div>
                 </div>
             </main>
 
@@ -504,6 +462,21 @@ export default function ManagerDashboardPage() {
                     item={restockModalItem}
                     onClose={() => setRestockModalItem(null)}
                     onSubmitted={(request) => setRestockRequests((current) => [request, ...current])}
+                />
+            )}
+
+            {/* Marking the shop closed drops today from the revenue forecast, so ask first. */}
+            {confirmShopClosed && (
+                <ConfirmDialog
+                    title="Mark the shop closed today?"
+                    message="Today will be recorded as a non-trading day and left out of the revenue forecast. If the shop opens after all, use Open shift."
+                    confirmLabel="Mark closed"
+                    destructive
+                    onConfirm={() => {
+                        setConfirmShopClosed(false)
+                        saveBranchDay("closed")
+                    }}
+                    onCancel={() => setConfirmShopClosed(false)}
                 />
             )}
         </div>

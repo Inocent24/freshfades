@@ -1,12 +1,16 @@
-import { useEffect, useState } from "react"
+import { useEffect, useId, useState } from "react"
+import { cn } from "@/lib/utils"
 import { Modal } from "@/components/dashboard/primitives"
 import { ApiRequestError } from "@/lib/api"
+import { MALAWI_PHONE_ERROR, normalizeMalawiPhone } from "@/lib/phone"
+import { MalawiPhoneInput } from "@/components/MalawiPhoneInput"
 import { createBookingApi, fetchAvailableSlots, todayInBlantyre, type Booking } from "@/lib/bookings"
 import { BOOKABLE_SERVICES } from "@/constants/services"
-import { barbersForBranch } from "@/constants/barbers"
+import { fetchServices, isAddonName } from "@/lib/services"
+import { fetchActiveBarbersForBranch, type Barber } from "@/lib/staff"
 
 const inputClass =
-    "w-full rounded-md border border-border bg-card px-3 py-2 text-[13px] text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary"
+    "w-full rounded-md border border-border bg-card px-3 py-2 text-[13px] text-foreground outline-none placeholder:text-muted-foreground focus:border-primary"
 
 export function NewBookingModal({
     branchId,
@@ -17,27 +21,67 @@ export function NewBookingModal({
     onClose: () => void
     onCreated: (booking: Booking) => void
 }) {
+    const fieldId = useId()
     const [customerName, setCustomerName] = useState("")
     const [customerPhone, setCustomerPhone] = useState("")
     const [service, setService] = useState("")
     const [barber, setBarber] = useState("")
     const [timeSlot, setTimeSlot] = useState("")
+    const [phoneTouched, setPhoneTouched] = useState(false)
     const [notes, setNotes] = useState("")
     const [submitting, setSubmitting] = useState(false)
     const [error, setError] = useState<string | null>(null)
     const [slots, setSlots] = useState<string[]>([])
     const [slotsLoading, setSlotsLoading] = useState(false)
+    const [barbers, setBarbers] = useState<Barber[]>([])
+    const [serviceNames, setServiceNames] = useState<string[]>([])
+
+    useEffect(() => {
+        let cancelled = false
+        fetchServices("in-shop")
+            .then((result) => {
+                if (cancelled) return
+                setServiceNames(result.filter((s) => !isAddonName(s.name)).map((s) => s.name))
+            })
+            .catch(() => {
+                if (cancelled) return
+                setServiceNames(BOOKABLE_SERVICES.map((s) => s.name))
+            })
+        return () => {
+            cancelled = true
+        }
+    }, [])
+
+    useEffect(() => {
+        let cancelled = false
+        fetchActiveBarbersForBranch(branchId)
+            .then((result) => {
+                if (cancelled) return
+                setBarbers(result)
+            })
+            .catch(() => {
+                if (cancelled) return
+                setError("Could not load barbers. Close this and try again.")
+            })
+        return () => {
+            cancelled = true
+        }
+    }, [branchId])
 
     // Available times are barber-specific — refetch whenever the assigned barber changes,
     // and drop any previously chosen time slot since it may no longer be valid.
-    useEffect(() => {
+    const slotsKey = `${branchId}|${barber}`
+    const [slotsLoadedFor, setSlotsLoadedFor] = useState(slotsKey)
+    if (slotsLoadedFor !== slotsKey) {
+        setSlotsLoadedFor(slotsKey)
         setTimeSlot("")
-        if (!barber) {
-            setSlots([])
-            return
-        }
+        if (!barber) setSlots([])
+        else setSlotsLoading(true)
+    }
+
+    useEffect(() => {
+        if (!barber) return
         let cancelled = false
-        setSlotsLoading(true)
         fetchAvailableSlots({ branchId, barber, date: todayInBlantyre() })
             .then((result) => {
                 if (cancelled) return
@@ -56,10 +100,17 @@ export function NewBookingModal({
         }
     }, [branchId, barber])
 
-    const ready = customerName.trim().length > 0 && service !== "" && barber !== "" && timeSlot !== ""
+    const normalisedPhone = normalizeMalawiPhone(customerPhone)
+    const phoneError = normalisedPhone === null && phoneTouched ? MALAWI_PHONE_ERROR : null
+    const ready = customerName.trim().length > 0 && normalisedPhone !== null && service !== "" && barber !== "" && timeSlot !== ""
 
     const submit = async () => {
-        if (!ready || submitting) return
+        if (submitting) return
+        if (normalisedPhone === null) {
+            setPhoneTouched(true)
+            return
+        }
+        if (!ready) return
         setSubmitting(true)
         setError(null)
         try {
@@ -68,25 +119,31 @@ export function NewBookingModal({
                 service,
                 barber,
                 customerName: customerName.trim(),
-                customerPhone: customerPhone.trim() || undefined,
+                customerPhone: normalisedPhone,
                 timeSlot,
                 notes: notes.trim() || undefined,
             })
             onCreated(booking)
             onClose()
         } catch (err) {
-            setError(err instanceof ApiRequestError ? err.message : "Could not create the booking.")
+            setError(err instanceof ApiRequestError
+                    ? err.message.includes(MALAWI_PHONE_ERROR)
+                        ? MALAWI_PHONE_ERROR
+                        : err.message
+                    : "Could not create the booking.")
         } finally {
             setSubmitting(false)
         }
     }
 
     return (
-        <Modal title="New Booking" onClose={onClose}>
+        <Modal title="New booking" onClose={onClose}>
             <div className="flex flex-col gap-3.5">
                 <div>
-                    <p className="mb-[5px] text-[10px] font-semibold tracking-[1px] text-muted-foreground">CUSTOMER NAME</p>
+                    <label htmlFor={`${fieldId}-name`} className="mb-[5px] block text-xs font-medium text-muted-foreground">Customer name</label>
                     <input
+                        id={`${fieldId}-name`}
+                        autoComplete="off"
                         value={customerName}
                         onChange={(e) => setCustomerName(e.target.value)}
                         placeholder="e.g. Chikondi Nyirenda"
@@ -94,35 +151,43 @@ export function NewBookingModal({
                     />
                 </div>
                 <div>
-                    <p className="mb-[5px] text-[10px] font-semibold tracking-[1px] text-muted-foreground">CUSTOMER PHONE (OPTIONAL)</p>
-                    <input
+                    <label htmlFor={`${fieldId}-phone`} className="mb-[5px] block text-xs font-medium text-muted-foreground">Customer phone</label>
+                    <MalawiPhoneInput
+                        id={`${fieldId}-phone`}
+                        describedBy={phoneError ? `${fieldId}-phone-error` : undefined}
                         value={customerPhone}
-                        onChange={(e) => setCustomerPhone(e.target.value)}
-                        placeholder="e.g. 0991 234 567"
-                        className={inputClass}
+                        onChange={setCustomerPhone}
+                        onBlur={() => setPhoneTouched(true)}
+                        invalid={!!phoneError}
+                        className="w-full rounded-md border border-input bg-background neu-inset focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--ring)]"
+                        prefixClassName="border-r border-border pl-3 pr-2.5 text-[13px] text-foreground"
+                        inputClassName="!border-0 !bg-transparent !shadow-none py-2 pl-2.5 pr-3 text-[13px] text-foreground placeholder:text-muted-foreground focus-visible:!outline-none"
                     />
+                    {phoneError && (
+                        <p id={`${fieldId}-phone-error`} role="alert" className="mt-1.5 text-[12px] font-medium text-destructive">{phoneError}</p>
+                    )}
                 </div>
                 <div>
-                    <p className="mb-[5px] text-[10px] font-semibold tracking-[1px] text-muted-foreground">SERVICE</p>
-                    <select value={service} onChange={(e) => setService(e.target.value)} className={`${inputClass} cursor-pointer`}>
+                    <label htmlFor={`${fieldId}-service`} className="mb-[5px] block text-xs font-medium text-muted-foreground">Service</label>
+                    <select id={`${fieldId}-service`} value={service} onChange={(e) => setService(e.target.value)} className={cn(inputClass, "cursor-pointer")}>
                         <option value="" disabled>Select a service…</option>
-                        {BOOKABLE_SERVICES.map((option) => (
-                            <option key={option.name} value={option.name}>{option.name}</option>
+                        {serviceNames.map((name) => (
+                            <option key={name} value={name}>{name}</option>
                         ))}
                     </select>
                 </div>
                 <div>
-                    <p className="mb-[5px] text-[10px] font-semibold tracking-[1px] text-muted-foreground">BARBER</p>
-                    <select value={barber} onChange={(e) => setBarber(e.target.value)} className={`${inputClass} cursor-pointer`}>
+                    <label htmlFor={`${fieldId}-barber`} className="mb-[5px] block text-xs font-medium text-muted-foreground">Barber</label>
+                    <select id={`${fieldId}-barber`} value={barber} onChange={(e) => setBarber(e.target.value)} className={cn(inputClass, "cursor-pointer")}>
                         <option value="" disabled>Assign a barber…</option>
-                        {barbersForBranch(branchId).filter((b) => b.id !== "any").map((b) => (
+                        {barbers.map((b) => (
                             <option key={b.id} value={b.name}>{b.name}</option>
                         ))}
                     </select>
                 </div>
                 <div>
-                    <p className="mb-[5px] text-[10px] font-semibold tracking-[1px] text-muted-foreground">TIME SLOT</p>
-                    <select value={timeSlot} onChange={(e) => setTimeSlot(e.target.value)} className={`${inputClass} cursor-pointer`}>
+                    <label htmlFor={`${fieldId}-time`} className="mb-[5px] block text-xs font-medium text-muted-foreground">Time slot</label>
+                    <select id={`${fieldId}-time`} value={timeSlot} onChange={(e) => setTimeSlot(e.target.value)} className={cn(inputClass, "cursor-pointer")}>
                         {slotsLoading ? (
                             <option value="" disabled>Loading…</option>
                         ) : barber === "" ? (
@@ -140,31 +205,32 @@ export function NewBookingModal({
                     </select>
                 </div>
                 <div>
-                    <p className="mb-[5px] text-[10px] font-semibold tracking-[1px] text-muted-foreground">NOTES (OPTIONAL)</p>
+                    <label htmlFor={`${fieldId}-notes`} className="mb-[5px] block text-xs font-medium text-muted-foreground">Notes (optional)</label>
                     <textarea
+                        id={`${fieldId}-notes`}
                         value={notes}
                         onChange={(e) => setNotes(e.target.value)}
                         placeholder="e.g. Prefers a shorter fade on the sides"
                         rows={3}
-                        className={`${inputClass} resize-none`}
+                        className={cn(inputClass, "resize-none")}
                     />
                 </div>
 
-                {error && <p className="text-[12px] font-medium text-red-600">{error}</p>}
+                {error && <p role="alert" className="text-[12px] font-medium text-destructive">{error}</p>}
 
                 <div className="flex gap-2.5">
                     <button
                         onClick={() => void submit()}
                         disabled={!ready || submitting}
-                        className="flex-1 cursor-pointer rounded-md border-none bg-foreground p-3 text-[12px] font-bold tracking-[1px] text-primary disabled:opacity-60"
+                        className="neu-btn-primary flex-1 cursor-pointer rounded-xl p-3 text-[12px] font-bold disabled:opacity-60"
                     >
-                        {submitting ? "CREATING…" : "CREATE BOOKING"}
+                        {submitting ? "Creating…" : "Create booking"}
                     </button>
                     <button
                         onClick={onClose}
-                        className="flex-1 cursor-pointer rounded-md border border-border bg-transparent p-3 text-[12px] font-semibold text-muted-foreground"
+                        className="neu-btn flex-1 cursor-pointer rounded-xl p-3 text-[12px] font-semibold text-muted-foreground"
                     >
-                        CANCEL
+                        Cancel
                     </button>
                 </div>
             </div>

@@ -15,7 +15,7 @@ import {
 const TABLE_GRID = "grid grid-cols-[1.1fr_1.4fr_0.8fr_1.1fr_1.1fr_0.8fr_1.6fr] items-center gap-2"
 
 const inputClass =
-    "w-full rounded-md border border-border bg-card px-2.5 py-2 text-[13px] text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary"
+    "w-full rounded-md border border-border bg-card px-2.5 py-2 text-[13px] text-foreground outline-none placeholder:text-muted-foreground focus:border-primary"
 
 function branchName(branchId: string | null): string {
     if (!branchId) return "All branches"
@@ -31,46 +31,65 @@ function formatLastLogin(lastLoginAt: string | null): string {
     })
 }
 
-/** Shows a freshly generated temp password once, with a copy button and an email-status note. */
-function TempPasswordPanel({ result, onDone }: { result: CreateUserResult; onDone: () => void }) {
+/** Confirms an invite/reset email went out; when it failed, shows the one-time link to copy and pass on. */
+function LinkSentPanel({ result, kind, onDone }: { result: CreateUserResult; kind: "invite" | "reset"; onDone: () => void }) {
     const [copied, setCopied] = useState(false)
+    const link = result.inviteUrl ?? result.resetUrl
+    const email = result.user.email ?? result.user.username
 
     const copy = () => {
-        navigator.clipboard.writeText(result.tempPassword).then(() => {
+        if (!link) return
+        navigator.clipboard.writeText(link).then(() => {
             setCopied(true)
             setTimeout(() => setCopied(false), 1500)
         })
     }
 
+    if (result.emailSent || !link) {
+        return (
+            <div>
+                <p className="mb-5 text-[13px] text-muted-foreground">
+                    {kind === "invite" ? (
+                        <>Invite sent to <strong className="text-foreground">{email}</strong>. The link works for 48 hours.</>
+                    ) : (
+                        <>Reset link sent to <strong className="text-foreground">{email}</strong>.</>
+                    )}
+                </p>
+                <button
+                    onClick={onDone}
+                    className="neu-btn-primary w-full cursor-pointer rounded-xl p-3 text-[12px] font-bold"
+                >
+                    Done
+                </button>
+            </div>
+        )
+    }
+
     return (
         <div>
             <p className="mb-4 text-[13px] text-muted-foreground">
-                Temporary password for <strong className="text-foreground">{result.user.username}</strong>:
+                Email could not be sent. Copy this link and send it to them yourself. It works once.
             </p>
-            <div className="mb-2 flex items-center gap-2 rounded-md border border-border bg-muted px-3 py-2.5">
-                <code className="flex-1 truncate text-[13px] font-bold tracking-[0.5px] text-foreground">
-                    {result.tempPassword}
-                </code>
+            <div className="mb-4 flex items-center gap-2 rounded-md border border-border bg-muted px-3 py-2.5">
+                <input
+                    readOnly
+                    value={link}
+                    aria-label={kind === "invite" ? "Invite link" : "Reset link"}
+                    onFocus={(e) => e.currentTarget.select()}
+                    className="min-w-0 flex-1 bg-transparent text-[12px] font-bold text-foreground outline-none"
+                />
                 <button
                     onClick={copy}
-                    className="cursor-pointer whitespace-nowrap rounded-[4px] border border-border bg-card px-2.5 py-1 text-[11px] font-semibold text-foreground"
+                    className="neu-btn cursor-pointer whitespace-nowrap rounded-xl px-2.5 py-1 text-[11px] font-semibold text-foreground"
                 >
                     {copied ? "Copied ✓" : "Copy"}
                 </button>
             </div>
-            <p className="mb-4 text-[11px] font-semibold text-amber-600">
-                Shown only once — share it securely.
-            </p>
-            <p className="mb-5 text-[12px] text-muted-foreground">
-                {result.emailSent
-                    ? "Welcome email sent."
-                    : "Email could not be sent — share the password manually."}
-            </p>
             <button
                 onClick={onDone}
-                className="w-full cursor-pointer rounded-md border-none bg-foreground p-3 text-[12px] font-bold tracking-[1px] text-primary"
+                className="neu-btn-primary w-full cursor-pointer rounded-xl p-3 text-[12px] font-bold"
             >
-                DONE
+                Done
             </button>
         </div>
     )
@@ -79,11 +98,12 @@ function TempPasswordPanel({ result, onDone }: { result: CreateUserResult; onDon
 interface UserFormState {
     username: string
     email: string
+    role: "owner" | "manager"
     branchId: string
     isActive: boolean
 }
 
-const EMPTY_FORM: UserFormState = { username: "", email: "", branchId: BRANCHES[0].id, isActive: true }
+const EMPTY_FORM: UserFormState = { username: "", email: "", role: "manager", branchId: BRANCHES[0].id, isActive: true }
 
 export function OwnerManageUsers() {
     const [users, setUsers] = useState<ManagedUser[] | null>(null)
@@ -98,7 +118,7 @@ export function OwnerManageUsers() {
     const [resetTarget, setResetTarget] = useState<ManagedUser | null>(null)
     const [resetting, setResetting] = useState(false)
 
-    const [tempPasswordResult, setTempPasswordResult] = useState<CreateUserResult | null>(null)
+    const [linkResult, setLinkResult] = useState<{ result: CreateUserResult; kind: "invite" | "reset" } | null>(null)
 
     const refresh = () => {
         fetchUsers()
@@ -116,7 +136,7 @@ export function OwnerManageUsers() {
 
     const openEdit = (user: ManagedUser) => {
         setEditingUser(user)
-        setForm({ username: user.username, email: user.email ?? "", branchId: user.branchId ?? BRANCHES[0].id, isActive: user.isActive })
+        setForm({ username: user.username, email: user.email ?? "", role: user.role, branchId: user.branchId ?? BRANCHES[0].id, isActive: user.isActive })
         setFormError(null)
         setModal("edit")
     }
@@ -142,11 +162,11 @@ export function OwnerManageUsers() {
                 const result = await createUser({
                     username: form.username.trim(),
                     email: form.email.trim(),
-                    role: "manager",
-                    branchId: form.branchId,
+                    role: form.role,
+                    ...(form.role === "manager" ? { branchId: form.branchId } : {}),
                 })
                 closeModal()
-                setTempPasswordResult(result)
+                setLinkResult({ result, kind: "invite" })
                 refresh()
             } else if (modal === "edit" && editingUser) {
                 await updateUser(editingUser.id, {
@@ -180,7 +200,7 @@ export function OwnerManageUsers() {
         try {
             const result = await resetUserPassword(resetTarget.id)
             setResetTarget(null)
-            setTempPasswordResult(result)
+            setLinkResult({ result, kind: "reset" })
             refresh()
         } catch {
             setResetTarget(null)
@@ -192,12 +212,12 @@ export function OwnerManageUsers() {
     return (
         <Card className="mb-6 p-[22px]">
             <div className="mb-[18px] flex items-center justify-between">
-                <h3 className="font-sans text-sm font-bold text-foreground">Manage Users</h3>
+                <h2 className="font-sans text-sm font-bold text-foreground">Manage users</h2>
                 <button
                     onClick={openAdd}
-                    className="cursor-pointer rounded-md border-none bg-primary px-4 py-[7px] text-[11px] font-bold tracking-[1px] text-primary-foreground"
+                    className="neu-btn-primary cursor-pointer rounded-xl px-4 py-[7px] text-[11px] font-bold"
                 >
-                    + ADD USER
+                    Add user
                 </button>
             </div>
 
@@ -208,15 +228,15 @@ export function OwnerManageUsers() {
             {!failed && users && (
                 <div className="overflow-x-auto">
                     <div className="min-w-[820px]">
-                        <div className={`${TABLE_GRID} rounded-t-lg bg-muted px-4 py-2.5`}>
-                            {["USERNAME", "EMAIL", "ROLE", "BRANCH", "LAST LOGIN", "STATUS", "ACTIONS"].map((header) => (
-                                <span key={header} className="text-[10px] font-bold tracking-[0.5px] text-muted-foreground">
+                        <div className={cn(TABLE_GRID, "rounded-t-lg bg-muted px-4 py-2.5")}>
+                            {["Username", "Email", "Role", "Branch", "Last login", "Status", "Actions"].map((header) => (
+                                <span key={header} className="text-xs font-medium text-muted-foreground">
                                     {header}
                                 </span>
                             ))}
                         </div>
                         {users.map((user) => (
-                            <div key={user.id} className={`${TABLE_GRID} border-b border-muted px-4 py-3.5 last:border-b-0`}>
+                            <div key={user.id} className={cn(TABLE_GRID, "border-b border-muted px-4 py-3.5 last:border-b-0")}>
                                 <span className="truncate text-[13px] font-semibold text-foreground">{user.username}</span>
                                 <span className="truncate text-[13px] text-muted-foreground">{user.email ?? "—"}</span>
                                 <span className="text-[13px] capitalize text-foreground">{user.role}</span>
@@ -234,13 +254,13 @@ export function OwnerManageUsers() {
                                         <>
                                             <button
                                                 onClick={() => openEdit(user)}
-                                                className="cursor-pointer rounded-[4px] border border-border bg-card px-2 py-1 text-[11px] font-semibold text-foreground"
+                                                className="neu-btn cursor-pointer rounded-xl px-2 py-1 text-[11px] font-semibold text-foreground"
                                             >
                                                 Edit
                                             </button>
                                             <button
                                                 onClick={() => setResetTarget(user)}
-                                                className="cursor-pointer rounded-[4px] border border-border bg-card px-2 py-1 text-[11px] font-semibold text-foreground"
+                                                className="neu-btn cursor-pointer rounded-xl px-2 py-1 text-[11px] font-semibold text-foreground"
                                             >
                                                 Reset password
                                             </button>
@@ -249,8 +269,8 @@ export function OwnerManageUsers() {
                                                 className={cn(
                                                     "cursor-pointer rounded-[4px] border px-2 py-1 text-[11px] font-semibold",
                                                     user.isActive
-                                                        ? "border-red-200 bg-red-50 text-red-600"
-                                                        : "border-green-200 bg-green-50 text-green-700",
+                                                        ? "border-destructive/30 bg-danger-soft text-destructive"
+                                                        : "border-ok/30 bg-ok-soft text-ok",
                                                 )}
                                             >
                                                 {user.isActive ? "Deactivate" : "Reactivate"}
@@ -274,7 +294,7 @@ export function OwnerManageUsers() {
                     <div className="flex flex-col gap-3.5">
                         {modal === "add" && (
                             <div>
-                                <p className="mb-[5px] text-[10px] font-semibold text-muted-foreground">USERNAME</p>
+                                <p className="mb-[5px] text-xs font-medium text-muted-foreground">Username</p>
                                 <input
                                     value={form.username}
                                     onChange={(e) => setForm((f) => ({ ...f, username: e.target.value }))}
@@ -284,20 +304,32 @@ export function OwnerManageUsers() {
                             </div>
                         )}
                         <div>
-                            <p className="mb-[5px] text-[10px] font-semibold text-muted-foreground">EMAIL</p>
+                            <p className="mb-[5px] text-xs font-medium text-muted-foreground">Email</p>
                             <input
                                 value={form.email}
                                 onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
-                                placeholder="name@freshfades.dev"
+                                placeholder="name@example.com" type="email"
                                 className={inputClass}
                             />
                         </div>
                         <div>
-                            <p className="mb-[5px] text-[10px] font-semibold text-muted-foreground">ROLE</p>
-                            <input value="Manager" disabled className={cn(inputClass, "cursor-not-allowed opacity-60")} />
+                            <p className="mb-[5px] text-xs font-medium text-muted-foreground">Role</p>
+                            {modal === "add" ? (
+                                <select
+                                    value={form.role}
+                                    onChange={(e) => setForm((f) => ({ ...f, role: e.target.value as "owner" | "manager" }))}
+                                    className={cn(inputClass, "cursor-pointer")}
+                                >
+                                    <option value="manager">Manager</option>
+                                    <option value="owner">Owner</option>
+                                </select>
+                            ) : (
+                                <input value={form.role === "owner" ? "Owner" : "Manager"} disabled className={cn(inputClass, "cursor-not-allowed opacity-60")} />
+                            )}
                         </div>
+                        {form.role === "manager" && (
                         <div>
-                            <p className="mb-[5px] text-[10px] font-semibold text-muted-foreground">BRANCH</p>
+                            <p className="mb-[5px] text-xs font-medium text-muted-foreground">Branch</p>
                             <select
                                 value={form.branchId}
                                 onChange={(e) => setForm((f) => ({ ...f, branchId: e.target.value }))}
@@ -308,6 +340,7 @@ export function OwnerManageUsers() {
                                 ))}
                             </select>
                         </div>
+                        )}
                         {modal === "edit" && (
                             <label className="flex cursor-pointer items-center gap-2 text-[13px] text-foreground">
                                 <input
@@ -321,9 +354,9 @@ export function OwnerManageUsers() {
                         <button
                             onClick={() => void submitForm()}
                             disabled={saving}
-                            className="mt-1.5 w-full cursor-pointer rounded-md border-none bg-foreground p-3 text-[12px] font-bold tracking-[1px] text-primary disabled:opacity-60"
+                            className="neu-btn-primary mt-1.5 w-full cursor-pointer rounded-xl p-3 text-[12px] font-bold disabled:opacity-60"
                         >
-                            {saving ? "SAVING…" : modal === "add" ? "CREATE USER" : "SAVE CHANGES"}
+                            {saving ? "Saving…" : modal === "add" ? "Send invite" : "Save changes"}
                         </button>
                     </div>
                 </Modal>
@@ -332,30 +365,30 @@ export function OwnerManageUsers() {
             {resetTarget && (
                 <Modal title="Reset password" onClose={() => setResetTarget(null)}>
                     <p className="mb-5 text-[13px] text-muted-foreground">
-                        Generate a new temporary password for <strong className="text-foreground">{resetTarget.username}</strong>{" "}
-                        and email it?
+                        Email a password reset link to <strong className="text-foreground">{resetTarget.username}</strong>? The link
+                        works for 1 hour and signs them out everywhere.
                     </p>
                     <div className="flex gap-2.5">
                         <button
                             onClick={() => void confirmReset()}
                             disabled={resetting}
-                            className="flex-1 cursor-pointer rounded-md border-none bg-foreground p-3 text-[12px] font-bold tracking-[1px] text-primary disabled:opacity-60"
+                            className="neu-btn-primary flex-1 cursor-pointer rounded-xl p-3 text-[12px] font-bold disabled:opacity-60"
                         >
-                            {resetting ? "GENERATING…" : "GENERATE"}
+                            {resetting ? "Sending…" : "Send link"}
                         </button>
                         <button
                             onClick={() => setResetTarget(null)}
-                            className="flex-1 cursor-pointer rounded-md border border-border bg-transparent p-3 text-[12px] font-semibold text-muted-foreground"
+                            className="neu-btn flex-1 cursor-pointer rounded-xl p-3 text-[12px] font-semibold text-muted-foreground"
                         >
-                            CANCEL
+                            Cancel
                         </button>
                     </div>
                 </Modal>
             )}
 
-            {tempPasswordResult && (
-                <Modal title="Temporary password" onClose={() => setTempPasswordResult(null)}>
-                    <TempPasswordPanel result={tempPasswordResult} onDone={() => setTempPasswordResult(null)} />
+            {linkResult && (
+                <Modal title={linkResult.kind === "invite" ? "Invite" : "Reset link"} onClose={() => setLinkResult(null)}>
+                    <LinkSentPanel result={linkResult.result} kind={linkResult.kind} onDone={() => setLinkResult(null)} />
                 </Modal>
             )}
         </Card>

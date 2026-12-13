@@ -2,23 +2,26 @@ import type { NextFunction, Request, Response } from "express"
 import fs from "fs"
 import path from "path"
 import { ApiError } from "../../middleware/errorHandler"
+import { deleteUpload } from "../../lib/file-store"
 import { BRANCH_IDS } from "../../constants/directory"
 import { createPhoto, deletePhoto, findPhotoById, listPhotos, type ServicePhoto } from "./service-photos.service"
 
 const UPLOAD_DIR = path.join(__dirname, "../../../uploads/service-photos")
 
-/** Best-effort cleanup of a photo's file on disk. */
+/** Best-effort cleanup of a photo's stored file (database row, plus the legacy disk copy if any). */
 function deleteUploadedFile(url: string) {
     const match = url.match(/\/uploads\/service-photos\/([^/]+)$/)
     if (!match) return
+    void deleteUpload(url).catch(() => {})
     fs.unlink(path.join(UPLOAD_DIR, match[1]), () => {})
 }
 
-/** Managers always upload to their own branch; owners may specify one, or leave it unset for a branch-agnostic photo. */
+/** Managers upload to their own branch (naming another is a 403); owners may specify one, or leave it unset for a branch-agnostic photo. */
 function resolveBranchId(req: Request, bodyBranchId?: string): string | null {
     const user = req.user!
     if (user.role === "manager") {
         if (!user.branchId) throw new ApiError(403, "Manager account has no branch assigned")
+        if (bodyBranchId && bodyBranchId !== user.branchId) throw new ApiError(403, "Cannot access another branch")
         return user.branchId
     }
     if (bodyBranchId && !BRANCH_IDS.includes(bodyBranchId)) throw new ApiError(400, "Unknown branch")
@@ -42,7 +45,9 @@ export async function list(req: Request, res: Response, next: NextFunction) {
     try {
         const serviceName = typeof req.query.service === "string" ? req.query.service : undefined
         const branchId = typeof req.query.branch === "string" ? req.query.branch : undefined
-        res.json({ photos: await listPhotos({ serviceName, branchId }) })
+        // uploadedBy is an internal user id; the public listing doesn't need it.
+        const photos = (await listPhotos({ serviceName, branchId })).map(({ uploadedBy: _uploadedBy, ...photo }) => photo)
+        res.json({ photos })
     } catch (error) {
         next(error)
     }

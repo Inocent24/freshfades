@@ -7,8 +7,8 @@ import type { StaffMember } from "@/components/manager/manager-data"
 function StatBlock({ label, value }: { label: string; value: string }) {
     return (
         <div>
-            <p className="mb-0.5 text-[10px] font-semibold tracking-[1.5px] text-muted-foreground">{label}</p>
-            <p className="font-serif text-[22px] font-bold tabular-nums text-foreground">{value}</p>
+            <p className="mb-0.5 text-xs font-medium text-muted-foreground">{label}</p>
+            <p className="font-sans text-[22px] font-semibold tabular-nums tracking-[-0.02em] text-foreground">{value}</p>
         </div>
     )
 }
@@ -45,11 +45,11 @@ export function ManagerStaff({
         <div>
             {/* Clock-in status bar */}
             <Card className="mb-[18px] flex flex-wrap items-center gap-4 px-[22px] py-4">
-                <StatBlock label="CLOCKED IN TODAY" value={`${clockedIn.filter(Boolean).length} / ${staff.length}`} />
+                <StatBlock label="Clocked in today" value={`${clockedIn.filter(Boolean).length} / ${staff.length}`} />
                 <div className="h-10 w-px shrink-0 bg-border" />
-                <StatBlock label="TOTAL CLIENTS TODAY" value={String(totalClients)} />
+                <StatBlock label="Total clients today" value={String(totalClients)} />
                 <div className="h-10 w-px shrink-0 bg-border" />
-                <StatBlock label="BRANCH REVENUE TODAY" value={revenueToday} />
+                <StatBlock label="Branch revenue today" value={revenueToday} />
             </Card>
 
             {/* Staff cards */}
@@ -64,7 +64,7 @@ export function ManagerStaff({
                                     <p className="text-sm font-bold text-foreground">{member.name}</p>
                                     <p className="mt-0.5 text-[11px] text-muted-foreground">{member.role}</p>
                                 </div>
-                                <Badge tone={onDuty ? "green" : "neutral"}>{onDuty ? "ON DUTY" : "OFF"}</Badge>
+                                <Badge tone={onDuty ? "green" : "neutral"}>{onDuty ? "On duty" : "Off"}</Badge>
                             </div>
                             <div className="mb-4 flex flex-col gap-[9px]">
                                 <StatRow label="Clocked in" value={onDuty ? (clockInTimes[index] ?? "Not in") : "Not in"} />
@@ -88,8 +88,8 @@ export function ManagerStaff({
                             </div>
                             <div>
                                 <div className="mb-[5px] flex justify-between">
-                                    <span className="text-[10px] text-muted-foreground">Share of today's revenue</span>
-                                    <span className="text-[10px] font-semibold text-foreground">{member.sharePct}%</span>
+                                    <span className="text-[11px] text-muted-foreground">Share of today's revenue</span>
+                                    <span className="text-[11px] font-semibold text-foreground">{member.sharePct}%</span>
                                 </div>
                                 <div className="h-[5px] overflow-hidden rounded-[3px] bg-muted">
                                     <div
@@ -101,11 +101,11 @@ export function ManagerStaff({
                             <button
                                 onClick={() => onToggleClock(index)}
                                 className={cn(
-                                    "mt-3.5 w-full cursor-pointer rounded-md border-none p-[9px] text-[11px] font-bold tracking-[1px]",
-                                    onDuty ? "bg-red-500/10 text-red-500" : "bg-green-500/10 text-green-600",
+                                    "mt-3.5 w-full cursor-pointer rounded-md border-none p-[9px] text-[11px] font-bold",
+                                    onDuty ? "bg-danger-soft text-destructive" : "bg-ok-soft text-ok",
                                 )}
                             >
-                                {onDuty ? "CLOCK OUT" : "CLOCK IN"}
+                                {onDuty ? "Clock out" : "Clock in"}
                             </button>
                         </Card>
                     )

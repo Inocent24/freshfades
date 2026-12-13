@@ -5,7 +5,7 @@ export function ManagerRestockRequests({ requests }: { requests: RestockRequest[
     return (
         <Card className="overflow-hidden">
             <div className="border-b border-border px-5 py-4">
-                <h3 className="font-sans text-sm font-bold text-foreground">My Restock Requests</h3>
+                <h2 className="font-sans text-sm font-bold text-foreground">My restock requests</h2>
             </div>
             {requests.length === 0 ? (
                 <p className="px-5 py-8 text-center text-[13px] text-muted-foreground">No restock requests yet.</p>
@@ -17,7 +17,7 @@ export function ManagerRestockRequests({ requests }: { requests: RestockRequest[
                                 {request.productName} · +{request.requestedQuantity}
                             </p>
                             <Badge tone={RESTOCK_STATUS_TONE[request.status]}>
-                                {RESTOCK_STATUS_LABEL[request.status].toUpperCase()}
+                                {RESTOCK_STATUS_LABEL[request.status]}
                             </Badge>
                         </div>
                         <p className="text-[11px] text-muted-foreground">
@@ -25,10 +25,10 @@ export function ManagerRestockRequests({ requests }: { requests: RestockRequest[
                             {request.reason && <> · "{request.reason}"</>}
                         </p>
                         {request.status === "rejected" && request.reviewNote && (
-                            <p className="text-[11px] font-medium text-red-600">Rejected: {request.reviewNote}</p>
+                            <p className="text-[11px] font-medium text-destructive">Rejected: {request.reviewNote}</p>
                         )}
                         {request.status === "approved" && request.reviewNote && (
-                            <p className="text-[11px] text-green-700">Note: {request.reviewNote}</p>
+                            <p className="text-[11px] text-ok">Note: {request.reviewNote}</p>
                         )}
                     </div>
                 ))

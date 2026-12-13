@@ -1,49 +1,14 @@
 /**
  * Image manifest for the public landing page.
  *
- * Hero slides are bundled from src/assets/landing/ via Vite asset imports.
  * Branch photos live alongside the branch entries in ./branches.ts and
  * still resolve against apps/web/public/uploads/; AI try-on style
  * references live in src/components/landing/TryOn.tsx.
  */
-import heroSlide1 from "@/assets/landing/hero-1.jpg"
-import heroSlide2 from "@/assets/landing/hero-2.jpg"
-import heroSlide3 from "@/assets/landing/hero-3.jpg"
-import heroSlide4 from "@/assets/landing/hero-4.jpg"
 import locationImage1 from "@/assets/location/location-1.jpg"
 import locationImage2 from "@/assets/location/location-2.jpg"
 import locationImage3 from "@/assets/location/location-3.jpg"
 import barberOnTheGoPhoto from "@/assets/barber-on-the-go-photo.jpg"
-
-export interface HeroSlide {
-    image: string
-    /** Tailwind gradient shown behind the photo while it loads. */
-    placeholderClass: string
-    alt: string
-}
-
-export const HERO_SLIDES: HeroSlide[] = [
-    {
-        image: heroSlide1,
-        placeholderClass: "from-amber-900/60 via-stone-900 to-neutral-950",
-        alt: "FreshFades barber chairs and styling stations",
-    },
-    {
-        image: heroSlide2,
-        placeholderClass: "from-slate-800 via-slate-950 to-neutral-950",
-        alt: "FreshFades reception counter and lounge",
-    },
-    {
-        image: heroSlide3,
-        placeholderClass: "from-stone-800 via-stone-950 to-neutral-950",
-        alt: "FreshFades barber chairs under statement lighting",
-    },
-    {
-        image: heroSlide4,
-        placeholderClass: "from-yellow-900/50 via-neutral-900 to-neutral-950",
-        alt: "FreshFades barbers with grooming tools",
-    },
-]
 
 /**
  * Cropped to the top 840px of the uploaded flyer (barber-on-the-go.jpg,

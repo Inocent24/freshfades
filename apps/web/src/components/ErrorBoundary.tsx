@@ -34,7 +34,7 @@ export class ErrorBoundary extends Component<Props, State> {
                         <p className="mb-6 text-sm text-muted-foreground">Please refresh the page and try again.</p>
                         <button
                             onClick={() => window.location.reload()}
-                            className="cursor-pointer rounded-full bg-primary px-6 py-3 text-sm font-bold text-primary-foreground"
+                            className="cursor-pointer rounded-full bg-ff-cobalt px-6 py-3 text-sm font-bold text-ff-porcelain"
                         >
                             Refresh
                         </button>

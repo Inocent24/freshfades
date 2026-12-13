@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-**FreshFades** — a barbershop/grooming booking app ("Grooming, engineered."). Currently a scaffold; the web app lives at `apps/web/`.
+**FreshFades** — a barbershop/grooming booking app ("Grooming, engineered."). The web app lives at `apps/web/`.
 
 ## Commands
 
@@ -27,15 +27,43 @@ cd apps/api
 npm run dev        # dev server (ts-node-dev, auto-restart)
 npm run migrate    # run all module migrations (idempotent)
 npm run seed:demo  # seed 60 days of demo payment history (idempotent)
+npm test           # vitest against a separate freshfades_test database
 ```
 
-Forecast service (`apps/forecast/`, Flask + NeuralProphet):
+Forecast service (`apps/forecast/`, Flask + XGBoost; naive / weekday average / XGBoost chosen by real-day count):
 
 ```bash
 cd apps/forecast
-python3 -m venv venv && venv/bin/pip install -r requirements.txt   # once
+python3.12 -m venv venv && venv/bin/pip install -r requirements.txt   # once (macOS: brew install libomp)
 venv/bin/python -m app.main   # Flask on http://127.0.0.1:5001 (5000 is taken by macOS AirPlay)
+venv/bin/python -m unittest discover -s tests   # feature tests
+venv/bin/python backtest.py <branch> [--include-seed]   # holdout backtest
 ```
+
+Docker (optional, repo root; db + forecast as before, web/API can also run in containers):
+
+```bash
+docker compose up -d --build                       # db (127.0.0.1:5433) + forecast only; web/API stay native (FORECAST_HOST_PORT=5002 if a native forecast holds 5001)
+docker compose down                                # stop, keep data (pgdata volume); never add -v unless you mean to wipe the DB
+pg_dump --no-owner --no-privileges -d freshfades_dev | docker compose exec -T db psql -q -U freshfades -d freshfades_dev   # copy native dev data in (empty DB only)
+
+# Dev in Docker with live reload (api 127.0.0.1:4000, web 127.0.0.1:5173). One-time: cp .env.docker.example .env.docker, set JWT_SECRET (32+ chars) and NODE_ENV=development
+docker compose -f docker-compose.yml -f compose.dev.yaml up -d --build
+docker compose -f docker-compose.yml -f compose.dev.yaml logs -f api-dev web-dev
+docker compose -f docker-compose.yml -f compose.dev.yaml down
+# after changing package.json/lockfile: rebuild, then docker volume rm freshfades_api_node_modules (or freshfades_web_node_modules)
+
+# Migrations (not run automatically, no demo seed): dev stack running, then
+docker compose -f docker-compose.yml -f compose.dev.yaml exec api-dev npm run migrate
+# prod image has no ts-node: docker compose --profile prod run --rm api node dist/migrate.js
+
+# Production-style images (api :4000, nginx web 127.0.0.1:8080, uploads in the "uploads" volume). Not deployed yet.
+# Needs .env.docker with production values; VITE_API_BASE / WEB_BUILD_SCRIPT are read from the shell (build:prod rejects localhost URLs, use WEB_BUILD_SCRIPT=build for a local smoke test)
+docker compose --profile prod up -d --build
+docker compose --profile prod down
+```
+
+Only 127.0.0.1 ports are published. Port clashes with native processes: API_HOST_PORT, WEB_DEV_HOST_PORT, WEB_HOST_PORT, FORECAST_HOST_PORT. Web dev container uses apps/web/vite.config.docker.ts (polling file watch); native `npm run dev` is unchanged.
 
 ## Workflow — Plan, Delegate, Review
 
@@ -64,7 +92,7 @@ Model assignments:
 - Light theme (`:root`) — clean SaaS dashboard for staff/owner side
 - Dark theme (`.dark`) — editorial public/booking side
 - Primary brand color: `#c9a84c` (gold) — same in both themes
-- Headings use `font-serif` (Georgia); body uses `font-sans` (Inter via `@fontsource-variable/geist`)
+- Headings use `font-serif` (Georgia); body uses `font-sans` (Inter, falling back to system fonts)
 
 **`cn()` utility:** `src/lib/utils.ts` exports `cn()` (clsx + tailwind-merge) — use it for all className composition.
 

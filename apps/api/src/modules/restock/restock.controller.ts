@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from "express"
 import { ApiError } from "../../middleware/errorHandler"
-import { resolveListBranch } from "../../lib/scope"
+import { resolveStrictListBranch } from "../../lib/scope"
 import {
     createRestockRequest,
     listRestockRequests,
@@ -36,7 +36,7 @@ export async function create(req: Request, res: Response, next: NextFunction) {
 /** Managers see only their own branch's requests; owners see all (optional ?branchId=, ?status=). */
 export async function list(req: Request, res: Response, next: NextFunction) {
     try {
-        const branchId = resolveListBranch(req, req.query.branchId)
+        const branchId = resolveStrictListBranch(req, req.query.branchId)
         const status = typeof req.query.status === "string" ? (req.query.status as RestockStatus) : undefined
         res.json({ requests: await listRestockRequests({ branchId, status }) })
     } catch (error) {

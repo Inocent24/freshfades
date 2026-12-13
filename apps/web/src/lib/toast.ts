@@ -1,5 +1,6 @@
 // Dependency-free toast store: a module-level array + subscriber callbacks.
-// No React context needed — components subscribe directly via useEffect.
+// No React context needed — components subscribe directly via useEffect. The Toaster owns each toast's
+// auto-dismiss timer so it can pause while the pointer or keyboard focus is on a toast.
 
 export type ToastVariant = "success" | "error" | "warning" | "info"
 
@@ -22,7 +23,11 @@ function push(variant: ToastVariant, message: string) {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2)}`
     toasts = [...toasts, { id, variant, message }]
     notify()
-    setTimeout(() => dismiss(id), 3000)
+}
+
+/** How long a toast stays on screen; errors linger because they usually need a decision. The Toaster runs the timer. */
+export function toastDuration(variant: ToastVariant): number {
+    return variant === "error" ? 8000 : 6000
 }
 
 /** Manually remove a toast before its auto-dismiss timer fires. */

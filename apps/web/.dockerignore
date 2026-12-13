@@ -1,0 +1,16 @@
+node_modules
+dist
+dist-ssr
+.env
+.env.*
+!.env.example
+*.local
+*.log
+.claude
+.remember
+.taste-skill
+design-reference
+.git
+.DS_Store
+Dockerfile
+.dockerignore

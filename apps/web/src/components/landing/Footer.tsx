@@ -1,19 +1,56 @@
-import { BRANCHES } from "@/constants/branches"
 import { ContactModal } from "@/components/landing/ContactModal"
-import { SocialLinks } from "@/components/landing/SocialLinks"
 import { goToTarget, type NavTarget } from "@/components/landing/nav-targets"
+import { SOCIAL_LINKS } from "@/constants/social"
 import { navigate, useRoute, type Route } from "@/lib/router"
 import { cn } from "@/lib/utils"
 import freshFadesLogo from "@/assets/freshfades-logo.png"
 
+// The footer's sign-off, after the reference: the logo mark as a flat one-colour silhouette, then the
+// name in Anton across the rest of the width. Sizes are in container units so the pair scales as one.
+function FooterWordmark() {
+    return (
+        <div className="@container w-full">
+            <div className="flex items-end justify-between gap-[3cqi]" role="img" aria-label="FreshFades">
+                <img
+                    src={freshFadesLogo}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="w-[25cqi] shrink-0 brightness-0 invert-[0.96]"
+                />
+                <span
+                    aria-hidden
+                    className="font-condensed text-[15.6cqi] uppercase leading-[0.78] text-ff-porcelain"
+                >
+                    FRESHFADES
+                </span>
+            </div>
+        </div>
+    )
+}
+
 const FOOTER_LINKS: { label: string; target: NavTarget }[] = [
-    { label: "Experience", target: { section: "top" } },
+    { label: "Home", target: { section: "top" } },
     { label: "Services & Prices", target: { route: "services" } },
     { label: "Locations", target: { route: "locations" } },
     { label: "Gallery", target: { route: "gallery" } },
-    { label: "AI Try-On", target: { section: "tryon" } },
+    { label: "Try a Style", target: { section: "tryon" } },
     { label: "Shop", target: { route: "shop" } },
 ]
+
+// Footer links take the button colour (Hyper Cobalt) on hover/focus as a highlight behind porcelain
+// text: cobalt as text on ink is only ~2.3:1, so it is used as a background instead. -mx-2/px-2
+// keeps the label aligned with the column while giving the highlight some breathing room.
+const LINK_BASE =
+    "relative -mx-2 -my-0.5 w-fit cursor-pointer rounded-[8px] bg-transparent px-2 py-0.5 text-left transition-colors duration-150 before:absolute before:-top-2 before:-bottom-2 before:inset-x-0 before:content-['']"
+const LINK_IDLE =
+    "text-ff-porcelain/90 hover:bg-ff-cobalt hover:text-ff-porcelain focus-visible:bg-ff-cobalt focus-visible:text-ff-porcelain"
+const LINK_ACTIVE = "bg-ff-cobalt text-ff-porcelain"
+const COLUMN_LINK = "text-[17px] leading-snug"
+const LEGAL_LINK = "text-sm"
+
+// Small monospaced column labels, as in the editorial reference layout.
+const LABEL = "mb-5 font-mono text-[13px] tracking-wide text-ff-beige/60"
 
 const LEGAL_LINKS: { label: string; route: Route }[] = [
     { label: "Privacy Policy", route: "privacy-policy" },
@@ -24,108 +61,88 @@ export function Footer() {
     const route = useRoute()
 
     return (
-        <footer className="border-t border-white/5 bg-neutral-950 px-12 pb-8 pt-14 max-md:px-6">
-            <div className="mx-auto mb-12 grid max-w-[1100px] grid-cols-[repeat(auto-fit,minmax(180px,1fr))] items-stretch gap-6">
-                <div className="flex flex-col">
-                    <div
-                        className="mb-3 flex cursor-pointer items-center gap-2.5 pl-1"
-                        onClick={() => goToTarget({ section: "top" })}
-                    >
-                        <img src={freshFadesLogo} alt="FreshFades" loading="eager" className="h-[34px] w-auto object-contain shrink-0" />
-                        <div>
-                            <span className="font-display text-sm font-bold tracking-[1px] text-foreground">FRESHFADES</span>
-                            <p className="mt-0.5 text-[9px] tracking-[2px] text-foreground/40">
-                                <span className="font-serif italic tracking-widest text-primary">Shaves</span>
-                                <span className="text-foreground/40 mx-1">&</span>
-                                <span className="font-serif italic tracking-widest text-primary">Cuts</span>
-                            </p>
-                        </div>
-                    </div>
-                    <div className="box-border min-h-[200px] flex-1 rounded-xl border border-[rgba(201,168,76,0.25)] bg-[rgba(201,168,76,0.03)] p-6">
-                        <p className="mb-2.5 font-serif text-[13px] italic leading-relaxed text-primary">
-                            Crafting Confidence,<br />One Cut at a Time
-                        </p>
-                        <div className="flex flex-col gap-2">
-                            <SocialLinks />
-                        </div>
-                    </div>
-                </div>
+        <footer className="relative isolate overflow-hidden bg-ff-obsidian px-12 pb-8 pt-20 max-md:px-6 max-md:pt-14">
+            {/* Soft gold-to-cobalt glow rising behind the wordmark. Plain radial gradients, no blur filter. */}
+            <div
+                aria-hidden
+                className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[70%]"
+                style={{
+                    background:
+                        "radial-gradient(60% 70% at 12% 100%, rgba(255,91,31,0.20), transparent 70%)," +
+                        "radial-gradient(55% 75% at 50% 105%, rgba(201,168,76,0.20), transparent 70%)," +
+                        "radial-gradient(50% 70% at 88% 100%, rgba(0,56,255,0.22), transparent 70%)",
+                }}
+            />
 
-                <div className="flex flex-col">
-                    <h4 className="mb-3 pl-1 text-xs font-semibold uppercase tracking-widest text-[rgba(201,168,76,0.7)]">NAVIGATE</h4>
-                    <div className="box-border min-h-[200px] flex-1 rounded-xl border border-[rgba(201,168,76,0.25)] bg-[rgba(201,168,76,0.03)] p-6">
-                        <div className="flex flex-col gap-3">
+            <div className="mx-auto max-w-[1304px]">
+                <div className="grid grid-cols-3 gap-x-8 gap-y-10 max-sm:grid-cols-2 max-sm:gap-x-4">
+                    <nav aria-label="Footer" className="max-sm:row-span-2">
+                        <h4 className={LABEL}>Explore</h4>
+                        <div className="flex flex-col gap-2.5">
                             {FOOTER_LINKS.map((link) => (
                                 <button
                                     key={link.label}
                                     onClick={() => goToTarget(link.target)}
-                                    className="relative cursor-pointer bg-transparent p-0 text-left text-sm text-muted-foreground transition-colors hover:text-primary before:absolute before:-top-3 before:-bottom-3 before:inset-x-0 before:content-['']"
+                                    className={cn(LINK_BASE, COLUMN_LINK, LINK_IDLE)}
                                 >
                                     {link.label}
                                 </button>
                             ))}
                         </div>
-                    </div>
-                </div>
+                    </nav>
 
-                <div className="flex flex-col">
-                    <h4 className="mb-3 pl-1 text-xs font-semibold uppercase tracking-widest text-[rgba(201,168,76,0.7)]">OUR BRANCHES</h4>
-                    <div className="box-border min-h-[200px] flex-1 rounded-xl border border-[rgba(201,168,76,0.25)] bg-[rgba(201,168,76,0.03)] p-6">
-                        <div className="flex flex-col">
-                            {BRANCHES.map((branch, index) => (
-                                <div
-                                    key={branch.id}
-                                    className={index === 0 ? "" : "mt-3 border-t border-[rgba(201,168,76,0.1)] pt-3"}
-                                >
-                                    <p className="mb-[3px] text-[13px] font-medium text-foreground">{branch.name}</p>
-                                    <p className="text-sm leading-[1.55] text-white/50">
-                                        {branch.teaserAddress[0]}
-                                        {branch.id === "mulanje" && <><br />{branch.teaserAddress[1]}</>}
-                                    </p>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                </div>
-
-                <div className="flex flex-col">
-                    <h4 className="mb-3 pl-1 text-xs font-semibold uppercase tracking-widest text-[rgba(201,168,76,0.7)]">SUPPORT</h4>
-                    <div className="box-border min-h-[200px] flex-1 rounded-xl border border-[rgba(201,168,76,0.25)] bg-[rgba(201,168,76,0.03)] p-6">
-                        <div className="flex flex-col gap-3">
-                            {LEGAL_LINKS.map((link) => (
-                                <button
-                                    key={link.label}
-                                    onClick={() => navigate(link.route)}
-                                    className={cn(
-                                        "relative cursor-pointer bg-transparent p-0 text-left text-sm transition-colors before:absolute before:-top-3 before:-bottom-3 before:inset-x-0 before:content-['']",
-                                        link.route === route
-                                            ? "text-primary"
-                                            : "text-muted-foreground hover:text-primary",
-                                    )}
-                                >
-                                    {link.label}
-                                </button>
-                            ))}
-                            <ContactModal />
+                    <div>
+                        <h4 className={LABEL}>Shop</h4>
+                        <div className="flex flex-col gap-2.5">
                             <button
                                 onClick={() => navigate("about")}
-                                className={cn(
-                                    "relative cursor-pointer bg-transparent p-0 text-left text-sm transition-colors before:absolute before:-top-3 before:-bottom-3 before:inset-x-0 before:content-['']",
-                                    route === "about"
-                                        ? "text-primary"
-                                        : "text-muted-foreground hover:text-primary",
-                                )}
+                                className={cn(LINK_BASE, COLUMN_LINK, route === "about" ? LINK_ACTIVE : LINK_IDLE)}
                             >
                                 About Us
                             </button>
+                            <ContactModal className={cn(LINK_BASE, COLUMN_LINK, LINK_IDLE)} />
                         </div>
                     </div>
-                </div>
-            </div>
 
-            <div className="mx-auto flex max-w-[1100px] flex-wrap items-center justify-between gap-3 border-t border-white/5 pt-6">
-                <p className="text-xs text-muted-foreground/80">© 2026 FreshFades. All rights reserved.</p>
-                <p className="text-xs text-muted-foreground/80">Developed by Centalis Systems</p>
+                    <div>
+                        <h4 className={LABEL}>Connect</h4>
+                        <div className="flex flex-col gap-2.5">
+                            {SOCIAL_LINKS.map((link) => (
+                                <a
+                                    key={link.label}
+                                    href={link.href}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className={cn(LINK_BASE, COLUMN_LINK, LINK_IDLE)}
+                                >
+                                    {link.label}
+                                </a>
+                            ))}
+                        </div>
+                    </div>
+
+                </div>
+
+                <div className="mt-28 max-md:mt-16">
+                    <FooterWordmark />
+                </div>
+
+                <div className="mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+                    <div className="flex flex-wrap gap-x-8 gap-y-2">
+                        {LEGAL_LINKS.map((link) => (
+                            <button
+                                key={link.label}
+                                onClick={() => navigate(link.route)}
+                                className={cn(LINK_BASE, LEGAL_LINK, link.route === route ? LINK_ACTIVE : LINK_IDLE)}
+                            >
+                                {link.label}
+                            </button>
+                        ))}
+                    </div>
+                    <p className="font-mono text-[13px] tracking-wide text-ff-beige/70">
+                        © 2026 FreshFades · Developed by Centalis
+                    </p>
+                </div>
             </div>
         </footer>
     )

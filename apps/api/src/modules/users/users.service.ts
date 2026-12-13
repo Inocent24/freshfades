@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs"
 import crypto from "crypto"
 import { pool } from "../../config/db"
 import { ApiError } from "../../middleware/errorHandler"
+import { passwordProblem } from "../../lib/password-rules"
 import type { Role } from "../../types"
 
 export interface ManagedUser {
@@ -45,11 +46,6 @@ function toManagedUser(row: ManagedUserRow): ManagedUser {
     }
 }
 
-/** 12-char URL-safe temporary password. */
-function generateTempPassword(): string {
-    return crypto.randomBytes(9).toString("base64url")
-}
-
 function isUniqueViolation(error: unknown): boolean {
     return typeof error === "object" && error !== null && "code" in error && error.code === "23505"
 }
@@ -65,21 +61,26 @@ export async function listUsers(): Promise<ManagedUser[]> {
 export interface CreateUserInput {
     username: string
     email: string
-    role: "manager"
-    branchId: string
+    role: "owner" | "manager"
+    /** Required for managers; owners are never tied to a branch. */
+    branchId?: string | null
 }
 
-export async function createUser(input: CreateUserInput): Promise<{ user: ManagedUser; tempPassword: string }> {
-    const tempPassword = generateTempPassword()
-    const passwordHash = await bcrypt.hash(tempPassword, 10)
+/**
+ * Creates an account nobody can sign in to yet: the password is a bcrypt hash of random bytes
+ * that are never stored or shown. The person sets their own through an invite link.
+ */
+export async function createUser(input: CreateUserInput): Promise<ManagedUser> {
+    const passwordHash = await bcrypt.hash(crypto.randomBytes(32).toString("hex"), 10)
+    const branchId = input.role === "owner" ? null : (input.branchId ?? null)
     try {
         const result = await pool.query<ManagedUserRow>(
             `INSERT INTO users (username, password_hash, role, branch_id, email, must_change_password)
-             VALUES ($1, $2, $3, $4, $5, true)
+             VALUES ($1, $2, $3, $4, $5, false)
              RETURNING ${MANAGED_USER_COLUMNS}`,
-            [input.username, passwordHash, input.role, input.branchId, input.email],
+            [input.username, passwordHash, input.role, branchId, input.email],
         )
-        return { user: toManagedUser(result.rows[0]), tempPassword }
+        return toManagedUser(result.rows[0])
     } catch (error) {
         if (isUniqueViolation(error)) {
             throw new ApiError(409, "Username or email already in use")
@@ -133,14 +134,52 @@ export async function updateUser(id: number, input: UpdateUserInput): Promise<Ma
     }
 }
 
-export async function resetPassword(id: number): Promise<{ user: ManagedUser; tempPassword: string }> {
-    const tempPassword = generateTempPassword()
-    const passwordHash = await bcrypt.hash(tempPassword, 10)
+/** Owner-triggered reset: signs the user out everywhere (token_version bump). The caller issues the reset link. */
+export async function revokeUserAccess(id: number): Promise<ManagedUser> {
     const result = await pool.query<ManagedUserRow>(
-        `UPDATE users SET password_hash = $1, must_change_password = true
-         WHERE id = $2 RETURNING ${MANAGED_USER_COLUMNS}`,
-        [passwordHash, id],
+        `UPDATE users SET token_version = token_version + 1
+         WHERE id = $1 RETURNING ${MANAGED_USER_COLUMNS}`,
+        [id],
     )
     if (!result.rows[0]) throw new ApiError(404, "User not found")
-    return { user: toManagedUser(result.rows[0]), tempPassword }
+    return toManagedUser(result.rows[0])
+}
+
+export interface CreateFirstOwnerInput {
+    username: string
+    password: string
+    email?: string
+}
+
+/**
+ * Creates the very first owner account. Serialised with an advisory lock so two
+ * concurrent runs can't both succeed; refuses once any owner exists.
+ */
+export async function createFirstOwner(input: CreateFirstOwnerInput): Promise<ManagedUser> {
+    const problem = passwordProblem(input.password)
+    if (problem) throw new Error(problem)
+    const passwordHash = await bcrypt.hash(input.password, 10)
+
+    const client = await pool.connect()
+    try {
+        await client.query("BEGIN")
+        await client.query("SELECT pg_advisory_xact_lock(hashtext('first-owner'))")
+        const existing = await client.query("SELECT 1 FROM users WHERE role = 'owner' LIMIT 1")
+        if (existing.rowCount !== 0) {
+            throw new Error("An owner account already exists; refusing to create another")
+        }
+        const result = await client.query<ManagedUserRow>(
+            `INSERT INTO users (username, password_hash, role, branch_id, email, must_change_password)
+             VALUES ($1, $2, 'owner', NULL, $3, true)
+             RETURNING ${MANAGED_USER_COLUMNS}`,
+            [input.username.trim().toLowerCase(), passwordHash, input.email ?? null],
+        )
+        await client.query("COMMIT")
+        return toManagedUser(result.rows[0])
+    } catch (error) {
+        await client.query("ROLLBACK")
+        throw error
+    } finally {
+        client.release()
+    }
 }

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0E3B2E" />
+    <title>FreshFades - Offline</title>
+    <style>
+      html, body { margin: 0; height: 100%; }
+      body {
+        display: flex; align-items: center; justify-content: center;
+        background: #E3E9E6; color: #0E3B2E;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      main { max-width: 22rem; padding: 2rem 1.5rem; text-align: center; }
+      h1 { margin: 0 0 0.75rem; font-size: 1.75rem; }
+      p { margin: 0 0 1.5rem; line-height: 1.5; }
+      button {
+        background: #0E3B2E; color: #E3E9E6; border: 0; border-radius: 0.5rem;
+        padding: 0.75rem 1.5rem; font: inherit; font-weight: 600; cursor: pointer;
+      }
+    </style>
+    <script src="/offline.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <h1>You're offline</h1>
+      <p>FreshFades needs an internet connection to record payments and bookings. Check your connection and try again.</p>
+      <button type="button" id="retry">Retry</button>
+    </main>
+  </body>
+</html>

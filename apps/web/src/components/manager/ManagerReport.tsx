@@ -6,12 +6,12 @@ import type { BarberCommission } from "@/lib/commissions"
 import type { StaffMember } from "@/components/manager/manager-data"
 
 const textareaClass =
-    "w-full resize-none rounded-lg border border-border bg-card px-3 py-2.5 text-[13px] text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary"
+    "w-full resize-none rounded-lg border border-border bg-card px-3 py-2.5 text-[13px] text-foreground outline-none placeholder:text-muted-foreground focus:border-primary"
 
 function NotesField({ label, placeholder, height }: { label: string; placeholder: string; height: number }) {
     return (
         <div>
-            <p className="mb-1.5 text-[11px] font-semibold text-muted-foreground">{label}</p>
+            <p className="mb-1.5 text-xs font-medium text-muted-foreground">{label}</p>
             <textarea className={textareaClass} style={{ height }} placeholder={placeholder} />
         </div>
     )
@@ -45,11 +45,11 @@ export function ManagerReport({
     const [sent, setSent] = useState(false)
 
     const kpis = [
-        { label: "TOTAL REVENUE", value: formatMk(revenueToday), note: "from recorded payments" },
-        { label: "TOTAL CLIENTS", value: String(clientsToday), note: "payments recorded today" },
-        { label: "NO-SHOWS", value: String(noShowsToday), note: "from today's bookings" },
+        { label: "Total revenue", value: formatMk(revenueToday), note: `from recorded payments` },
+        { label: "Total clients", value: String(clientsToday), note: "payments recorded today" },
+        { label: "No-shows", value: String(noShowsToday), note: "from today's bookings" },
         {
-            label: "AVG PER CLIENT",
+            label: "Avg per client",
             value: clientsToday > 0 ? formatMk(Math.round(revenueToday / clientsToday)) : "MK—",
             note: "",
         },
@@ -63,7 +63,7 @@ export function ManagerReport({
         {
             label: "No-shows",
             value: String(noShowsToday),
-            className: noShowsToday > 0 ? "text-xs font-semibold text-red-500" : "text-xs text-muted-foreground",
+            className: noShowsToday > 0 ? "text-xs font-semibold text-destructive" : "text-xs text-muted-foreground",
         },
     ]
 
@@ -73,8 +73,8 @@ export function ManagerReport({
             <div className="mb-[22px] grid grid-cols-[repeat(auto-fit,minmax(160px,1fr))] gap-3.5">
                 {kpis.map((kpi) => (
                     <Card key={kpi.label} className="px-5 py-[18px]">
-                        <p className="mb-2.5 text-[10px] font-semibold tracking-[0.5px] text-muted-foreground">{kpi.label}</p>
-                        <p className="font-serif text-2xl font-bold tabular-nums text-foreground">{kpi.value}</p>
+                        <p className="mb-2.5 text-xs font-medium text-muted-foreground">{kpi.label}</p>
+                        <p className="font-sans text-2xl font-semibold tabular-nums tracking-[-0.02em] text-foreground">{kpi.value}</p>
                         {kpi.note && <p className="mt-1.5 text-[11px] text-muted-foreground">{kpi.note}</p>}
                     </Card>
                 ))}
@@ -83,7 +83,7 @@ export function ManagerReport({
             <div className="mb-5 grid grid-cols-2 gap-4 max-md:grid-cols-1">
                 {/* End-of-day notes form */}
                 <Card className="p-6">
-                    <h3 className="mb-1 font-sans text-sm font-bold text-foreground">End-of-Day Notes</h3>
+                    <h2 className="mb-1 font-sans text-sm font-bold text-foreground">End-of-day notes</h2>
                     <p className="mb-4 text-[11px] text-muted-foreground">Send daily summary to owner</p>
                     <div className="flex flex-col gap-3">
                         <NotesField label="Issues / Incidents" placeholder="Any incidents, complaints, or issues today..." height={80} />
@@ -92,36 +92,35 @@ export function ManagerReport({
                         <button
                             onClick={() => setSent(true)}
                             className={cn(
-                                "w-full cursor-pointer rounded-md border-none p-[13px] text-xs font-bold tracking-[1.5px]",
-                                sent ? "bg-green-500/10 text-green-600" : "bg-foreground text-primary",
+                                "w-full cursor-pointer rounded-xl border-none p-[13px] text-xs font-bold",
+                                sent ? "bg-ok-soft text-ok" : "neu-btn-primary",
                             )}
                         >
-                            {sent ? "REPORT SENT TO OWNER ✓" : "SEND REPORT TO OWNER ↗"}
+                            {sent ? "Report sent to owner ✓" : "Send report to owner ↗"}
                         </button>
                     </div>
                 </Card>
 
-                {/* Auto-generated summary (dark) */}
-                <div className="dark relative overflow-hidden rounded-xl bg-background p-6">
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-transparent to-primary/10" />
+                {/* Auto-generated summary: an emerald-ink tile, same family as the sidebar */}
+                <div className="ff-side relative overflow-hidden rounded-[22px] bg-background p-6 neu-raised">
                     <div className="relative">
                         <div className="mb-5 flex items-center justify-between">
                             <div>
-                                <p className="mb-1 text-[9px] font-bold tracking-[2px] text-primary">AUTO-GENERATED</p>
-                                <h3 className="font-sans text-sm font-bold text-foreground">Daily Summary</h3>
+                                <p className="mb-1 text-xs font-medium text-primary">Auto-generated</p>
+                                <h2 className="font-sans text-sm font-bold text-foreground">Daily summary</h2>
                             </div>
-                            <span className="text-[10px] text-muted-foreground/60">{branchName}</span>
+                            <span className="text-[11px] text-muted-foreground">{branchName}</span>
                         </div>
                         <div className="flex flex-col gap-3">
                             {summaryLines.map((line) => (
-                                <div key={line.label} className="flex items-center justify-between border-b border-white/5 pb-3">
-                                    <span className="text-xs text-muted-foreground/60">{line.label}</span>
+                                <div key={line.label} className="flex items-center justify-between border-b border-border/70 pb-3">
+                                    <span className="text-xs text-muted-foreground">{line.label}</span>
                                     <span className={line.className}>{line.value}</span>
                                 </div>
                             ))}
                         </div>
                         <div className="mt-5 rounded-lg border border-primary/20 bg-primary/[0.08] p-3.5">
-                            <p className="mb-1 text-[10px] font-bold tracking-[1px] text-primary">SHIFT STATUS</p>
+                            <p className="mb-1 text-xs font-medium text-primary">Shift status</p>
                             <p className="text-[13px] font-semibold text-foreground">
                                 {shiftOpen ? "Shift in progress — not yet closed" : "Shift closed · Ready to submit"}
                             </p>
@@ -133,14 +132,14 @@ export function ManagerReport({
             {/* Weekly wages (per-barber commission on service payments) */}
             <Card className="mb-5 overflow-hidden">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-[22px] py-[18px]">
-                    <h3 className="font-sans text-sm font-bold text-foreground">Weekly Wages — This Week</h3>
+                    <h2 className="font-sans text-sm font-bold text-foreground">Weekly wages — this week</h2>
                     <span className="text-[11px] text-muted-foreground">
                         Commission on recorded service payments
                     </span>
                 </div>
-                <div className={`${REPORT_GRID} border-b border-border bg-muted px-[22px] py-2.5`}>
-                    {["BARBER", "SERVICES", "REVENUE GENERATED", "COMMISSION OWED", ""].map((header, index) => (
-                        <span key={index} className="text-[10px] font-bold tracking-[0.5px] text-muted-foreground">
+                <div className={cn(REPORT_GRID, "border-b border-border bg-muted px-[22px] py-2.5")}>
+                    {["Barber", "Services", "Revenue generated", "Commission owed", ""].map((header, index) => (
+                        <span key={index} className="text-xs font-medium text-muted-foreground">
                             {header}
                         </span>
                     ))}
@@ -148,14 +147,16 @@ export function ManagerReport({
                 {staff.map((member) => {
                     const entry = commissions.find((c) => c.barber === member.name)
                     return (
-                        <div key={member.id} className={`${REPORT_GRID} border-b border-muted px-[22px] py-3.5`}>
+                        <div key={member.id} className={cn(REPORT_GRID, "border-b border-muted px-[22px] py-3.5")}>
                             <div className="flex items-center gap-[9px]">
                                 <div className="flex h-7 w-7 items-center justify-center rounded-full bg-muted">
-                                    <span className="text-[11px] font-bold text-primary">{member.initial}</span>
+                                    <span className="text-xs font-medium text-primary">{member.initial}</span>
                                 </div>
                                 <div>
                                     <span className="text-[13px] font-semibold text-foreground">{member.name}</span>
-                                    <p className="text-[10px] text-muted-foreground">{entry?.rate ?? 30}% commission</p>
+                                    <p className="text-[11px] text-muted-foreground">
+                                        {entry ? `${entry.rate}% commission` : "No service payments this week"}
+                                    </p>
                                 </div>
                             </div>
                             <span className="text-[13px] font-bold text-foreground">{entry?.services ?? 0}</span>
@@ -165,8 +166,8 @@ export function ManagerReport({
                         </div>
                     )
                 })}
-                <div className={`${REPORT_GRID} bg-muted/50 px-[22px] py-3`}>
-                    <span className="text-xs font-bold text-foreground">TOTAL</span>
+                <div className={cn(REPORT_GRID, "bg-muted/50 px-[22px] py-3")}>
+                    <span className="text-xs font-bold text-foreground">Total</span>
                     <span className="text-[13px] font-bold text-foreground">
                         {commissions.reduce((sum, entry) => sum + entry.services, 0)}
                     </span>
@@ -183,20 +184,20 @@ export function ManagerReport({
             {/* Barber performance table */}
             <Card className="overflow-hidden">
                 <div className="border-b border-border px-[22px] py-[18px]">
-                    <h3 className="font-sans text-sm font-bold text-foreground">Barber Performance — Today</h3>
+                    <h2 className="font-sans text-sm font-bold text-foreground">Barber performance — today</h2>
                 </div>
-                <div className={`${REPORT_GRID} border-b border-border bg-muted px-[22px] py-2.5`}>
-                    {["BARBER", "CLOCK IN", "CLIENTS", "REVENUE", "STATUS"].map((header) => (
-                        <span key={header} className="text-[10px] font-bold tracking-[0.5px] text-muted-foreground">
+                <div className={cn(REPORT_GRID, "border-b border-border bg-muted px-[22px] py-2.5")}>
+                    {["Barber", "Clock in", "Clients", "Revenue", "Status"].map((header) => (
+                        <span key={header} className="text-xs font-medium text-muted-foreground">
                             {header}
                         </span>
                     ))}
                 </div>
                 {staff.map((member, index) => (
-                    <div key={member.id} className={`${REPORT_GRID} border-b border-muted px-[22px] py-3.5 last:border-b-0`}>
+                    <div key={member.id} className={cn(REPORT_GRID, "border-b border-muted px-[22px] py-3.5 last:border-b-0")}>
                         <div className="flex items-center gap-[9px]">
                             <div className="flex h-7 w-7 items-center justify-center rounded-full bg-muted">
-                                <span className="text-[11px] font-bold text-primary">{member.initial}</span>
+                                <span className="text-xs font-medium text-primary">{member.initial}</span>
                             </div>
                             <span className="text-[13px] font-semibold text-foreground">{member.name}</span>
                         </div>
@@ -204,7 +205,7 @@ export function ManagerReport({
                         <span className="text-[13px] font-bold text-foreground">{member.clientsToday}</span>
                         <span className="text-[13px] font-bold tabular-nums text-foreground">{member.revenueToday}</span>
                         <span>
-                            <Badge tone={clockedIn[index] ? "green" : "neutral"}>{clockedIn[index] ? "ON DUTY" : "OFF"}</Badge>
+                            <Badge tone={clockedIn[index] ? "green" : "neutral"}>{clockedIn[index] ? "On duty" : "Off"}</Badge>
                         </span>
                     </div>
                 ))}

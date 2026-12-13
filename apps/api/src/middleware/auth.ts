@@ -7,35 +7,78 @@ import type { AuthTokenPayload } from "../types"
 
 /**
  * Requires a valid "Authorization: Bearer <jwt>" header; sets req.user.
- * Re-reads `is_active`, `role`, and `branch_id` on every request — tokens are
- * otherwise stateless, so a deactivated account, role change, or branch
- * reassignment would not take effect until the token expired (up to 24h).
+ * Re-reads `is_active`, `role`, `branch_id`, `token_version` and
+ * `must_change_password` on every request — tokens are otherwise stateless,
+ * so a deactivated account, role change, branch reassignment, or password
+ * change would not take effect until the token expired (up to 24h).
+ * A user still on a temporary password gets 403 everywhere except
+ * PATCH /auth/change-password (see requireAuthAllowingPasswordChange).
  */
-export async function requireAuth(req: Request, _res: Response, next: NextFunction) {
-    const header = req.headers.authorization
-    if (!header?.startsWith("Bearer ")) {
-        next(new ApiError(401, "Missing bearer token"))
-        return
-    }
+async function verifyBearer(header: string, allowTemporaryPassword: boolean): Promise<NonNullable<Request["user"]>> {
+    let payload: AuthTokenPayload
     try {
-        const payload = jwt.verify(header.slice("Bearer ".length), env.JWT_SECRET, {
+        payload = jwt.verify(header.slice("Bearer ".length), env.JWT_SECRET, {
             algorithms: ["HS256"],
         }) as unknown as AuthTokenPayload
-        const result = await pool.query<{ is_active: boolean; role: AuthTokenPayload["role"]; branch_id: string | null }>(
-            "SELECT is_active, role, branch_id FROM users WHERE id = $1",
-            [payload.sub],
-        )
-        const row = result.rows[0]
-        if (!row?.is_active) {
-            next(new ApiError(401, "Invalid or expired token"))
+    } catch {
+        throw new ApiError(401, "Invalid or expired token")
+    }
+    const result = await pool.query<{
+        is_active: boolean
+        role: AuthTokenPayload["role"]
+        branch_id: string | null
+        token_version: number
+        must_change_password: boolean
+    }>("SELECT is_active, role, branch_id, token_version, must_change_password FROM users WHERE id = $1", [
+        payload.sub,
+    ])
+    const row = result.rows[0]
+    if (!row?.is_active) throw new ApiError(401, "Invalid or expired token")
+    if ((payload.ver ?? 0) !== row.token_version) throw new ApiError(401, "Session expired — please sign in again")
+    if (row.must_change_password && !allowTemporaryPassword) {
+        throw new ApiError(403, "You must change your temporary password before continuing.")
+    }
+    return { ...payload, role: row.role, branchId: row.branch_id }
+}
+
+function authenticate(allowTemporaryPassword: boolean) {
+    return async (req: Request, _res: Response, next: NextFunction) => {
+        const header = req.headers.authorization
+        if (!header?.startsWith("Bearer ")) {
+            next(new ApiError(401, "Missing bearer token"))
             return
         }
-        req.user = { ...payload, role: row.role, branchId: row.branch_id }
-        next()
-    } catch {
-        next(new ApiError(401, "Invalid or expired token"))
+        try {
+            req.user = await verifyBearer(header, allowTemporaryPassword)
+            next()
+        } catch (error) {
+            // Database failures stay 401 like before; ApiErrors keep their own status.
+            next(error instanceof ApiError ? error : new ApiError(401, "Invalid or expired token"))
+        }
     }
 }
+
+export const requireAuth = authenticate(false)
+
+/**
+ * For public endpoints that behave differently for signed-in staff. Runs the same
+ * verification as requireAuth and sets req.user when the bearer token is valid;
+ * a missing, stale or invalid token just continues as an anonymous public request.
+ */
+export async function optionalAuth(req: Request, _res: Response, next: NextFunction) {
+    const header = req.headers.authorization
+    if (header?.startsWith("Bearer ")) {
+        try {
+            req.user = await verifyBearer(header, false)
+        } catch {
+            // Treated as a public request.
+        }
+    }
+    next()
+}
+
+/** Same checks as requireAuth minus the temporary-password block — use ONLY on PATCH /auth/change-password. */
+export const requireAuthAllowingPasswordChange = authenticate(true)
 
 /** Requires the authenticated user to be an owner; use after requireAuth. */
 export function requireOwner(req: Request, _res: Response, next: NextFunction) {

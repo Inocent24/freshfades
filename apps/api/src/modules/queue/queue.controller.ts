@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from "express"
 import { ApiError } from "../../middleware/errorHandler"
-import { resolveListBranch, resolveWriteBranch } from "../../lib/scope"
+import { resolveStrictListBranch, resolveWriteBranch } from "../../lib/scope"
 import { addToQueue, findEntryById, listQueue, resolveEntry, summarizeQueue } from "./queue.service"
 
 /** Public — per-branch waiting counts for the landing page's live queue card. */
@@ -15,7 +15,7 @@ export async function publicSummary(_req: Request, res: Response, next: NextFunc
 /** Managers see their branch only; owners see all waiting entries (optional ?branchId=). */
 export async function list(req: Request, res: Response, next: NextFunction) {
     try {
-        res.json({ entries: await listQueue(resolveListBranch(req, req.query.branchId)) })
+        res.json({ entries: await listQueue(resolveStrictListBranch(req, req.query.branchId)) })
     } catch (error) {
         next(error)
     }
@@ -23,12 +23,12 @@ export async function list(req: Request, res: Response, next: NextFunction) {
 
 export async function create(req: Request, res: Response, next: NextFunction) {
     try {
-        const body = req.body as { customer?: string; service: string; barber: string; branchId?: string }
+        const body = req.body as { customer?: string; service: string; barberId: string; branchId?: string }
         const entry = await addToQueue({
             branchId: resolveWriteBranch(req, body.branchId),
             customer: body.customer,
             service: body.service,
-            barber: body.barber,
+            barberId: body.barberId,
         })
         res.status(201).json({ entry })
     } catch (error) {

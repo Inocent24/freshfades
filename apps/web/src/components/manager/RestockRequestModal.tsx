@@ -1,11 +1,12 @@
 import { useState } from "react"
+import { cn } from "@/lib/utils"
 import { Modal } from "@/components/dashboard/primitives"
 import { ApiRequestError } from "@/lib/api"
 import { createRestockRequestApi } from "@/lib/restock"
 import type { InventoryItem } from "@/lib/inventory"
 
 const inputClass =
-    "w-full rounded-md border border-border bg-card px-2.5 py-2 text-[13px] text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary"
+    "w-full rounded-md border border-border bg-card px-2.5 py-2 text-[13px] text-foreground outline-none placeholder:text-muted-foreground focus:border-primary"
 
 export function RestockRequestModal({
     item,
@@ -46,16 +47,16 @@ export function RestockRequestModal({
     }
 
     return (
-        <Modal title="Request Restock" onClose={onClose}>
+        <Modal title="Request restock" onClose={onClose}>
             <div className="mb-4 flex flex-col gap-1">
-                <p className="text-[10px] font-semibold text-muted-foreground">PRODUCT</p>
+                <p className="text-xs font-medium text-muted-foreground">Product</p>
                 <p className="text-[13px] font-semibold text-foreground">{item.name}</p>
                 <p className="text-[11px] text-muted-foreground">Currently {item.stock} in stock</p>
             </div>
 
             <div className="flex flex-col gap-3.5">
                 <div>
-                    <p className="mb-[5px] text-[10px] font-semibold text-muted-foreground">QUANTITY TO REQUEST</p>
+                    <p className="mb-[5px] text-xs font-medium text-muted-foreground">Quantity to request</p>
                     <input
                         type="number"
                         min={1}
@@ -66,31 +67,31 @@ export function RestockRequestModal({
                     />
                 </div>
                 <div>
-                    <p className="mb-[5px] text-[10px] font-semibold text-muted-foreground">REASON (OPTIONAL)</p>
+                    <p className="mb-[5px] text-xs font-medium text-muted-foreground">Reason (optional)</p>
                     <textarea
                         value={reason}
                         onChange={(e) => setReason(e.target.value)}
                         placeholder="e.g. Running low ahead of the weekend rush"
                         rows={3}
-                        className={`${inputClass} resize-none`}
+                        className={cn(inputClass, "resize-none")}
                     />
                 </div>
 
-                {error && <p className="text-[12px] font-medium text-red-600">{error}</p>}
+                {error && <p className="text-[12px] font-medium text-destructive">{error}</p>}
 
                 <div className="flex gap-2.5">
                     <button
                         onClick={() => void submit()}
                         disabled={submitting}
-                        className="flex-1 cursor-pointer rounded-md border-none bg-foreground p-3 text-[12px] font-bold tracking-[1px] text-primary disabled:opacity-60"
+                        className="neu-btn-primary flex-1 cursor-pointer rounded-xl p-3 text-[12px] font-bold disabled:opacity-60"
                     >
-                        {submitting ? "SUBMITTING…" : "SUBMIT"}
+                        {submitting ? "Submitting…" : "Submit"}
                     </button>
                     <button
                         onClick={onClose}
-                        className="flex-1 cursor-pointer rounded-md border border-border bg-transparent p-3 text-[12px] font-semibold text-muted-foreground"
+                        className="neu-btn flex-1 cursor-pointer rounded-xl p-3 text-[12px] font-semibold text-muted-foreground"
                     >
-                        CANCEL
+                        Cancel
                     </button>
                 </div>
             </div>

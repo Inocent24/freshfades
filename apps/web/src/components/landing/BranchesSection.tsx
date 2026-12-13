@@ -7,23 +7,22 @@ import { Reveal } from "@/components/Reveal"
 
 export function BranchesSection() {
     return (
-        <section id="branches" className="scroll-mt-[68px] bg-background px-12 py-20 max-md:px-6">
-            <div className="mx-auto max-w-[1100px]">
-                <p className="mb-3 text-[10px] font-semibold tracking-[3.5px] text-primary">OUR BRANCHES</p>
+        <section id="branches" className="scroll-mt-[68px] bg-ff-beige px-12 py-24 max-md:px-6 lg:py-32">
+            <div className="mx-auto max-w-[1304px]">
                 <div className="mb-12 flex flex-wrap items-end justify-between gap-4">
-                    <h2 className="font-serif text-[clamp(28px,4vw,44px)] text-foreground">Find Us</h2>
+                    <h2 className="font-condensed text-[clamp(36px,6vw,84px)] font-normal uppercase leading-[0.92] text-foreground">Find Us</h2>
                     <button
                         onClick={() => navigate("locations")}
-                        className="cursor-pointer rounded-[4px] border border-primary/50 bg-transparent px-[22px] py-2.5 text-[11px] tracking-[2px] text-primary hover:brightness-110"
+                        className="cursor-pointer rounded-[14px] bg-ff-cobalt px-6 py-3 min-h-[44px] font-condensed text-base uppercase tracking-[0.06em] text-ff-porcelain transition-colors duration-150 hover:brightness-95"
                     >
                         ALL LOCATIONS
                     </button>
                 </div>
                 <div className="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-4">
                     {BRANCHES.map((branch, index) => (
-                        <Reveal key={branch.id} index={index} className="overflow-hidden rounded-xl border border-white/[0.07] bg-white/[0.03] transition-transform duration-200 hover:-translate-y-1">
+                        <Reveal key={branch.id} index={index} className="overflow-hidden rounded-[20px] border-2 border-ff-ink bg-card transition-transform duration-200 hover:-translate-y-1">
                             <div className="relative h-[178px] overflow-hidden">
-                                <div className={cn("absolute inset-0 bg-gradient-to-br", branch.imagePlaceholderClass)} />
+                                <div className="absolute inset-0 bg-ff-ink/10" />
                                 <div
                                     className="ken-burns absolute bg-cover bg-center"
                                     style={{
@@ -34,26 +33,25 @@ export function BranchesSection() {
                                         height: "110%",
                                     }}
                                 />
-                                <div className="absolute inset-0 bg-[rgba(0,0,0,0.55)]" />
                                 <span
                                     className={cn(
-                                        "absolute right-3 top-3 rounded-[3px] px-[9px] py-1 text-[9px] font-bold tracking-[1px] text-white",
-                                        isOpenNow(branch.hours) ? "bg-green-500" : "bg-neutral-600",
+                                        "absolute right-3 top-3 rounded-full px-[9px] py-1 text-[13px] font-bold",
+                                        isOpenNow(branch.hours) ? "bg-ff-teal-light text-ff-ink" : "bg-ff-ink text-ff-beige",
                                     )}
                                 >
                                     {isOpenNow(branch.hours) ? "OPEN NOW" : "CLOSED"}
                                 </span>
-                                <span className="absolute bottom-3.5 left-4 font-serif text-[17px] font-bold text-foreground">
-                                    {branch.name}
-                                </span>
                             </div>
-                            <div className="px-6 pb-6 pt-[22px]">
-                                <p className="mb-4 text-[13px] leading-relaxed text-muted-foreground">
+                            <div className="px-6 pb-6 pt-[22px] text-center">
+                                <p className="mb-3 font-condensed text-2xl uppercase leading-[0.92] text-foreground">
+                                    {branch.name}
+                                </p>
+                                <p className="mx-auto mb-4 max-w-[60ch] text-base leading-relaxed text-foreground">
                                     {branch.teaserAddress[0]}<br />{branch.teaserAddress[1]}
                                 </p>
                                 <button
                                     onClick={() => navigate("book")}
-                                    className="w-full cursor-pointer rounded-[4px] border border-primary/50 bg-transparent p-2.5 text-[11px] tracking-[2px] text-primary hover:brightness-110"
+                                    className="mx-auto block w-fit min-h-[44px] cursor-pointer rounded-[14px] bg-ff-cobalt px-6 py-3 font-condensed text-base uppercase tracking-[0.06em] text-ff-porcelain transition-colors duration-150 hover:brightness-95"
                                 >
                                     BOOK AT THIS LOCATION
                                 </button>

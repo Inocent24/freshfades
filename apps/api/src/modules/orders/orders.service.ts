@@ -1,7 +1,8 @@
 import { pool } from "../../config/db"
 import { ApiError } from "../../middleware/errorHandler"
 
-export type OrderStatus = "pending" | "ready" | "collected" | "cancelled"
+export const ORDER_STATUSES = ["pending", "ready", "collected", "cancelled"] as const
+export type OrderStatus = (typeof ORDER_STATUSES)[number]
 
 export interface OrderLineItem {
     productId: number | null
@@ -51,58 +52,6 @@ function toOrder(row: OrderRow): ProductOrder {
     }
 }
 
-export interface CreateOrderInput {
-    branchId: string
-    customerName: string
-    customerPhone: string
-    items: { name: string; quantity: number }[]
-    collectionTime: string
-    notes?: string
-}
-
-/**
- * Resolves each requested product's authoritative price from that branch's live
- * inventory_items row — never trusts client-supplied prices (mirrors how
- * payments.service.ts prices product sales). Does NOT reserve/decrement stock;
- * that only happens when the order is later marked "collected".
- */
-export async function createOrder(input: CreateOrderInput): Promise<ProductOrder> {
-    const resolvedItems: OrderLineItem[] = []
-    let totalAmount = 0
-
-    for (const requested of input.items) {
-        const itemResult = await pool.query<{ id: number; price: number }>(
-            "SELECT id, price FROM inventory_items WHERE branch_id = $1 AND name = $2",
-            [input.branchId, requested.name],
-        )
-        const row = itemResult.rows[0]
-        if (!row) throw new ApiError(400, `"${requested.name}" is not available at this branch`)
-        resolvedItems.push({
-            productId: row.id,
-            name: requested.name,
-            quantity: requested.quantity,
-            unitPrice: row.price,
-        })
-        totalAmount += row.price * requested.quantity
-    }
-
-    const result = await pool.query<OrderRow>(
-        `INSERT INTO product_orders (branch_id, customer_name, customer_phone, items, total_amount, collection_time, notes)
-         VALUES ($1, $2, $3, $4, $5, $6, $7)
-         RETURNING *`,
-        [
-            input.branchId,
-            input.customerName,
-            input.customerPhone,
-            JSON.stringify(resolvedItems),
-            totalAmount,
-            input.collectionTime,
-            input.notes ?? null,
-        ],
-    )
-    return toOrder(result.rows[0])
-}
-
 export async function listOrders(filter: { branchId?: string; status?: OrderStatus }): Promise<ProductOrder[]> {
     const clauses: string[] = []
     const params: string[] = []
@@ -127,12 +76,17 @@ export async function findOrderById(id: number): Promise<ProductOrder | null> {
     return result.rows[0] ? toOrder(result.rows[0]) : null
 }
 
+const FINALIZED_MESSAGE = "This order is already finalized and cannot be changed"
+
+/** Atomic: only moves an order that is not already collected/cancelled. */
 async function setStatusOnly(id: number, status: OrderStatus): Promise<ProductOrder> {
     const result = await pool.query<OrderRow>(
-        "UPDATE product_orders SET status = $2 WHERE id = $1 RETURNING *",
+        "UPDATE product_orders SET status = $2 WHERE id = $1 AND status NOT IN ('collected','cancelled') RETURNING *",
         [id, status],
     )
-    return toOrder(result.rows[0])
+    if (result.rows[0]) return toOrder(result.rows[0])
+    if (!(await findOrderById(id))) throw new ApiError(404, "Order not found")
+    throw new ApiError(400, FINALIZED_MESSAGE)
 }
 
 /**
@@ -147,13 +101,6 @@ async function setStatusOnly(id: number, status: OrderStatus): Promise<ProductOr
  * mid-order stock shortfall rolls back the whole thing instead of partially charging.
  */
 export async function updateOrderStatus(id: number, status: OrderStatus, cashier: string): Promise<ProductOrder> {
-    const existing = await findOrderById(id)
-    if (!existing) throw new ApiError(404, "Order not found")
-
-    if (existing.status === "collected" || existing.status === "cancelled") {
-        throw new ApiError(400, "This order is already finalized and cannot be changed")
-    }
-
     if (status !== "collected") {
         return setStatusOnly(id, status)
     }
@@ -162,22 +109,39 @@ export async function updateOrderStatus(id: number, status: OrderStatus, cashier
     try {
         await client.query("BEGIN")
 
+        // Lock the row so a concurrent "collected" waits here, then sees the terminal status.
+        const locked = await client.query<OrderRow>("SELECT * FROM product_orders WHERE id = $1 FOR UPDATE", [id])
+        if (!locked.rows[0]) throw new ApiError(404, "Order not found")
+        const existing = toOrder(locked.rows[0])
+        if (existing.status === "collected" || existing.status === "cancelled") {
+            throw new ApiError(400, FINALIZED_MESSAGE)
+        }
+
         for (const item of existing.items) {
-            const stockResult = await client.query(
-                `UPDATE inventory_items SET stock = stock - $3, updated_at = now()
-                 WHERE branch_id = $1 AND name = $2 AND stock >= $3
-                 RETURNING id`,
-                [existing.branchId, item.name, item.quantity],
+            // Look the item up once by name, then decrement and link by id.
+            const found = await client.query<{ id: number }>(
+                "SELECT id FROM inventory_items WHERE branch_id = $1 AND name = $2",
+                [existing.branchId, item.name],
             )
-            if (stockResult.rowCount === 0) {
+            const inventoryItemId = found.rows[0]?.id ?? null
+            const stockResult =
+                inventoryItemId === null
+                    ? null
+                    : await client.query(
+                          `UPDATE inventory_items SET stock = stock - $2, updated_at = now()
+                           WHERE id = $1 AND stock >= $2
+                           RETURNING id`,
+                          [inventoryItemId, item.quantity],
+                      )
+            if (!stockResult || stockResult.rowCount === 0) {
                 await client.query("ROLLBACK")
                 throw new ApiError(400, `Insufficient stock for "${item.name}" — cannot mark this order collected`)
             }
 
             await client.query(
                 `INSERT INTO payments
-                    (branch_id, cashier, customer_name, type, product_name, quantity, unit_price, total_amount, payment_method, notes)
-                 VALUES ($1, $2, $3, 'product', $4, $5, $6, $7, 'cash', $8)`,
+                    (branch_id, cashier, customer_name, type, product_name, quantity, unit_price, total_amount, payment_method, notes, order_id, inventory_item_id)
+                 VALUES ($1, $2, $3, 'product', $4, $5, $6, $7, 'cash', $8, $9, $10)`,
                 [
                     existing.branchId,
                     cashier,
@@ -187,6 +151,8 @@ export async function updateOrderStatus(id: number, status: OrderStatus, cashier
                     item.unitPrice,
                     item.unitPrice * item.quantity,
                     `Order #${existing.id} — reserved for collection`,
+                    existing.id,
+                    inventoryItemId,
                 ],
             )
         }

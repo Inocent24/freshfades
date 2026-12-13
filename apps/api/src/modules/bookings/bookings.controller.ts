@@ -1,9 +1,16 @@
 import type { NextFunction, Request, Response } from "express"
 import { ApiError } from "../../middleware/errorHandler"
-import { resolveListBranch } from "../../lib/scope"
+import { resolveStrictListBranch } from "../../lib/scope"
+import { bookingDateError, isRealDate } from "../../lib/booking-date"
+import { nowInBlantyre } from "./bookings.slots"
 import { createAuditEntry } from "../audit/audit.service"
 import {
     BarberBranchMismatchError,
+    BarberForbiddenError,
+    PhoneBookingLimitError,
+    PhoneDayBookingLimitError,
+    SlotFullError,
+    UnknownServiceError,
     createBooking,
     findBookingById,
     getAvailableSlots,
@@ -18,14 +25,20 @@ function isUniqueViolation(error: unknown): boolean {
     return typeof error === "object" && error !== null && (error as { code?: string }).code === "23505"
 }
 
-/** Public — the customer booking wizard posts here. */
+/**
+ * Public — the customer booking wizard posts here. A signed-in manager (optionalAuth)
+ * may only book their own branch; owners and anonymous customers may book anywhere.
+ */
 export async function create(req: Request, res: Response, next: NextFunction) {
     try {
         // Accepts both the new `services: string[]` shape and the legacy single
         // `service: string` shape (still sent by NewBookingModal) — normalize to an array.
         const body = req.body as Omit<CreateBookingInput, "services"> & { services?: string[]; service?: string }
+        if (req.user?.role === "manager" && body.branchId !== req.user.branchId) {
+            throw new ApiError(403, "Cannot access another branch")
+        }
         const services = body.services ?? [body.service!]
-        const booking = await createBooking({ ...body, services })
+        const booking = await createBooking({ ...body, services, enforcePhoneLimit: !req.user })
         // Bookings arrive unauthenticated, so the audit entry is written
         // server-side rather than trusting a client POST to /api/audit.
         void createAuditEntry({
@@ -36,12 +49,20 @@ export async function create(req: Request, res: Response, next: NextFunction) {
         }).catch(() => {})
         res.status(201).json({ booking })
     } catch (error) {
-        if (error instanceof BarberBranchMismatchError) {
+        if (error instanceof BarberForbiddenError) {
+            next(new ApiError(403, error.message))
+            return
+        }
+        if (error instanceof PhoneBookingLimitError || error instanceof PhoneDayBookingLimitError) {
+            next(new ApiError(409, error.message))
+            return
+        }
+        if (error instanceof BarberBranchMismatchError || error instanceof UnknownServiceError) {
             next(new ApiError(400, error.message))
             return
         }
         next(
-            isUniqueViolation(error)
+            error instanceof SlotFullError || isUniqueViolation(error)
                 ? new ApiError(409, "This time slot is no longer available — please choose another.")
                 : error,
         )
@@ -51,8 +72,9 @@ export async function create(req: Request, res: Response, next: NextFunction) {
 /** Staff — managers see their branch only; owners see all (optional ?branchId= and ?date=). */
 export async function list(req: Request, res: Response, next: NextFunction) {
     try {
-        const branchId = resolveListBranch(req, req.query.branchId)
+        const branchId = resolveStrictListBranch(req, req.query.branchId)
         const date = typeof req.query.date === "string" ? req.query.date : undefined
+        if (date && !isRealDate(date)) throw new ApiError(400, "date must be YYYY-MM-DD")
         res.json({ bookings: await listBookings({ branchId, date }) })
     } catch (error) {
         next(error)
@@ -76,7 +98,11 @@ export async function setStatus(req: Request, res: Response, next: NextFunction)
         const { status } = req.body as { status: BookingStatus }
         res.json({ booking: await updateBookingStatus(id, status) })
     } catch (error) {
-        next(error)
+        next(
+            error instanceof SlotFullError || isUniqueViolation(error)
+                ? new ApiError(409, "This time slot has been taken by another booking.")
+                : error,
+        )
     }
 }
 
@@ -89,9 +115,9 @@ export async function availableSlots(req: Request, res: Response, next: NextFunc
         if (!branchId || !barber || !date) {
             throw new ApiError(400, "branchId, barber, and date are required")
         }
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-            throw new ApiError(400, "date must be YYYY-MM-DD")
-        }
+        // Same rules as creating a booking: a real date, today or up to 90 days ahead.
+        const dateError = bookingDateError(date, nowInBlantyre().date)
+        if (dateError) throw new ApiError(400, dateError)
         res.json({ slots: await getAvailableSlots({ branchId, barber, date }) })
     } catch (error) {
         next(error)

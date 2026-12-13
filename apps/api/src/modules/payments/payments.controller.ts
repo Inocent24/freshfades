@@ -1,11 +1,16 @@
 import type { NextFunction, Request, Response } from "express"
 import { ApiError } from "../../middleware/errorHandler"
-import { resolveListBranch, resolveWriteBranch } from "../../lib/scope"
+import { isRealDate } from "../../lib/booking-date"
+import { resolveStrictListBranch, resolveWriteBranch } from "../../lib/scope"
+import { attachPayouts, paymentInPaidWeek } from "../commission-payouts/commission-payouts.service"
+import { resolveCommissionRequest, logCommissionAccess } from "./commission-request"
 import {
+    commissionReport,
     createPayment,
     deletePayment,
     findPaymentById,
     listPayments,
+    previewPaymentDeletion,
     revenueBreakdown,
     summarizePayments,
     topItemsByPeriod,
@@ -32,11 +37,11 @@ export async function create(req: Request, res: Response, next: NextFunction) {
 
 export async function list(req: Request, res: Response, next: NextFunction) {
     try {
-        const branchId = resolveListBranch(req, req.query.branchId)
+        const branchId = resolveStrictListBranch(req, req.query.branchId)
         const from = typeof req.query.from === "string" ? req.query.from : undefined
         const to = typeof req.query.to === "string" ? req.query.to : undefined
         for (const value of [from, to]) {
-            if (value && !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+            if (value && !isRealDate(value)) {
                 throw new ApiError(400, "from/to must be YYYY-MM-DD")
             }
         }
@@ -46,20 +51,37 @@ export async function list(req: Request, res: Response, next: NextFunction) {
     }
 }
 
+/** Parses :id and applies the 404 / manager-branch 403 rules shared by delete and delete-preview. */
+async function loadDeletablePayment(req: Request): Promise<number> {
+    const id = Number(req.params.id)
+    if (!Number.isInteger(id) || id <= 0) throw new ApiError(400, "Invalid payment id")
+
+    const existing = await findPaymentById(id)
+    if (!existing) throw new ApiError(404, "Payment not found")
+
+    const user = req.user!
+    if (user.role === "manager" && existing.branchId !== user.branchId) {
+        throw new ApiError(403, "Cannot delete payments for another branch")
+    }
+    return id
+}
+
+/** Describes exactly what DELETE /:id will reverse (payments, order, stock), without changing anything. */
+export async function deletePreview(req: Request, res: Response, next: NextFunction) {
+    try {
+        res.json(await previewPaymentDeletion(await loadDeletablePayment(req)))
+    } catch (error) {
+        next(error)
+    }
+}
+
 export async function remove(req: Request, res: Response, next: NextFunction) {
     try {
-        const id = Number(req.params.id)
-        if (!Number.isInteger(id) || id <= 0) throw new ApiError(400, "Invalid payment id")
-
-        const existing = await findPaymentById(id)
-        if (!existing) throw new ApiError(404, "Payment not found")
-
-        const user = req.user!
-        if (user.role === "manager" && existing.branchId !== user.branchId) {
-            throw new ApiError(403, "Cannot delete payments for another branch")
+        const id = await loadDeletablePayment(req)
+        if (req.user!.role === "manager" && (await paymentInPaidWeek(id))) {
+            throw new ApiError(403, "This week has been marked paid. Ask the owner to delete this payment.")
         }
-
-        await deletePayment(id)
+        await deletePayment(id, req.user!.username)
         res.json({ ok: true })
     } catch (error) {
         next(error)
@@ -69,8 +91,25 @@ export async function remove(req: Request, res: Response, next: NextFunction) {
 /** This week's per-barber commissions — managers scoped to their branch, owners all (optional ?branchId=). */
 export async function commissions(req: Request, res: Response, next: NextFunction) {
     try {
-        const branchId = resolveListBranch(req, req.query.branchId)
+        const branchId = resolveStrictListBranch(req, req.query.branchId)
         res.json(await weeklyCommissions(branchId))
+    } catch (error) {
+        next(error)
+    }
+}
+
+/** Commission report for a pay period; ?logView=1 records a deduped "viewed" audit entry. */
+export async function commissionsReport(req: Request, res: Response, next: NextFunction) {
+    try {
+        const { branchId, period } = resolveCommissionRequest(req)
+        const report = await attachPayouts(
+            await commissionReport({ branchId, from: period.from, to: period.to }),
+            period.from,
+            period.to,
+            branchId,
+        )
+        if (req.query.logView === "1") await logCommissionAccess(req, "commission_viewed", branchId, period)
+        res.json({ period: period.period, from: period.from, to: period.to, branchId: branchId ?? null, ...report })
     } catch (error) {
         next(error)
     }
@@ -79,9 +118,9 @@ export async function commissions(req: Request, res: Response, next: NextFunctio
 /** Top services/products by revenue since ?since= (YYYY-MM-DD, default month start) — managers scoped to their branch, owners all (optional ?branchId=). */
 export async function breakdown(req: Request, res: Response, next: NextFunction) {
     try {
-        const branchId = resolveListBranch(req, req.query.branchId)
+        const branchId = resolveStrictListBranch(req, req.query.branchId)
         const since = typeof req.query.since === "string" ? req.query.since : undefined
-        if (since && !/^\d{4}-\d{2}-\d{2}$/.test(since)) {
+        if (since && !isRealDate(since)) {
             throw new ApiError(400, "since must be YYYY-MM-DD")
         }
         res.json(await revenueBreakdown(branchId, since))
@@ -101,7 +140,7 @@ function emptyMethods(): Record<PaymentMethod, MethodSummary> {
 
 export async function summary(req: Request, res: Response, next: NextFunction) {
     try {
-        const branchId = resolveListBranch(req, req.query.branchId)
+        const branchId = resolveStrictListBranch(req, req.query.branchId)
         const [branches, topServices, topProducts] = await Promise.all([
             summarizePayments(branchId),
             topItemsByPeriod("service", branchId),

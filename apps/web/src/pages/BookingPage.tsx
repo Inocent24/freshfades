@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { motion } from "motion/react"
 import { Navbar } from "@/components/landing/Navbar"
 import { Footer } from "@/components/landing/Footer"
@@ -13,9 +13,11 @@ import { useHashQuery } from "@/lib/router"
 import { useAnalytics } from "@/lib/use-analytics"
 import { api, ApiRequestError, type BookingPayload } from "@/lib/api"
 import { todayInBlantyre } from "@/lib/bookings"
-import { fetchServices, formatServicePrice, isAddonName, type BookableService } from "@/lib/services"
+import { MALAWI_PHONE_ERROR, normalizeMalawiPhone } from "@/lib/phone"
+import { fetchServices, formatServicePrice, isAddonName, stripMobileSuffix, type BookableService } from "@/lib/services"
 import type { Branch } from "@/constants/branches"
 import type { Barber } from "@/constants/barbers"
+import { formatMK } from "@/lib/money"
 
 type StepId = "branch" | "service" | "barber" | "time" | "details"
 
@@ -37,11 +39,11 @@ const STEP_COMPLETION_EVENT: Record<StepId, string> = {
     details: "details_completed",
 }
 
-/** Sum of the selected services' amounts, formatted "MK10,000"; "From " prefix when any selected service has no fixed price (amount 0) or is a range ("–" in its price label). Mirrors ServiceStep's own total so the summary and the step's live total always agree. */
+/** Sum of the selected services' amounts, formatted "MK10000"; "From " prefix when any selected service has no fixed price (amount 0) or is a range ("–" in its price label). Mirrors ServiceStep's own total so the summary and the step's live total always agree. */
 function formatTotal(selected: BookableService[]): string {
     const sum = selected.reduce((total, service) => total + service.amount, 0)
     const approximate = selected.some((service) => service.amount === 0 || service.price.includes("–"))
-    return `${approximate ? "From " : ""}MK${sum.toLocaleString("en-US")}`
+    return `${approximate ? "From " : ""}${formatMK(sum)}`
 }
 
 export default function BookingPage() {
@@ -60,21 +62,34 @@ export default function BookingPage() {
     const [phone, setPhone] = useState("")
     const [submitting, setSubmitting] = useState(false)
     const [submitError, setSubmitError] = useState<string | null>(null)
-    const [inShopServices, setInShopServices] = useState<BookableService[] | undefined>(undefined)
+    const [bookableServices, setBookableServices] = useState<BookableService[] | undefined>(undefined)
 
     useEffect(() => {
-        fetchServices("in-shop")
+        fetchServices(mobile ? "outdoor" : "in-shop")
             .then((apiServices) => {
-                setInShopServices(
+                setBookableServices(
                     apiServices
-                        .filter((s) => !isAddonName(s.name))
-                        .map((s) => ({ name: s.name, price: formatServicePrice(s), amount: s.price })),
+                        .filter((s) => !isAddonName(s.name) && s.name !== "Travel Fees")
+                        .map((s) => ({ name: stripMobileSuffix(s.name), apiName: s.name, price: formatServicePrice(s), amount: s.price })),
                 )
             })
             .catch(() => {
                 // Fetch failed — ServiceStep falls back to the BOOKABLE_SERVICES constant.
             })
-    }, [])
+    }, [mobile])
+
+    // After a step change, move focus to the new step's heading so keyboard and screen reader users
+    // land on it (the confirmation screen's heading counts as the last step).
+    const stepRegionRef = useRef<HTMLDivElement>(null)
+    const shownStep = useRef(stepIndex)
+    useEffect(() => {
+        if (shownStep.current === stepIndex) return
+        shownStep.current = stepIndex
+        const heading = stepRegionRef.current?.querySelector("h2")
+        if (!heading) return
+        heading.tabIndex = -1
+        heading.focus({ preventScroll: true })
+    }, [stepIndex])
 
     useEffect(() => {
         analytics.logPageView("booking")
@@ -121,16 +136,22 @@ export default function BookingPage() {
     // POST the booking to the API; only advance to the confirmation screen on success.
     const confirmBooking = async () => {
         if (submitting) return
+        const normalised = normalizeMalawiPhone(phone)
+        if (normalised === null) {
+            setSubmitError(MALAWI_PHONE_ERROR)
+            return
+        }
         setSubmitting(true)
         setSubmitError(null)
-        const serviceNames = services.map((s) => s.name)
+        // Outdoor services are priced under their "(Mobile)" names in the services table.
+        const serviceNames = services.map((s) => s.apiName ?? (mobile ? `${s.name} (Mobile)` : s.name))
         const payload: BookingPayload = {
             branchId: branch?.id ?? "",
             services: serviceNames,
             barber: barber?.name ?? "",
             timeSlot: time ?? "",
             customerName: name.trim(),
-            customerPhone: phone.trim() || undefined,
+            customerPhone: normalised,
             price: formatTotal(services),
             bookingDate: date,
         }
@@ -146,7 +167,9 @@ export default function BookingPage() {
         } catch (error) {
             setSubmitError(
                 error instanceof ApiRequestError
-                    ? error.message
+                    ? error.message.includes(MALAWI_PHONE_ERROR)
+                        ? MALAWI_PHONE_ERROR
+                        : error.message
                     : "Something went wrong while confirming your booking — please try again.",
             )
         } finally {
@@ -180,10 +203,10 @@ export default function BookingPage() {
     const current: StepId | null = flow[stepIndex] ?? null
 
     return (
-        <div className="dark min-h-screen overflow-x-hidden bg-background font-sans text-foreground">
+        <div className="ff-landing min-h-screen overflow-x-hidden bg-background font-sans text-foreground">
             <Navbar />
-            <main className="pt-[68px]">
-                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }}>
+            <main id="main-content" tabIndex={-1} className="pt-[68px] outline-none">
+                <motion.div ref={stepRegionRef} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }}>
                     {current && <BookingHeader step={stepIndex + 1} labels={flow.map((id) => STEP_LABELS[id])} />}
                     {current === "branch" && (
                         <BranchStep selected={branch} onSelect={onBranchSelect} onContinue={next} />
@@ -191,7 +214,7 @@ export default function BookingPage() {
                     {current === "service" && (
                         <ServiceStep
                             mobile={mobile}
-                            services={inShopServices}
+                            services={bookableServices}
                             selected={services}
                             onToggle={toggleService}
                             onBack={stepIndex > 0 ? back : undefined}

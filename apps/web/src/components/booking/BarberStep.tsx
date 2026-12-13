@@ -1,27 +1,10 @@
 import { useEffect, useState } from "react"
 import { cn } from "@/lib/utils"
-import { BARBERS, type Barber } from "@/constants/barbers"
+import { BARBERS, toDisplayBarber, type Barber } from "@/constants/barbers"
 import { fetchActiveBarbersForBranch } from "@/lib/staff"
 import { BackButton, CancelButton, ContinueButton } from "@/components/booking/StepControls"
 
 const THUMB_CLASSES = ["bg-stone-900", "bg-slate-900", "bg-neutral-900"]
-
-/** Barbers not in the static BARBERS constant (added via the admin Barbers panel) get a generic profile until marketing copy is written for them. */
-function toDisplayBarber(id: string, branchId: string, name: string): Barber {
-    const known = BARBERS.find((barber) => barber.id === id)
-    if (known) return known
-    return {
-        id,
-        branchId,
-        name,
-        initial: name.trim().charAt(0).toUpperCase() || "?",
-        specialty: "Barber",
-        rating: 5,
-        isSenior: false,
-        clientCount: "New",
-        gallery: [],
-    }
-}
 
 export function BarberStep({
     contextLine,
@@ -71,68 +54,70 @@ export function BarberStep({
     return (
         <section className="min-h-[400px] bg-card px-12 pb-16 pt-[52px] max-md:px-6">
             <div className="mx-auto max-w-[760px]">
-                <h2 className="mb-2 font-serif text-[26px] text-foreground">Choose Your Barber</h2>
-                <p className="mb-9 text-sm text-muted-foreground/60">{contextLine}</p>
+                <h2 className="mb-2 font-condensed text-[clamp(28px,4vw,44px)] uppercase leading-[0.92] text-foreground">Choose Your Barber</h2>
+                <p className="mb-9 text-sm text-muted-foreground">{contextLine}</p>
                 <div className="mb-10 flex flex-col gap-3.5">
                     {loading || barbers === null ? (
-                        <p className="text-sm text-muted-foreground/60">Loading barbers…</p>
+                        <p role="status" className="text-sm text-muted-foreground">Loading barbers…</p>
                     ) : (
                         barbers.map((barber) => {
                             const active = selected?.id === barber.id
                             return (
-                                <div
+                                <button
+                                    type="button"
                                     key={barber.id}
                                     onClick={() => onSelect(barber)}
+                                    aria-pressed={active}
                                     className={cn(
-                                        "cursor-pointer rounded-xl px-5 py-[18px]",
+                                        "block w-full cursor-pointer rounded-[20px] px-5 py-[18px] text-left",
                                         active
-                                            ? "border-2 border-primary bg-primary/[0.08]"
-                                            : "border border-white/[0.08] bg-white/[0.025]",
+                                            ? "border-2 border-ff-ink bg-ff-ink text-ff-beige"
+                                            : "border-2 border-ff-ink/20 bg-card text-foreground",
                                     )}
                                 >
-                                    <div className="flex items-center gap-[18px]">
-                                        <div
+                                    <span className="flex items-center gap-[18px]">
+                                        <span
                                             className={cn(
-                                                "flex h-[58px] w-[58px] shrink-0 items-center justify-center rounded-full border-2 bg-gradient-to-br from-secondary to-accent",
-                                                active ? "border-primary" : "border-white/[0.08]",
+                                                "flex h-[58px] w-[58px] shrink-0 items-center justify-center rounded-[10px] border-2 bg-ff-teal",
+                                                active ? "border-ff-beige" : "border-ff-ink",
                                             )}
                                         >
-                                            <span className="font-serif text-xl text-primary">{barber.initial}</span>
-                                        </div>
-                                        <div className="min-w-0 flex-1">
-                                            <div className="mb-[3px] flex items-center gap-2">
-                                                <h3 className="font-serif text-[17px] text-foreground">{barber.name}</h3>
+                                            <span className="font-condensed text-2xl text-ff-ink">{barber.initial}</span>
+                                        </span>
+                                        <span className="block min-w-0 flex-1">
+                                            <span className="mb-[3px] flex items-center gap-2">
+                                                <span className="block font-condensed text-xl uppercase leading-[0.92]">{barber.name}</span>
                                                 {barber.isSenior && (
-                                                    <span className="rounded-[3px] bg-primary/15 px-[7px] py-[3px] text-[9px] font-bold tracking-[0.5px] text-primary">
+                                                    <span className="rounded-full bg-ff-teal px-[7px] py-[3px] text-[11px] font-bold tracking-[0.5px] text-ff-ink">
                                                         SENIOR
                                                     </span>
                                                 )}
-                                            </div>
-                                            <p className="mb-2 text-xs text-muted-foreground/60">{barber.specialty}</p>
-                                            <div className="flex gap-[5px] max-sm:hidden">
+                                            </span>
+                                            <span className={cn("mb-2 block text-xs", active ? "text-ff-beige/80" : "text-muted-foreground")}>{barber.specialty}</span>
+                                            <span className="flex gap-[5px] max-sm:hidden">
                                                 {barber.gallery.map((label, index) => (
-                                                    <div
+                                                    <span
                                                         key={label}
                                                         className={cn(
-                                                            "flex h-[52px] w-[68px] shrink-0 items-end justify-start rounded-[5px] border border-white/[0.08] px-[5px] py-1",
+                                                            "flex h-[52px] w-[68px] shrink-0 items-end justify-start rounded-[10px] border border-ff-beige/15 px-[5px] py-1",
                                                             THUMB_CLASSES[index % THUMB_CLASSES.length],
                                                         )}
                                                     >
-                                                        <span className="text-[7px] tracking-[0.5px] text-primary/60">{label}</span>
-                                                    </div>
+                                                        <span className="text-[11px] tracking-[0.5px] text-ff-beige/80">{label}</span>
+                                                    </span>
                                                 ))}
-                                            </div>
-                                        </div>
-                                        <div className="shrink-0 text-right">
-                                            <div className="mb-1 flex justify-end gap-0.5">
+                                            </span>
+                                        </span>
+                                        <span className="block shrink-0 text-right">
+                                            <span className="mb-1 flex justify-end gap-0.5">
                                                 {Array.from({ length: barber.rating }).map((_, index) => (
-                                                    <span key={index} className="text-[11px] text-primary">★</span>
+                                                    <span key={index} className={cn("text-[11px]", active ? "text-ff-beige" : "text-ff-ink")}>★</span>
                                                 ))}
-                                            </div>
-                                            <p className="text-[11px] text-muted-foreground/60">{barber.clientCount} clients</p>
-                                        </div>
-                                    </div>
-                                </div>
+                                            </span>
+                                            <span className={cn("block text-[11px]", active ? "text-ff-beige/80" : "text-muted-foreground")}>{barber.clientCount} clients</span>
+                                        </span>
+                                    </span>
+                                </button>
                             )
                         })
                     )}

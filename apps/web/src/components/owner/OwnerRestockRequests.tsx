@@ -48,7 +48,7 @@ export function OwnerRestockRequests({
     return (
         <Card className="mb-5 overflow-hidden">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
-                <h3 className="font-sans text-sm font-bold text-foreground">Restock Requests</h3>
+                <h2 className="font-sans text-sm font-bold text-foreground">Restock requests</h2>
                 <div className="flex items-center gap-2.5">
                     <select
                         value={branchFilter}
@@ -92,7 +92,7 @@ export function OwnerRestockRequests({
                                 )}
                             </div>
                             <Badge tone={RESTOCK_STATUS_TONE[request.status]}>
-                                {RESTOCK_STATUS_LABEL[request.status].toUpperCase()}
+                                {RESTOCK_STATUS_LABEL[request.status]}
                             </Badge>
                         </div>
                         {request.status === "pending" && (
@@ -106,30 +106,30 @@ export function OwnerRestockRequests({
                                     />
                                     <button
                                         onClick={() => confirmReject(request)}
-                                        className="cursor-pointer whitespace-nowrap rounded-[5px] border-none bg-red-500 px-3 py-1.5 text-[11px] font-bold text-white"
+                                        className="cursor-pointer whitespace-nowrap rounded-[5px] border-none bg-destructive px-3 py-1.5 text-[11px] font-bold text-destructive-foreground"
                                     >
-                                        CONFIRM REJECT
+                                        Confirm reject
                                     </button>
                                     <button
                                         onClick={() => setRejectingId(null)}
-                                        className="cursor-pointer whitespace-nowrap rounded-[5px] border border-border bg-transparent px-3 py-1.5 text-[11px] text-muted-foreground"
+                                        className="neu-btn cursor-pointer whitespace-nowrap rounded-xl px-3 py-1.5 text-[11px] text-muted-foreground"
                                     >
-                                        CANCEL
+                                        Cancel
                                     </button>
                                 </div>
                             ) : (
                                 <div className="flex gap-2">
                                     <button
                                         onClick={() => setApproveTarget(request)}
-                                        className="cursor-pointer rounded-[5px] border-none bg-primary px-3.5 py-[7px] text-[10px] font-bold tracking-[1px] text-primary-foreground hover:brightness-110"
+                                        className="neu-btn-primary cursor-pointer rounded-xl px-3.5 py-[7px] text-[11px] font-bold"
                                     >
-                                        APPROVE
+                                        Approve
                                     </button>
                                     <button
                                         onClick={() => startReject(request.id)}
-                                        className="cursor-pointer rounded-[5px] border border-border bg-transparent px-3.5 py-[7px] text-[10px] font-bold tracking-[1px] text-muted-foreground hover:text-red-500"
+                                        className="neu-btn cursor-pointer rounded-xl px-3.5 py-[7px] text-[11px] font-bold text-muted-foreground hover:text-destructive"
                                     >
-                                        REJECT
+                                        Reject
                                     </button>
                                 </div>
                             )

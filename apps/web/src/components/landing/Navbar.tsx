@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
 import { cn } from "@/lib/utils"
 import { useRoute, type Route } from "@/lib/router"
@@ -13,17 +13,38 @@ interface NavLink {
 }
 
 const NAV_LINKS: NavLink[] = [
-    { label: "Experience", target: { section: "top" }, activeOn: "home" },
+    { label: "Home", target: { section: "top" }, activeOn: "home" },
     { label: "Services", target: { route: "services" }, activeOn: "services" },
     { label: "Gallery", target: { route: "gallery" }, activeOn: "gallery" },
     { label: "Locations", target: { route: "locations" }, activeOn: "locations" },
-    { label: "Try-On", target: { section: "tryon" } },
+    { label: "Try a Style", target: { section: "tryon" } },
     { label: "Shop", target: { route: "shop" }, activeOn: "shop" },
 ]
 
 export function Navbar() {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
     const route = useRoute()
+    const menuButtonRef = useRef<HTMLButtonElement>(null)
+
+    // Escape closes the mobile menu and hands focus back to the button that opened it.
+    useEffect(() => {
+        if (!mobileMenuOpen) return
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (event.key !== "Escape") return
+            setMobileMenuOpen(false)
+            menuButtonRef.current?.focus()
+        }
+        document.addEventListener("keydown", onKeyDown)
+        return () => document.removeEventListener("keydown", onKeyDown)
+    }, [mobileMenuOpen])
+
+    // The hash is the router, so the skip link moves focus itself instead of changing the URL.
+    const skipToContent = (event: React.MouseEvent<HTMLAnchorElement>) => {
+        event.preventDefault()
+        const main = document.getElementById("main-content")
+        main?.focus({ preventScroll: true })
+        main?.scrollIntoView()
+    }
 
     const navigate = (target: NavTarget) => {
         setMobileMenuOpen(false)
@@ -32,31 +53,43 @@ export function Navbar() {
 
     return (
         <>
-            <nav className="fixed inset-x-0 top-0 z-[1000] flex h-[68px] items-center gap-5 border-b border-primary/10 bg-background/95 px-8 backdrop-blur-xl">
-                <div
-                    className="flex shrink-0 cursor-pointer items-center gap-[11px]"
+            <a
+                href="#main-content"
+                onClick={skipToContent}
+                className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[1100] focus:rounded-[14px] focus:bg-ff-ink focus:px-5 focus:py-3 focus:text-sm focus:font-semibold focus:text-ff-beige"
+            >
+                Skip to main content
+            </a>
+            <nav aria-label="Primary" className="fixed inset-x-0 top-0 z-[1000] h-[68px] border-b-2 border-ff-ink bg-background">
+                <div className="mx-auto flex h-full w-full max-w-[1400px] items-center gap-5 px-6 lg:px-12">
+                <button
+                    type="button"
+                    aria-label="FreshFades home"
+                    className="flex shrink-0 cursor-pointer items-center gap-[11px] text-left"
                     onClick={() => navigate({ section: "top" })}
                 >
-                    <img src={freshFadesLogo} alt="FreshFades" loading="eager" className="h-10 w-auto object-contain shrink-0" />
-                    <div>
-                        <span className="font-display text-base font-bold tracking-[1.5px] text-foreground">FRESHFADES</span>
-                        <p className="mt-0.5 text-[8px] tracking-[2px] text-foreground/40">
-                            <span className="font-serif italic tracking-widest text-primary">Shaves</span>
-                            <span className="text-foreground/40 mx-1">&</span>
-                            <span className="font-serif italic tracking-widest text-primary">Cuts</span>
-                        </p>
-                    </div>
-                </div>
+                    <img src={freshFadesLogo} alt="" loading="eager" className="h-10 w-auto object-contain shrink-0" />
+                    <span className="block">
+                        <span className="block font-condensed text-lg uppercase tracking-[0.06em] text-foreground">FRESHFADES</span>
+                        <span className="mt-0.5 block text-[13px] leading-none text-muted-foreground">
+                            <span className="text-foreground">Shaves</span>
+                            <span className="text-muted-foreground mx-1">&</span>
+                            <span className="text-foreground">Cuts</span>
+                        </span>
+                    </span>
+                </button>
 
-                <div className="hidden flex-1 items-center justify-center gap-6 md:flex">
+                <div className="hidden flex-1 items-center justify-end gap-3 md:flex lg:gap-6">
                     {NAV_LINKS.map((link) => (
                         <button
                             key={link.label}
+                            type="button"
+                            aria-current={link.activeOn === route ? "page" : undefined}
                             onClick={() => navigate(link.target)}
                             className={cn(
-                                "cursor-pointer whitespace-nowrap border-b-[1.5px] py-1 text-sm tracking-[0.4px] transition-colors",
+                                "cursor-pointer whitespace-nowrap border-b-2 py-1 text-sm transition-colors",
                                 link.activeOn === route
-                                    ? "border-primary text-primary"
+                                    ? "border-ff-ink text-foreground"
                                     : "border-transparent text-muted-foreground hover:text-foreground",
                             )}
                         >
@@ -66,44 +99,52 @@ export function Navbar() {
                 </div>
 
                 <button
+                    ref={menuButtonRef}
+                    type="button"
                     aria-label="Toggle menu"
+                    aria-expanded={mobileMenuOpen}
+                    aria-controls="mobile-menu"
                     onClick={() => setMobileMenuOpen((open) => !open)}
-                    className="relative ml-auto flex cursor-pointer flex-col items-center justify-center gap-[5px] p-1.5 md:hidden before:absolute before:-inset-x-[5px] before:-inset-y-2 before:content-['']"
+                    className="relative ml-auto flex cursor-pointer rounded-[14px] flex-col items-center justify-center gap-[5px] p-1.5 md:hidden before:absolute before:-inset-x-[5px] before:-inset-y-2 before:content-['']"
                 >
-                    <span className="block h-0.5 w-[22px] rounded-[1px] bg-foreground" />
-                    <span className="block h-0.5 w-[22px] rounded-[1px] bg-foreground" />
-                    <span className="block h-0.5 w-[22px] rounded-[1px] bg-foreground" />
+                    <span className="block h-0.5 w-[22px] rounded-full bg-foreground" />
+                    <span className="block h-0.5 w-[22px] rounded-full bg-foreground" />
+                    <span className="block h-0.5 w-[22px] rounded-full bg-foreground" />
                 </button>
 
                 <button
                     onClick={() => navigate({ route: "book" })}
-                    className="shrink-0 cursor-pointer rounded-[4px] bg-primary px-[22px] py-2.5 text-xs font-bold tracking-[1.5px] text-primary-foreground transition-[filter] duration-150 hover:brightness-110 active:brightness-90"
+                    className="shrink-0 cursor-pointer min-h-[44px] rounded-[14px] bg-ff-cobalt px-[22px] py-2.5 font-condensed text-base uppercase tracking-[0.06em] text-ff-porcelain transition-transform duration-150 hover:-translate-y-0.5"
                 >
                     BOOK NOW
                 </button>
+                </div>
             </nav>
 
             <AnimatePresence>
                 {mobileMenuOpen && (
                     <motion.div
+                        id="mobile-menu"
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
                         transition={{ duration: 0.2 }}
-                        className="fixed inset-x-0 bottom-0 top-[68px] z-[999] flex flex-col gap-5 bg-background/[0.98] p-8 md:hidden"
+                        className="fixed inset-x-0 bottom-0 top-[68px] z-[999] flex flex-col gap-5 bg-ff-paper p-8 md:hidden"
                     >
                         {NAV_LINKS.map((link) => (
                             <button
                                 key={link.label}
+                                type="button"
+                                aria-current={link.activeOn === route ? "page" : undefined}
                                 onClick={() => navigate(link.target)}
-                                className="cursor-pointer border-b border-white/5 py-3 text-left font-serif text-lg text-foreground"
+                                className="cursor-pointer py-3 text-left font-condensed text-xl uppercase tracking-[0.04em] text-foreground"
                             >
                                 {link.label}
                             </button>
                         ))}
                         <button
                             onClick={() => navigate({ route: "book" })}
-                            className="mt-3 cursor-pointer rounded-[4px] bg-primary p-4 text-sm font-bold tracking-[1.5px] text-primary-foreground transition-[filter] duration-150 hover:brightness-110 active:brightness-90"
+                            className="mt-3 min-h-[44px] cursor-pointer rounded-[14px] bg-ff-cobalt p-4 font-condensed text-base uppercase tracking-[0.06em] text-ff-porcelain transition-transform duration-150 hover:-translate-y-0.5"
                         >
                             BOOK NOW
                         </button>
