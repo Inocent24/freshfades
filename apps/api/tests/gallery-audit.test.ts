@@ -112,3 +112,19 @@ describe("gallery audit", () => {
         expect(filtered.body.entries).toHaveLength(1)
     })
 })
+
+describe("gallery migration", () => {
+    it("removes the old missing seed photos but keeps real uploads, on every run", async () => {
+        const { migrateGallery } = await import("../src/modules/gallery/gallery.migration")
+        await pool.query("TRUNCATE gallery_photos RESTART IDENTITY")
+        await pool.query(
+            `INSERT INTO gallery_photos (url, category) VALUES
+                ('/uploads/WhatsApp%20Image%202026-07-01%20at%2014.33.52.jpeg', 'fades'),
+                ('/uploads/gallery/real.png', 'fades')`,
+        )
+        await migrateGallery()
+        await migrateGallery()
+        const rows = await pool.query("SELECT url FROM gallery_photos")
+        expect(rows.rows).toEqual([{ url: "/uploads/gallery/real.png" }])
+    })
+})
