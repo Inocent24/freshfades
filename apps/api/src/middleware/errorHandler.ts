@@ -15,6 +15,9 @@ const CLIENT_ERROR_MESSAGES: Record<number, string> = {
     415: "Unsupported media type",
 }
 
+/** Postgres: 22021 invalid byte sequence (NUL), 22P02 invalid text representation, 22003 numeric value out of range. */
+const BAD_INPUT_PG_CODES = new Set(["22021", "22P02", "22003"])
+
 /** Last middleware in the chain — turns thrown errors into JSON responses. */
 export function errorHandler(err: unknown, _req: Request, res: Response, _next: NextFunction) {
     if (err instanceof ApiError) {
@@ -26,6 +29,11 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
         // Multer failures (file too large, unexpected field...) are the client's fault, not a crash.
         if (e.name === "MulterError") {
             res.status(400).json({ error: e.code === "LIMIT_FILE_SIZE" ? "File is too large" : "Invalid file upload" })
+            return
+        }
+        // Postgres rejected the value itself (NUL byte, bad text, number out of range): the client's input.
+        if (typeof e.code === "string" && BAD_INPUT_PG_CODES.has(e.code)) {
+            res.status(400).json({ error: "Bad request" })
             return
         }
         // Client errors raised by Express/body-parser (malformed JSON, body too large...): pass the status through.

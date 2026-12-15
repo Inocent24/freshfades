@@ -116,43 +116,39 @@ export async function reviewRestockRequest(
     reviewedBy: string,
     reviewNote?: string,
 ): Promise<RestockRequest> {
-    const existing = await findRestockRequestById(id)
-    if (!existing) throw new ApiError(404, "Restock request not found")
-    if (existing.status !== "pending") {
-        throw new ApiError(400, "This restock request has already been reviewed")
-    }
-
-    if (status === "rejected") {
-        const result = await pool.query<RestockRow>(
-            `UPDATE restock_requests SET status = 'rejected', reviewed_by = $2, reviewed_at = now(), review_note = $3
-             WHERE id = $1 RETURNING *`,
-            [id, reviewedBy, reviewNote ?? null],
-        )
-        return toRestockRequest(result.rows[0])
-    }
-
     const client = await pool.connect()
     try {
         await client.query("BEGIN")
 
-        const stockResult = await client.query(
-            `UPDATE inventory_items SET stock = stock + $3, updated_at = now()
-             WHERE branch_id = $1 AND name = $2 RETURNING id`,
-            [existing.branchId, existing.productName, existing.requestedQuantity],
+        // Claim the request first: only one concurrent reviewer can flip it out of 'pending',
+        // so stock is credited at most once.
+        const claimed = await client.query<RestockRow>(
+            `UPDATE restock_requests SET status = $2, reviewed_by = $3, reviewed_at = now(), review_note = $4
+             WHERE id = $1 AND status = 'pending' RETURNING *`,
+            [id, status, reviewedBy, reviewNote ?? null],
         )
-        if (stockResult.rowCount === 0) {
-            await client.query("ROLLBACK")
-            throw new ApiError(400, `"${existing.productName}" no longer exists in this branch's inventory`)
+        if (claimed.rowCount === 0) {
+            const exists = await client.query("SELECT 1 FROM restock_requests WHERE id = $1", [id])
+            throw new ApiError(
+                exists.rowCount === 0 ? 404 : 400,
+                exists.rowCount === 0 ? "Restock request not found" : "This restock request has already been reviewed",
+            )
+        }
+        const request = claimed.rows[0]
+
+        if (status === "approved") {
+            const stockResult = await client.query(
+                `UPDATE inventory_items SET stock = stock + $3, updated_at = now()
+                 WHERE branch_id = $1 AND name = $2 RETURNING id`,
+                [request.branch_id, request.product_name, request.requested_quantity],
+            )
+            if (stockResult.rowCount === 0) {
+                throw new ApiError(400, `"${request.product_name}" no longer exists in this branch's inventory`)
+            }
         }
 
-        const result = await client.query<RestockRow>(
-            `UPDATE restock_requests SET status = 'approved', reviewed_by = $2, reviewed_at = now(), review_note = $3
-             WHERE id = $1 RETURNING *`,
-            [id, reviewedBy, reviewNote ?? null],
-        )
-
         await client.query("COMMIT")
-        return toRestockRequest(result.rows[0])
+        return toRestockRequest(request)
     } catch (error) {
         await client.query("ROLLBACK").catch(() => undefined)
         throw error

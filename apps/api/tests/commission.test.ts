@@ -349,7 +349,7 @@ describe("audit trail", () => {
             .post("/api/audit")
             .set("Authorization", `Bearer ${tokenFor("owner")}`)
             .send({ branchId: "mulanje", action: "commission_viewed", description: "fake" })
-        expect(res.status).toBe(400)
+        expect(res.status).toBe(404)
         expect(await auditRows()).toHaveLength(0)
     })
 })

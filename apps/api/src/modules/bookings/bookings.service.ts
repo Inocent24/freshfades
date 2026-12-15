@@ -60,6 +60,22 @@ type Db = Pick<typeof pool, "query">
 
 export class SlotFullError extends Error {}
 
+/** The shop was marked closed for the whole day (branch_days), so nothing can be booked on it. */
+export class ShopClosedError extends Error {
+    constructor() {
+        super("The shop is closed on this day. Please choose another day.")
+    }
+}
+
+/** True when the branch has a 'closed' record for this date. An open day (even with an ended shift) or no record is not closed. */
+async function isShopClosed(db: Db, branchId: string, date: string): Promise<boolean> {
+    const result = await db.query("SELECT 1 FROM branch_days WHERE branch_id = $1 AND day = $2::date AND status = 'closed'", [
+        branchId,
+        date,
+    ])
+    return (result.rowCount ?? 0) > 0
+}
+
 /** One phone number may hold at most this many upcoming, non-cancelled bookings (public endpoint only). */
 export const MAX_ACTIVE_BOOKINGS_PER_PHONE = 2
 
@@ -204,6 +220,7 @@ export async function createBooking(input: CreateBookingInput): Promise<Booking>
     try {
         await client.query("BEGIN")
         await lockSlot(client, input.branchId, bookingDate, input.timeSlot)
+        if (await isShopClosed(client, input.branchId, bookingDate)) throw new ShopClosedError()
         if (input.enforcePhoneLimit && input.customerPhone) {
             await assertPhoneUnderLimit(client, input.customerPhone)
             await assertPhoneFreeOnDay(client, input.customerPhone, bookingDate)
@@ -304,6 +321,7 @@ export async function updateBookingStatus(id: number, status: BookingStatus): Pr
 export async function getAvailableSlots(input: { branchId: string; barber: string; date: string }): Promise<string[]> {
     const allSlots = generateBranchSlots(input.branchId)
     if (allSlots.length === 0) return []
+    if (await isShopClosed(pool, input.branchId, input.date)) return []
 
     const result = await pool.query<{ time_slot: string; barber: string }>(
         `SELECT time_slot, barber FROM bookings

@@ -129,14 +129,12 @@ describe("branch isolation: write endpoints", () => {
         expect(owner.body.entry.branchId).toBe("mulanje")
     })
 
-    it("audit POST", async () => {
+    it("audit POST no longer exists (the server writes entries itself)", async () => {
         const entry = (branchId?: string) => ({ action: "clock_in", description: "Clocked in", ...(branchId ? { branchId } : {}) })
-        expect((await send("/api/audit", "mgr-kamuzu", entry("mulanje"))).status).toBe(403)
+        expect((await send("/api/audit", "mgr-kamuzu", entry("mulanje"))).status).toBe(404)
+        expect((await send("/api/audit", "mgr-kamuzu", entry("salima-kamuzu"))).status).toBe(404)
+        expect((await send("/api/audit", "owner", entry("mulanje"))).status).toBe(404)
         expect(await countRows("audit_log")).toBe(0)
-        expect((await send("/api/audit", "mgr-kamuzu", entry("salima-kamuzu"))).status).toBe(201)
-        expect((await send("/api/audit", "owner", entry("mulanje"))).status).toBe(201)
-        const branches = (await pool.query("SELECT branch_id FROM audit_log ORDER BY id")).rows.map((r) => r.branch_id)
-        expect(branches).toEqual(["salima-kamuzu", "mulanje"])
     })
 
     it("commission payouts", async () => {

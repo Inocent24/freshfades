@@ -28,6 +28,9 @@ const ACTION_TONE: Record<AuditAction, BadgeTone> = {
     commission_payout_voided: "red",
     gallery_photo_uploaded: "green",
     gallery_photo_deleted: "red",
+    shift_report_sent: "blue",
+    expense_created: "amber",
+    expense_deleted: "red",
 }
 
 function actionLabel(action: string): string {
@@ -60,8 +63,8 @@ export function AuditLogPanel({
             : entries
 
     const grid = allowBranchFilter
-        ? "grid grid-cols-[110px_90px_1fr_110px_2.4fr] items-center gap-2"
-        : "grid grid-cols-[110px_90px_110px_2.4fr] items-center gap-2"
+        ? "grid grid-cols-[110px_90px_1fr_180px_2.4fr] items-center gap-2 max-md:grid-cols-[9rem_minmax(0,1fr)] max-md:gap-x-3 max-md:gap-y-1.5"
+        : "grid grid-cols-[110px_90px_180px_2.4fr] items-center gap-2 max-md:grid-cols-[9rem_minmax(0,1fr)] max-md:gap-x-3 max-md:gap-y-1.5"
 
     const exportCsv = () => {
         downloadCsv(
@@ -104,7 +107,7 @@ export function AuditLogPanel({
                     </button>
                 </div>
             </div>
-            <div className={cn(grid, "sticky top-0 z-10 border-b border-border bg-muted px-5 py-3")}>
+            <div className={cn(grid, "sticky top-0 z-10 border-b border-border bg-muted px-5 py-3 max-md:hidden")}>
                 {(allowBranchFilter
                     ? ["Time", "Actor", "Branch", "Action", "Description"]
                     : ["Time", "Actor", "Action", "Description"]
@@ -116,17 +119,17 @@ export function AuditLogPanel({
             </div>
             {filtered.map((entry, index) => (
                 <TableRow key={entry.id} index={index} className={grid}>
-                    <span className="text-xs tabular-nums text-muted-foreground">
+                    <span className="text-xs tabular-nums text-muted-foreground max-md:col-start-1 max-md:row-start-1">
                         {new Date(entry.timestamp).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}
                     </span>
-                    <span className="truncate text-xs font-semibold text-foreground">{entry.actor}</span>
+                    <span className="truncate text-xs font-semibold text-foreground max-md:col-start-2 max-md:row-start-1">{entry.actor}</span>
                     {allowBranchFilter && (
-                        <span className="truncate text-xs text-muted-foreground">{branchName(entry.branchId)}</span>
+                        <span className="truncate text-xs text-muted-foreground max-md:col-start-2 max-md:row-start-2">{branchName(entry.branchId)}</span>
                     )}
-                    <span>
+                    <span className="max-md:col-start-1 max-md:row-start-2">
                         <Badge tone={actionTone(entry.action)}>{actionLabel(entry.action)}</Badge>
                     </span>
-                    <span className="truncate text-xs text-muted-foreground" title={entry.description}>
+                    <span className="text-xs text-muted-foreground max-md:col-span-2 max-md:row-start-3 max-md:break-words md:truncate" title={entry.description}>
                         {entry.description}
                     </span>
                 </TableRow>

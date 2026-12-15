@@ -66,6 +66,11 @@ export const OWNER_NAV: NavGroup<OwnerView>[] = [
                 icon: NAV_ICONS.commission,
             },
             {
+                view: "shiftReports",
+                label: "Shift Reports",
+                icon: NAV_ICONS.report,
+            },
+            {
                 view: "analytics",
                 label: "Analytics",
                 icon: (

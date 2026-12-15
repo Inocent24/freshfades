@@ -205,7 +205,7 @@ export function UploadPhotoModal({
                 )}
 
                 <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">CATEGORY</p>
-                <select
+                <select aria-label="Category"
                     value={category}
                     onChange={onCategoryChange}
                     className="mb-[22px] w-full rounded-[14px] border-2 border-ff-ink/70 bg-ff-paper px-4 py-[13px] font-sans text-sm text-foreground outline-none focus:border-ff-ink"

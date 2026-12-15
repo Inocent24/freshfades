@@ -114,9 +114,9 @@ function fromApiPayment(payment: ApiPayment): Payment {
     }
 }
 
-/** The signed-in manager's branch payments (the API scopes by the JWT). */
-export async function fetchBranchPayments(): Promise<Payment[]> {
-    const { payments } = await api<{ payments: ApiPayment[] }>("/payments")
+/** The signed-in manager's branch payments from `from` (YYYY-MM-DD) on; the API scopes by the JWT. */
+export async function fetchBranchPayments(from: string): Promise<Payment[]> {
+    const { payments } = await api<{ payments: ApiPayment[] }>(`/payments?from=${encodeURIComponent(from)}`)
     return payments.map(fromApiPayment)
 }
 

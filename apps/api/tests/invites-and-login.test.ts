@@ -195,9 +195,35 @@ describe("owner reset", () => {
         expect(res.status).toBe(200)
         expect(res.body).toEqual({ user: expect.objectContaining({ id: 2 }), emailSent: true })
         expect(sent[0].subject).toBe("Reset your FreshFades password")
-        expect((await pool.query("SELECT password_hash FROM users WHERE id = 2")).rows[0].password_hash).toBe(hash)
+        // The old password is gone at once (replaced by a hash of random bytes), not left working until the link is used.
+        expect((await pool.query("SELECT password_hash FROM users WHERE id = 2")).rows[0].password_hash).not.toBe(hash)
         const purpose = (await pool.query("SELECT purpose FROM password_reset_tokens WHERE user_id = 2")).rows[0].purpose
         expect(purpose).toBe("reset")
+    })
+
+    it("makes the old password stop working at once, before the link is used", async () => {
+        captureMail()
+        await pool.query("UPDATE users SET password_hash = $1 WHERE id = 2", [await bcrypt.hash("a-fine-passphrase-9", 10)])
+        expect((await login("mgr-mulanje", "a-fine-passphrase-9")).status).toBe(200)
+        const version = (await pool.query("SELECT token_version FROM users WHERE id = 2")).rows[0].token_version
+
+        expect((await request(server).patch("/api/users/2/reset-password").set(owner())).status).toBe(200)
+
+        expect((await login("mgr-mulanje", "a-fine-passphrase-9")).status).toBe(401)
+        const after = (await pool.query("SELECT token_version FROM users WHERE id = 2")).rows[0].token_version
+        expect(after).toBe(version + 1)
+    })
+
+    it("answers 404 for an unknown user and 400 for one without an email, changing nothing", async () => {
+        captureMail()
+        expect((await request(server).patch("/api/users/9999/reset-password").set(owner())).status).toBe(404)
+
+        await pool.query("UPDATE users SET email = NULL WHERE id = 2")
+        const before = (await pool.query("SELECT password_hash, token_version FROM users WHERE id = 2")).rows[0]
+        const res = await request(server).patch("/api/users/2/reset-password").set(owner())
+        expect(res.status).toBe(400)
+        expect((await pool.query("SELECT password_hash, token_version FROM users WHERE id = 2")).rows[0]).toEqual(before)
+        expect((await pool.query("SELECT count(*)::int AS n FROM password_reset_tokens WHERE user_id = 2")).rows[0].n).toBe(0)
     })
 
     it("returns the link when the email fails", async () => {

@@ -1,7 +1,7 @@
 import type { AuditEntry } from "@/lib/audit"
 import type { BadgeTone } from "@/components/dashboard/primitives"
 
-export type NotificationCategory = "booking" | "low_stock" | "walkin" | "staff_clock"
+export type NotificationCategory = "booking" | "low_stock" | "walkin" | "staff_clock" | "shift_report"
 
 export interface Notification {
     id: string
@@ -18,6 +18,7 @@ const CATEGORY_BY_ACTION: Partial<Record<string, NotificationCategory>> = {
     walkin_added: "walkin",
     clock_in: "staff_clock",
     clock_out: "staff_clock",
+    shift_report_sent: "shift_report",
 }
 
 export const CATEGORY_LABEL: Record<NotificationCategory, string> = {
@@ -25,6 +26,7 @@ export const CATEGORY_LABEL: Record<NotificationCategory, string> = {
     low_stock: "Low stock",
     walkin: "New walk-in",
     staff_clock: "Staff clock",
+    shift_report: "Shift report",
 }
 
 export const CATEGORY_TONE: Record<NotificationCategory, BadgeTone> = {
@@ -32,6 +34,7 @@ export const CATEGORY_TONE: Record<NotificationCategory, BadgeTone> = {
     low_stock: "amber",
     walkin: "green",
     staff_clock: "neutral",
+    shift_report: "blue",
 }
 
 const MAX_NOTIFICATIONS = 50

@@ -16,6 +16,7 @@ import { OwnerRevenue } from "@/components/owner/OwnerRevenue"
 import { OwnerExpenses } from "@/components/owner/OwnerExpenses"
 import { OwnerAnalytics } from "@/components/owner/OwnerAnalytics"
 import { OwnerBranchStock } from "@/components/owner/OwnerBranchStock"
+import { OwnerShiftReports } from "@/components/owner/OwnerShiftReports"
 import { OwnerRestockRequests } from "@/components/owner/OwnerRestockRequests"
 import { OwnerBranchSettings } from "@/components/owner/OwnerBranchSettings"
 import { OwnerExports } from "@/components/owner/OwnerExports"
@@ -40,7 +41,7 @@ import {
 } from "@/lib/inventory"
 import { fetchRestockRequests, reviewRestockRequestApi, type RestockRequest } from "@/lib/restock"
 
-export type OwnerView = "overview" | "appts" | "staff" | "barbers" | "revenue" | "expenses" | "commission" | "analytics" | "services" | "inventory" | "stock" | "gallery" | "shopPhotos" | "settings" | "audit" | "exports"
+export type OwnerView = "overview" | "appts" | "staff" | "barbers" | "revenue" | "expenses" | "commission" | "shiftReports" | "analytics" | "services" | "inventory" | "stock" | "gallery" | "shopPhotos" | "settings" | "audit" | "exports"
 
 const VIEW_TITLES: Record<OwnerView, string> = {
     overview: "Overview",
@@ -50,6 +51,7 @@ const VIEW_TITLES: Record<OwnerView, string> = {
     revenue: "Revenue",
     expenses: "Expenses",
     commission: "Barber Commission",
+    shiftReports: "Shift Reports",
     analytics: "Analytics",
     services: "Services & Pricing",
     inventory: "Inventory",
@@ -244,6 +246,7 @@ export default function OwnerDashboardPage() {
                         {view === "revenue" && <OwnerRevenue monthLabel={monthLabel} />}
                         {view === "expenses" && <OwnerExpenses />}
                         {view === "commission" && <BarberCommissionPanel allowBranchFilter />}
+                        {view === "shiftReports" && <OwnerShiftReports />}
                         {view === "analytics" && <OwnerAnalytics />}
                         {view === "services" && <ServicesPricingPanel />}
                         {view === "inventory" &&

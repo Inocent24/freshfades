@@ -117,7 +117,7 @@ export function UploadProductPhotoModal({
                 {fileError && <p className="-mt-4 mb-[22px] text-xs text-destructive">{fileError}</p>}
 
                 <p className="mb-2.5 text-xs font-medium text-primary">Product</p>
-                <select
+                <select aria-label="Product"
                     value={serviceName}
                     onChange={(event) => setServiceName(event.target.value)}
                     className="mb-[22px] w-full rounded-[10px] border border-input bg-white/70 px-4 py-[13px] font-sans text-sm text-foreground outline-none focus:border-primary"
@@ -138,7 +138,7 @@ export function UploadProductPhotoModal({
                         {managerBranch?.name ?? "Your branch"}
                     </div>
                 ) : (
-                    <select
+                    <select aria-label="Branch"
                         value={branchId}
                         onChange={(event) => setBranchId(event.target.value)}
                         className="mb-6 w-full rounded-[10px] border border-input bg-white/70 px-4 py-[13px] font-sans text-sm text-foreground outline-none focus:border-primary"

@@ -1,8 +1,7 @@
 import { pool } from "../../config/db"
 
-// Server-side audit trail — previously localStorage-only on the web app, which
-// meant each device saw only its own history. Staff actions POST here; a few
-// server-side events (public bookings) are written directly.
+// Server-side audit trail. The server writes every entry itself, in the same transaction as
+// the change it describes; clients can only read the list.
 
 export interface AuditEntry {
     id: number

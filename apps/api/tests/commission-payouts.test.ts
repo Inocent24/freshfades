@@ -165,8 +165,7 @@ describe("commission payouts", () => {
     })
 
     it("only pays a barber at their home branch, owners included", async () => {
-        // An old cross-branch record: Kondwani (home: kamuzu) was credited a service at mulanje.
-        await pay("mulanje", "kondwani", 10000)
+        // Kondwani (home: kamuzu) earned nothing at mulanje this week, so mulanje has nothing to pay him.
         await pay("salima-kamuzu", "kondwani", 10000)
 
         // Manager's own branch is resolved (mulanje), but the barber lives elsewhere.
@@ -188,6 +187,34 @@ describe("commission payouts", () => {
         const missing = await post({ barberId: "ghost", weekStart: WEEK, branchId: "mulanje" })
         expect(missing.status).toBe(400)
         expect(missing.body.error).toBe("Nothing to pay for this week")
+    })
+
+    it("still pays the commission a barber earned at their old branch after moving", async () => {
+        // Kondwani (home: kamuzu now) was credited a service at mulanje this week, before the move.
+        await pay("mulanje", "kondwani", 10000)
+        await pay("salima-kamuzu", "kondwani", 10000)
+
+        // Mulanje's commission is payable, but only at the amount mulanje's report shows (30%).
+        const wrong = await post({ barberId: "kondwani", weekStart: WEEK, branchId: "mulanje", expectedAmount: 3500 })
+        expect(wrong.status).toBe(409)
+        const owner = await post({ barberId: "kondwani", weekStart: WEEK, branchId: "mulanje", expectedAmount: 3000 })
+        expect(owner.status).toBe(201)
+        expect(owner.body.branchId).toBe("mulanje")
+        expect(owner.body.amount).toBe(3000)
+
+        // The home branch can still be paid separately.
+        const home = await post({ barberId: "kondwani", weekStart: WEEK, branchId: "salima-kamuzu", expectedAmount: 3500 })
+        expect(home.status).toBe(201)
+
+        // A manager can pay the old branch's commission only for their own branch, never another's.
+        await pool.query("DELETE FROM commission_payouts")
+        expect((await post({ barberId: "kondwani", weekStart: WEEK, expectedAmount: 3000 }, "mgr-mulanje")).status).toBe(201)
+        expect((await post({ barberId: "kondwani", weekStart: WEEK, branchId: "mulanje", expectedAmount: 3000 }, "mgr-town")).status).toBe(403)
+
+        // No commission at a branch he never worked at: still the 403.
+        const none = await post({ barberId: "kondwani", weekStart: WEEK, branchId: "salima-town", expectedAmount: 1 })
+        expect(none.status).toBe(403)
+        expect(none.body.error).toBe("This barber belongs to another branch")
     })
 
     it("voids without deleting, allows paying again, and audits", async () => {

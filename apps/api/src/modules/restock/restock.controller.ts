@@ -8,6 +8,8 @@ import {
     type RestockStatus,
 } from "./restock.service"
 
+const RESTOCK_STATUSES: RestockStatus[] = ["pending", "approved", "rejected"]
+
 /** Managers only — submit a restock request for a product at their own branch. */
 export async function create(req: Request, res: Response, next: NextFunction) {
     try {
@@ -37,7 +39,13 @@ export async function create(req: Request, res: Response, next: NextFunction) {
 export async function list(req: Request, res: Response, next: NextFunction) {
     try {
         const branchId = resolveStrictListBranch(req, req.query.branchId)
-        const status = typeof req.query.status === "string" ? (req.query.status as RestockStatus) : undefined
+        let status: RestockStatus | undefined
+        if (req.query.status !== undefined) {
+            if (typeof req.query.status !== "string" || !RESTOCK_STATUSES.includes(req.query.status as RestockStatus)) {
+                throw new ApiError(400, "status must be pending, approved or rejected")
+            }
+            status = req.query.status as RestockStatus
+        }
         res.json({ requests: await listRestockRequests({ branchId, status }) })
     } catch (error) {
         next(error)

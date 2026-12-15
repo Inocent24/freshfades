@@ -25,8 +25,12 @@ function periodCondition(period: Period): string {
 
 const SENSITIVE_KEY_PATTERN = /password|passwd|pwd|token|secret|card|cvv|cvc|ssn|pin\b/i
 
+/** Reset and invite links carry a secret token after "reset-password/"; it must never be stored. */
+const RESET_LINK_PATTERN = /reset-password\/[^\s"'<>]+/gi
+
 /** Defense in depth: event_data is arbitrary client-supplied JSON — strip anything that looks like a credential before it ever reaches the DB, even though callers shouldn't send this in the first place. */
 function sanitizeEventData(data: unknown, depth = 0): unknown {
+    if (typeof data === "string") return data.replace(RESET_LINK_PATTERN, "reset-password/[redacted]")
     if (depth > 4 || data === null || typeof data !== "object") return data
     if (Array.isArray(data)) return data.map((item) => sanitizeEventData(item, depth + 1))
     const clean: Record<string, unknown> = {}

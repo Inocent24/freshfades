@@ -9,6 +9,7 @@ import {
     BarberForbiddenError,
     PhoneBookingLimitError,
     PhoneDayBookingLimitError,
+    ShopClosedError,
     SlotFullError,
     UnknownServiceError,
     createBooking,
@@ -53,7 +54,7 @@ export async function create(req: Request, res: Response, next: NextFunction) {
             next(new ApiError(403, error.message))
             return
         }
-        if (error instanceof PhoneBookingLimitError || error instanceof PhoneDayBookingLimitError) {
+        if (error instanceof PhoneBookingLimitError || error instanceof PhoneDayBookingLimitError || error instanceof ShopClosedError) {
             next(new ApiError(409, error.message))
             return
         }

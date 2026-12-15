@@ -51,6 +51,12 @@ export const NAV_ICONS = {
             <circle cx="8" cy="8" r="2.6" stroke="currentColor" strokeWidth="1.4" />
         </svg>
     ),
+    report: (
+        <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" className="shrink-0">
+            <rect x="3" y="1" width="10" height="14" rx="1.5" stroke="currentColor" strokeWidth="1.4" />
+            <path d="M6 5h4M6 8h4M6 11h2" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+        </svg>
+    ),
     audit: (
         <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" className="shrink-0">
             <circle cx="8" cy="8" r="6.5" stroke="currentColor" strokeWidth="1.4" />

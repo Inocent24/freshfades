@@ -62,11 +62,10 @@ export async function resetUserPassword(req: Request, res: Response, next: NextF
     try {
         const id = parseId(req)
         const user = await revokeUserAccess(id)
-        if (!user.email) throw new ApiError(400, "This user has no email address to send a reset link to")
         const resetUrl = linkFor(await createResetToken(user.id, { purpose: "reset" }))
 
         try {
-            await sendPasswordResetEmail(user.email, resetUrl)
+            await sendPasswordResetEmail(user.email!, resetUrl)
         } catch (error) {
             console.error("[users] reset email failed:", error)
             res.json({ user, emailSent: false, resetUrl })

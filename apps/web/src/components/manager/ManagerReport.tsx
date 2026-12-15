@@ -1,4 +1,7 @@
 import { useState } from "react"
+import { ApiRequestError } from "@/lib/api"
+import { createShiftReportApi } from "@/lib/shift-reports"
+import { toast } from "@/lib/toast"
 import { cn } from "@/lib/utils"
 import { Badge, Card } from "@/components/dashboard/primitives"
 import { formatMk } from "@/components/dashboard/dashboard-data"
@@ -8,11 +11,33 @@ import type { StaffMember } from "@/components/manager/manager-data"
 const textareaClass =
     "w-full resize-none rounded-lg border border-border bg-card px-3 py-2.5 text-[13px] text-foreground outline-none placeholder:text-muted-foreground focus:border-primary"
 
-function NotesField({ label, placeholder, height }: { label: string; placeholder: string; height: number }) {
+function NotesField({
+    id,
+    label,
+    placeholder,
+    height,
+    value,
+    onChange,
+}: {
+    id: string
+    label: string
+    placeholder: string
+    height: number
+    value: string
+    onChange: (value: string) => void
+}) {
     return (
         <div>
-            <p className="mb-1.5 text-xs font-medium text-muted-foreground">{label}</p>
-            <textarea className={textareaClass} style={{ height }} placeholder={placeholder} />
+            <label htmlFor={id} className="mb-1.5 block text-xs font-medium text-muted-foreground">{label}</label>
+            <textarea
+                id={id}
+                className={textareaClass}
+                style={{ height }}
+                placeholder={placeholder}
+                maxLength={2000}
+                value={value}
+                onChange={(e) => onChange(e.target.value)}
+            />
         </div>
     )
 }
@@ -43,6 +68,30 @@ export function ManagerReport({
     noShowsToday: number
 }) {
     const [sent, setSent] = useState(false)
+    const [sending, setSending] = useState(false)
+    const [issues, setIssues] = useState("")
+    const [inventoryRequests, setInventoryRequests] = useState("")
+    const [notes, setNotes] = useState("")
+
+    // Editing a note after sending makes the report sendable again.
+    const edit = (setter: (value: string) => void) => (value: string) => {
+        setter(value)
+        setSent(false)
+    }
+
+    const sendReport = async () => {
+        if (sending || sent) return
+        setSending(true)
+        try {
+            await createShiftReportApi({ issues, inventoryRequests, notes })
+            setSent(true)
+            toast.success("Report sent to owner")
+        } catch (error) {
+            toast.error(error instanceof ApiRequestError ? error.message : "Could not send the report — try again.")
+        } finally {
+            setSending(false)
+        }
+    }
 
     const kpis = [
         { label: "Total revenue", value: formatMk(revenueToday), note: `from recorded payments` },
@@ -86,17 +135,18 @@ export function ManagerReport({
                     <h2 className="mb-1 font-sans text-sm font-bold text-foreground">End-of-day notes</h2>
                     <p className="mb-4 text-[11px] text-muted-foreground">Send daily summary to owner</p>
                     <div className="flex flex-col gap-3">
-                        <NotesField label="Issues / Incidents" placeholder="Any incidents, complaints, or issues today..." height={80} />
-                        <NotesField label="Inventory Requests" placeholder="Products that need restocking..." height={60} />
-                        <NotesField label="General Notes" placeholder="Anything else to report..." height={60} />
+                        <NotesField id="report-issues" label="Issues / Incidents" placeholder="Any incidents, complaints, or issues today..." height={80} value={issues} onChange={edit(setIssues)} />
+                        <NotesField id="report-inventory" label="Inventory Requests" placeholder="Products that need restocking..." height={60} value={inventoryRequests} onChange={edit(setInventoryRequests)} />
+                        <NotesField id="report-notes" label="General Notes" placeholder="Anything else to report..." height={60} value={notes} onChange={edit(setNotes)} />
                         <button
-                            onClick={() => setSent(true)}
+                            onClick={() => void sendReport()}
+                            disabled={sending}
                             className={cn(
-                                "w-full cursor-pointer rounded-xl border-none p-[13px] text-xs font-bold",
+                                "w-full cursor-pointer rounded-xl border-none p-[13px] text-xs font-bold disabled:cursor-wait disabled:opacity-70",
                                 sent ? "bg-ok-soft text-ok" : "neu-btn-primary",
                             )}
                         >
-                            {sent ? "Report sent to owner ✓" : "Send report to owner ↗"}
+                            {sending ? "Sending…" : sent ? "Report sent to owner ✓" : "Send report to owner ↗"}
                         </button>
                     </div>
                 </Card>

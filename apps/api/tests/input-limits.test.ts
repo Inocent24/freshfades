@@ -80,13 +80,29 @@ describe("csv cells", () => {
 })
 
 describe("audit and analytics input", () => {
-    it("refuses audit actions the server writes itself", async () => {
-        for (const action of ["payment_deleted", "booking_created", "shift_opened", "shift_closed", "shop_closed"]) {
+    it("has no route for clients to post audit entries, whatever the action", async () => {
+        for (const action of ["payment_deleted", "booking_created", "shift_opened", "shift_closed", "shop_closed", "clock_in"]) {
             const res = await request(app).post("/api/audit").set(as("mgr-mulanje")).send({ action, description: "forged" })
-            expect(res.status, action).toBe(400)
+            expect(res.status, action).toBe(404)
         }
-        const ok = await request(app).post("/api/audit").set(as("mgr-mulanje")).send({ action: "clock_in", description: "Chisomo clocked in" })
-        expect(ok.status).toBe(201)
+    })
+
+    it("never stores a reset or invite link's secret, at any depth or as a plain string", async () => {
+        const log = (eventData: unknown) => request(app).post("/api/analytics/log").send({ eventType: "error", eventData })
+        const token = "a".repeat(64)
+        expect((await log({ message: `failed at http://x.test/#/reset-password/${token}`, page: `/reset-password/${token}` })).status).toBe(201)
+        expect((await log({ a: { b: [{ c: `https://x.test/#/reset-password/${token}?x=1` }] } })).status).toBe(201)
+        expect((await log(`#/reset-password/${token}`)).status).toBe(201)
+        const stored = (await pool.query("SELECT event_data FROM events ORDER BY id")).rows.map((r) => JSON.stringify(r.event_data))
+        expect(stored).toHaveLength(3)
+        for (const value of stored) {
+            expect(value).not.toContain(token)
+            expect(value).toContain("reset-password/[redacted]")
+        }
+        expect(JSON.parse(stored[0])).toEqual({
+            message: "failed at http://x.test/#/reset-password/[redacted]",
+            page: "/reset-password/[redacted]",
+        })
     })
 
     it("accepts known event types and rejects unknown types and big payloads", async () => {

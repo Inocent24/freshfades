@@ -25,6 +25,7 @@ import { analyticsRoutes } from "./modules/analytics/analytics.routes"
 import { commissionPayoutRoutes } from "./modules/commission-payouts/commission-payouts.routes"
 import { uploadsRoutes } from "./modules/files/files.routes"
 import { branchDaysRoutes } from "./modules/branch-days/branch-days.routes"
+import { shiftReportRoutes } from "./modules/shift-reports/shift-reports.routes"
 
 export const app = express()
 app.set("trust proxy", env.TRUST_PROXY_HOPS)
@@ -61,5 +62,6 @@ app.use("/api/services", serviceRoutes)
 app.use("/api/audit", auditRoutes)
 app.use("/api/analytics", analyticsRoutes)
 app.use("/api/branch-days", branchDaysRoutes)
+app.use("/api/shift-reports", shiftReportRoutes)
 
 app.use(errorHandler)

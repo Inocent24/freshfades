@@ -65,7 +65,7 @@ export async function create(req: Request, res: Response, next: NextFunction) {
             stock: body.stock,
             price: body.price,
             imageUrl: body.imageUrl,
-        })
+        }, req.user!.username)
         res.status(201).json({ item })
     } catch (error) {
         next(isUniqueViolation(error) ? new ApiError(409, "Item already exists at this branch") : error)
@@ -89,7 +89,7 @@ export async function update(req: Request, res: Response, next: NextFunction) {
         if (!Number.isInteger(id) || id <= 0) throw new ApiError(400, "Invalid item id")
 
         await loadOwnedItem(req, id)
-        const item = await updateItem(id, req.body as UpdateInventoryItemInput)
+        const item = await updateItem(id, req.body as UpdateInventoryItemInput, req.user!.username)
         res.json({ item })
     } catch (error) {
         next(isUniqueViolation(error) ? new ApiError(409, "Item already exists at this branch") : error)
@@ -103,7 +103,7 @@ export async function adjust(req: Request, res: Response, next: NextFunction) {
 
         await loadOwnedItem(req, id)
         const { delta } = req.body as { delta: number }
-        const item = await adjustStock(id, delta)
+        const item = await adjustStock(id, delta, req.user!.username)
         res.json({ item })
     } catch (error) {
         next(error)
@@ -116,7 +116,7 @@ export async function remove(req: Request, res: Response, next: NextFunction) {
         if (!Number.isInteger(id) || id <= 0) throw new ApiError(400, "Invalid item id")
 
         await loadOwnedItem(req, id)
-        await deleteItem(id)
+        await deleteItem(id, req.user!.username)
         res.json({ ok: true })
     } catch (error) {
         next(error)

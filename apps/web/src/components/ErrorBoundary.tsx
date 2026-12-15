@@ -1,5 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from "react"
-import { logAnalyticsEvent } from "@/lib/analytics"
+import { logAnalyticsEvent, redactSecrets, safePage } from "@/lib/analytics"
 
 interface Props {
     children: ReactNode
@@ -19,9 +19,9 @@ export class ErrorBoundary extends Component<Props, State> {
 
     componentDidCatch(error: Error, info: ErrorInfo) {
         void logAnalyticsEvent("error", {
-            message: error.message,
-            page: window.location.hash,
-            componentStack: info.componentStack?.slice(0, 500),
+            message: redactSecrets(error.message),
+            page: safePage(),
+            componentStack: info.componentStack ? redactSecrets(info.componentStack.slice(0, 500)) : undefined,
         })
     }
 

@@ -315,7 +315,7 @@ export function OwnerManageUsers() {
                         <div>
                             <p className="mb-[5px] text-xs font-medium text-muted-foreground">Role</p>
                             {modal === "add" ? (
-                                <select
+                                <select aria-label="Role"
                                     value={form.role}
                                     onChange={(e) => setForm((f) => ({ ...f, role: e.target.value as "owner" | "manager" }))}
                                     className={cn(inputClass, "cursor-pointer")}
@@ -330,7 +330,7 @@ export function OwnerManageUsers() {
                         {form.role === "manager" && (
                         <div>
                             <p className="mb-[5px] text-xs font-medium text-muted-foreground">Branch</p>
-                            <select
+                            <select aria-label="Branch"
                                 value={form.branchId}
                                 onChange={(e) => setForm((f) => ({ ...f, branchId: e.target.value }))}
                                 className={cn(inputClass, "cursor-pointer")}

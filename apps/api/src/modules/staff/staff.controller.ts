@@ -32,7 +32,7 @@ export async function recordClockEvent(req: Request, res: Response, next: NextFu
     try {
         const body = req.body as { barberId: string; action: ClockAction; branchId?: string }
         const branchId = resolveWriteBranch(req, body.branchId)
-        const status = await recordClock(branchId, body.barberId, body.action)
+        const status = await recordClock(branchId, body.barberId, body.action, req.user!.username)
         res.status(201).json({ status })
     } catch (error) {
         next(error)

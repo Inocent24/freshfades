@@ -134,12 +134,22 @@ export async function updateUser(id: number, input: UpdateUserInput): Promise<Ma
     }
 }
 
-/** Owner-triggered reset: signs the user out everywhere (token_version bump). The caller issues the reset link. */
+/**
+ * Owner-triggered reset: checks the user can receive a reset link first (404 / 400, nothing changed),
+ * then in one UPDATE swaps the password for a hash of random bytes nobody knows and bumps
+ * token_version, so the old password and every old session stop working at once. The caller issues
+ * the reset link.
+ */
 export async function revokeUserAccess(id: number): Promise<ManagedUser> {
+    const existing = await pool.query<ManagedUserRow>(`SELECT ${MANAGED_USER_COLUMNS} FROM users WHERE id = $1`, [id])
+    if (!existing.rows[0]) throw new ApiError(404, "User not found")
+    if (!existing.rows[0].email) throw new ApiError(400, "This user has no email address to send a reset link to")
+
+    const passwordHash = await bcrypt.hash(crypto.randomBytes(32).toString("hex"), 10)
     const result = await pool.query<ManagedUserRow>(
-        `UPDATE users SET token_version = token_version + 1
+        `UPDATE users SET password_hash = $2, token_version = token_version + 1
          WHERE id = $1 RETURNING ${MANAGED_USER_COLUMNS}`,
-        [id],
+        [id, passwordHash],
     )
     if (!result.rows[0]) throw new ApiError(404, "User not found")
     return toManagedUser(result.rows[0])

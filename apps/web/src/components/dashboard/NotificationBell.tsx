@@ -62,7 +62,7 @@ export function NotificationBell({ branchId }: { branchId?: string }) {
                     </svg>
                 </div>
                 {unread > 0 && (
-                    <div className="absolute -right-[5px] -top-[5px] flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1">
+                    <div aria-hidden="true" className="absolute -right-[5px] -top-[5px] flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1">
                         <span className="text-[11px] font-bold text-primary-foreground">{unread > 9 ? "9+" : unread}</span>
                     </div>
                 )}

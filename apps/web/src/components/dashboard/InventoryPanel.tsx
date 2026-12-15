@@ -9,6 +9,8 @@ import { uploadInventoryImage, type InventoryItem } from "@/lib/inventory"
 import { toast } from "@/lib/toast"
 
 const GRID = "grid grid-cols-[2fr_1fr_120px_1fr_1fr_120px] items-center gap-2"
+/** Each item on phones: product + status on one line, stepper / price / actions on the next. */
+const ROW_PHONE = "max-md:flex max-md:flex-wrap max-md:items-center max-md:gap-x-3 max-md:gap-y-2"
 
 const MAX_FILE_BYTES = 3 * 1024 * 1024
 
@@ -19,7 +21,7 @@ function StepperButton({ label, onClick }: { label: string; onClick: () => void 
     return (
         <button
             onClick={onClick}
-            className="neu-btn flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl text-sm leading-none text-muted-foreground hover:text-foreground"
+            className="neu-btn flex h-8 w-8 cursor-pointer max-md:h-9 max-md:w-9 items-center justify-center rounded-xl text-sm leading-none text-muted-foreground hover:text-foreground"
         >
             {label}
         </button>
@@ -249,7 +251,7 @@ export function InventoryPanel({
                         Add item
                     </button>
                 </div>
-                <div className={cn(GRID, "border-b border-border bg-muted px-5 py-3")}>
+                <div className={cn(GRID, "border-b border-border bg-muted px-5 py-3 max-md:hidden")}>
                     {["Product", "Category", "In stock", "Sell price", "Status", ""].map((header, index) => (
                         <span key={index} className="text-xs font-medium text-muted-foreground">
                             {header}
@@ -259,32 +261,36 @@ export function InventoryPanel({
                 {inventory.map((item) => {
                     const status = stockStatus(item.stock)
                     return (
-                        <div key={item.id} className={cn(GRID, "border-b border-muted px-5 py-3")}>
-                            <span className="flex min-w-0 items-center gap-2.5">
+                        <div key={item.id} className={cn(GRID, ROW_PHONE, "border-b border-muted px-5 py-3")}>
+                            <span className="flex min-w-0 items-center gap-2.5 max-md:order-1 max-md:flex-1">
                                 {item.imageUrl ? (
                                     <img src={assetUrl(item.imageUrl)} alt="" className="h-8 w-8 shrink-0 rounded-md object-cover" />
                                 ) : (
                                     <ProductPlaceholder className="h-8 w-8" />
                                 )}
-                                <span className="truncate text-[13px] font-semibold text-foreground">{item.name}</span>
+                                <span className="min-w-0">
+                                    <span className="block text-[13px] font-semibold text-foreground md:truncate max-md:break-words">{item.name}</span>
+                                    <span className="block text-xs text-muted-foreground md:hidden">{item.category}</span>
+                                </span>
                             </span>
-                            <span className="text-xs text-muted-foreground">{item.category}</span>
-                            <div className="flex items-center gap-1.5">
+                            <span className="text-xs text-muted-foreground max-md:hidden">{item.category}</span>
+                            <div className="flex items-center gap-1.5 max-md:order-4">
                                 <StepperButton label="−" onClick={() => onAdjust(item, -1)} />
                                 <span className={cn("min-w-5 text-center text-[13px] font-bold", status.textClass)}>{item.stock}</span>
                                 <StepperButton label="+" onClick={() => onAdjust(item, 1)} />
                             </div>
-                            <span className="text-[13px] tabular-nums text-foreground">{formatMk(item.price)}</span>
-                            <span>
+                            <span className="text-[13px] tabular-nums text-foreground max-md:order-5 max-md:mr-auto">{formatMk(item.price)}</span>
+                            <span className="max-md:order-2 max-md:shrink-0">
                                 <Badge tone={status.tone}>{status.label}</Badge>
                             </span>
-                            <span className="flex items-center gap-1">
+                            <span aria-hidden="true" className="order-3 hidden h-0 basis-full max-md:block" />
+                            <span className="flex items-center gap-1 max-md:order-6 max-md:gap-0.5">
                                 {onRequestRestock && (
                                     <button
                                         onClick={() => onRequestRestock(item)}
                                         title="Request restock"
                                         aria-label={`Request restock: ${item.name}`}
-                                        className="flex min-h-7 min-w-7 cursor-pointer items-center justify-center rounded-[4px] bg-transparent p-1 text-sm text-muted-foreground hover:text-primary"
+                                        className="flex min-h-7 min-w-7 max-md:min-h-10 max-md:min-w-10 cursor-pointer items-center justify-center rounded-[4px] bg-transparent p-1 text-sm text-muted-foreground hover:text-primary"
                                     >
                                         ↑
                                     </button>
@@ -293,7 +299,7 @@ export function InventoryPanel({
                                     onClick={() => openEdit(item)}
                                     title="Edit"
                                     aria-label={`Edit ${item.name}`}
-                                    className="flex min-h-7 min-w-7 cursor-pointer items-center justify-center rounded-[4px] bg-transparent p-1 text-muted-foreground hover:text-foreground"
+                                    className="flex min-h-7 min-w-7 max-md:min-h-10 max-md:min-w-10 cursor-pointer items-center justify-center rounded-[4px] bg-transparent p-1 text-muted-foreground hover:text-foreground"
                                 >
                                     <svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none">
                                         <path
@@ -309,7 +315,7 @@ export function InventoryPanel({
                                     onClick={() => setDeleteTarget(item)}
                                     title="Remove"
                                     aria-label={`Remove ${item.name}`}
-                                    className="flex min-h-7 min-w-7 cursor-pointer items-center justify-center rounded-[4px] bg-transparent p-1 text-base text-muted-foreground hover:text-destructive"
+                                    className="flex min-h-7 min-w-7 max-md:min-h-10 max-md:min-w-10 cursor-pointer items-center justify-center rounded-[4px] bg-transparent p-1 text-base text-muted-foreground hover:text-destructive"
                                 >
                                     ✕
                                 </button>
@@ -344,7 +350,7 @@ export function InventoryPanel({
                             </div>
                             <div>
                                 <p className="mb-[5px] text-xs font-medium text-muted-foreground">Category</p>
-                                <select value={newCategory} onChange={(e) => setNewCategory(e.target.value)} className={cn(inputClass, "cursor-pointer")}>
+                                <select aria-label="Category" value={newCategory} onChange={(e) => setNewCategory(e.target.value)} className={cn(inputClass, "cursor-pointer")}>
                                     {STOCK_CATEGORIES.map((category) => (
                                         <option key={category}>{category}</option>
                                     ))}
@@ -409,7 +415,7 @@ export function InventoryPanel({
                         </div>
                         <div>
                             <p className="mb-[5px] text-xs font-medium text-muted-foreground">Category</p>
-                            <select value={editCategory} onChange={(e) => setEditCategory(e.target.value)} className={cn(inputClass, "cursor-pointer")}>
+                            <select aria-label="Category" value={editCategory} onChange={(e) => setEditCategory(e.target.value)} className={cn(inputClass, "cursor-pointer")}>
                                 {STOCK_CATEGORIES.map((category) => (
                                     <option key={category}>{category}</option>
                                 ))}

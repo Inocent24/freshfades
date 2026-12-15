@@ -25,6 +25,9 @@ export type AuditAction =
     | "commission_payout_voided"
     | "gallery_photo_uploaded"
     | "gallery_photo_deleted"
+    | "shift_report_sent"
+    | "expense_created"
+    | "expense_deleted"
 
 export const AUDIT_ACTION_LABEL: Record<AuditAction, string> = {
     payment_recorded: "Payment recorded",
@@ -48,6 +51,9 @@ export const AUDIT_ACTION_LABEL: Record<AuditAction, string> = {
     commission_payout_voided: "Payout undone",
     gallery_photo_uploaded: "Gallery photo uploaded",
     gallery_photo_deleted: "Gallery photo deleted",
+    shift_report_sent: "Shift report sent",
+    expense_created: "Expense recorded",
+    expense_deleted: "Expense removed",
 }
 
 /** True when the API sent an action this app knows how to label. */
@@ -96,11 +102,3 @@ export async function fetchAudit(branchId?: string): Promise<AuditEntry[]> {
     return entries.map(fromApi)
 }
 
-/**
- * Fire-and-forget action logging. The API stamps the actor from the JWT and
- * pins managers to their own branch, so a failed log never blocks the action
- * that triggered it.
- */
-export function logAudit(branchId: string, action: AuditAction, description: string) {
-    void api("/audit", { method: "POST", body: { branchId, action, description } }).catch(() => {})
-}

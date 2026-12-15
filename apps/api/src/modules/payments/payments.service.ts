@@ -3,6 +3,7 @@ import { ApiError } from "../../middleware/errorHandler"
 import { BRANCH_COMMISSION_RATES, barberName, branchName } from "../../constants/directory"
 import { resolveCommissionPeriod } from "../../lib/commission-period"
 import { createAuditEntry } from "../audit/audit.service"
+import { auditLowStock } from "../inventory/inventory.service"
 
 export type PaymentType = "service" | "product"
 export type PaymentMethod = "mpamba" | "airtel" | "bank" | "cash"
@@ -133,6 +134,32 @@ async function priceServicePayment(input: CreatePaymentInput): Promise<{ service
     return { serviceName: names.join(" + "), total: servicePrice }
 }
 
+const METHOD_LABELS: Record<PaymentMethod, string> = {
+    mpamba: "Mpamba",
+    airtel: "Airtel Money",
+    bank: "Bank Transfer",
+    cash: "Cash",
+}
+
+/** Same wording the web app used to post itself: "MK10000 · 2× Item · Barber · Mpamba — Customer". */
+function describePayment(payment: Payment): string {
+    const item = (payment.type === "service" ? payment.serviceName : payment.productName) ?? ""
+    const barber = payment.type === "service" ? payment.barberName : ""
+    return `MK${Math.round(payment.totalAmount)} · ${payment.quantity ? `${payment.quantity}× ` : ""}${item}${barber ? ` · ${barber}` : ""} · ${METHOD_LABELS[payment.method]}${payment.customerName ? ` — ${payment.customerName}` : ""}`
+}
+
+async function auditPayment(client: Pick<typeof pool, "query">, payment: Payment): Promise<void> {
+    await createAuditEntry(
+        {
+            branchId: payment.branchId,
+            actor: payment.cashier,
+            action: payment.type === "product" ? "product_sale_recorded" : "payment_recorded",
+            description: describePayment(payment),
+        },
+        client,
+    )
+}
+
 export async function createPayment(input: CreatePaymentInput): Promise<Payment> {
     if (input.type === "service") {
         // Deactivated barbers keep valid history, so only existence and branch are checked.
@@ -169,10 +196,10 @@ export async function createPayment(input: CreatePaymentInput): Promise<Payment>
             const stockResult =
                 inventoryItemId === null
                     ? null
-                    : await client.query(
+                    : await client.query<{ id: number; stock: number }>(
                           `UPDATE inventory_items SET stock = stock - $2, updated_at = now()
                            WHERE id = $1 AND stock >= $2
-                           RETURNING id`,
+                           RETURNING id, stock`,
                           [inventoryItemId, input.quantity ?? 0],
                       )
             if (!stockResult || stockResult.rowCount === 0) {
@@ -204,8 +231,19 @@ export async function createPayment(input: CreatePaymentInput): Promise<Payment>
                 ],
             )
 
+            const payment = toPayment(result.rows[0])
+            await auditPayment(client, payment)
+            const after = stockResult.rows[0].stock
+            await auditLowStock(client, {
+                branchId: input.branchId,
+                actor: input.cashier,
+                name: input.productName ?? "",
+                before: after + (input.quantity ?? 0),
+                after,
+            })
+
             await client.query("COMMIT")
-            return toPayment(result.rows[0])
+            return payment
         } catch (error) {
             await client.query("ROLLBACK").catch(() => undefined)
             throw error
@@ -214,29 +252,41 @@ export async function createPayment(input: CreatePaymentInput): Promise<Payment>
         }
     }
 
-    const result = await pool.query<PaymentRow>(
-        `INSERT INTO payments
-            (branch_id, cashier, customer_name, type, service_name, product_name, barber_id,
-             quantity, unit_price, total_amount, payment_method, reference_number, notes)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
-         RETURNING *, (SELECT name FROM barbers WHERE barbers.id = payments.barber_id) AS barber_name`,
-        [
-            input.branchId,
-            input.cashier,
-            input.customerName,
-            input.type,
-            input.serviceName ?? null,
-            input.productName ?? null,
-            input.barberId ?? null,
-            input.quantity ?? null,
-            input.unitPrice ?? null,
-            input.totalAmount!,
-            input.method,
-            input.referenceNumber ?? null,
-            input.notes ?? null,
-        ],
-    )
-    return toPayment(result.rows[0])
+    const client = await pool.connect()
+    try {
+        await client.query("BEGIN")
+        const result = await client.query<PaymentRow>(
+            `INSERT INTO payments
+                (branch_id, cashier, customer_name, type, service_name, product_name, barber_id,
+                 quantity, unit_price, total_amount, payment_method, reference_number, notes)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+             RETURNING *, (SELECT name FROM barbers WHERE barbers.id = payments.barber_id) AS barber_name`,
+            [
+                input.branchId,
+                input.cashier,
+                input.customerName,
+                input.type,
+                input.serviceName ?? null,
+                input.productName ?? null,
+                input.barberId ?? null,
+                input.quantity ?? null,
+                input.unitPrice ?? null,
+                input.totalAmount!,
+                input.method,
+                input.referenceNumber ?? null,
+                input.notes ?? null,
+            ],
+        )
+        const payment = toPayment(result.rows[0])
+        await auditPayment(client, payment)
+        await client.query("COMMIT")
+        return payment
+    } catch (error) {
+        await client.query("ROLLBACK").catch(() => undefined)
+        throw error
+    } finally {
+        client.release()
+    }
 }
 
 export async function listPayments(filter: {

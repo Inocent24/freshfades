@@ -20,7 +20,8 @@ const SECTIONS: Section[] = [
                 <li>Phone number</li>
                 <li>Booking details</li>
                 <li>Payment method (not credentials)</li>
-                <li>Device and browser information</li>
+                <li>Your internet (IP) address, device and browser type</li>
+                <li>Pages you visit and the booking steps you complete, linked to a random ID saved in your browser</li>
             </ul>
         ),
     },
@@ -31,6 +32,7 @@ const SECTIONS: Section[] = [
                 <li>Process bookings</li>
                 <li>Generate business reports</li>
                 <li>Improve our services</li>
+                <li>See where visitors get stuck and fix errors</li>
             </ul>
         ),
     },
@@ -42,9 +44,10 @@ const SECTIONS: Section[] = [
         heading: "Data Retention",
         body: (
             <ul className="list-disc space-y-1.5 pl-5">
-                <li>Booking records: kept for 2 years</li>
-                <li>Payment records: kept for 3 years for accounting purposes</li>
-                <li>User accounts: kept until deleted</li>
+                <li>Booking and payment records are kept for as long as the business needs them, including for accounting</li>
+                <li>Visit records are kept to help us improve the website</li>
+                <li>Staff accounts are kept until they are no longer needed</li>
+                <li>Records are not deleted automatically</li>
             </ul>
         ),
     },
@@ -55,7 +58,7 @@ const SECTIONS: Section[] = [
                 <li>Passwords are hashed with bcrypt</li>
                 <li>Data is stored in a secured PostgreSQL database</li>
                 <li>JWT tokens are used for authentication</li>
-                <li>localStorage is used for session management only</li>
+                <li>Staff sign-in details are saved in the browser until they sign out</li>
             </ul>
         ),
     },
@@ -64,8 +67,8 @@ const SECTIONS: Section[] = [
         body: "Payments are made directly to the owner's mobile money account (Mpamba/Airtel Money). FreshFades does not store or process payment credentials.",
     },
     {
-        heading: "localStorage",
-        body: "The app uses localStorage to maintain your session and preferences.",
+        heading: "Information Saved in Your Browser",
+        body: "We save a random visitor ID in your browser so we can count visits. For staff, we also save sign-in details and preferences.",
     },
     {
         heading: "Governing Law",
@@ -93,7 +96,7 @@ export default function PrivacyPolicyPage() {
                                 <h1 className="mb-4 font-condensed text-[clamp(44px,7vw,104px)] font-normal uppercase leading-[0.92] text-foreground">
                                     Privacy Policy
                                 </h1>
-                                <p className="text-xs tracking-[0.5px] text-muted-foreground">Last updated: July 2026</p>
+                                <p className="text-xs tracking-[0.5px] text-muted-foreground">Last updated: December 2026</p>
                             </div>
 
                             <div className="flex flex-col gap-10">

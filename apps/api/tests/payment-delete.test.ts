@@ -104,7 +104,7 @@ describe("deleting an order's payment", () => {
 
         expect((await request(app).delete(`/api/payments/${id}`).set(as("mgr-mulanje"))).status).toBe(200)
         expect(await stockOf("Pomade")).toBe(5)
-        const audit = await pool.query("SELECT action, description FROM audit_log")
+        const audit = await pool.query("SELECT action, description FROM audit_log WHERE action LIKE '%deleted' OR action = 'order_reverted'")
         expect(audit.rows).toEqual([
             { action: "payment_deleted", description: `Payment #${id} deleted; stock restored: 2× Pomade` },
         ])

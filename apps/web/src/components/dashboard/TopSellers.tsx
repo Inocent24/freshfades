@@ -152,7 +152,7 @@ export function TopSellersPanels({
             {allowBranchFilter && (
                 <div className="mb-3 flex items-center justify-between gap-3">
                     <h2 className="text-[15px] font-semibold text-foreground">Top sellers</h2>
-                    <select
+                    <select aria-label="Filter by branch"
                         value={branchId}
                         onChange={(event) => setBranchId(event.target.value)}
                         className="cursor-pointer rounded-md border border-border bg-card px-3 py-[7px] text-[13px] text-foreground outline-none focus:border-primary"

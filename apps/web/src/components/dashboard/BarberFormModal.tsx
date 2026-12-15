@@ -99,7 +99,7 @@ export function BarberFormModal({
                 {!lockedBranchId && (
                     <>
                         <p className="mb-2.5 text-xs font-medium text-primary">Branch</p>
-                        <select
+                        <select aria-label="Branch"
                             value={branchId}
                             onChange={(event) => setBranchId(event.target.value)}
                             className={cn(inputClass, "cursor-pointer")}

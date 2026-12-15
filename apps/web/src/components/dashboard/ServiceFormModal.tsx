@@ -147,7 +147,7 @@ export function ServiceFormModal({
                 />
 
                 <p className="mb-2.5 text-xs font-medium text-primary">Category</p>
-                <select
+                <select aria-label="Category"
                     value={category}
                     onChange={(event) => setCategory(event.target.value as "in-shop" | "outdoor")}
                     className={cn(inputClass, "cursor-pointer")}

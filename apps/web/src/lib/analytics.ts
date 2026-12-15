@@ -12,6 +12,16 @@ function getAnalyticsId(): string {
     return id
 }
 
+/** The current page for logs, with the password-reset token left out (#/reset-password/<token> becomes #/reset-password). */
+export function safePage(): string {
+    return window.location.hash.replace(/^(#\/reset-password)\/.*$/, "$1")
+}
+
+/** Removes reset links (reset-password/<anything>) from text before it is logged. */
+export function redactSecrets(text: string): string {
+    return text.replace(/reset-password\/[^\s"'<>)]*/gi, "reset-password/[removed]")
+}
+
 /** Fire-and-forget — analytics must never break the UI, so every failure is swallowed. */
 export async function logAnalyticsEvent(eventType: string, eventData?: Record<string, unknown>): Promise<void> {
     try {

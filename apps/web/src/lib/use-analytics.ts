@@ -1,5 +1,5 @@
 import { useEffect } from "react"
-import { logAnalyticsEvent } from "@/lib/analytics"
+import { logAnalyticsEvent, redactSecrets, safePage } from "@/lib/analytics"
 
 let globalHandlersInstalled = false
 
@@ -9,11 +9,11 @@ function installGlobalErrorHandlers() {
     globalHandlersInstalled = true
 
     window.addEventListener("error", (event) => {
-        void logAnalyticsEvent("error", { message: event.message, page: window.location.hash })
+        void logAnalyticsEvent("error", { message: redactSecrets(event.message), page: safePage() })
     })
     window.addEventListener("unhandledrejection", (event) => {
         const reason = event.reason instanceof Error ? event.reason.message : String(event.reason)
-        void logAnalyticsEvent("error", { message: reason, page: window.location.hash })
+        void logAnalyticsEvent("error", { message: redactSecrets(reason), page: safePage() })
     })
 }
 
@@ -30,7 +30,7 @@ export interface Analytics {
 const analyticsApi: Analytics = {
     logPageView: (pageName) => void logAnalyticsEvent("page_view", { page: pageName }),
     logBookingEvent: (step, data) => void logAnalyticsEvent(`booking_${step}`, data),
-    logError: (message, context) => void logAnalyticsEvent("error", { message, ...context }),
+    logError: (message, context) => void logAnalyticsEvent("error", { ...context, message: redactSecrets(message) }),
     logFeatureUsage: (serviceName, barberName) => void logAnalyticsEvent("feature_usage", { serviceName, barberName }),
 }
 

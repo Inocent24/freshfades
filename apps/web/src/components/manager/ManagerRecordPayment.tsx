@@ -21,7 +21,6 @@ import {
 } from "@/lib/payments"
 import { ApiRequestError } from "@/lib/api"
 import { fetchServices, formatServicePrice, type ApiService } from "@/lib/services"
-import { logAudit } from "@/lib/audit"
 import { toast } from "@/lib/toast"
 import type { StaffMember } from "@/components/manager/manager-data"
 import { formatAmount } from "@/lib/money"
@@ -203,11 +202,6 @@ export function ManagerRecordPayment({
             const payment = await recordPaymentApi(input)
             onChange([...payments, payment])
             if (mode === "product") onInventoryRefresh()
-            logAudit(
-                branchId,
-                payment.type === "product" ? "product_sale_recorded" : "payment_recorded",
-                `${formatMk(payment.amount)} · ${payment.quantity ? `${payment.quantity}× ` : ""}${payment.service}${payment.barber ? ` · ${payment.barber}` : ""} · ${payment.method}${payment.customer ? ` — ${payment.customer}` : ""}`,
-            )
             toast.success(`${payment.type === "product" ? "Product sale" : "Payment"} recorded — ${formatMk(payment.amount)}`)
             // Reset for the next entry
             setCustomer("")

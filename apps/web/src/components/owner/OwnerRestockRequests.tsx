@@ -50,7 +50,7 @@ export function OwnerRestockRequests({
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
                 <h2 className="font-sans text-sm font-bold text-foreground">Restock requests</h2>
                 <div className="flex items-center gap-2.5">
-                    <select
+                    <select aria-label="Filter by branch"
                         value={branchFilter}
                         onChange={(e) => setBranchFilter(e.target.value)}
                         className="cursor-pointer rounded-md border border-border bg-card px-3 py-[7px] text-[13px] text-foreground outline-none focus:border-primary"
@@ -60,7 +60,7 @@ export function OwnerRestockRequests({
                             <option key={b.id} value={b.id}>{b.name}</option>
                         ))}
                     </select>
-                    <select
+                    <select aria-label="Filter by status"
                         value={statusFilter}
                         onChange={(e) => setStatusFilter(e.target.value as "all" | RestockStatus)}
                         className="cursor-pointer rounded-md border border-border bg-card px-3 py-[7px] text-[13px] text-foreground outline-none focus:border-primary"

@@ -30,19 +30,20 @@ function ServiceGroup({
             ) : (
                 sorted.map((service, index) => (
                     <TableRow key={service.id} index={index} className={service.active ? "" : "opacity-60"}>
-                        <div className="flex items-center justify-between gap-4">
+                        <div className="flex items-center justify-between gap-4 max-md:flex-col max-md:items-stretch max-md:gap-2.5">
                             <div className="min-w-0 flex-1">
-                                <div className="flex items-center gap-2">
-                                    <span className="truncate text-[13px] font-semibold text-foreground">{service.name}</span>
+                                <div className="flex items-center gap-2 max-md:flex-wrap max-md:gap-y-1">
+                                    <span className="text-[13px] font-semibold text-foreground md:truncate">{service.name}</span>
                                     <Badge tone={service.active ? "green" : "neutral"}>
                                         {service.active ? "Active" : "Inactive"}
                                     </Badge>
                                 </div>
                                 {service.description && (
-                                    <p className="mt-0.5 truncate text-[11px] text-muted-foreground">{service.description}</p>
+                                    <p className="mt-0.5 text-[11px] text-muted-foreground md:truncate">{service.description}</p>
                                 )}
                             </div>
-                            <span className="shrink-0 text-[13px] font-bold tabular-nums text-foreground">
+                            <div className="max-md:flex max-md:flex-wrap max-md:items-center max-md:justify-between max-md:gap-x-3 max-md:gap-y-2 md:contents">
+                            <span className="shrink-0 whitespace-nowrap text-[13px] font-bold tabular-nums text-foreground">
                                 {formatServicePrice(service)}
                             </span>
                             <div className="flex shrink-0 gap-1.5">
@@ -52,6 +53,7 @@ function ServiceGroup({
                                 <Button variant="ghost" size="sm" onClick={() => onToggleActive(service)}>
                                     {service.active ? "Deactivate" : "Activate"}
                                 </Button>
+                            </div>
                             </div>
                         </div>
                     </TableRow>

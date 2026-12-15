@@ -26,6 +26,7 @@ import { formatMk } from "@/components/dashboard/dashboard-data"
 import type { StaffMember } from "@/components/manager/manager-data"
 import { toDisplayBarber } from "@/constants/barbers"
 import { fetchBranchPayments, isToday, sumAmount, type Payment } from "@/lib/payments"
+import { addDays } from "@/lib/booking-date"
 import { fetchBookings, todayInBlantyre, type Booking } from "@/lib/bookings"
 import { ApiRequestError } from "@/lib/api"
 import { toast } from "@/lib/toast"
@@ -39,7 +40,7 @@ import {
 } from "@/lib/inventory"
 import { clockApi, fetchActiveBarbersForBranch, fetchClockStatuses, type Barber as ApiBarber, type ClockStatus } from "@/lib/staff"
 import { BarberCommissionPanel } from "@/components/dashboard/BarberCommissionPanel"
-import { fetchAudit, logAudit, type AuditEntry } from "@/lib/audit"
+import { fetchAudit, type AuditEntry } from "@/lib/audit"
 import { fetchWeeklyCommissions, type BarberCommission } from "@/lib/commissions"
 import { fetchRestockRequests, type RestockRequest } from "@/lib/restock"
 import { fetchBranchSettings } from "@/lib/settings"
@@ -124,7 +125,8 @@ export default function ManagerDashboardPage() {
 
     // Payments, inventory, queue, clock statuses, and commissions all come from the API.
     useEffect(() => {
-        fetchBranchPayments()
+        // Only today and the same day last week are shown, so skip older payments.
+        fetchBranchPayments(addDays(todayInBlantyre(), -7))
             .then((loaded) => {
                 setPayments(loaded)
                 setPaymentsLoaded(true)
@@ -235,11 +237,6 @@ export default function ManagerDashboardPage() {
         try {
             const status = await clockApi(member.id, goingOnDuty ? "in" : "out")
             setClockStatusList((current) => [...current.filter((s) => s.barberId !== status.barberId), status])
-            logAudit(
-                branch.id,
-                goingOnDuty ? "clock_in" : "clock_out",
-                `${member.name} clocked ${goingOnDuty ? "in" : "out"}`,
-            )
         } catch (error) {
             if (error instanceof ApiRequestError && error.status === 409) {
                 refreshClockStatuses()
@@ -253,12 +250,6 @@ export default function ManagerDashboardPage() {
         try {
             const updated = await adjustInventoryStock(item.id, delta)
             setInventory((current) => current.map((entry) => (entry.id === updated.id ? updated : entry)))
-            if (updated.stock !== item.stock) {
-                logAudit(branch.id, "inventory_updated", `${updated.name}: stock ${item.stock} → ${updated.stock}`)
-            }
-            if (updated.stock <= 3 && item.stock > 3) {
-                logAudit(branch.id, "inventory_low", `${updated.name} is low on stock (${updated.stock} left)`)
-            }
         } catch (error) {
             handleLoadError(error, "Could not update stock.")
         }
@@ -274,10 +265,6 @@ export default function ManagerDashboardPage() {
         try {
             const item = await createInventoryItem(input)
             setInventory((current) => [...current, item])
-            logAudit(branch.id, "inventory_updated", `Item added: ${item.name} (${item.stock} in stock @ ${formatMk(item.price)})`)
-            if (item.stock <= 3) {
-                logAudit(branch.id, "inventory_low", `${item.name} added with low stock (${item.stock} left)`)
-            }
             toast.success("Item added")
         } catch (error) {
             handleLoadError(error, "Could not add the item.")
@@ -288,7 +275,6 @@ export default function ManagerDashboardPage() {
         try {
             await deleteInventoryItem(item.id)
             setInventory((current) => current.filter((entry) => entry.id !== item.id))
-            logAudit(branch.id, "inventory_updated", `Item removed: ${item.name}`)
             return true
         } catch (error) {
             handleLoadError(error, "Could not remove the item.")
@@ -305,7 +291,6 @@ export default function ManagerDashboardPage() {
                 imageUrl: item.imageUrl ?? undefined,
             })
             setInventory((current) => current.map((entry) => (entry.id === updated.id ? updated : entry)))
-            logAudit(branch.id, "inventory_updated", `Item updated: ${updated.name}`)
             return true
         } catch (error) {
             handleLoadError(error, "Could not update the item.")

@@ -1,4 +1,44 @@
+import type { PoolClient } from "pg"
 import { pool } from "../../config/db"
+import { createAuditEntry } from "../audit/audit.service"
+
+type Db = Pick<typeof pool, "query">
+
+/** Stock at or below this counts as low. */
+export const LOW_STOCK_THRESHOLD = 3
+
+/** Writes the "low on stock" entry when stock just fell from above the threshold to at or below it. */
+export async function auditLowStock(
+    db: Db,
+    input: { branchId: string; actor: string; name: string; before: number | null; after: number },
+): Promise<void> {
+    if (input.after > LOW_STOCK_THRESHOLD) return
+    if (input.before !== null && input.before <= LOW_STOCK_THRESHOLD) return
+    await createAuditEntry(
+        {
+            branchId: input.branchId,
+            actor: input.actor,
+            action: "inventory_low",
+            description: `${input.name} is low on stock (${input.after} left)`,
+        },
+        db,
+    )
+}
+
+async function inTransaction<T>(work: (client: PoolClient) => Promise<T>): Promise<T> {
+    const client = await pool.connect()
+    try {
+        await client.query("BEGIN")
+        const result = await work(client)
+        await client.query("COMMIT")
+        return result
+    } catch (error) {
+        await client.query("ROLLBACK").catch(() => undefined)
+        throw error
+    } finally {
+        client.release()
+    }
+}
 
 export interface InventoryItem {
     id: number
@@ -116,14 +156,27 @@ export interface CreateInventoryItemInput {
     imageUrl?: string
 }
 
-export async function createItem(input: CreateInventoryItemInput): Promise<InventoryItem> {
-    const result = await pool.query<InventoryItemRow>(
-        `INSERT INTO inventory_items (branch_id, name, category, stock, price, image_url)
-         VALUES ($1, $2, $3, $4, $5, $6)
-         RETURNING *`,
-        [input.branchId, input.name, input.category, input.stock, input.price, input.imageUrl ?? null],
-    )
-    return toInventoryItem(result.rows[0])
+export async function createItem(input: CreateInventoryItemInput, actor: string): Promise<InventoryItem> {
+    return inTransaction(async (client) => {
+        const result = await client.query<InventoryItemRow>(
+            `INSERT INTO inventory_items (branch_id, name, category, stock, price, image_url)
+             VALUES ($1, $2, $3, $4, $5, $6)
+             RETURNING *`,
+            [input.branchId, input.name, input.category, input.stock, input.price, input.imageUrl ?? null],
+        )
+        const item = toInventoryItem(result.rows[0])
+        await createAuditEntry(
+            {
+                branchId: item.branchId,
+                actor,
+                action: "inventory_updated",
+                description: `Item added: ${item.name} (${item.stock} in stock @ MK${item.price})`,
+            },
+            client,
+        )
+        await auditLowStock(client, { branchId: item.branchId, actor, name: item.name, before: null, after: item.stock })
+        return item
+    })
 }
 
 export async function findItemById(id: number): Promise<InventoryItem | null> {
@@ -139,48 +192,105 @@ export interface UpdateInventoryItemInput {
     imageUrl?: string
 }
 
-export async function updateItem(id: number, input: UpdateInventoryItemInput): Promise<InventoryItem | null> {
-    const fields: string[] = []
-    const params: (string | number)[] = []
-
-    if (input.name !== undefined) {
-        params.push(input.name)
-        fields.push(`name = $${params.length}`)
-    }
-    if (input.category !== undefined) {
-        params.push(input.category)
-        fields.push(`category = $${params.length}`)
-    }
-    if (input.stock !== undefined) {
-        params.push(input.stock)
-        fields.push(`stock = $${params.length}`)
-    }
-    if (input.price !== undefined) {
-        params.push(input.price)
-        fields.push(`price = $${params.length}`)
-    }
-    if (input.imageUrl !== undefined) {
-        params.push(input.imageUrl)
-        fields.push(`image_url = $${params.length}`)
-    }
-    fields.push("updated_at = now()")
-
-    params.push(id)
-    const result = await pool.query<InventoryItemRow>(
-        `UPDATE inventory_items SET ${fields.join(", ")} WHERE id = $${params.length} RETURNING *`,
-        params,
-    )
-    return result.rows[0] ? toInventoryItem(result.rows[0]) : null
+async function lockItem(client: Db, id: number): Promise<InventoryItemRow | undefined> {
+    const result = await client.query<InventoryItemRow>("SELECT * FROM inventory_items WHERE id = $1 FOR UPDATE", [id])
+    return result.rows[0]
 }
 
-export async function adjustStock(id: number, delta: number): Promise<InventoryItem | null> {
-    const result = await pool.query<InventoryItemRow>(
-        `UPDATE inventory_items SET stock = GREATEST(0, stock + $2), updated_at = now() WHERE id = $1 RETURNING *`,
-        [id, delta],
-    )
-    return result.rows[0] ? toInventoryItem(result.rows[0]) : null
+/** "stock 5 → 8; price MK100 → MK120; ..." for whatever differs between the old and new row, or null. */
+function describeChanges(before: InventoryItem, after: InventoryItem): string | null {
+    const parts: string[] = []
+    if (before.name !== after.name) parts.push(`name ${before.name} → ${after.name}`)
+    if (before.category !== after.category) parts.push(`category ${before.category} → ${after.category}`)
+    if (before.stock !== after.stock) parts.push(`stock ${before.stock} → ${after.stock}`)
+    if (before.price !== after.price) parts.push(`price MK${before.price} → MK${after.price}`)
+    if (before.imageUrl !== after.imageUrl) parts.push("image changed")
+    return parts.length > 0 ? `${after.name}: ${parts.join("; ")}` : null
 }
 
-export async function deleteItem(id: number): Promise<void> {
-    await pool.query("DELETE FROM inventory_items WHERE id = $1", [id])
+/** Writes the item's change audit entries (nothing when nothing changed) in the caller's transaction. */
+async function auditItemChange(client: Db, actor: string, before: InventoryItem, after: InventoryItem): Promise<void> {
+    const description = describeChanges(before, after)
+    if (description) {
+        await createAuditEntry({ branchId: after.branchId, actor, action: "inventory_updated", description }, client)
+    }
+    await auditLowStock(client, {
+        branchId: after.branchId,
+        actor,
+        name: after.name,
+        before: before.stock,
+        after: after.stock,
+    })
+}
+
+export async function updateItem(id: number, input: UpdateInventoryItemInput, actor: string): Promise<InventoryItem | null> {
+    return inTransaction(async (client) => {
+        const oldRow = await lockItem(client, id)
+        if (!oldRow) return null
+
+        const fields: string[] = []
+        const params: (string | number)[] = []
+
+        if (input.name !== undefined) {
+            params.push(input.name)
+            fields.push(`name = $${params.length}`)
+        }
+        if (input.category !== undefined) {
+            params.push(input.category)
+            fields.push(`category = $${params.length}`)
+        }
+        if (input.stock !== undefined) {
+            params.push(input.stock)
+            fields.push(`stock = $${params.length}`)
+        }
+        if (input.price !== undefined) {
+            params.push(input.price)
+            fields.push(`price = $${params.length}`)
+        }
+        if (input.imageUrl !== undefined) {
+            params.push(input.imageUrl)
+            fields.push(`image_url = $${params.length}`)
+        }
+        fields.push("updated_at = now()")
+
+        params.push(id)
+        const result = await client.query<InventoryItemRow>(
+            `UPDATE inventory_items SET ${fields.join(", ")} WHERE id = $${params.length} RETURNING *`,
+            params,
+        )
+        const item = toInventoryItem(result.rows[0])
+        await auditItemChange(client, actor, toInventoryItem(oldRow), item)
+        return item
+    })
+}
+
+export async function adjustStock(id: number, delta: number, actor: string): Promise<InventoryItem | null> {
+    return inTransaction(async (client) => {
+        const oldRow = await lockItem(client, id)
+        if (!oldRow) return null
+        const result = await client.query<InventoryItemRow>(
+            `UPDATE inventory_items SET stock = GREATEST(0, stock + $2), updated_at = now() WHERE id = $1 RETURNING *`,
+            [id, delta],
+        )
+        const item = toInventoryItem(result.rows[0])
+        await auditItemChange(client, actor, toInventoryItem(oldRow), item)
+        return item
+    })
+}
+
+export async function deleteItem(id: number, actor: string): Promise<void> {
+    await inTransaction(async (client) => {
+        const oldRow = await lockItem(client, id)
+        if (!oldRow) return
+        await client.query("DELETE FROM inventory_items WHERE id = $1", [id])
+        await createAuditEntry(
+            {
+                branchId: oldRow.branch_id,
+                actor,
+                action: "inventory_updated",
+                description: `Item removed: ${oldRow.name} (${oldRow.stock} in stock)`,
+            },
+            client,
+        )
+    })
 }
