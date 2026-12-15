@@ -1,7 +1,7 @@
 import { currentRoute, navigate, type Route } from "@/lib/router"
 
 /** Sections on the home page reachable by scroll. */
-export type HomeSection = "top" | "services" | "branches" | "tryon"
+export type HomeSection = "top" | "services" | "branches"
 
 /**
  * A nav destination: a routed page, a home-page section, or null for

@@ -62,13 +62,8 @@
     --radius-md: calc(var(--radius) - 2px);
     --radius-lg: var(--radius);
     --radius-xl: calc(var(--radius) + 4px);
-    --animate-pulse-dot: pulse-dot 2s ease-in-out infinite;
     --animate-carousel: carousel 18s ease-in-out infinite;
 
-    @keyframes pulse-dot {
-        0%, 100% { opacity: 0.2; }
-        50% { opacity: 1; }
-    }
     /* Three stacked slides, each visible for a third of the cycle (staggered via animation-delay). */
     @keyframes carousel {
         0%, 100% { opacity: 0; transform: scale(1.1); }
@@ -544,7 +539,7 @@ a:focus-visible,
 
 /* Landing page — warm beige ground, ink type, flat colour blocks. Scoped so the
    shared Navbar re-themes on the home page only; other public pages stay `.dark`.
-   Wrap any block that must keep the dark/gold look in `.dark` (Footer, Try-On). */
+   Wrap any block that must keep the dark/gold look in `.dark` (Footer). */
 .ff-landing {
     --background: #ede6d8;
     --foreground: #16130f;

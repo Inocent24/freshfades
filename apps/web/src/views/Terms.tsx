@@ -33,17 +33,6 @@ const SECTIONS: Section[] = [
         ],
     },
     {
-        heading: "Use of Artificial Intelligence",
-        items: [
-            "FreshFades uses AI technology in our Try a Style feature — MediaPipe Face Mesh, an AI-powered facial landmark detection technology, overlays hairstyle previews onto your uploaded photo",
-            "Your photos are processed entirely in your browser",
-            "No photos are uploaded to our servers",
-            "No photos are stored or shared",
-            "The hairstyle reference images shown are AI-generated and used for visual reference only — they do not represent real individuals",
-            "By using the Try a Style feature you acknowledge and accept the use of this AI technology",
-        ],
-    },
-    {
         heading: "Liability",
         items: [
             "FreshFades is not liable for allergic reactions to products — customers should inform their barber of any known sensitivities",
@@ -72,7 +61,7 @@ export default function TermsPage() {
                                 <h1 className="mb-4 font-condensed text-[clamp(44px,7vw,104px)] font-normal uppercase leading-[0.92] text-foreground">
                                     Terms of Service
                                 </h1>
-                                <p className="text-xs tracking-[0.5px] text-muted-foreground">Last updated: July 2026</p>
+                                <p className="text-xs tracking-[0.5px] text-muted-foreground">Last updated: December 2026</p>
                             </div>
 
                             <div className="flex flex-col gap-10">

@@ -5,7 +5,6 @@ import { Hero } from "@/components/landing/Hero"
 import { FeaturedServices } from "@/components/landing/FeaturedServices"
 import { BranchesSection } from "@/components/landing/BranchesSection"
 import { BarberOnTheGo } from "@/components/landing/BarberOnTheGo"
-import { TryOn } from "@/components/landing/TryOn"
 import { Footer } from "@/components/landing/Footer"
 
 export default function LandingPage() {
@@ -22,7 +21,6 @@ export default function LandingPage() {
                 <FeaturedServices />
                 <BranchesSection />
                 <BarberOnTheGo />
-                <TryOn />
             </main>
             <Footer />
         </div>

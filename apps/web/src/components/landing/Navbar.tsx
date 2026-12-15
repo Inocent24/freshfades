@@ -17,7 +17,6 @@ const NAV_LINKS: NavLink[] = [
     { label: "Services", target: { route: "services" }, activeOn: "services" },
     { label: "Gallery", target: { route: "gallery" }, activeOn: "gallery" },
     { label: "Locations", target: { route: "locations" }, activeOn: "locations" },
-    { label: "Try a Style", target: { section: "tryon" } },
     { label: "Shop", target: { route: "shop" }, activeOn: "shop" },
 ]
 
@@ -64,7 +63,7 @@ export function Navbar() {
                 <div className="mx-auto flex h-full w-full max-w-[1400px] items-center gap-5 px-6 lg:px-12">
                 <button
                     type="button"
-                    aria-label="FreshFades home"
+                    aria-label="FreshFades Shaves & Cuts, home"
                     className="flex shrink-0 cursor-pointer items-center gap-[11px] text-left"
                     onClick={() => navigate({ section: "top" })}
                 >

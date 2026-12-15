@@ -2,8 +2,7 @@
  * Image manifest for the public landing page.
  *
  * Branch photos live alongside the branch entries in ./branches.ts and
- * still resolve against apps/web/public/uploads/; AI try-on style
- * references live in src/components/landing/TryOn.tsx.
+ * still resolve against apps/web/public/uploads/.
  */
 import locationImage1 from "@/assets/location/location-1.jpg"
 import locationImage2 from "@/assets/location/location-2.jpg"

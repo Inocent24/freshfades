@@ -9,14 +9,13 @@ import LandingPage from "@/pages/LandingPage"
 import { managerDashboard, ownerDashboard } from "@/lib/dashboard-pages"
 
 // Every non-landing route is lazy-loaded so the initial bundle stays lean —
-// the dashboards and the MediaPipe-heavy try-on only download when visited.
+// the dashboards only download when visited.
 const ServicesPage = lazy(() => import("@/pages/ServicesPage"))
 const LocationsPage = lazy(() => import("@/pages/LocationsPage"))
 const LoginPage = lazy(() => import("@/pages/LoginPage"))
 const BookingPage = lazy(() => import("@/pages/BookingPage"))
 const GalleryPage = lazy(() => import("@/pages/GalleryPage"))
 const ShopPage = lazy(() => import("@/pages/ShopPage"))
-const TryOnPage = lazy(() => import("@/views/TryOn"))
 const ResetPasswordPage = lazy(() => import("@/pages/ResetPasswordPage"))
 const ChangePasswordPage = lazy(() => import("@/pages/ChangePasswordPage"))
 const PrivacyPolicyPage = lazy(() => import("@/pages/PrivacyPolicyPage"))
@@ -62,8 +61,6 @@ function renderRoute(route: ReturnType<typeof useRoute>) {
             return <managerDashboard.Page />
         case "owner":
             return <ownerDashboard.Page />
-        case "try-on":
-            return <TryOnPage />
         case "reset-password":
             return <ResetPasswordPage />
         case "change-password":

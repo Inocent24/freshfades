@@ -34,7 +34,6 @@ const FOOTER_LINKS: { label: string; target: NavTarget }[] = [
     { label: "Services & Prices", target: { route: "services" } },
     { label: "Locations", target: { route: "locations" } },
     { label: "Gallery", target: { route: "gallery" } },
-    { label: "Try a Style", target: { section: "tryon" } },
     { label: "Shop", target: { route: "shop" } },
 ]
 
