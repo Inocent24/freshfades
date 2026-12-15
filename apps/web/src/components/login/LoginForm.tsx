@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from "react"
+import { useState } from "react"
 import { motion } from "motion/react"
 import { cn } from "@/lib/utils"
 import { navigate } from "@/lib/router"
@@ -6,13 +6,6 @@ import { api, ApiRequestError, type LoginResponse } from "@/lib/api"
 import { Field } from "@/components/login/Field"
 
 type Mode = "signin" | "forgot"
-
-// Demo logins show only on localhost: hidden in production builds (the lazy import is dead code, so the chunk is never
-// emitted) and when the dev server is reached through a public tunnel.
-const SHOW_DEMO_ACCOUNTS = ["localhost", "127.0.0.1"].includes(window.location.hostname)
-const DemoCredentials = import.meta.env.DEV && SHOW_DEMO_ACCOUNTS
-    ? lazy(() => import("@/components/login/DemoCredentials").then((m) => ({ default: m.DemoCredentials })))
-    : null
 
 /** Sign-in panel backed by POST /api/auth/login. */
 export function LoginForm() {
@@ -28,14 +21,14 @@ export function LoginForm() {
 
     const ready = username.trim().length > 0 && password.length > 0 && !loading
 
-    const signIn = async (user = username, pass = password) => {
-        if (user.trim().length === 0 || pass.length === 0 || loading) return
+    const signIn = async () => {
+        if (!ready) return
         setLoading(true)
         setError(null)
         try {
             const { token, user: account } = await api<LoginResponse>("/auth/login", {
                 method: "POST",
-                body: { username: user.trim(), password: pass },
+                body: { username: username.trim(), password },
             })
             localStorage.setItem("ff_token", token)
             localStorage.setItem("ff_user", account.username)
@@ -48,13 +41,6 @@ export function LoginForm() {
         } finally {
             setLoading(false)
         }
-    }
-
-    const signInAs = (account: { user: string; pass: string }) => {
-        setUsername(account.user)
-        setPassword(account.pass)
-        setError(null)
-        void signIn(account.user, account.pass)
     }
 
     const switchToForgot = () => {
@@ -228,11 +214,6 @@ export function LoginForm() {
                     {loading ? "Signing in…" : "Sign in"}
                 </button>
 
-                {DemoCredentials && (
-                    <Suspense fallback={null}>
-                        <DemoCredentials onSelect={signInAs} disabled={loading} />
-                    </Suspense>
-                )}
             </motion.div>
         </div>
     )
