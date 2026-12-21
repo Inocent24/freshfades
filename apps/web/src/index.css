@@ -209,24 +209,24 @@ a:focus-visible,
 
 /* Staff dashboards — real neumorphism on a mid-tone ground. Scoped so other pages keep :root / .dark / .ff-landing. */
 .ff-dash {
-    --background: #e3e9e6;
-    --foreground: #0e3b2e;
+    --background: #e6e8ef;
+    --foreground: #0b1215;
     --card: #f8f7ff;
-    --card-foreground: #0e3b2e;
+    --card-foreground: #0b1215;
     --popover: #f8f7ff;
-    --popover-foreground: #0e3b2e;
+    --popover-foreground: #0b1215;
     --primary: #0038ff;
     --primary-foreground: #ffffff;
-    --secondary: #d9e0dc;
-    --secondary-foreground: #0e3b2e;
-    --muted: #d9e0dc;
+    --secondary: #dcdfe8;
+    --secondary-foreground: #0b1215;
+    --muted: #dcdfe8;
     --muted-foreground: #4b5d55;
     --accent: #d6e2ff;
     --accent-foreground: #0040bd;
     --destructive: #c4321f;
     --destructive-foreground: #ffffff;
-    --border: #cdd6d1;
-    --input: #cdd6d1;
+    --border: #cfd3de;
+    --input: #cfd3de;
     --ring: #0038ff;
     --ok: #15803d;
     --ok-soft: #f0fdf4;
@@ -235,7 +235,7 @@ a:focus-visible,
     --danger-soft: #fef2f2;
     /* Light sources: one light (top-left), one shade (bottom-right). */
     --neu-light: #ffffff;
-    --neu-shade: #a3b1aa;
+    --neu-shade: #a5abbf;
     --neu-ease: cubic-bezier(0.23, 1, 0.32, 1);
     background-color: var(--background);
     color: var(--foreground);
@@ -331,7 +331,7 @@ a:focus-visible,
         box-shadow: 6px 6px 12px var(--neu-shade), -6px -6px 12px var(--neu-light);
     }
     .neu-inset {
-        background-color: #edf1ef;
+        background-color: #eceef4;
         box-shadow: inset 6px 6px 12px var(--neu-shade), inset -6px -6px 12px var(--neu-light);
     }
     /* Neutral soft button: raised at rest, deeper on hover, pressed (inset) while held. */
@@ -370,7 +370,7 @@ a:focus-visible,
 }
 
 /* Hyper Cobalt #0038FF for fills (buttons, chips, active states) and small blue text alike: it is
-   dark enough to pass contrast (5.2:1 on the darkest surface, #d9e0dc; 6.6:1 on porcelain).
+   dark enough to pass contrast (5.2:1 on the darkest surface, #dcdfe8; 6.6:1 on porcelain).
    The emerald side keeps its own porcelain "primary". */
 .ff-dash .text-primary {
     color: var(--primary);
@@ -445,7 +445,7 @@ a:focus-visible,
 .ff-pane {
     border-radius: 16px;
     overflow: hidden;
-    background: #edf1ef;
+    background: #eceef4;
     box-shadow: inset 6px 6px 12px var(--neu-shade), inset -6px -6px 12px var(--neu-light);
 }
 .ff-pane-layer {

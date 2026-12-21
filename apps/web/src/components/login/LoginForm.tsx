@@ -1,14 +1,17 @@
 import { useState } from "react"
-import { motion } from "motion/react"
+import { motion, useReducedMotion } from "motion/react"
 import { cn } from "@/lib/utils"
 import { navigate } from "@/lib/router"
 import { api, ApiRequestError, type LoginResponse } from "@/lib/api"
 import { Field } from "@/components/login/Field"
+import type { LoginStatus } from "@/components/login/BrandPanel"
 
 type Mode = "signin" | "forgot"
 
 /** Sign-in panel backed by POST /api/auth/login. */
-export function LoginForm() {
+export function LoginForm({ status, onStatusChange }: { status: LoginStatus; onStatusChange: (status: LoginStatus) => void }) {
+    const reduced = useReducedMotion()
+    const succeeded = status === "success"
     const [mode, setMode] = useState<Mode>("signin")
     const [username, setUsername] = useState("")
     const [password, setPassword] = useState("")
@@ -19,7 +22,7 @@ export function LoginForm() {
     const [forgotMessage, setForgotMessage] = useState<{ text: string; isError: boolean } | null>(null)
     const [forgotLoading, setForgotLoading] = useState(false)
 
-    const ready = username.trim().length > 0 && password.length > 0 && !loading
+    const ready = username.trim().length > 0 && password.length > 0 && !loading && !succeeded
 
     const signIn = async () => {
         if (!ready) return
@@ -35,7 +38,9 @@ export function LoginForm() {
             localStorage.setItem("ff_role", account.role.toUpperCase())
             localStorage.setItem("ff_branch", account.branchId ?? "")
             localStorage.setItem("ff_must_change", account.mustChangePassword ? "1" : "")
-            navigate(account.mustChangePassword ? "change-password" : account.role === "owner" ? "owner" : "manager")
+            onStatusChange("success")
+            const target = account.mustChangePassword ? "change-password" : account.role === "owner" ? "owner" : "manager"
+            window.setTimeout(() => navigate(target), reduced ? 400 : 1400)
         } catch (err) {
             setError(err instanceof ApiRequestError ? err.message : "Something went wrong — try again.")
         } finally {
@@ -77,15 +82,16 @@ export function LoginForm() {
 
     if (mode === "forgot") {
         return (
-            <div className="flex flex-1 items-center justify-center bg-background p-12 max-md:p-6">
+            <div className="flex min-w-0 flex-1 items-center justify-center px-4 py-8 max-lg:p-7">
                 <motion.div
                     key="forgot"
                     initial={{ opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.32, ease: [0.23, 1, 0.32, 1] }}
-                    className="w-full max-w-[420px] rounded-[28px] bg-card p-10 neu-raised max-md:p-7"
+                    className="w-full max-w-[380px]"
                 >
-                    <h1 className="mb-1.5 font-sans text-[24px] font-semibold tracking-[-0.01em] text-foreground">Forgot password</h1>
+                    <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.22em] text-primary">Staff portal</p>
+                    <h1 className="mb-1.5 font-sans text-[28px] font-semibold tracking-[-0.02em] text-foreground">Forgot password</h1>
                     <p className="mb-8 text-[13px] text-muted-foreground">
                         Enter your account email and we'll send you a reset link
                     </p>
@@ -147,15 +153,16 @@ export function LoginForm() {
     }
 
     return (
-        <div className="flex flex-1 items-center justify-center bg-background p-12 max-md:p-6">
+        <div className="flex min-w-0 flex-1 items-center justify-center px-4 py-8 max-lg:p-7">
             <motion.div
                 key="signin"
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.32, ease: [0.23, 1, 0.32, 1] }}
-                className="w-full max-w-[420px] rounded-[28px] bg-card p-10 neu-raised max-md:p-7"
+                className="w-full max-w-[380px]"
             >
-                <h1 className="mb-1.5 font-sans text-[24px] font-semibold tracking-[-0.01em] text-foreground">Sign in</h1>
+                <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.22em] text-primary">Staff portal</p>
+                <h1 className="mb-1.5 font-sans text-[28px] font-semibold tracking-[-0.02em] text-foreground">Sign in</h1>
                 <p className="mb-8 text-[13px] text-muted-foreground">
                     Enter your credentials to access the dashboard
                 </p>
@@ -213,6 +220,21 @@ export function LoginForm() {
                 >
                     {loading ? "Signing in…" : "Sign in"}
                 </button>
+
+                <div className="mt-4 min-h-5">
+                    {succeeded && (
+                        <motion.p
+                            role="status"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            transition={{ duration: reduced ? 0.05 : 0.2 }}
+                            className="flex items-center gap-2 text-[12px] font-semibold text-green-800"
+                        >
+                            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-green-600" />
+                            Signed in, opening your dashboard
+                        </motion.p>
+                    )}
+                </div>
 
             </motion.div>
         </div>
