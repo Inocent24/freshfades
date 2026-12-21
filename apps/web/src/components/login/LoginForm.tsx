@@ -82,7 +82,7 @@ export function LoginForm({ status, onStatusChange }: { status: LoginStatus; onS
 
     if (mode === "forgot") {
         return (
-            <div className="flex min-w-0 flex-1 items-center justify-center px-4 py-8 max-lg:p-7">
+            <div className="flex min-w-0 flex-1 items-center justify-center px-4 py-8 max-lg:p-7 lg:w-1/2 lg:flex-none">
                 <motion.div
                     key="forgot"
                     initial={{ opacity: 0, y: 12 }}
@@ -153,7 +153,7 @@ export function LoginForm({ status, onStatusChange }: { status: LoginStatus; onS
     }
 
     return (
-        <div className="flex min-w-0 flex-1 items-center justify-center px-4 py-8 max-lg:p-7">
+        <div className="flex min-w-0 flex-1 items-center justify-center px-4 py-8 max-lg:p-7 lg:w-1/2 lg:flex-none">
             <motion.div
                 key="signin"
                 initial={{ opacity: 0, y: 12 }}

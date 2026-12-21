@@ -57,10 +57,18 @@ export function LockPanel({ status = "idle" }: { status?: LoginStatus }) {
     const success = status === "success"
 
     return (
-        <div className="relative flex shrink-0 flex-col justify-between overflow-hidden rounded-[22px] bg-card p-5 neu-inset max-md:p-3 xl:w-[270px] xl:p-6">
-            <div className="relative z-[1] flex flex-1 flex-col items-center justify-center py-1 md:py-3 xl:py-6">
-                <div className="relative h-[112px] w-[112px] md:h-[160px] md:w-[160px] xl:h-[250px] xl:w-[250px]">
-                  <div className="absolute left-1/2 top-1/2 flex h-[250px] w-[250px] -translate-x-1/2 -translate-y-1/2 items-center justify-center max-md:scale-[0.45] md:max-xl:scale-[0.64]">
+        <div className="relative flex shrink-0 flex-col justify-between overflow-hidden rounded-[22px] bg-card p-5 neu-inset max-md:p-3 lg:w-1/2 lg:p-6 lg:min-h-[420px]">
+            <div className="relative z-[2] flex items-center gap-2.5 lg:gap-3">
+                <img src={freshFadesLogo} alt="FreshFades" loading="eager" className="h-8 w-auto shrink-0 object-contain lg:h-12" />
+                <div>
+                    <p className="font-display text-xs font-bold tracking-[1px] text-foreground lg:text-base">FRESHFADES</p>
+                    <p className="text-[10px] text-muted-foreground lg:text-[11px]">Shaves &amp; Cuts</p>
+                </div>
+            </div>
+
+            <div className="relative z-[1] flex flex-1 flex-col items-center justify-center py-1 md:py-3 lg:py-6">
+                <div className="relative h-[112px] w-[112px] md:h-[160px] md:w-[160px] lg:h-[250px] lg:w-[250px]">
+                  <div className="absolute left-1/2 top-1/2 flex h-[250px] w-[250px] -translate-x-1/2 -translate-y-1/2 items-center justify-center max-md:scale-[0.45] md:max-lg:scale-[0.64]">
                     {/* Concentric rings; they pulse outward on success. */}
                     {[0, 1, 2].map((i) => (
                         <motion.span
@@ -125,33 +133,6 @@ export function LockPanel({ status = "idle" }: { status?: LoginStatus }) {
                     System protected
                 </p>
             </div>
-        </div>
-    )
-}
-
-/** Left panel: one solid Emerald Ink colour with the brand mark and the portal name. */
-export function BrandPanel() {
-    return (
-        <div className="ff-side hidden w-[45%] flex-col justify-between overflow-hidden p-12 lg:flex">
-            <div className="relative z-[1] flex items-center gap-3">
-                <img src={freshFadesLogo} alt="FreshFades" loading="eager" className="h-16 w-auto object-contain shrink-0" />
-                <div>
-                    <p className="font-display text-base font-bold tracking-[1px] text-foreground">FRESHFADES</p>
-                    <p className="mt-0.5 text-[11px] text-foreground/40">
-                        <span className="font-sans italic text-primary">Shaves</span>
-                        <span className="text-foreground/40 mx-1">&</span>
-                        <span className="font-sans italic text-primary">Cuts</span>
-                    </p>
-                </div>
-            </div>
-
-            <div className="relative z-[1]">
-                <p className="whitespace-nowrap font-sans text-[28px] font-semibold leading-[1.15] tracking-[-0.02em] text-foreground">
-                    Management Portal
-                </p>
-            </div>
-
-            <p className="relative z-[1] text-[11px] text-muted-foreground">© 2026 FreshFades</p>
         </div>
     )
 }

@@ -97,7 +97,7 @@ const SECTIONS: Section[] = [
     },
     {
         heading: "The law",
-        body: "We aim to follow Malawi law on data and online services, including the Data Protection Act 2024 and the Electronic Transactions and Cyber Security Act 2016. This is a draft policy and has not yet been checked by a lawyer.",
+        body: "We aim to follow Malawi law on data and online services, including the Data Protection Act 2024 and the Electronic Transactions and Cyber Security Act 2016.",
     },
     {
         heading: "Contact",
@@ -122,7 +122,6 @@ export default function PrivacyPolicyPage() {
                                     Privacy Policy
                                 </h1>
                                 <p className="text-xs tracking-[0.5px] text-muted-foreground">Last updated: [DATE]</p>
-                                <p className="mx-auto mt-3 max-w-[520px] rounded-xl border border-ff-ink/40 px-4 py-2 text-xs text-foreground">Draft — to be checked by a lawyer before launch</p>
                             </div>
 
                             <div className="flex flex-col gap-10">

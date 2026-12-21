@@ -60,7 +60,6 @@ const SECTIONS: Section[] = [
         heading: "Law",
         items: [
             "These terms follow the laws of Malawi, including consumer protection law",
-            "This is a draft and has not yet been checked by a lawyer",
         ],
     },
     {
@@ -86,7 +85,6 @@ export default function TermsPage() {
                                     Terms of Service
                                 </h1>
                                 <p className="text-xs tracking-[0.5px] text-muted-foreground">Last updated: [DATE]</p>
-                                <p className="mx-auto mt-3 max-w-[520px] rounded-xl border border-ff-ink/40 px-4 py-2 text-xs text-foreground">Draft — to be checked by a lawyer before launch</p>
                             </div>
 
                             <div className="flex flex-col gap-10">
