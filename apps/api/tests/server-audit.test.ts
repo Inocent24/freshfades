@@ -43,14 +43,14 @@ describe("payments are audited by the server", () => {
         const res = await request(app)
             .post("/api/payments")
             .set(as("mgr-mulanje"))
-            .send({ type: "service", serviceName: "Haircut", barberId: "chisomo", customerName: "Tadala", method: "mpamba" })
+            .send({ type: "service", serviceName: "Haircut & Shave", barberId: "chisomo", customerName: "Tadala", method: "mpamba" })
         expect(res.status).toBe(201)
         expect(await entries()).toEqual([
             {
                 branch_id: "mulanje",
                 actor: "mgr-mulanje",
                 action: "payment_recorded",
-                description: "MK10000 · Haircut · Chisomo Phiri · Mpamba — Tadala",
+                description: "MK10000 · Haircut & Shave · Chisomo Phiri · Mpamba — Tadala",
             },
         ])
     })

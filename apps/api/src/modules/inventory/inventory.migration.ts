@@ -1,4 +1,5 @@
 import { pool } from "../../config/db"
+import { seedOnce } from "../../lib/seed-once"
 import { BRANCH_IDS } from "../../constants/directory"
 
 // Creates the inventory_items table and seeds default stock per branch.
@@ -30,14 +31,17 @@ export async function migrateInventory() {
 
     await pool.query(`ALTER TABLE inventory_items ADD COLUMN IF NOT EXISTS image_url TEXT;`)
 
-    for (const branchId of BRANCH_IDS) {
-        for (const item of DEFAULT_ITEMS) {
-            await pool.query(
-                `INSERT INTO inventory_items (branch_id, name, category, stock, price)
-                 VALUES ($1, $2, $3, $4, $5)
-                 ON CONFLICT (branch_id, name) DO NOTHING`,
-                [branchId, item.name, item.category, item.stock, item.price],
-            )
+    // Once only (lib/seed-once.ts), so renamed or deleted default products stay gone.
+    await seedOnce("inventory_items", "inventory_items", async (client) => {
+        for (const branchId of BRANCH_IDS) {
+            for (const item of DEFAULT_ITEMS) {
+                await client.query(
+                    `INSERT INTO inventory_items (branch_id, name, category, stock, price)
+                     VALUES ($1, $2, $3, $4, $5)
+                     ON CONFLICT (branch_id, name) DO NOTHING`,
+                    [branchId, item.name, item.category, item.stock, item.price],
+                )
+            }
         }
-    }
+    })
 }

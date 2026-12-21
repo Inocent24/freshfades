@@ -64,7 +64,9 @@ function FieldLabel({ children, htmlFor, id }: { children: React.ReactNode; html
     return htmlFor ? <label htmlFor={htmlFor} className={className}>{children}</label> : <p id={id} className={className}>{children}</p>
 }
 
-const TABLE_GRID = "grid grid-cols-[56px_74px_1.1fr_1.3fr_0.9fr_0.9fr_0.9fr_1fr_56px] items-center gap-2"
+// Below xl there is too little room for nine columns, so each payment stacks as a card.
+const TABLE_GRID =
+    "grid grid-cols-[56px_74px_1.1fr_1.3fr_0.9fr_0.9fr_0.9fr_1fr_56px] items-center gap-2 max-xl:grid-cols-2 max-xl:gap-x-3 max-xl:gap-y-1.5"
 
 function nowDisplay() {
     return new Date().toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })
@@ -505,39 +507,45 @@ export function ManagerRecordPayment({
                 <Table label="Today's payments">
                     <HeaderRow
                         headers={["Time", "Type", "Customer", "Item", "Barber", "Amount", "Method", "Reference", { srOnly: "Actions" }]}
-                        className={cn(TABLE_GRID, "border-b border-border bg-muted px-5 py-3")}
+                        className={cn(TABLE_GRID, "border-b border-border bg-muted px-5 py-3 max-xl:sr-only")}
                     />
                     {todays.map((payment) => (
                         <div key={payment.id} role="row" className={cn(TABLE_GRID, "border-b border-muted px-5 py-3 last:border-b-0")}>
                             <Cell className="text-xs font-semibold tabular-nums text-foreground">
                                 {new Date(payment.timestamp).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}
                             </Cell>
-                            <Cell>
+                            <Cell className="max-xl:justify-self-end">
                                 <Badge tone={payment.type === "product" ? "gold" : "blue"}>
                                     {payment.type === "product" ? "Product" : "Service"}
                                 </Badge>
                             </Cell>
-                            <Cell className="truncate text-[13px] font-semibold text-foreground">
+                            <Cell className="text-[13px] font-semibold text-foreground max-xl:col-span-2 max-xl:break-words xl:truncate">
                                 <span title={payment.notes || undefined}>{payment.customer || "—"}</span>
                             </Cell>
-                            <Cell className="truncate text-xs text-muted-foreground">
+                            <Cell className="text-xs text-muted-foreground max-xl:col-span-2 max-xl:break-words xl:truncate">
                                 {payment.type === "product" && payment.quantity ? `${payment.quantity}× ` : ""}
                                 {payment.service}
                             </Cell>
-                            <Cell className="truncate text-xs text-muted-foreground">{payment.barber || "—"}</Cell>
-                            <Cell className="text-[13px] font-bold tabular-nums text-foreground">
+                            <Cell className="text-xs text-muted-foreground max-xl:break-words xl:truncate">
+                                <span className="xl:hidden">Barber: </span>
+                                {payment.barber || "—"}
+                            </Cell>
+                            <Cell className="text-[13px] font-bold tabular-nums text-foreground max-xl:justify-self-end">
                                 {formatMk(payment.amount)}
                             </Cell>
-                            <Cell className="truncate text-xs text-muted-foreground">{payment.method}</Cell>
-                            <Cell className="truncate text-xs tabular-nums text-muted-foreground">{payment.reference || "—"}</Cell>
-                            <Cell as="div" className="flex justify-center">
+                            <Cell className="text-xs text-muted-foreground xl:truncate">{payment.method}</Cell>
+                            <Cell className="text-xs tabular-nums text-muted-foreground max-xl:min-w-0 max-xl:justify-self-end max-xl:break-all xl:truncate">
+                                <span className="xl:hidden">Ref: </span>
+                                {payment.reference || "—"}
+                            </Cell>
+                            <Cell as="div" className="flex justify-center max-xl:col-span-2 max-xl:justify-end">
                                 <button
                                     type="button"
                                     onClick={() => void startDelete(payment)}
                                     disabled={loadingDeleteId === payment.id}
                                     title="Delete entry"
                                     aria-label={`Delete ${payment.service} payment of ${formatMk(payment.amount)}${payment.customer ? ` for ${payment.customer}` : ""}`}
-                                    className="flex min-h-6 min-w-6 cursor-pointer items-center justify-center rounded-[4px] bg-transparent p-1 text-base text-muted-foreground hover:text-destructive disabled:opacity-50"
+                                    className="flex min-h-6 min-w-6 cursor-pointer items-center justify-center rounded-[4px] bg-transparent p-1 text-base text-muted-foreground hover:text-destructive disabled:opacity-50 max-xl:min-h-9 max-xl:min-w-9"
                                 >
                                     <span aria-hidden="true">✕</span>
                                 </button>

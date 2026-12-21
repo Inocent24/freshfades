@@ -121,7 +121,7 @@ export default function PrivacyPolicyPage() {
                                 <h1 className="mb-4 font-condensed text-[clamp(44px,7vw,104px)] font-normal uppercase leading-[0.92] text-foreground">
                                     Privacy Policy
                                 </h1>
-                                <p className="text-xs tracking-[0.5px] text-muted-foreground">Last updated: [DATE]</p>
+                                <p className="text-xs tracking-[0.5px] text-muted-foreground">Last updated: 21 December 2026</p>
                             </div>
 
                             <div className="flex flex-col gap-10">

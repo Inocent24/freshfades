@@ -10,6 +10,14 @@ export const pool = new Pool({
         env.NODE_ENV === "production"
             ? { rejectUnauthorized: env.DATABASE_SSL_STRICT }
             : undefined,
+    connectionTimeoutMillis: 10_000,
+})
+
+// A dropped connection emits "error"; with no listener that ends the process. The pool reports idle
+// clients, and each client needs its own listener for while it is checked out. The pool replaces it.
+pool.on("error", (error) => console.error("Database pool error:", error.message))
+pool.on("connect", (client) => {
+    client.on("error", (error) => console.error("Database connection error:", error.message))
 })
 
 /** Fails fast at startup if PostgreSQL is unreachable. */

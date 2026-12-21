@@ -52,8 +52,13 @@ function authenticate(allowTemporaryPassword: boolean) {
             req.user = await verifyBearer(header, allowTemporaryPassword)
             next()
         } catch (error) {
-            // Database failures stay 401 like before; ApiErrors keep their own status.
-            next(error instanceof ApiError ? error : new ApiError(401, "Invalid or expired token"))
+            if (error instanceof ApiError) {
+                next(error)
+                return
+            }
+            // Not the token's fault (bad tokens are ApiErrors), so don't send staff to sign in again.
+            console.error("Could not check the sign-in:", error instanceof Error ? error.message : error)
+            next(new ApiError(503, "We could not reach the database. Please try again in a moment."))
         }
     }
 }

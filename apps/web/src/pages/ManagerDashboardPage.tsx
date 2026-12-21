@@ -144,11 +144,20 @@ export default function ManagerDashboardPage() {
         refreshInventory()
     }, [refreshInventory])
 
+    // Refetched on every view change so a no-show marked in Appointments is counted elsewhere.
     useEffect(() => {
+        let stale = false
         fetchBookings(todayInBlantyre())
-            .then(setTodaysBookings)
-            .catch((error: unknown) => handleLoadError(error, "Could not load today's appointments."))
-    }, [])
+            .then((bookings) => {
+                if (!stale) setTodaysBookings(bookings)
+            })
+            .catch((error: unknown) => {
+                if (!stale) handleLoadError(error, "Could not load today's appointments.")
+            })
+        return () => {
+            stale = true
+        }
+    }, [view])
 
     useEffect(() => {
         refreshClockStatuses()

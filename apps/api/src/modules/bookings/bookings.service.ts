@@ -82,7 +82,7 @@ export const MAX_ACTIVE_BOOKINGS_PER_PHONE = 2
 export class PhoneBookingLimitError extends Error {
     constructor() {
         super(
-            `You already have ${MAX_ACTIVE_BOOKINGS_PER_PHONE} upcoming bookings. Please cancel one or call the shop to book more.`,
+            `You already have ${MAX_ACTIVE_BOOKINGS_PER_PHONE} upcoming bookings. Please call the shop to change or cancel one.`,
         )
     }
 }

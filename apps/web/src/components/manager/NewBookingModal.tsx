@@ -4,7 +4,7 @@ import { Modal } from "@/components/dashboard/primitives"
 import { ApiRequestError } from "@/lib/api"
 import { MALAWI_PHONE_ERROR, normalizeMalawiPhone } from "@/lib/phone"
 import { MalawiPhoneInput } from "@/components/MalawiPhoneInput"
-import { createBookingApi, fetchAvailableSlots, todayInBlantyre, type Booking } from "@/lib/bookings"
+import { createBookingApi, fetchAvailableSlots, formatBookingDay, type Booking } from "@/lib/bookings"
 import { BOOKABLE_SERVICES } from "@/constants/services"
 import { fetchServices, isAddonName } from "@/lib/services"
 import { fetchActiveBarbersForBranch, type Barber } from "@/lib/staff"
@@ -14,10 +14,13 @@ const inputClass =
 
 export function NewBookingModal({
     branchId,
+    date,
     onClose,
     onCreated,
 }: {
     branchId: string
+    /** The day to book, YYYY-MM-DD. */
+    date: string
     onClose: () => void
     onCreated: (booking: Booking) => void
 }) {
@@ -70,7 +73,7 @@ export function NewBookingModal({
 
     // Available times are barber-specific — refetch whenever the assigned barber changes,
     // and drop any previously chosen time slot since it may no longer be valid.
-    const slotsKey = `${branchId}|${barber}`
+    const slotsKey = `${branchId}|${barber}|${date}`
     const [slotsLoadedFor, setSlotsLoadedFor] = useState(slotsKey)
     if (slotsLoadedFor !== slotsKey) {
         setSlotsLoadedFor(slotsKey)
@@ -82,7 +85,7 @@ export function NewBookingModal({
     useEffect(() => {
         if (!barber) return
         let cancelled = false
-        fetchAvailableSlots({ branchId, barber, date: todayInBlantyre() })
+        fetchAvailableSlots({ branchId, barber, date })
             .then((result) => {
                 if (cancelled) return
                 setSlots(result)
@@ -98,7 +101,7 @@ export function NewBookingModal({
         return () => {
             cancelled = true
         }
-    }, [branchId, barber])
+    }, [branchId, barber, date])
 
     const normalisedPhone = normalizeMalawiPhone(customerPhone)
     const phoneError = normalisedPhone === null && phoneTouched ? MALAWI_PHONE_ERROR : null
@@ -120,6 +123,7 @@ export function NewBookingModal({
                 barber,
                 customerName: customerName.trim(),
                 customerPhone: normalisedPhone,
+                bookingDate: date,
                 timeSlot,
                 notes: notes.trim() || undefined,
             })
@@ -139,6 +143,9 @@ export function NewBookingModal({
     return (
         <Modal title="New booking" onClose={onClose}>
             <div className="flex flex-col gap-3.5">
+                <p className="text-[13px] text-muted-foreground">
+                    Booking for <span className="font-semibold text-foreground">{formatBookingDay(date)}</span>
+                </p>
                 <div>
                     <label htmlFor={`${fieldId}-name`} className="mb-[5px] block text-xs font-medium text-muted-foreground">Customer name</label>
                     <input

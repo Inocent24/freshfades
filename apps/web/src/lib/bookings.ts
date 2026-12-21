@@ -2,16 +2,34 @@ import type { ApptStatus } from "@/components/dashboard/dashboard-data"
 import { cleanPriceText } from "@/lib/money"
 import { api } from "@/lib/api"
 
-/** "Today" in Africa/Blantyre (YYYY-MM-DD) — this app only serves Malawi branches, so the date picker's default/min should reflect Malawi's date regardless of the visitor's own device timezone. */
-export function todayInBlantyre(): string {
+/** The date (YYYY-MM-DD) and time (HH:MM) in Africa/Blantyre right now, whatever the device's own timezone. */
+export function nowInBlantyre(): { date: string; time: string } {
     const parts = new Intl.DateTimeFormat("en-CA", {
         timeZone: "Africa/Blantyre",
         year: "numeric",
         month: "2-digit",
         day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23",
     }).formatToParts(new Date())
     const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "00"
-    return `${get("year")}-${get("month")}-${get("day")}`
+    return { date: `${get("year")}-${get("month")}-${get("day")}`, time: `${get("hour")}:${get("minute")}` }
+}
+
+/** "Today" in Africa/Blantyre (YYYY-MM-DD) — this app only serves Malawi branches, so the date picker's default/min should reflect Malawi's date regardless of the visitor's own device timezone. */
+export function todayInBlantyre(): string {
+    return nowInBlantyre().date
+}
+
+/** "2026-12-24" -> "Thu, 24 Dec". */
+export function formatBookingDay(ymd: string): string {
+    return new Date(`${ymd}T00:00:00Z`).toLocaleDateString("en-GB", {
+        timeZone: "UTC",
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+    })
 }
 
 export async function fetchAvailableSlots(input: { branchId: string; barber: string; date: string }): Promise<string[]> {
@@ -71,6 +89,7 @@ export interface CreateBookingInput {
     barber: string
     customerName: string
     customerPhone: string
+    bookingDate: string
     timeSlot: string
     notes?: string
 }

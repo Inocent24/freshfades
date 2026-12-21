@@ -24,7 +24,7 @@ const tomorrow = () => addDays(nowInBlantyre().date, 1)
 const day = (n: number) => addDays(nowInBlantyre().date, 1 + n)
 const slots = generateBranchSlots("mulanje")
 const DAY_MESSAGE = "You already have a booking on this day. Please choose another day or call the shop."
-const LIMIT_MESSAGE = "You already have 2 upcoming bookings. Please cancel one or call the shop to book more."
+const LIMIT_MESSAGE = "You already have 2 upcoming bookings. Please call the shop to change or cancel one."
 
 function body(overrides: Record<string, unknown> = {}) {
     return {
