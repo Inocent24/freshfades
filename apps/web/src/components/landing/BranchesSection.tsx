@@ -23,10 +23,15 @@ export function BranchesSection() {
                         <Reveal key={branch.id} index={index} className="overflow-hidden rounded-[20px] border-2 border-ff-ink bg-card transition-transform duration-200 hover:-translate-y-1">
                             <div className="relative h-[178px] overflow-hidden">
                                 <div className="absolute inset-0 bg-ff-ink/10" />
-                                <div
-                                    className="ken-burns absolute bg-cover bg-center"
+                                <img
+                                    src={LOCATION_CARD_IMAGE[branch.id]}
+                                    alt=""
+                                    loading="lazy"
+                                    decoding="async"
+                                    width={853}
+                                    height={640}
+                                    className="ken-burns absolute max-w-none object-cover object-center"
                                     style={{
-                                        backgroundImage: `url('${LOCATION_CARD_IMAGE[branch.id]}')`,
                                         top: "-5%",
                                         left: "-5%",
                                         width: "110%",

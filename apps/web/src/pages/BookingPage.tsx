@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { motion } from "motion/react"
 import { Navbar } from "@/components/landing/Navbar"
 import { Footer } from "@/components/landing/Footer"
@@ -13,6 +13,7 @@ import { currentRoute, useHashQuery } from "@/lib/router"
 import { useAnalytics } from "@/lib/use-analytics"
 import { api, ApiRequestError, type BookingPayload } from "@/lib/api"
 import { todayInBlantyre } from "@/lib/bookings"
+import { addDays } from "@/lib/booking-date"
 import { MALAWI_PHONE_ERROR, normalizeMalawiPhone } from "@/lib/phone"
 import { fetchServices, formatServicePrice, isAddonName, stripMobileSuffix, type BookableService } from "@/lib/services"
 import { BRANCHES, type Branch } from "@/constants/branches"
@@ -67,6 +68,9 @@ function BookingFlow({ query }: { query: string }) {
     const [barber, setBarber] = useState<Barber | null>(null)
     const [date, setDate] = useState<string>(todayInBlantyre())
     const [time, setTime] = useState<string | null>(null)
+    // Until the customer picks a date, a day with no times left moves on to tomorrow.
+    const [datePicked, setDatePicked] = useState(false)
+    const [showingTomorrow, setShowingTomorrow] = useState(false)
     const [name, setName] = useState("")
     const [phone, setPhone] = useState("")
     const [location, setLocation] = useState("")
@@ -165,9 +169,22 @@ function BookingFlow({ query }: { query: string }) {
     // The previously selected time may no longer be valid once branch, barber, or date changes.
     const onDateChange = (newDate: string) => {
         setDate(newDate)
+        setDatePicked(true)
         setTime(null)
     }
+    const showTomorrow = useCallback(() => {
+        setDate(addDays(todayInBlantyre(), 1))
+        setShowingTomorrow(true)
+        setTime(null)
+    }, [])
+    // Another branch or barber may still have times today.
+    const restartFromToday = () => {
+        if (datePicked) return
+        setDate(todayInBlantyre())
+        setShowingTomorrow(false)
+    }
     const onBranchSelect = (newBranch: Branch) => {
+        if (newBranch.id !== branch?.id) restartFromToday()
         setBranch(newBranch)
         setTime(null)
         // The chosen barber may not work at the new branch.
@@ -175,6 +192,7 @@ function BookingFlow({ query }: { query: string }) {
     }
     const onBarberSelect = (newBarber: Barber) => {
         if (newBarber.id !== "any") analytics.logFeatureUsage(undefined, newBarber.name)
+        if (newBarber.id !== barber?.id) restartFromToday()
         setBarber(newBarber)
         setTime(null)
     }
@@ -250,7 +268,7 @@ function BookingFlow({ query }: { query: string }) {
     const current: StepId | null = flow[stepIndex] ?? null
 
     return (
-        <div className="ff-landing min-h-screen overflow-x-hidden bg-background font-sans text-foreground">
+        <div className="ff-landing min-h-screen overflow-x-clip bg-background font-sans text-foreground">
             <Navbar />
             <main id="main-content" tabIndex={-1} className="pt-[68px] outline-none">
                 <motion.div ref={stepRegionRef} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }}>
@@ -296,6 +314,8 @@ function BookingFlow({ query }: { query: string }) {
                             barberName={barber?.name ?? ""}
                             date={date}
                             onDateChange={onDateChange}
+                            onNoTimesToday={datePicked ? undefined : showTomorrow}
+                            showingTomorrow={showingTomorrow && !datePicked}
                             selected={time}
                             onSelect={setTime}
                             onBack={back}

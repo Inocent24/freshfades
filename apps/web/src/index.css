@@ -84,6 +84,15 @@ html {
     scroll-padding-top: 84px;
 }
 
+/* Booking steps keep their button row stuck to the bottom: keep focused list items above it,
+   and lift the back-to-top button so it doesn't cover CANCEL. */
+html:has([data-step-actions]) {
+    scroll-padding-bottom: calc(88px + env(safe-area-inset-bottom));
+}
+body:has([data-step-actions]) [data-back-to-top] {
+    bottom: calc(84px + env(safe-area-inset-bottom));
+}
+
 /* Global focus-visible ring for interactive elements without their own explicit
    focus style — most bespoke marketing buttons across the app have no focus
    treatment at all, so this gives keyboard users a visible gold ring. */

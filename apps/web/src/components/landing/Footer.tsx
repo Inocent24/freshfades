@@ -3,7 +3,8 @@ import { goToTarget, type NavTarget } from "@/components/landing/nav-targets"
 import { SOCIAL_LINKS } from "@/constants/social"
 import { navigate, useRoute, type Route } from "@/lib/router"
 import { cn } from "@/lib/utils"
-import freshFadesLogo from "@/assets/freshfades-logo.png"
+import freshFadesLogo from "@/assets/freshfades-logo.webp"
+import freshFadesLogoSmall from "@/assets/freshfades-logo-small.webp"
 
 // The footer's sign-off, after the reference: the logo mark as a flat one-colour silhouette, then the
 // name in Anton across the rest of the width. Sizes are in container units so the pair scales as one.
@@ -12,6 +13,8 @@ function FooterWordmark() {
         <div className="@container w-full">
             <div className="flex items-end justify-between gap-[3cqi]" role="img" aria-label="FreshFades">
                 <img
+                    sizes="min(25vw, 326px)"
+                    srcSet={`${freshFadesLogoSmall} 258w, ${freshFadesLogo} 912w`}
                     src={freshFadesLogo}
                     alt=""
                     loading="lazy"

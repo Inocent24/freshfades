@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from "motion/react"
-import freshFadesLogo from "@/assets/freshfades-logo.png"
+import freshFadesLogo from "@/assets/freshfades-logo-small.webp"
 
 export type LoginStatus = "idle" | "success"
 

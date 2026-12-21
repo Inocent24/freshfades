@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils"
 import { BOOKABLE_OUTDOOR_SERVICES, BOOKABLE_SERVICES } from "@/constants/services"
 import { parsePriceLabel, type BookableService } from "@/lib/services"
-import { BackButton, CancelButton, ContinueButton } from "@/components/booking/StepControls"
+import { BackButton, CancelButton, ContinueButton, StepActions } from "@/components/booking/StepControls"
 import { formatMK } from "@/lib/money"
 
 /** Converts a constants-based service list to BookableService (numeric amount parsed from its price label). */
@@ -98,13 +98,13 @@ export function ServiceStep({
                         <p className="whitespace-nowrap font-condensed text-2xl tabular-nums text-ff-ink">{formatTotal(selected)}</p>
                     </div>
                 )}
-                <div className="flex gap-3">
+                <StepActions>
                     {onBack && <BackButton onClick={onBack} />}
                     <ContinueButton enabled={selected.length > 0} onClick={onContinue}>
                         CONTINUE →
                     </ContinueButton>
                     <CancelButton />
-                </div>
+                </StepActions>
             </div>
         </section>
     )

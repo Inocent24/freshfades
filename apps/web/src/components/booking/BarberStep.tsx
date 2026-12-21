@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import { cn } from "@/lib/utils"
 import { BARBERS, toDisplayBarber, type Barber } from "@/constants/barbers"
 import { fetchActiveBarbersForBranch } from "@/lib/staff"
-import { BackButton, CancelButton, ContinueButton } from "@/components/booking/StepControls"
+import { BackButton, CancelButton, ContinueButton, StepActions } from "@/components/booking/StepControls"
 
 const THUMB_CLASSES = ["bg-stone-900", "bg-slate-900", "bg-neutral-900"]
 
@@ -137,13 +137,13 @@ export function BarberStep({
                         })
                     )}
                 </div>
-                <div className="flex gap-3">
+                <StepActions>
                     <BackButton onClick={onBack} />
                     <ContinueButton enabled={selected !== null} onClick={onContinue}>
                         CONTINUE →
                     </ContinueButton>
                     <CancelButton />
-                </div>
+                </StepActions>
             </div>
         </section>
     )

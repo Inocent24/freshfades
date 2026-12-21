@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from "motion/react"
 import { cn } from "@/lib/utils"
 import { useRoute, type Route } from "@/lib/router"
 import { goToTarget, type NavTarget } from "@/components/landing/nav-targets"
-import freshFadesLogo from "@/assets/freshfades-logo.png"
+import freshFadesLogo from "@/assets/freshfades-logo-small.webp"
 
 interface NavLink {
     label: string

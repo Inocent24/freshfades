@@ -4,10 +4,10 @@
  * Branch photos live alongside the branch entries in ./branches.ts and
  * still resolve against apps/web/public/uploads/.
  */
-import locationImage1 from "@/assets/location/location-1.jpg"
-import locationImage2 from "@/assets/location/location-2.jpg"
-import locationImage3 from "@/assets/location/location-3.jpg"
-import barberOnTheGoPhoto from "@/assets/barber-on-the-go-photo.jpg"
+import locationImage1 from "@/assets/location/location-1.webp"
+import locationImage2 from "@/assets/location/location-2.webp"
+import locationImage3 from "@/assets/location/location-3.webp"
+import barberOnTheGoPhoto from "@/assets/barber-on-the-go-photo.webp"
 
 /**
  * Cropped to the top 840px of the uploaded flyer (barber-on-the-go.jpg,

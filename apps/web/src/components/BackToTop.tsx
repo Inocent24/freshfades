@@ -23,6 +23,7 @@ export function BackToTop() {
             type="button"
             onClick={toTop}
             aria-label="Back to the top"
+            data-back-to-top
             tabIndex={shown ? 0 : -1}
             className={cn(
                 "fixed bottom-5 right-5 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-ff-cobalt text-ff-porcelain shadow-[0_8px_24px_rgba(11,18,21,0.3)] ring-1 ring-white/25 transition-[opacity,transform,background-color,color] duration-200 ease-out hover:bg-ff-teal hover:text-ff-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ff-teal motion-reduce:transition-none md:bottom-8 md:right-8",

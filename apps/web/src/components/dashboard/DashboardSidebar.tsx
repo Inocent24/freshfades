@@ -5,7 +5,7 @@ import { navigate } from "@/lib/router"
 import { api } from "@/lib/api"
 import { clearAllDrafts } from "@/lib/use-draft"
 import { SidebarShell } from "@/components/dashboard/SidebarShell"
-import freshFadesLogo from "@/assets/freshfades-logo.png"
+import freshFadesLogo from "@/assets/freshfades-logo-small.webp"
 
 export interface NavItem<V extends string> {
     view: V

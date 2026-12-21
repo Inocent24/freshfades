@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from "react"
 import { cn } from "@/lib/utils"
-import { BackButton, CancelButton, ContinueButton } from "@/components/booking/StepControls"
+import { BackButton, CancelButton, ContinueButton, StepActions } from "@/components/booking/StepControls"
 import { ApiRequestError } from "@/lib/api"
 import { fetchAvailableSlots, todayInBlantyre } from "@/lib/bookings"
 import { MAX_BOOKING_DAYS_AHEAD, addDays, bookingDateError } from "@/lib/booking-date"
@@ -11,6 +11,8 @@ export function TimeStep({
     barberName,
     date,
     onDateChange,
+    onNoTimesToday,
+    showingTomorrow,
     selected,
     onSelect,
     onBack,
@@ -22,6 +24,9 @@ export function TimeStep({
     barberName: string
     date: string
     onDateChange: (date: string) => void
+    /** Set while the customer hasn't picked a date: called when today turns out to have no times. */
+    onNoTimesToday?: () => void
+    showingTomorrow: boolean
     selected: string | null
     onSelect: (time: string) => void
     onBack: () => void
@@ -49,9 +54,16 @@ export function TimeStep({
     useEffect(() => {
         if (!branchId || !barberName || !date || dateError) return
         let cancelled = false
+        // Stays in the loading state while moving to tomorrow, so "no slots" never flashes.
+        let movingOn = false
         fetchAvailableSlots({ branchId, barber: barberName, date })
             .then((result) => {
                 if (cancelled) return
+                if (result.length === 0 && date === today && onNoTimesToday) {
+                    movingOn = true
+                    onNoTimesToday()
+                    return
+                }
                 setSlots(result)
             })
             .catch((err) => {
@@ -59,13 +71,13 @@ export function TimeStep({
                 setError(err instanceof ApiRequestError ? err.message : "Could not load available times — please try again.")
             })
             .finally(() => {
-                if (cancelled) return
+                if (cancelled || movingOn) return
                 setLoading(false)
             })
         return () => {
             cancelled = true
         }
-    }, [branchId, barberName, date, dateError])
+    }, [branchId, barberName, date, dateError, today, onNoTimesToday])
 
     return (
         <section className="min-h-[400px] bg-card px-12 pb-16 pt-[52px] max-md:px-6">
@@ -92,6 +104,10 @@ export function TimeStep({
                         </p>
                     )}
                 </div>
+
+                {showingTomorrow && date === addDays(today, 1) && (
+                    <p role="status" className="mb-4 text-sm font-medium text-foreground">No times left today. Showing tomorrow.</p>
+                )}
 
                 {dateError ? null : loading ? (
                     <div role="status" className="mb-10 py-10 text-center text-sm text-muted-foreground">Loading available times…</div>
@@ -127,13 +143,13 @@ export function TimeStep({
                     </div>
                 )}
 
-                <div className="flex gap-3">
+                <StepActions>
                     <BackButton onClick={onBack} />
                     <ContinueButton enabled={selected !== null && !dateError} onClick={onContinue}>
                         CONTINUE →
                     </ContinueButton>
                     <CancelButton />
-                </div>
+                </StepActions>
             </div>
         </section>
     )

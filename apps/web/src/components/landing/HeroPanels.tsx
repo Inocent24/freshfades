@@ -95,6 +95,15 @@ function frame(elapsed: number) {
     return { offsets, angle }
 }
 
+/** How wide the photo is drawn at its largest, for the browser to choose a file: the panel width
+ * (`--pw` in index.css) times `frontScale`, and wider for photos that object-cover crops at the sides
+ * of the 2:3 panel. Every copy of a photo gets the same value, so all of them load the same file. */
+function photoSizes({ width, height }: { width: number; height: number }) {
+    const cover = Math.max(1, (1.5 * width) / height) * T.frontScale
+    const at = (size: number, unit: string) => `${+(size * cover).toFixed(2)}${unit}`
+    return `(min-width: 1024px) min(${at(18.5, "vw")}, ${at(35, "svh")}, ${at(20, "rem")}), min(${at(40, "vw")}, ${at(30, "svh")})`
+}
+
 type PanelLayout = ReturnType<typeof layout>[number]
 
 /** Transform for a panel. With `pw` (panel width in px) the values are plain pixels, which the
@@ -236,6 +245,10 @@ export function HeroPanels({ className }: { className?: string }) {
                             >
                                 {panel.image ? (
                                     <img
+                                        // The photo on show first is fetched ahead of the rest.
+                                        fetchPriority={i === 0 ? "high" : "low"}
+                                        sizes={photoSizes(panel.image)}
+                                        srcSet={`${panel.image.small} ${panel.image.smallWidth}w, ${panel.image.src} ${panel.image.width}w`}
                                         src={panel.image.src}
                                         alt={panel.copy > 0 ? "" : panel.image.alt}
                                         width={600}

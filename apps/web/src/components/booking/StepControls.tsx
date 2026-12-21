@@ -13,6 +13,19 @@ export function CancelButton({ onCancel }: { onCancel?: () => void }) {
     )
 }
 
+/** The step's button row: stays at the bottom of the screen while the list scrolls, then settles in place at the end.
+ *  index.css keys off `data-step-actions` to keep focused items and the back-to-top button clear of it. */
+export function StepActions({ children }: { children: React.ReactNode }) {
+    return (
+        <div
+            data-step-actions
+            className="sticky bottom-0 z-20 flex gap-3 border-t border-ff-ink/20 bg-card pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] max-md:-mx-6 max-md:gap-2 max-md:px-6 max-md:[&>button]:whitespace-nowrap max-md:[&>button]:px-4 max-[359px]:[&>button]:px-2.5"
+        >
+            {children}
+        </div>
+    )
+}
+
 export function BackButton({ onClick }: { onClick: () => void }) {
     return (
         <button
