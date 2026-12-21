@@ -19,6 +19,8 @@ export default function ResetPasswordPage() {
     const [passwordError, setPasswordError] = useState<string | undefined>()
     const [confirmError, setConfirmError] = useState<string | undefined>()
     const [loading, setLoading] = useState(false)
+    // Counts submits, so every password box goes back to hidden.
+    const [attempt, setAttempt] = useState(0)
 
     useEffect(() => {
         if (!token) return
@@ -31,6 +33,7 @@ export default function ResetPasswordPage() {
     }, [token])
 
     const submit = async () => {
+        setAttempt((count) => count + 1)
         setError(null)
         setPasswordError(undefined)
         setConfirmError(undefined)
@@ -98,6 +101,7 @@ export default function ResetPasswordPage() {
                             <Field
                                 label="New password"
                                 type="password"
+                                hideKey={attempt}
                                 autoComplete="new-password"
                                 error={passwordError}
                                 value={password}
@@ -107,6 +111,7 @@ export default function ResetPasswordPage() {
                             <Field
                                 label="Confirm password"
                                 type="password"
+                                hideKey={attempt}
                                 autoComplete="new-password"
                                 error={confirmError}
                                 value={confirm}

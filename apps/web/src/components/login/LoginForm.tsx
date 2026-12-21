@@ -17,6 +17,8 @@ export function LoginForm({ status, onStatusChange }: { status: LoginStatus; onS
     const [password, setPassword] = useState("")
     const [error, setError] = useState<string | null>(null)
     const [loading, setLoading] = useState(false)
+    // Counts submits, so every password box goes back to hidden.
+    const [attempt, setAttempt] = useState(0)
 
     const [forgotEmail, setForgotEmail] = useState("")
     const [forgotMessage, setForgotMessage] = useState<{ text: string; isError: boolean } | null>(null)
@@ -26,6 +28,7 @@ export function LoginForm({ status, onStatusChange }: { status: LoginStatus; onS
 
     const signIn = async () => {
         if (!ready) return
+        setAttempt((count) => count + 1)
         setLoading(true)
         setError(null)
         try {
@@ -190,6 +193,7 @@ export function LoginForm({ status, onStatusChange }: { status: LoginStatus; onS
                         <Field
                             label="Password"
                             type="password"
+                            hideKey={attempt}
                             autoComplete="current-password"
                             describedBy={error ? "login-error" : undefined}
                             value={password}

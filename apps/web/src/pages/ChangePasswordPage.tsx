@@ -20,12 +20,15 @@ export default function ChangePasswordPage() {
     const [newPasswordError, setNewPasswordError] = useState<string | undefined>()
     const [confirmError, setConfirmError] = useState<string | undefined>()
     const [loading, setLoading] = useState(false)
+    // Counts submits, so every password box goes back to hidden.
+    const [attempt, setAttempt] = useState(0)
 
     useEffect(() => {
         if (!localStorage.getItem("ff_token")) navigate("admin")
     }, [])
 
     const submit = async () => {
+        setAttempt((count) => count + 1)
         setError(null)
         setNewPasswordError(undefined)
         setConfirmError(undefined)
@@ -77,6 +80,7 @@ export default function ChangePasswordPage() {
                     <Field
                         label="Current password"
                         type="password"
+                        hideKey={attempt}
                         autoComplete="current-password"
                         describedBy={error ? "change-password-error" : undefined}
                         value={currentPassword}
@@ -86,6 +90,7 @@ export default function ChangePasswordPage() {
                     <Field
                         label="New password"
                         type="password"
+                        hideKey={attempt}
                         autoComplete="new-password"
                         error={newPasswordError}
                         value={newPassword}
@@ -95,6 +100,7 @@ export default function ChangePasswordPage() {
                     <Field
                         label="Confirm new password"
                         type="password"
+                        hideKey={attempt}
                         autoComplete="new-password"
                         error={confirmError}
                         value={confirm}
