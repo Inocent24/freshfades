@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { Badge, Card, Skeleton } from "@/components/dashboard/primitives"
 import { EmptyState, TableRow } from "@/components/dashboard/table"
 import { Button } from "@/components/ui/button"
+import { ConfirmDialog } from "@/components/dashboard/ConfirmDialog"
 import { ServiceFormModal } from "@/components/dashboard/ServiceFormModal"
 import { ApiRequestError } from "@/lib/api"
 import { toast } from "@/lib/toast"
@@ -68,6 +69,7 @@ export function ServicesPricingPanel() {
     const [loading, setLoading] = useState(true)
     const [showForm, setShowForm] = useState(false)
     const [editTarget, setEditTarget] = useState<ApiService | null>(null)
+    const [deactivateTarget, setDeactivateTarget] = useState<ApiService | null>(null)
 
     const refetch = () => {
         fetchAllServices()
@@ -90,6 +92,12 @@ export function ServicesPricingPanel() {
         } catch (error) {
             toast.error(error instanceof ApiRequestError ? error.message : "Could not update the service.")
         }
+    }
+
+    /** Deactivating asks first; activating is instant. */
+    const requestToggle = (service: ApiService) => {
+        if (service.active) setDeactivateTarget(service)
+        else void toggleActive(service)
     }
 
     const inShop = services.filter((s) => s.category === "in-shop")
@@ -119,15 +127,29 @@ export function ServicesPricingPanel() {
                         title="In-Shop Services"
                         services={inShop}
                         onEdit={setEditTarget}
-                        onToggleActive={(service) => void toggleActive(service)}
+                        onToggleActive={requestToggle}
                     />
                     <ServiceGroup
                         title="Outdoor / Mobile Services"
                         services={outdoor}
                         onEdit={setEditTarget}
-                        onToggleActive={(service) => void toggleActive(service)}
+                        onToggleActive={requestToggle}
                     />
                 </>
+            )}
+
+            {deactivateTarget && (
+                <ConfirmDialog
+                    destructive
+                    title="Deactivate this service?"
+                    message={`${deactivateTarget.name} will be removed from the price list and online booking. You can activate it again at any time.`}
+                    confirmLabel="Deactivate"
+                    onCancel={() => setDeactivateTarget(null)}
+                    onConfirm={() => {
+                        setDeactivateTarget(null)
+                        void toggleActive(deactivateTarget)
+                    }}
+                />
             )}
 
             {showForm && (

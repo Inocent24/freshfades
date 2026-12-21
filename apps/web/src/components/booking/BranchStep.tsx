@@ -7,16 +7,20 @@ export function BranchStep({
     onSelect,
     onContinue,
     onCancel,
+    subline,
 }: {
     selected: Branch | null
     onSelect: (branch: Branch) => void
     onContinue: () => void
     onCancel?: () => void
+    /** Optional line shown under the heading. */
+    subline?: string
 }) {
     return (
         <section className="min-h-[400px] bg-card px-12 pb-16 pt-[52px] max-md:px-6">
             <div className="mx-auto max-w-[680px]">
-                <h2 className="mb-8 font-condensed text-[clamp(28px,4vw,44px)] uppercase leading-[0.92] text-foreground">Choose a Branch</h2>
+                <h2 className={cn("font-condensed text-[clamp(28px,4vw,44px)] uppercase leading-[0.92] text-foreground", subline ? "mb-2" : "mb-8")}>Choose a Branch</h2>
+                {subline && <p className="mb-9 text-sm text-muted-foreground">{subline}</p>}
                 <div className="mb-10 flex flex-col gap-3">
                     {BRANCHES.map((branch) => {
                         const active = selected?.id === branch.id

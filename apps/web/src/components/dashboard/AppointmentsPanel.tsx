@@ -217,7 +217,10 @@ export function AppointmentsPanel({
                                             {showBranch ? `${booking.customerPhone || "—"} · ${branchName(booking.branchId)}` : booking.customerPhone || "—"}
                                         </p>
                                     </Cell>
-                                    <Cell className="text-xs text-muted-foreground max-xl:col-span-2 max-xl:break-words xl:truncate">{booking.service}</Cell>
+                                    <Cell as="div" className="min-w-0 max-xl:col-span-2">
+                                        <p className="text-xs text-muted-foreground max-xl:break-words xl:truncate">{booking.service}</p>
+                                        {booking.notes && <p className="break-words text-[11px] text-foreground">{booking.notes}</p>}
+                                    </Cell>
                                     <Cell className="text-xs text-muted-foreground max-xl:break-words xl:truncate">
                                         <span className="xl:hidden">Barber: </span>
                                         {booking.barber}

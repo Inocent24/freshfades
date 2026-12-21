@@ -24,6 +24,34 @@ import { fetchServices, formatServicePrice, type ApiService } from "@/lib/servic
 import { toast } from "@/lib/toast"
 import type { StaffMember } from "@/components/manager/manager-data"
 import { formatAmount } from "@/lib/money"
+import { useDraft } from "@/lib/use-draft"
+
+/** The unsent form, kept across view changes and refresh. */
+interface PaymentDraft {
+    mode: PaymentType
+    customer: string
+    method: PaymentMethod
+    reference: string
+    notes: string
+    selectedServices: string[]
+    barber: string
+    servicePrice: string
+    product: string
+    quantity: string
+}
+
+const EMPTY_DRAFT: PaymentDraft = {
+    mode: "service",
+    customer: "",
+    method: "Mpamba",
+    reference: "",
+    notes: "",
+    selectedServices: [],
+    barber: "",
+    servicePrice: "",
+    product: "",
+    quantity: "1",
+}
 
 /**
  * Price bounds of the selected services, mirroring the API: fixed services cost their list price,
@@ -90,21 +118,12 @@ export function ManagerRecordPayment({
     onInventoryRefresh: () => void
 }) {
     const fieldId = useId()
-    const [mode, setMode] = useState<PaymentType>("service")
-    // Shared fields
-    const [customer, setCustomer] = useState("")
-    const [method, setMethod] = useState<PaymentMethod>("Mpamba")
-    const [reference, setReference] = useState("")
-    const [notes, setNotes] = useState("")
-    const [nowLabel, setNowLabel] = useState(nowDisplay)
-    // Service sale
-    const [selectedServices, setSelectedServices] = useState<string[]>([])
-    const [barber, setBarber] = useState("")
+    const [draft, setDraft, clearDraft] = useDraft(`payment:${branchId}`, EMPTY_DRAFT)
+    const { mode, customer, method, reference, notes, product, quantity } = draft
     // Only used when a selected service is ranged or quoted; fixed services are priced from the list.
-    const [servicePrice, setServicePrice] = useState("")
-    // Product sale
-    const [product, setProduct] = useState("")
-    const [quantity, setQuantity] = useState("1")
+    const { servicePrice } = draft
+    const update = (changes: Partial<PaymentDraft>) => setDraft((current) => ({ ...current, ...changes }))
+    const [nowLabel, setNowLabel] = useState(nowDisplay)
 
     // Delete flow: fetch the server's preview, confirm in a modal, then delete.
     const [loadingDeleteId, setLoadingDeleteId] = useState<string | null>(null)
@@ -123,6 +142,12 @@ export function ManagerRecordPayment({
                 // Fetch failed — keep apiServices null so the form falls back to constants.
             })
     }, [])
+
+    // A restored draft may name a service or barber that is no longer offered.
+    const selectedServices = apiServices
+        ? draft.selectedServices.filter((name) => apiServices.some((s) => s.name === name))
+        : draft.selectedServices
+    const barber = staff.some((member) => member.name === draft.barber) ? draft.barber : ""
 
     const refLabel = METHOD_REF_LABEL[method]
     const referenceOk = refLabel === null || reference.trim().length > 0
@@ -165,18 +190,18 @@ export function ManagerRecordPayment({
         const next = selectedServices.includes(name)
             ? selectedServices.filter((s) => s !== name)
             : [...selectedServices, name]
-        setSelectedServices(next)
-        setServicePrice("")
+        update({ selectedServices: next, servicePrice: "" })
     }
 
     const selectProduct = (name: string) => {
-        setProduct(name)
-        setQuantity("1")
+        update({ product: name, quantity: "1" })
     }
 
     const record = async () => {
         if (!ready || saving) return
         setSaving(true)
+        // Drop the stored copy while saving, so leaving and coming back cannot record the same entry twice.
+        clearDraft()
         const base = {
             branchId,
             customer: customer.trim(),
@@ -205,18 +230,12 @@ export function ManagerRecordPayment({
             onChange([...payments, payment])
             if (mode === "product") onInventoryRefresh()
             toast.success(`${payment.type === "product" ? "Product sale" : "Payment"} recorded — ${formatMk(payment.amount)}`)
-            // Reset for the next entry
-            setCustomer("")
-            setSelectedServices([])
-            setBarber("")
-            setServicePrice("")
-            setProduct("")
-            setQuantity("1")
-            setMethod("Mpamba")
-            setReference("")
-            setNotes("")
+            // Reset for the next entry (the Service / Product Sale choice stays)
+            setDraft((current) => ({ ...EMPTY_DRAFT, mode: current.mode }))
+            clearDraft()
             setNowLabel(nowDisplay())
         } catch (error) {
+            setDraft((current) => current)
             toast.error(error instanceof ApiRequestError ? error.message : "Could not record the payment — try again.")
         } finally {
             setSaving(false)
@@ -276,7 +295,7 @@ export function ManagerRecordPayment({
                                 key={option}
                                 type="button"
                                 aria-pressed={mode === option}
-                                onClick={() => setMode(option)}
+                                onClick={() => update({ mode: option })}
                                 className={cn(
                                     "cursor-pointer rounded-md border-none px-4 py-2 text-xs font-semibold",
                                     mode === option
@@ -295,7 +314,7 @@ export function ManagerRecordPayment({
                         <FieldLabel htmlFor={`${fieldId}-customer-name`}>Customer name (optional)</FieldLabel>
                         <input id={`${fieldId}-customer-name`}
                             value={customer}
-                            onChange={(event) => setCustomer(event.target.value)}
+                            onChange={(event) => update({ customer: event.target.value })}
                             placeholder="e.g. Chisomo Banda"
                             className={inputClass}
                         />
@@ -350,7 +369,7 @@ export function ManagerRecordPayment({
                             </div>
                             <div>
                                 <FieldLabel htmlFor={`${fieldId}-barber`}>Barber</FieldLabel>
-                                <select id={`${fieldId}-barber`} value={barber} onChange={(event) => setBarber(event.target.value)} className={cn(inputClass, "cursor-pointer")}>
+                                <select id={`${fieldId}-barber`} value={barber} onChange={(event) => update({ barber: event.target.value })} className={cn(inputClass, "cursor-pointer")}>
                                     <option value="" disabled>Select a barber…</option>
                                     {staff.map((member) => (
                                         <option key={member.id} value={member.name}>{member.name}</option>
@@ -365,7 +384,7 @@ export function ManagerRecordPayment({
                                         min={priceBounds.min}
                                         max={priceBounds.max ?? undefined}
                                         value={servicePrice}
-                                        onChange={(event) => setServicePrice(event.target.value)}
+                                        onChange={(event) => update({ servicePrice: event.target.value })}
                                         className={inputClass}
                                     />
                                     <p className="mt-1 text-[11px] text-muted-foreground">
@@ -409,7 +428,7 @@ export function ManagerRecordPayment({
                                     min="1"
                                     max={Math.max(1, stock)}
                                     value={quantity}
-                                    onChange={(event) => setQuantity(event.target.value)}
+                                    onChange={(event) => update({ quantity: event.target.value })}
                                     disabled={product === "" || stock === 0}
                                     className={inputClass}
                                 />
@@ -441,7 +460,7 @@ export function ManagerRecordPayment({
                                     key={option}
                                     type="button"
                                     aria-pressed={method === option}
-                                    onClick={() => setMethod(option)}
+                                    onClick={() => update({ method: option })}
                                     className={cn(
                                         "cursor-pointer rounded-xl px-3.5 py-2 text-xs font-semibold",
                                         method === option
@@ -459,7 +478,7 @@ export function ManagerRecordPayment({
                             <FieldLabel htmlFor={`${fieldId}-reference`}>{refLabel}</FieldLabel>
                             <input id={`${fieldId}-reference`}
                                 value={reference}
-                                onChange={(event) => setReference(event.target.value)}
+                                onChange={(event) => update({ reference: event.target.value })}
                                 placeholder="Transaction reference"
                                 className={inputClass}
                             />
@@ -469,7 +488,7 @@ export function ManagerRecordPayment({
                         <FieldLabel htmlFor={`${fieldId}-notes`}>Notes (optional)</FieldLabel>
                         <textarea id={`${fieldId}-notes`}
                             value={notes}
-                            onChange={(event) => setNotes(event.target.value)}
+                            onChange={(event) => update({ notes: event.target.value })}
                             placeholder="Any remarks…"
                             className={cn(inputClass, "h-[42px] resize-none")}
                         />

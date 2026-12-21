@@ -1,6 +1,8 @@
 import { useState } from "react"
 import { ApiRequestError } from "@/lib/api"
 import { createShiftReportApi } from "@/lib/shift-reports"
+import { todayInBlantyre } from "@/lib/bookings"
+import { useDraft } from "@/lib/use-draft"
 import { toast } from "@/lib/toast"
 import { cn } from "@/lib/utils"
 import { Badge, Card } from "@/components/dashboard/primitives"
@@ -42,6 +44,8 @@ function NotesField({
     )
 }
 
+const EMPTY_NOTES = { issues: "", inventoryRequests: "", notes: "" }
+
 const REPORT_GRID = "grid grid-cols-[1.5fr_1fr_1fr_1fr_1fr] items-center gap-2"
 
 export function ManagerReport({
@@ -69,24 +73,28 @@ export function ManagerReport({
 }) {
     const [sent, setSent] = useState(false)
     const [sending, setSending] = useState(false)
-    const [issues, setIssues] = useState("")
-    const [inventoryRequests, setInventoryRequests] = useState("")
-    const [notes, setNotes] = useState("")
+    // Keyed by day too, so yesterday's unsent notes never show up today.
+    const [draft, setDraft, clearDraft] = useDraft(`report:${branchName}:${todayInBlantyre()}`, EMPTY_NOTES)
+    const { issues, inventoryRequests, notes } = draft
 
     // Editing a note after sending makes the report sendable again.
-    const edit = (setter: (value: string) => void) => (value: string) => {
-        setter(value)
+    const edit = (field: keyof typeof EMPTY_NOTES) => (value: string) => {
+        setDraft((current) => ({ ...current, [field]: value }))
         setSent(false)
     }
 
     const sendReport = async () => {
         if (sending || sent) return
         setSending(true)
+        // Drop the stored copy while sending, so leaving and coming back cannot send the same report twice.
+        clearDraft()
         try {
             await createShiftReportApi({ issues, inventoryRequests, notes })
             setSent(true)
+            clearDraft()
             toast.success("Report sent to owner")
         } catch (error) {
+            setDraft((current) => current)
             toast.error(error instanceof ApiRequestError ? error.message : "Could not send the report — try again.")
         } finally {
             setSending(false)
@@ -135,9 +143,9 @@ export function ManagerReport({
                     <h2 className="mb-1 font-sans text-sm font-bold text-foreground">End-of-day notes</h2>
                     <p className="mb-4 text-[11px] text-muted-foreground">Send daily summary to owner</p>
                     <div className="flex flex-col gap-3">
-                        <NotesField id="report-issues" label="Issues / Incidents" placeholder="Any incidents, complaints, or issues today..." height={80} value={issues} onChange={edit(setIssues)} />
-                        <NotesField id="report-inventory" label="Inventory Requests" placeholder="Products that need restocking..." height={60} value={inventoryRequests} onChange={edit(setInventoryRequests)} />
-                        <NotesField id="report-notes" label="General Notes" placeholder="Anything else to report..." height={60} value={notes} onChange={edit(setNotes)} />
+                        <NotesField id="report-issues" label="Issues / Incidents" placeholder="Any incidents, complaints, or issues today..." height={80} value={issues} onChange={edit("issues")} />
+                        <NotesField id="report-inventory" label="Inventory Requests" placeholder="Products that need restocking..." height={60} value={inventoryRequests} onChange={edit("inventoryRequests")} />
+                        <NotesField id="report-notes" label="General Notes" placeholder="Anything else to report..." height={60} value={notes} onChange={edit("notes")} />
                         <button
                             onClick={() => void sendReport()}
                             disabled={sending}

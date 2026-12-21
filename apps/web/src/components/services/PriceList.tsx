@@ -61,7 +61,7 @@ function ApiPriceRows({ services }: { services: ApiService[] }) {
 }
 
 export function PriceList() {
-    // "#/services?view=mobile" (Barber-on-the-Go CTA) shows only the outdoor/mobile section.
+    // "#/services?view=mobile" shows only the outdoor/mobile section.
     const mobileOnly = useHashQuery().get("view") === "mobile"
 
     const [services, setServices] = useState<ApiService[] | null>(null)
@@ -108,8 +108,15 @@ export function PriceList() {
                     outdoor && <ApiPriceRows services={outdoor} />
                 )}
 
+                <button
+                    onClick={() => navigate("book", "view=mobile")}
+                    className="mx-auto block w-fit min-h-[44px] cursor-pointer rounded-[14px] bg-ff-cobalt px-6 py-3 font-condensed text-base uppercase tracking-[0.06em] text-ff-porcelain transition-colors duration-150 hover:brightness-95"
+                >
+                    BOOK MOBILE SERVICE
+                </button>
+
                 {mobileOnly && (
-                    <div className="text-center">
+                    <div className="mt-4 text-center">
                         <button
                             onClick={() => navigate("services")}
                             className="cursor-pointer bg-transparent text-[11px] font-semibold tracking-[2px] text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"

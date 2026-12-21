@@ -2,7 +2,15 @@ import { Fragment } from "react"
 import { cn } from "@/lib/utils"
 
 /** Page title plus the progress indicator (filled up to the current 1-based step). */
-export function BookingHeader({ step, labels }: { step: number; labels: string[] }) {
+export function BookingHeader({
+    step,
+    labels,
+    subtitle = "Reserve your chair at any of our 3 branches",
+}: {
+    step: number
+    labels: string[]
+    subtitle?: string
+}) {
     return (
         <section className="bg-background px-12 pb-12 pt-[72px] max-md:px-6">
             <div className="mx-auto max-w-[680px] text-center">
@@ -13,7 +21,7 @@ export function BookingHeader({ step, labels }: { step: number; labels: string[]
                     Book Your Appointment
                 </h1>
                 <p className="text-[15px] leading-[1.7] text-muted-foreground">
-                    Reserve your chair at any of our 3 branches
+                    {subtitle}
                 </p>
             </div>
             <ol aria-label="Booking progress" className="mx-auto mt-10 flex max-w-[560px] items-center">

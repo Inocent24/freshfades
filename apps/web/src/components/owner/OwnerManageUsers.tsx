@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { cn } from "@/lib/utils"
 import { Badge, Card, Modal } from "@/components/dashboard/primitives"
+import { ConfirmDialog } from "@/components/dashboard/ConfirmDialog"
 import { BRANCHES } from "@/constants/branches"
 import { ApiRequestError } from "@/lib/api"
 import {
@@ -13,6 +14,9 @@ import {
 } from "@/lib/users"
 
 const TABLE_GRID = "grid grid-cols-[1.1fr_1.4fr_0.8fr_1.1fr_1.1fr_0.8fr_1.6fr] items-center gap-2"
+/** Below xl each user stacks as a card instead of a table row. */
+const ROW_STACKED = "max-xl:flex max-xl:flex-wrap max-xl:gap-x-3 max-xl:gap-y-1.5"
+const ACTION_SIZE = "max-xl:min-h-9 max-xl:text-xs"
 
 const inputClass =
     "w-full rounded-md border border-border bg-card px-2.5 py-2 text-[13px] text-foreground outline-none placeholder:text-muted-foreground focus:border-primary"
@@ -117,6 +121,8 @@ export function OwnerManageUsers() {
 
     const [resetTarget, setResetTarget] = useState<ManagedUser | null>(null)
     const [resetting, setResetting] = useState(false)
+
+    const [deactivateTarget, setDeactivateTarget] = useState<ManagedUser | null>(null)
 
     const [linkResult, setLinkResult] = useState<{ result: CreateUserResult; kind: "invite" | "reset" } | null>(null)
 
@@ -227,8 +233,8 @@ export function OwnerManageUsers() {
 
             {!failed && users && (
                 <div className="overflow-x-auto">
-                    <div className="min-w-[820px]">
-                        <div className={cn(TABLE_GRID, "rounded-t-lg bg-muted px-4 py-2.5")}>
+                    <div className="xl:min-w-[820px]">
+                        <div className={cn(TABLE_GRID, "rounded-t-lg bg-muted px-4 py-2.5 max-xl:hidden")}>
                             {["Username", "Email", "Role", "Branch", "Last login", "Status", "Actions"].map((header) => (
                                 <span key={header} className="text-xs font-medium text-muted-foreground">
                                     {header}
@@ -236,38 +242,42 @@ export function OwnerManageUsers() {
                             ))}
                         </div>
                         {users.map((user) => (
-                            <div key={user.id} className={cn(TABLE_GRID, "border-b border-muted px-4 py-3.5 last:border-b-0")}>
-                                <span className="truncate text-[13px] font-semibold text-foreground">{user.username}</span>
-                                <span className="truncate text-[13px] text-muted-foreground">{user.email ?? "—"}</span>
-                                <span className="text-[13px] capitalize text-foreground">{user.role}</span>
-                                <span className="truncate text-[13px] text-foreground">{branchName(user.branchId)}</span>
-                                <span className="text-[13px] text-muted-foreground">{formatLastLogin(user.lastLoginAt)}</span>
-                                <span>
+                            <div key={user.id} className={cn(TABLE_GRID, ROW_STACKED, "border-b border-muted px-4 py-3.5 last:border-b-0")}>
+                                <span className="text-[13px] font-semibold text-foreground max-xl:order-1 max-xl:min-w-0 max-xl:flex-1 max-xl:break-words xl:truncate">{user.username}</span>
+                                <span className="text-[13px] text-muted-foreground max-xl:order-3 max-xl:basis-full max-xl:break-words xl:truncate">{user.email ?? "—"}</span>
+                                <span className="text-[13px] capitalize text-foreground max-xl:order-4">{user.role}</span>
+                                <span className="text-[13px] text-foreground max-xl:order-5 max-xl:min-w-0 max-xl:break-words xl:truncate">{branchName(user.branchId)}</span>
+                                <span className="text-[13px] text-muted-foreground max-xl:order-6 max-xl:basis-full">
+                                    <span className="xl:hidden">Last login: </span>
+                                    {formatLastLogin(user.lastLoginAt)}
+                                </span>
+                                <span className="max-xl:order-2">
                                     <Badge tone={user.isActive ? "green" : "neutral"}>
                                         {user.isActive ? "Active" : "Inactive"}
                                     </Badge>
                                 </span>
-                                <span className="flex flex-wrap gap-2">
+                                <span className="flex flex-wrap gap-2 max-xl:order-7 max-xl:basis-full">
                                     {user.role === "owner" ? (
                                         <span className="text-[13px] text-muted-foreground">—</span>
                                     ) : (
                                         <>
                                             <button
                                                 onClick={() => openEdit(user)}
-                                                className="neu-btn cursor-pointer rounded-xl px-2 py-1 text-[11px] font-semibold text-foreground"
+                                                className={cn("neu-btn cursor-pointer rounded-xl px-2 py-1 text-[11px] font-semibold text-foreground", ACTION_SIZE)}
                                             >
                                                 Edit
                                             </button>
                                             <button
                                                 onClick={() => setResetTarget(user)}
-                                                className="neu-btn cursor-pointer rounded-xl px-2 py-1 text-[11px] font-semibold text-foreground"
+                                                className={cn("neu-btn cursor-pointer rounded-xl px-2 py-1 text-[11px] font-semibold text-foreground", ACTION_SIZE)}
                                             >
                                                 Reset password
                                             </button>
                                             <button
-                                                onClick={() => void toggleActive(user)}
+                                                onClick={() => (user.isActive ? setDeactivateTarget(user) : void toggleActive(user))}
                                                 className={cn(
                                                     "cursor-pointer rounded-[4px] border px-2 py-1 text-[11px] font-semibold",
+                                                    ACTION_SIZE,
                                                     user.isActive
                                                         ? "border-destructive/30 bg-danger-soft text-destructive"
                                                         : "border-ok/30 bg-ok-soft text-ok",
@@ -384,6 +394,20 @@ export function OwnerManageUsers() {
                         </button>
                     </div>
                 </Modal>
+            )}
+
+            {deactivateTarget && (
+                <ConfirmDialog
+                    destructive
+                    title="Deactivate this user?"
+                    message={`${deactivateTarget.username} will no longer be able to sign in. You can reactivate the account at any time.`}
+                    confirmLabel="Deactivate"
+                    onCancel={() => setDeactivateTarget(null)}
+                    onConfirm={() => {
+                        setDeactivateTarget(null)
+                        void toggleActive(deactivateTarget)
+                    }}
+                />
             )}
 
             {linkResult && (

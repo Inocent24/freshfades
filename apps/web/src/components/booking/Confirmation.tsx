@@ -1,11 +1,12 @@
 import { cn } from "@/lib/utils"
 import { navigate } from "@/lib/router"
+import type { Branch } from "@/constants/branches"
 
-function DetailRow({ label, value, gold = false, last = false }: { label: string; value: string; gold?: boolean; last?: boolean }) {
+function DetailRow({ label, value, gold = false, last = false }: { label: string; value: React.ReactNode; gold?: boolean; last?: boolean }) {
     return (
-        <div className={cn("flex justify-between", !last && "border-b border-ff-ink/15 pb-3")}>
-            <span className="text-[13px] text-muted-foreground">{label}</span>
-            <span className={gold ? "text-[13px] font-semibold text-ff-ink" : "text-[13px] font-medium text-foreground"}>
+        <div className={cn("flex justify-between gap-4", !last && "border-b border-ff-ink/15 pb-3")}>
+            <span className="shrink-0 text-[13px] text-muted-foreground">{label}</span>
+            <span className={cn("min-w-0 text-right text-[13px] [overflow-wrap:anywhere]", gold ? "font-semibold text-ff-ink" : "font-medium text-foreground")}>
                 {value}
             </span>
         </div>
@@ -15,9 +16,15 @@ function DetailRow({ label, value, gold = false, last = false }: { label: string
 export function Confirmation({
     firstName,
     summary,
+    branch,
+    location,
 }: {
     firstName: string
     summary: { branch: string; services: { name: string; price: string }[]; barber: string; time: string; total: string }
+    /** The booked branch, for its address and phone number. */
+    branch: Branch | null
+    /** Where the barber goes; set for mobile bookings only. */
+    location?: string
 }) {
     return (
         <section className="min-h-[400px] bg-card px-12 py-20 text-center max-md:px-6">
@@ -37,15 +44,41 @@ export function Confirmation({
                         {summary.services.map((service) => (
                             <DetailRow key={service.name} label={service.name} value={service.price} />
                         ))}
-                        <DetailRow label="Branch" value={summary.branch} />
+                        <DetailRow
+                            label="Branch"
+                            value={
+                                <>
+                                    <span className="block">{summary.branch}</span>
+                                    {!location &&
+                                        branch?.address.map((line) => (
+                                            <span key={line} className="block font-normal text-muted-foreground">{line}</span>
+                                        ))}
+                                </>
+                            }
+                        />
+                        {branch && (
+                            <DetailRow
+                                label="Phone"
+                                value={
+                                    <a href={`tel:${branch.phone.replace(/\s/g, "")}`} className="font-bold tabular-nums underline underline-offset-4">
+                                        {branch.phone}
+                                    </a>
+                                }
+                            />
+                        )}
+                        {location && <DetailRow label="Location" value={location} />}
                         <DetailRow label="Barber" value={summary.barber} />
                         <DetailRow label="Time" value={summary.time} />
                         <DetailRow label="Total" value={summary.total} gold last />
                     </div>
                 </div>
 
+                <p className="mb-4 text-sm font-medium text-foreground">Need to change or cancel? Call this branch.</p>
+
                 <p className="mx-auto mb-9 max-w-[360px] text-sm leading-[1.7] text-muted-foreground">
-                    See you at the lounge — come fresh, leave fresher.
+                    {location
+                        ? "Your barber will come to you. The travel fee is extra and depends on distance."
+                        : "See you at the lounge — come fresh, leave fresher."}
                 </p>
                 <button
                     onClick={() => navigate("home")}

@@ -16,7 +16,7 @@ const SECTIONS: Section[] = [
         heading: "What we collect",
         body: (
             <ul className="list-disc space-y-1.5 pl-5">
-                <li>When you book: your name, your phone number, the branch, barber, services, date and time</li>
+                <li>When you book: your name, your phone number, the branch, barber, services, date and time. For a mobile booking we also collect the place you ask us to come to</li>
                 <li>Payment details recorded by staff: the amount and the method (cash, Mpamba or Airtel Money). We never see your mobile money PIN or any card details</li>
                 <li>When you visit the site: your internet (IP) address, device and browser type, the pages you open and the booking steps you finish. These are tied to a random ID saved in your browser, not to your name</li>
                 <li>Photos in our gallery: pictures of haircuts that staff upload. We only post a photo of a customer with their OK</li>

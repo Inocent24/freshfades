@@ -1,13 +1,14 @@
 import { useId, useState } from "react"
+import { cn } from "@/lib/utils"
 import { MALAWI_PHONE_ERROR, normalizeMalawiPhone } from "@/lib/phone"
 import { BackButton, CancelButton, ContinueButton } from "@/components/booking/StepControls"
 import { MalawiPhoneInput } from "@/components/MalawiPhoneInput"
 
 function SummaryRow({ label, value, gold = false }: { label: string; value: string; gold?: boolean }) {
     return (
-        <div className="flex justify-between">
-            <span className="text-[13px] text-muted-foreground">{label}</span>
-            <span className={gold ? "font-condensed text-lg text-ff-ink" : "text-[13px] font-medium text-foreground"}>
+        <div className="flex justify-between gap-4">
+            <span className="shrink-0 text-[13px] text-muted-foreground">{label}</span>
+            <span className={cn("min-w-0 text-right [overflow-wrap:anywhere]", gold ? "font-condensed text-lg text-ff-ink" : "text-[13px] font-medium text-foreground")}>
                 {value}
             </span>
         </div>
@@ -23,6 +24,7 @@ function Input({
     onBlur,
     error,
     autoComplete,
+    maxLength,
 }: {
     label: string
     type: string
@@ -32,6 +34,7 @@ function Input({
     onBlur?: () => void
     error?: string
     autoComplete?: string
+    maxLength?: number
 }) {
     const inputId = useId()
     const errorId = useId()
@@ -42,6 +45,7 @@ function Input({
                 id={inputId}
                 type={type}
                 autoComplete={autoComplete}
+                maxLength={maxLength}
                 placeholder={placeholder}
                 value={value}
                 onChange={(event) => onChange(event.target.value)}
@@ -66,6 +70,9 @@ export function DetailsStep({
     phone,
     onNameChange,
     onPhoneChange,
+    mobile = false,
+    location,
+    onLocationChange,
     onBack,
     onConfirm,
     submitting = false,
@@ -78,6 +85,10 @@ export function DetailsStep({
     phone: string
     onNameChange: (value: string) => void
     onPhoneChange: (value: string) => void
+    /** Mobile bookings also ask where the barber should go. */
+    mobile?: boolean
+    location: string
+    onLocationChange: (value: string) => void
     onBack: () => void
     onConfirm: () => void
     /** True while the booking is being posted to the API. */
@@ -92,9 +103,11 @@ export function DetailsStep({
     const phoneValid = normalizeMalawiPhone(phone) !== null
     const phoneError = !phoneValid && (phoneTouched || confirmAttempted) ? MALAWI_PHONE_ERROR : undefined
 
+    const locationValid = !mobile || location.trim().length >= 5
+
     const handleConfirm = () => {
         setConfirmAttempted(true)
-        if (phoneValid) onConfirm()
+        if (phoneValid && locationValid) onConfirm()
     }
 
     return (
@@ -106,7 +119,7 @@ export function DetailsStep({
                 <div className="mb-5">
                     <Input label="FULL NAME" type="text" autoComplete="name" placeholder="e.g. Chisomo Banda" value={name} onChange={onNameChange} />
                 </div>
-                <div className="mb-9">
+                <div className={mobile ? "mb-5" : "mb-9"}>
                     <label htmlFor={phoneId} className="mb-2.5 block text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
                         PHONE NUMBER
                     </label>
@@ -128,6 +141,20 @@ export function DetailsStep({
                     )}
                 </div>
 
+                {mobile && (
+                    <div className="mb-9">
+                        <Input
+                            label="WHERE SHOULD WE COME?"
+                            type="text"
+                            autoComplete="street-address"
+                            placeholder="e.g. Near Chitakale Market, blue gate"
+                            maxLength={200}
+                            value={location}
+                            onChange={onLocationChange}
+                        />
+                    </div>
+                )}
+
                 <div className="mb-9 rounded-[20px] border-2 border-ff-ink bg-ff-paper px-[22px] py-5">
                     <p className="mb-3.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">BOOKING SUMMARY</p>
                     <div className="flex flex-col gap-2.5">
@@ -135,6 +162,7 @@ export function DetailsStep({
                         <SummaryRow label="Service" value={summary.service} />
                         <SummaryRow label="Barber" value={summary.barber} />
                         <SummaryRow label="Time" value={summary.time} />
+                        {mobile && <SummaryRow label="Location" value={location.trim()} />}
                         <SummaryRow label="Price" value={summary.price} gold />
                     </div>
                 </div>
@@ -163,7 +191,7 @@ export function DetailsStep({
 
                 <div className="flex gap-3">
                     <BackButton onClick={onBack} />
-                    <ContinueButton enabled={name.trim().length > 1 && phoneValid && !submitting} onClick={handleConfirm}>
+                    <ContinueButton enabled={name.trim().length > 1 && phoneValid && locationValid && !submitting} onClick={handleConfirm}>
                         {submitting ? "BOOKING…" : "CONFIRM BOOKING"}
                     </ContinueButton>
                     <CancelButton />

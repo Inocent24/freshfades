@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useId, useRef, useState } from "react"
 import { cn } from "@/lib/utils"
 import { Badge, Card, Modal } from "@/components/dashboard/primitives"
 import { Button } from "@/components/ui/button"
@@ -66,6 +66,8 @@ export function InventoryPanel({
     /** Per-row restock trigger — only the manager's dashboard passes this. */
     onRequestRestock?: (item: InventoryItem) => void
 }) {
+    const fieldId = useId()
+    const newNameRef = useRef<HTMLInputElement>(null)
     const [showAdd, setShowAdd] = useState(false)
     const [newName, setNewName] = useState("")
     const [newCategory, setNewCategory] = useState(STOCK_CATEGORIES[0])
@@ -98,6 +100,10 @@ export function InventoryPanel({
             if (editImagePreview) URL.revokeObjectURL(editImagePreview)
         }
     }, [editImagePreview])
+
+    useEffect(() => {
+        if (showAdd) newNameRef.current?.focus()
+    }, [showAdd])
 
     const lowCount = inventory.filter((item) => item.stock <= 3).length
 
@@ -246,11 +252,71 @@ export function InventoryPanel({
                     <h2 className="font-sans text-sm font-bold text-foreground">Stock items</h2>
                     <button
                         onClick={toggleAdd}
+                        aria-expanded={showAdd}
                         className="neu-btn-primary cursor-pointer rounded-xl px-4 py-[7px] text-[11px] font-bold"
                     >
                         Add item
                     </button>
                 </div>
+                {showAdd && (
+                    <div className="border-b-2 border-dashed border-border bg-muted/50 px-5 py-[18px]">
+                        <p className="mb-3.5 text-xs font-medium text-muted-foreground">New item</p>
+                        <div className="mb-3.5 flex items-center gap-3">
+                            {newImagePreview ? (
+                                <img src={newImagePreview} alt="" className="h-12 w-12 rounded-md object-cover" />
+                            ) : (
+                                <ProductPlaceholder className="h-12 w-12" />
+                            )}
+                            <label className="neu-btn cursor-pointer rounded-xl px-3 py-[7px] text-[11px] font-semibold text-muted-foreground hover:text-foreground">
+                                Choose image…
+                                <input
+                                    type="file"
+                                    accept="image/jpeg,image/png,image/webp"
+                                    onChange={onNewFileChange}
+                                    className="hidden"
+                                />
+                            </label>
+                            {newImageError && <p className="text-xs text-destructive">{newImageError}</p>}
+                        </div>
+                        <div className="grid grid-cols-[2fr_1fr_1fr_1fr_auto] items-end gap-2.5 max-md:grid-cols-2">
+                            <div>
+                                <label htmlFor={`${fieldId}-name`} className="mb-[5px] block text-xs font-medium text-muted-foreground">Product name</label>
+                                <input ref={newNameRef} id={`${fieldId}-name`} value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="e.g. Hair Pomade" className={inputClass} />
+                            </div>
+                            <div>
+                                <label htmlFor={`${fieldId}-category`} className="mb-[5px] block text-xs font-medium text-muted-foreground">Category</label>
+                                <select id={`${fieldId}-category`} value={newCategory} onChange={(e) => setNewCategory(e.target.value)} className={cn(inputClass, "cursor-pointer")}>
+                                    {STOCK_CATEGORIES.map((category) => (
+                                        <option key={category}>{category}</option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div>
+                                <label htmlFor={`${fieldId}-stock`} className="mb-[5px] block text-xs font-medium text-muted-foreground">In stock</label>
+                                <input id={`${fieldId}-stock`} value={newStock} onChange={(e) => setNewStock(e.target.value)} type="number" placeholder="0" className={inputClass} />
+                            </div>
+                            <div>
+                                <label htmlFor={`${fieldId}-price`} className="mb-[5px] block text-xs font-medium text-muted-foreground">Price (MK)</label>
+                                <input id={`${fieldId}-price`} value={newPrice} onChange={(e) => setNewPrice(e.target.value)} placeholder="e.g. 15000" className={inputClass} />
+                            </div>
+                            <div className="flex gap-2">
+                                <button
+                                    onClick={() => void addItem()}
+                                    disabled={addSaving}
+                                    className="neu-btn-primary cursor-pointer whitespace-nowrap rounded-xl px-[18px] py-[9px] text-[11px] font-bold disabled:cursor-not-allowed disabled:opacity-60"
+                                >
+                                    {addSaving ? "Uploading…" : "Save"}
+                                </button>
+                                <button
+                                    onClick={toggleAdd}
+                                    className="neu-btn cursor-pointer rounded-xl px-3 py-[9px] text-[13px] text-muted-foreground"
+                                >
+                                    ✕
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                )}
                 <div className={cn(GRID, "border-b border-border bg-muted px-5 py-3 max-md:hidden")}>
                     {["Product", "Category", "In stock", "Sell price", "Status", ""].map((header, index) => (
                         <span key={index} className="text-xs font-medium text-muted-foreground">
@@ -323,65 +389,6 @@ export function InventoryPanel({
                         </div>
                     )
                 })}
-                {showAdd && (
-                    <div className="border-t-2 border-dashed border-border bg-muted/50 px-5 py-[18px]">
-                        <p className="mb-3.5 text-xs font-medium text-muted-foreground">New item</p>
-                        <div className="mb-3.5 flex items-center gap-3">
-                            {newImagePreview ? (
-                                <img src={newImagePreview} alt="" className="h-12 w-12 rounded-md object-cover" />
-                            ) : (
-                                <ProductPlaceholder className="h-12 w-12" />
-                            )}
-                            <label className="neu-btn cursor-pointer rounded-xl px-3 py-[7px] text-[11px] font-semibold text-muted-foreground hover:text-foreground">
-                                Choose image…
-                                <input
-                                    type="file"
-                                    accept="image/jpeg,image/png,image/webp"
-                                    onChange={onNewFileChange}
-                                    className="hidden"
-                                />
-                            </label>
-                            {newImageError && <p className="text-xs text-destructive">{newImageError}</p>}
-                        </div>
-                        <div className="grid grid-cols-[2fr_1fr_1fr_1fr_auto] items-end gap-2.5 max-md:grid-cols-2">
-                            <div>
-                                <p className="mb-[5px] text-xs font-medium text-muted-foreground">Product name</p>
-                                <input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="e.g. Hair Pomade" className={inputClass} />
-                            </div>
-                            <div>
-                                <p className="mb-[5px] text-xs font-medium text-muted-foreground">Category</p>
-                                <select aria-label="Category" value={newCategory} onChange={(e) => setNewCategory(e.target.value)} className={cn(inputClass, "cursor-pointer")}>
-                                    {STOCK_CATEGORIES.map((category) => (
-                                        <option key={category}>{category}</option>
-                                    ))}
-                                </select>
-                            </div>
-                            <div>
-                                <p className="mb-[5px] text-xs font-medium text-muted-foreground">In stock</p>
-                                <input value={newStock} onChange={(e) => setNewStock(e.target.value)} type="number" placeholder="0" className={inputClass} />
-                            </div>
-                            <div>
-                                <p className="mb-[5px] text-xs font-medium text-muted-foreground">Price (MK)</p>
-                                <input value={newPrice} onChange={(e) => setNewPrice(e.target.value)} placeholder="e.g. 15000" className={inputClass} />
-                            </div>
-                            <div className="flex gap-2">
-                                <button
-                                    onClick={() => void addItem()}
-                                    disabled={addSaving}
-                                    className="neu-btn-primary cursor-pointer whitespace-nowrap rounded-xl px-[18px] py-[9px] text-[11px] font-bold disabled:cursor-not-allowed disabled:opacity-60"
-                                >
-                                    {addSaving ? "Uploading…" : "Save"}
-                                </button>
-                                <button
-                                    onClick={toggleAdd}
-                                    className="neu-btn cursor-pointer rounded-xl px-3 py-[9px] text-[13px] text-muted-foreground"
-                                >
-                                    ✕
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                )}
             </Card>
 
             {editTarget && (

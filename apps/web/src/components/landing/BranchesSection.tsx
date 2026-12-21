@@ -50,7 +50,7 @@ export function BranchesSection() {
                                     {branch.teaserAddress[0]}<br />{branch.teaserAddress[1]}
                                 </p>
                                 <button
-                                    onClick={() => navigate("book")}
+                                    onClick={() => navigate("book", `branch=${branch.id}`)}
                                     className="mx-auto block w-fit min-h-[44px] cursor-pointer rounded-[14px] bg-ff-cobalt px-6 py-3 font-condensed text-base uppercase tracking-[0.06em] text-ff-porcelain transition-colors duration-150 hover:brightness-95"
                                 >
                                     BOOK AT THIS LOCATION

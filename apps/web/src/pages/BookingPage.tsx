@@ -9,13 +9,13 @@ import { BarberStep } from "@/components/booking/BarberStep"
 import { TimeStep } from "@/components/booking/TimeStep"
 import { DetailsStep } from "@/components/booking/DetailsStep"
 import { Confirmation } from "@/components/booking/Confirmation"
-import { useHashQuery } from "@/lib/router"
+import { currentRoute, useHashQuery } from "@/lib/router"
 import { useAnalytics } from "@/lib/use-analytics"
 import { api, ApiRequestError, type BookingPayload } from "@/lib/api"
 import { todayInBlantyre } from "@/lib/bookings"
 import { MALAWI_PHONE_ERROR, normalizeMalawiPhone } from "@/lib/phone"
 import { fetchServices, formatServicePrice, isAddonName, stripMobileSuffix, type BookableService } from "@/lib/services"
-import type { Branch } from "@/constants/branches"
+import { BRANCHES, type Branch } from "@/constants/branches"
 import type { Barber } from "@/constants/barbers"
 import { formatMK } from "@/lib/money"
 
@@ -47,19 +47,29 @@ function formatTotal(selected: BookableService[]): string {
 }
 
 export default function BookingPage() {
+    // A changed query (e.g. BOOK NOW while on "?view=mobile") starts a clean booking.
+    const query = useHashQuery().toString()
+    return <BookingFlow key={query} query={query} />
+}
+
+function BookingFlow({ query }: { query: string }) {
     // "#/book?view=mobile" (Barber-on-the-Go CTAs) books outdoor services only.
-    const mobile = useHashQuery().get("view") === "mobile"
+    const mobile = new URLSearchParams(query).get("view") === "mobile"
     const flow = FLOW
     const analytics = useAnalytics()
 
     const [stepIndex, setStepIndex] = useState(0)
-    const [branch, setBranch] = useState<Branch | null>(null)
+    // "#/book?branch=<id>" (BOOK AT THIS LOCATION) preselects that branch.
+    const [branch, setBranch] = useState<Branch | null>(
+        () => BRANCHES.find((b) => b.id === new URLSearchParams(query).get("branch")) ?? null,
+    )
     const [services, setServices] = useState<BookableService[]>([])
     const [barber, setBarber] = useState<Barber | null>(null)
     const [date, setDate] = useState<string>(todayInBlantyre())
     const [time, setTime] = useState<string | null>(null)
     const [name, setName] = useState("")
     const [phone, setPhone] = useState("")
+    const [location, setLocation] = useState("")
     const [submitting, setSubmitting] = useState(false)
     const [submitError, setSubmitError] = useState<string | null>(null)
     const [bookableServices, setBookableServices] = useState<BookableService[] | undefined>(undefined)
@@ -96,15 +106,51 @@ export default function BookingPage() {
         analytics.logBookingEvent("started")
     }, [analytics])
 
-    const goTo = (index: number) => {
-        setStepIndex(index)
-        window.scrollTo(0, 0)
-    }
-    const back = () => goTo(stepIndex - 1)
+    // Each step is a history entry (same URL), so the phone's back button goes back one step.
+    useEffect(() => {
+        // The form is empty on mount (e.g. after a refresh), so this entry is step 0.
+        window.history.replaceState({ ffBookStep: 0 }, "")
+    }, [])
+
+    useEffect(() => {
+        const previous = window.history.scrollRestoration
+        window.history.scrollRestoration = "manual"
+        return () => {
+            window.history.scrollRestoration = previous
+        }
+    }, [])
+
+    // The furthest step whose earlier choices are all filled in.
+    const furthestStep = !branch ? 0 : services.length === 0 ? 1 : !barber ? 2 : !time ? 3 : 4
+    const booked = stepIndex >= flow.length
+
+    useEffect(() => {
+        const onPopState = (event: PopStateEvent) => {
+            // Leaving the booking page, or a different booking link (which remounts this component).
+            if (currentRoute() !== "book") return
+            if (new URLSearchParams(window.location.hash.split("?")[1] ?? "").toString() !== query) return
+            // A finished booking must never lead back to a form that can be sent again.
+            if (booked) {
+                window.location.replace("#/")
+                return
+            }
+            const state = event.state as { ffBookStep?: number } | null
+            setStepIndex(Math.min(state?.ffBookStep ?? 0, furthestStep))
+            window.scrollTo(0, 0)
+        }
+        window.addEventListener("popstate", onPopState)
+        return () => window.removeEventListener("popstate", onPopState)
+    }, [query, booked, furthestStep])
+
+    const back = () => window.history.back()
     const next = () => {
         const finishedStep = flow[stepIndex]
         if (finishedStep) analytics.logBookingEvent(STEP_COMPLETION_EVENT[finishedStep])
-        goTo(stepIndex + 1)
+        // The customer may have left the page while the booking was being sent.
+        if (currentRoute() !== "book") return
+        window.history.pushState({ ffBookStep: stepIndex + 1 }, "")
+        setStepIndex(stepIndex + 1)
+        window.scrollTo(0, 0)
     }
 
     // Toggles a service in/out of the selection (click adds; clicking an already-selected service removes it).
@@ -154,6 +200,7 @@ export default function BookingPage() {
             customerPhone: normalised,
             price: formatTotal(services),
             bookingDate: date,
+            ...(mobile && { notes: `Come to: ${location.trim()}` }),
         }
         try {
             // The API writes the booking_created audit entry server-side —
@@ -207,9 +254,20 @@ export default function BookingPage() {
             <Navbar />
             <main id="main-content" tabIndex={-1} className="pt-[68px] outline-none">
                 <motion.div ref={stepRegionRef} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }}>
-                    {current && <BookingHeader step={stepIndex + 1} labels={flow.map((id) => STEP_LABELS[id])} />}
+                    {current && (
+                        <BookingHeader
+                            step={stepIndex + 1}
+                            labels={flow.map((id) => STEP_LABELS[id])}
+                            subtitle={mobile ? "A barber comes to your home, workplace or event" : undefined}
+                        />
+                    )}
                     {current === "branch" && (
-                        <BranchStep selected={branch} onSelect={onBranchSelect} onContinue={next} />
+                        <BranchStep
+                            selected={branch}
+                            onSelect={onBranchSelect}
+                            onContinue={next}
+                            subline={mobile ? "Your barber will come from this branch. We travel up to 20km." : undefined}
+                        />
                     )}
                     {current === "service" && (
                         <ServiceStep
@@ -252,6 +310,9 @@ export default function BookingPage() {
                             phone={phone}
                             onNameChange={setName}
                             onPhoneChange={setPhone}
+                            mobile={mobile}
+                            location={location}
+                            onLocationChange={setLocation}
                             onBack={back}
                             onConfirm={() => void confirmBooking()}
                             submitting={submitting}
@@ -259,7 +320,12 @@ export default function BookingPage() {
                         />
                     )}
                     {current === null && (
-                        <Confirmation firstName={name.trim().split(" ")[0] ?? ""} summary={confirmationSummary} />
+                        <Confirmation
+                            firstName={name.trim().split(" ")[0] ?? ""}
+                            summary={confirmationSummary}
+                            branch={branch}
+                            location={mobile ? location.trim() : undefined}
+                        />
                     )}
                 </motion.div>
             </main>

@@ -51,7 +51,7 @@ export function BarberOnTheGo() {
 
                     <div>
                         <button
-                            onClick={() => navigate("services", "view=mobile")}
+                            onClick={() => navigate("book", "view=mobile")}
                             className="min-h-[44px] cursor-pointer rounded-[14px] bg-ff-cobalt px-9 py-3.5 font-condensed text-lg uppercase tracking-[0.06em] text-ff-porcelain transition-[transform,background-color] duration-150 hover:-translate-y-0.5 active:translate-y-0 hover:brightness-95"
                         >
                             BOOK MOBILE SERVICE

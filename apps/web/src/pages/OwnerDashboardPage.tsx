@@ -63,6 +63,9 @@ const VIEW_TITLES: Record<OwnerView, string> = {
     exports: "Export Reports",
 }
 
+/** Views that show only the sidebar's chosen branch, so the top bar names it. */
+const BRANCH_SCOPED_VIEWS: ReadonlySet<OwnerView> = new Set<OwnerView>(["overview", "inventory", "settings"])
+
 export default function OwnerDashboardPage() {
     const rootRef = useRef<HTMLDivElement>(null)
     useRiseOnScroll(rootRef)
@@ -200,7 +203,7 @@ export default function OwnerDashboardPage() {
             <main className="relative z-[1] min-h-screen min-w-0 flex-1">
                 <DashboardTopBar
                     title={VIEW_TITLES[view]}
-                    subtitle={`${branch.name} · ${today}`}
+                    subtitle={BRANCH_SCOPED_VIEWS.has(view) ? `${branch.name} · ${today}` : today}
                     onOpenNav={() => setMobileNavOpen(true)}
                     bell={<NotificationBell />}
                     action={

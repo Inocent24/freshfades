@@ -3,6 +3,7 @@ import { motion } from "motion/react"
 import { cn } from "@/lib/utils"
 import { navigate } from "@/lib/router"
 import { api } from "@/lib/api"
+import { clearAllDrafts } from "@/lib/use-draft"
 import { SidebarShell } from "@/components/dashboard/SidebarShell"
 import freshFadesLogo from "@/assets/freshfades-logo.png"
 
@@ -30,6 +31,7 @@ function signOut() {
     localStorage.removeItem("ff_role")
     localStorage.removeItem("ff_branch")
     localStorage.removeItem("ff_user")
+    clearAllDrafts()
     navigate("admin")
 }
 
