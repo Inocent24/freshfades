@@ -139,6 +139,18 @@ export function DetailsStep({
                     </div>
                 </div>
 
+                <p className="mb-6 text-[13px] leading-relaxed text-muted-foreground">
+                    By confirming, you agree to our{" "}
+                    <a href="#/terms" target="_blank" rel="noopener" className="font-medium text-foreground underline underline-offset-2">
+                        Terms of Service
+                    </a>{" "}
+                    and{" "}
+                    <a href="#/privacy-policy" target="_blank" rel="noopener" className="font-medium text-foreground underline underline-offset-2">
+                        Privacy Policy
+                    </a>{" "}
+                    (opens in a new tab).
+                </p>
+
                 {error && (
                     <div role="alert" className="mb-6 flex items-center gap-2.5 rounded-[20px] border-2 border-destructive bg-ff-paper px-4 py-3">
                         <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true" className="shrink-0">
