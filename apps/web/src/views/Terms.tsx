@@ -44,7 +44,7 @@ const SECTIONS: Section[] = [
         heading: "Photos and content",
         items: [
             "Photos in the gallery are uploaded by FreshFades staff. We ask a customer before posting their photo",
-            "If you see a photo or content that is yours, or that should not be here, tell us at [CONTACT EMAIL] or at any branch and we will take it down quickly",
+            "If you see a photo or content that is yours, or that should not be here, tell us at any branch and we will take it down quickly",
             "Please do not copy FreshFades photos, logo or text without asking us first",
         ],
     },
@@ -65,7 +65,7 @@ const SECTIONS: Section[] = [
     },
     {
         heading: "Contact",
-        items: ["For any disputes or queries, contact us at any of our three branches, or at [CONTACT EMAIL], phone [PHONE], address [BUSINESS ADDRESS]"],
+        items: ["For any disputes or queries, visit any of our branches"],
     },
 ]
 

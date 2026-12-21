@@ -93,7 +93,7 @@ const SECTIONS: Section[] = [
     },
     {
         heading: "Your choices",
-        body: "You can ask to see the information we hold about you, to correct it, or to delete it. Contact any branch or use the contact details below. We will answer in a reasonable time.",
+        body: "You can ask to see the information we hold about you, to correct it, or to delete it. Just ask at any of our branches. We will answer in a reasonable time.",
     },
     {
         heading: "The law",
@@ -101,7 +101,7 @@ const SECTIONS: Section[] = [
     },
     {
         heading: "Contact",
-        body: "For privacy questions, visit any of our 3 branches, or write to [CONTACT EMAIL], phone [PHONE], address [BUSINESS ADDRESS].",
+        body: "For privacy questions, visit any of our branches.",
     },
 ]
 
