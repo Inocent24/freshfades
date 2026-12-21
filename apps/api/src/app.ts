@@ -3,6 +3,7 @@ import cors from "cors"
 import helmet from "helmet"
 import { env } from "./config/env"
 import { errorHandler } from "./middleware/errorHandler"
+import { trustProxy } from "./lib/trust-proxy"
 import { apiLimiter, authLimiter } from "./middleware/rateLimiters"
 import { authRoutes } from "./modules/auth/auth.routes"
 import { bookingRoutes } from "./modules/bookings/bookings.routes"
@@ -28,7 +29,7 @@ import { branchDaysRoutes } from "./modules/branch-days/branch-days.routes"
 import { shiftReportRoutes } from "./modules/shift-reports/shift-reports.routes"
 
 export const app = express()
-app.set("trust proxy", env.TRUST_PROXY_HOPS)
+app.set("trust proxy", trustProxy(env.TRUST_PROXY_HOPS))
 
 app.use(helmet())
 app.use(cors({ origin: env.WEB_URL }))

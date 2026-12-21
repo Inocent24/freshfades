@@ -2,11 +2,12 @@ import { Router } from "express"
 import { z } from "zod"
 import { validate } from "../../middleware/validate"
 import { requireAuth, requireAuthAllowingPasswordChange } from "../../middleware/auth"
-import { forgotPasswordLimiter, loginUsernameLimiter } from "../../middleware/rateLimiters"
+import { forgotPasswordLimiter, loginAccountIpLimiter, loginAccountLimiter } from "../../middleware/rateLimiters"
 import { passwordSchema } from "../../lib/password-rules"
 import {
     changePasswordHandler,
     checkResetToken,
+    findLoginAccount,
     forgotPassword,
     login,
     logout,
@@ -34,7 +35,14 @@ const resetPasswordSchema = z.object({
 
 export const authRoutes = Router()
 
-authRoutes.post("/login", validate(loginSchema), loginUsernameLimiter, login)
+authRoutes.post(
+    "/login",
+    validate(loginSchema),
+    findLoginAccount,
+    loginAccountIpLimiter,
+    loginAccountLimiter,
+    login,
+)
 authRoutes.post("/logout", requireAuth, logout)
 authRoutes.get("/me", requireAuth, me)
 authRoutes.patch("/change-password", requireAuthAllowingPasswordChange, validate(changePasswordSchema), changePasswordHandler)

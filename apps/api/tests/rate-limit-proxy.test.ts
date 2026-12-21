@@ -10,7 +10,7 @@ afterAll(async () => {
     await pool.end()
 })
 
-// A different username per attempt keeps the per-username limiter out of the way of this per-IP check.
+// A different username per attempt keeps the per-account limiters out of the way of this per-IP check.
 function badLogin(forwardedFor: string, username = "nobody") {
     return request(server)
         .post("/api/auth/login")

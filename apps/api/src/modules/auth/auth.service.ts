@@ -70,11 +70,17 @@ export async function updateLastLogin(id: number): Promise<void> {
     await pool.query("UPDATE users SET last_login_at = now() WHERE id = $1", [id])
 }
 
-/** Sets a new password and bumps token_version so every token issued earlier is rejected. Returns the updated row. */
+/**
+ * Sets a new password, bumps token_version so every token issued earlier is rejected, and voids
+ * unused reset/invite links, all in one statement. Returns the updated row.
+ */
 export async function changePassword(userId: number, newPassword: string): Promise<UserRow> {
     const passwordHash = await bcrypt.hash(newPassword, 10)
     const result = await pool.query<UserRow>(
-        `UPDATE users SET password_hash = $1, must_change_password = false, token_version = token_version + 1
+        `WITH voided AS (
+             UPDATE password_reset_tokens SET used_at = now() WHERE user_id = $2 AND used_at IS NULL
+         )
+         UPDATE users SET password_hash = $1, must_change_password = false, token_version = token_version + 1
          WHERE id = $2 RETURNING ${USER_COLUMNS}`,
         [passwordHash, userId],
     )

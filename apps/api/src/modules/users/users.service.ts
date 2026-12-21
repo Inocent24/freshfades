@@ -119,18 +119,40 @@ export async function updateUser(id: number, input: UpdateUserInput): Promise<Ma
     }
 
     params.push(id)
+    const client = await pool.connect()
     try {
-        const result = await pool.query<ManagedUserRow>(
+        await client.query("BEGIN")
+        const before = await client.query<{ email: string | null; is_active: boolean }>(
+            "SELECT email, is_active FROM users WHERE id = $1 FOR UPDATE",
+            [id],
+        )
+        if (!before.rows[0]) throw new ApiError(404, "User not found")
+        const emailChanged =
+            input.email !== undefined && input.email.toLowerCase() !== before.rows[0].email?.toLowerCase()
+        const deactivated = input.isActive === false && before.rows[0].is_active
+        // Ends old sessions for good, so reactivating the account doesn't revive them.
+        if (deactivated) fields.push("token_version = token_version + 1")
+
+        const result = await client.query<ManagedUserRow>(
             `UPDATE users SET ${fields.join(", ")} WHERE id = $${params.length} RETURNING ${MANAGED_USER_COLUMNS}`,
             params,
         )
-        if (!result.rows[0]) throw new ApiError(404, "User not found")
+        if (emailChanged || deactivated) {
+            await client.query(
+                "UPDATE password_reset_tokens SET used_at = now() WHERE user_id = $1 AND used_at IS NULL",
+                [id],
+            )
+        }
+        await client.query("COMMIT")
         return toManagedUser(result.rows[0])
     } catch (error) {
+        await client.query("ROLLBACK")
         if (isUniqueViolation(error)) {
             throw new ApiError(409, "Username or email already in use")
         }
         throw error
+    } finally {
+        client.release()
     }
 }
 

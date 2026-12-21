@@ -1,6 +1,8 @@
 import { z } from "zod"
 
 export const MIN_PASSWORD_LENGTH = 8
+// bcrypt ignores everything past this many UTF-8 bytes.
+const MAX_PASSWORD_BYTES = 72
 
 // Passwords people (and demo setups) reach for first; compared case-insensitively.
 const COMMON_PASSWORDS = new Set([
@@ -40,6 +42,9 @@ const COMMON_PASSWORDS = new Set([
 /** Why a password is not acceptable, or null when it is. */
 export function passwordProblem(password: string): string | null {
     if (password.length < MIN_PASSWORD_LENGTH) return `Password must be at least ${MIN_PASSWORD_LENGTH} characters`
+    if (Buffer.byteLength(password, "utf8") > MAX_PASSWORD_BYTES) {
+        return "Password is too long. Use 72 characters or fewer"
+    }
     if (COMMON_PASSWORDS.has(password.toLowerCase())) return "That password is too common. Choose a less guessable one"
     return null
 }

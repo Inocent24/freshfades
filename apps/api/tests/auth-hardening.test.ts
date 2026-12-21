@@ -34,17 +34,18 @@ describe("forgot password", () => {
     it("does nothing within five minutes of the last token and gives the same answer", async () => {
         const first = await forgot("mgr@example.test", "198.51.100.1")
         expect(first.status).toBe(200)
-        expect(await tokenCount()).toBe(1)
+        await vi.waitFor(async () => expect(await tokenCount()).toBe(1))
 
         const second = await forgot("mgr@example.test", "198.51.100.1")
         expect(second.status).toBe(200)
         expect(second.body).toEqual(first.body)
+        await new Promise((resolve) => setTimeout(resolve, 200)) // let any background work finish
         expect(await tokenCount()).toBe(1)
         expect((await pool.query("SELECT used_at FROM password_reset_tokens")).rows[0].used_at).toBeNull()
 
         await pool.query("UPDATE password_reset_tokens SET created_at = now() - interval '10 minutes'")
         expect((await forgot("mgr@example.test", "198.51.100.1")).status).toBe(200)
-        expect(await tokenCount()).toBe(2)
+        await vi.waitFor(async () => expect(await tokenCount()).toBe(2))
     })
 
     it("allows 5 requests per hour per IP, counting every one", async () => {
@@ -60,14 +61,48 @@ describe("login throttling and timing", () => {
     const login = (username: string, password: string, ip: string) =>
         request(server).post("/api/auth/login").set("X-Forwarded-For", ip).send({ username, password })
 
-    it("limits failed attempts per username across IPs, ignoring case", async () => {
+    const GOOD = "a-fine-passphrase-9"
+    // Limiter counts outlive resetDb, so each test uses its own account id.
+    const addStaff = async (id: number, username: string) => {
+        await pool.query(
+            "INSERT INTO users (id, username, password_hash, role, branch_id, email) VALUES ($1, $2, $3, 'manager', 'mulanje', $4)",
+            [id, username, await bcrypt.hash(GOOD, 10), `${username}@example.test`],
+        )
+    }
+
+    it("a stranger's 10 misses do not block the real user from another address", async () => {
+        await addStaff(20, "victim")
         for (let i = 0; i < 10; i++) {
             const name = i % 2 === 0 ? "Victim" : " victim "
-            expect((await login(name, "wrong-password", `192.0.2.${i + 1}`)).status).toBe(401)
+            expect((await login(name, "wrong-password", "192.0.2.1")).status).toBe(401)
         }
-        expect((await login("VICTIM", "wrong-password", "192.0.2.100")).status).toBe(429)
-        // A different account from the same fresh address is untouched.
-        expect((await login("someone-else", "wrong-password", "192.0.2.100")).status).toBe(401)
+        const blocked = await login("VICTIM", "wrong-password", "192.0.2.1")
+        expect(blocked.status).toBe(429)
+        expect(blocked.body.error).toMatch(/Too many login attempts/)
+        expect((await login("victim", GOOD, "192.0.2.2")).status).toBe(200)
+        // Another account from the blocked address is untouched.
+        expect((await login("someone-else", "wrong-password", "192.0.2.1")).status).toBe(401)
+    })
+
+    it("counts username and email of one account together", async () => {
+        await addStaff(21, "both")
+        for (let i = 0; i < 10; i++) {
+            const name = i % 2 === 0 ? "both" : "Both@Example.test"
+            expect((await login(name, "wrong-password", "192.0.2.10")).status).toBe(401)
+        }
+        expect((await login("both", "wrong-password", "192.0.2.10")).status).toBe(429)
+        expect((await login("both@example.test", "wrong-password", "192.0.2.10")).status).toBe(429)
+    })
+
+    it.each([
+        ["a known", "capped", "198.18.0"],
+        ["an unknown", "no-such-person", "198.18.1"],
+    ])("caps %s account at 50 misses across all addresses", async (_label, name, net) => {
+        await addStaff(22, "capped")
+        for (let i = 0; i < 50; i++) {
+            expect((await login(name, "wrong-password", `${net}.${Math.floor(i / 10) + 1}`)).status).toBe(401)
+        }
+        expect((await login(name, GOOD, `${net}.200`)).status).toBe(429)
     })
 
     it("compares against a dummy hash when the user does not exist", async () => {
@@ -100,6 +135,20 @@ describe("logout", () => {
 })
 
 describe("password rules", () => {
+    it("allows at most 72 bytes, counting multi-byte characters in bytes", () => {
+        expect(passwordProblem("a".repeat(72))).toBeNull()
+        expect(passwordProblem("a".repeat(73))).toBe("Password is too long. Use 72 characters or fewer")
+        expect(passwordProblem("\u00e9".repeat(36))).toBeNull()
+        expect(passwordProblem("\u00e9".repeat(37))).toMatch(/too long/)
+    })
+
+    it("refuses a 73-byte password on a reset link and accepts 72", async () => {
+        const token = await createResetToken(2)
+        const send = (password: string) => request(app).post(`/api/auth/reset-password/${token}`).send({ password })
+        expect((await send("a".repeat(73))).status).toBe(400)
+        expect((await send("a".repeat(72))).status).toBe(200)
+    })
+
     it("requires 8 characters and rejects common passwords in any case", () => {
         expect(passwordProblem("short")).toMatch(/at least 8/)
         for (const bad of ["password", "PASSWORD", "12345678", "Qwerty123", "FreshFades", "owner123", "MGR123456".slice(0, 6)]) {

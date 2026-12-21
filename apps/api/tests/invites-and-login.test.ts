@@ -235,3 +235,75 @@ describe("owner reset", () => {
         expect(JSON.stringify(res.body)).not.toMatch(/tempPassword/)
     })
 })
+
+describe("old links and sessions", () => {
+    const patch = (body: object) => request(server).patch("/api/users/2").set(owner()).send(body)
+    const linkStatus = async (token: string) => (await request(server).get(`/api/auth/reset-password/${token}`)).status
+    const me = async (token: string) =>
+        (await request(server).get("/api/auth/me").set("Authorization", `Bearer ${token}`)).status
+
+    beforeEach(async () => {
+        await pool.query("UPDATE users SET email = 'mgr@example.test' WHERE id = 2")
+    })
+
+    it("an older reset link dies when the password is changed", async () => {
+        await pool.query("UPDATE users SET password_hash = $1 WHERE id = 2", [await bcrypt.hash("old-password-1", 10)])
+        const link = await createResetToken(2)
+        const res = await request(server)
+            .patch("/api/auth/change-password")
+            .set("Authorization", `Bearer ${tokenFor("mgr-mulanje")}`)
+            .send({ currentPassword: "old-password-1", newPassword: "new-password-2" })
+        expect(res.status).toBe(200)
+        expect(await linkStatus(link)).toBe(400)
+    })
+
+    it("an invite link survives an unchanged email and dies when the email is corrected", async () => {
+        const link = await createResetToken(2, { purpose: "invite" })
+        expect((await patch({ email: "MGR@example.test", branchId: "mulanje" })).status).toBe(200)
+        expect(await linkStatus(link)).toBe(200)
+
+        expect((await patch({ email: "right@example.test" })).status).toBe(200)
+        expect(await linkStatus(link)).toBe(400)
+    })
+
+    it("old sessions and links stay dead after deactivate and reactivate", async () => {
+        const session = tokenFor("mgr-mulanje")
+        const link = await createResetToken(2)
+        expect((await patch({ isActive: false })).status).toBe(200)
+        expect((await patch({ isActive: true })).status).toBe(200)
+        expect(await me(session)).toBe(401)
+        expect(await linkStatus(link)).toBe(400)
+    })
+
+    it("editing the branch of an active user keeps the session and link", async () => {
+        const session = tokenFor("mgr-mulanje")
+        const link = await createResetToken(2)
+        expect((await patch({ branchId: "salima-town", isActive: true, email: "mgr@example.test" })).status).toBe(200)
+        expect(await me(session)).toBe(200)
+        expect(await linkStatus(link)).toBe(200)
+    })
+})
+
+describe("forgot password email", () => {
+    it("answers before a slow mailer finishes", async () => {
+        await pool.query("UPDATE users SET email = 'mgr@example.test' WHERE id = 2")
+        let release!: () => void
+        const gate = new Promise<void>((resolve) => (release = resolve))
+        let finished = false
+        const sendMail = vi.fn(async () => {
+            await gate
+            finished = true
+            return { message: "ok" }
+        })
+        vi.spyOn(nodemailer, "createTransport").mockReturnValue({ sendMail } as unknown as ReturnType<
+            typeof nodemailer.createTransport
+        >)
+
+        const res = await request(server).post("/api/auth/forgot-password").send({ email: "mgr@example.test" })
+        expect(res.status).toBe(200)
+        expect(finished).toBe(false)
+        await vi.waitFor(() => expect(sendMail).toHaveBeenCalledTimes(1))
+        release()
+        await vi.waitFor(() => expect(finished).toBe(true))
+    })
+})
