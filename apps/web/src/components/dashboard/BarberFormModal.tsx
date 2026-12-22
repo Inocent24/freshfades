@@ -2,7 +2,7 @@ import { useState } from "react"
 import { motion } from "motion/react"
 import { cn } from "@/lib/utils"
 import { ApiRequestError } from "@/lib/api"
-import { createBarberApi, updateBarberApi, type Barber } from "@/lib/staff"
+import { createBarberApi, updateBarberApi, NO_RELEASED_BOOKINGS, type Barber, type ReleasedBookings } from "@/lib/staff"
 import { BRANCHES } from "@/constants/branches"
 import { useEscapeClose } from "@/lib/use-escape"
 
@@ -20,7 +20,7 @@ export function BarberFormModal({
     /** Manager use: branch is fixed and the dropdown is hidden. */
     lockedBranchId?: string
     onClose: () => void
-    onSaved: () => void
+    onSaved: (bookings: ReleasedBookings) => void
 }) {
     useEscapeClose(onClose)
     const [name, setName] = useState(barber?.name ?? "")
@@ -36,12 +36,13 @@ export function BarberFormModal({
         setSubmitting(true)
         setError(null)
         try {
+            let bookings = NO_RELEASED_BOOKINGS
             if (barber) {
-                await updateBarberApi(barber.id, { name: name.trim(), branchId: lockedBranchId ?? branchId })
+                ;({ bookings } = await updateBarberApi(barber.id, { name: name.trim(), branchId: lockedBranchId ?? branchId }))
             } else {
                 await createBarberApi({ name: name.trim(), branchId: lockedBranchId ?? branchId })
             }
-            onSaved()
+            onSaved(bookings)
             onClose()
         } catch (err) {
             setError(err instanceof ApiRequestError ? err.message : "Something went wrong — try again.")
@@ -110,6 +111,11 @@ export function BarberFormModal({
                                 </option>
                             ))}
                         </select>
+                        {barber && branchId !== barber.branchId && (
+                            <p className="-mt-4 mb-[22px] text-xs text-muted-foreground">
+                                Their upcoming bookings at {BRANCHES.find((b) => b.id === barber.branchId)?.name ?? barber.branchId} will change to Any Available.
+                            </p>
+                        )}
                     </>
                 )}
 

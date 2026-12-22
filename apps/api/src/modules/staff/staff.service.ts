@@ -1,6 +1,8 @@
 import { pool } from "../../config/db"
 import { ApiError } from "../../middleware/errorHandler"
 import { createAuditEntry } from "../audit/audit.service"
+import { branchName } from "../../constants/directory"
+import { nowInBlantyre } from "../bookings/bookings.slots"
 
 type Db = Pick<typeof pool, "query">
 
@@ -185,7 +187,74 @@ export interface UpdateBarberInput {
     branchId?: string
 }
 
-export async function updateBarber(id: string, patch: UpdateBarberInput): Promise<Barber | null> {
+export interface CustomerToCall {
+    id: number
+    customerName: string
+    customerPhone: string
+    bookingDate: string
+    timeSlot: string
+}
+
+export interface ReleasedBookings {
+    /** Confirmed bookings changed to "Any Available". */
+    moved: number
+    /** Those of them in a slot that now has more bookings than the branch has barbers. */
+    toCall: CustomerToCall[]
+}
+
+/**
+ * Changes a departed barber's upcoming bookings to "Any Available" (bookings store the barber by name).
+ * Run inside the transaction, after the barber row has been deactivated or moved. Cancelled ones change
+ * too, so reconfirming one later doesn't bring the barber back.
+ */
+async function releaseUpcomingBookings(client: Db, branchId: string, barberName: string): Promise<ReleasedBookings> {
+    const namesake = await client.query("SELECT 1 FROM barbers WHERE branch_id = $1 AND name = $2 AND active = true", [
+        branchId,
+        barberName,
+    ])
+    if (namesake.rows.length > 0) return { moved: 0, toCall: [] }
+
+    const now = nowInBlantyre()
+    const changed = await client.query<{ id: number; status: string }>(
+        `UPDATE bookings SET barber = 'Any Available'
+         WHERE branch_id = $1 AND barber = $2 AND status IN ('confirmed', 'cancelled')
+           AND (booking_date > $3::date OR (booking_date = $3::date AND time_slot >= $4))
+         RETURNING id, status`,
+        [branchId, barberName, now.date, now.time],
+    )
+    const confirmed = changed.rows.filter((row) => row.status === "confirmed").map((row) => row.id)
+
+    const overFull = await client.query<CustomerToCall>(
+        `SELECT b.id, b.customer_name AS "customerName", b.customer_phone AS "customerPhone",
+                b.booking_date::text AS "bookingDate", b.time_slot AS "timeSlot"
+         FROM bookings b
+         WHERE b.id = ANY($1::int[])
+           AND (SELECT count(*) FROM bookings o
+                WHERE o.branch_id = b.branch_id AND o.booking_date = b.booking_date
+                  AND o.time_slot = b.time_slot AND o.status != 'cancelled')
+             > (SELECT count(*) FROM barbers WHERE branch_id = b.branch_id AND active = true)
+         ORDER BY b.booking_date, b.time_slot, b.id`,
+        [confirmed],
+    )
+    return { moved: confirmed.length, toCall: overFull.rows }
+}
+
+/** Audit text for a barber leaving. Times only: customer names and phones stay out of the log. */
+function departureDescription(headline: string, { moved, toCall }: ReleasedBookings): string {
+    const parts = [headline]
+    if (moved > 0) parts.push(`${moved} upcoming ${moved === 1 ? "booking" : "bookings"} changed to Any Available.`)
+    if (toCall.length > 0) {
+        const times = toCall.map((call) => `${call.bookingDate} ${call.timeSlot}`).join(", ")
+        parts.push(`${toCall.length} ${toCall.length === 1 ? "customer" : "customers"} to call: ${times}.`)
+    }
+    return parts.join(" ")
+}
+
+export async function updateBarber(
+    id: string,
+    patch: UpdateBarberInput,
+    actor: string,
+): Promise<{ barber: Barber; bookings: ReleasedBookings } | null> {
     const newName = patch.name?.trim()
     if (patch.name !== undefined && !newName) throw new ApiError(400, "name is required")
 
@@ -206,13 +275,15 @@ export async function updateBarber(id: string, patch: UpdateBarberInput): Promis
             params.push(newName)
             fields.push(`name = $${params.length}`)
         }
-        if (patch.branchId !== undefined && patch.branchId !== old.branch_id) {
-            params.push(patch.branchId)
+        const movedTo = patch.branchId !== undefined && patch.branchId !== old.branch_id ? patch.branchId : null
+        let bookings: ReleasedBookings = { moved: 0, toCall: [] }
+        if (movedTo) {
+            params.push(movedTo)
             fields.push(`branch_id = $${params.length}`)
         }
         if (fields.length === 0) {
             await client.query("COMMIT")
-            return toBarber(old)
+            return { barber: toBarber(old), bookings }
         }
 
         fields.push("updated_at = now()")
@@ -221,9 +292,20 @@ export async function updateBarber(id: string, patch: UpdateBarberInput): Promis
             `UPDATE barbers SET ${fields.join(", ")} WHERE id = $${params.length} RETURNING *`,
             params,
         )
-        // Bookings store the barber by name: carry today's and future bookings over to the new name,
-        // otherwise their slots would look free again.
-        if (renamed) {
+        // Bookings store the barber by name. A move frees the old branch's bookings; a rename alone carries
+        // today's and future bookings over to the new name, otherwise their slots would look free again.
+        if (movedTo) {
+            bookings = await releaseUpcomingBookings(client, old.branch_id, old.name)
+            await createAuditEntry(
+                {
+                    branchId: old.branch_id,
+                    actor,
+                    action: "barber_moved",
+                    description: departureDescription(`${old.name} moved to ${branchName(movedTo)}.`, bookings),
+                },
+                client,
+            )
+        } else if (renamed) {
             await client.query(
                 `UPDATE bookings SET barber = $1
                  WHERE barber = $2 AND branch_id = $3
@@ -232,7 +314,7 @@ export async function updateBarber(id: string, patch: UpdateBarberInput): Promis
             )
         }
         await client.query("COMMIT")
-        return toBarber(result.rows[0])
+        return { barber: toBarber(result.rows[0]), bookings }
     } catch (error) {
         await client.query("ROLLBACK").catch(() => undefined)
         throw error
@@ -241,10 +323,35 @@ export async function updateBarber(id: string, patch: UpdateBarberInput): Promis
     }
 }
 
-export async function deactivateBarber(id: string): Promise<string | null> {
-    const result = await pool.query<{ id: string }>(
-        "UPDATE barbers SET active = false, updated_at = now() WHERE id = $1 RETURNING id",
-        [id],
-    )
-    return result.rows[0]?.id ?? null
+export async function deactivateBarber(id: string, actor: string): Promise<ReleasedBookings | null> {
+    const client = await pool.connect()
+    try {
+        await client.query("BEGIN")
+        const current = await client.query<BarberRow>("SELECT * FROM barbers WHERE id = $1 FOR UPDATE", [id])
+        const barber = current.rows[0]
+        if (!barber) {
+            await client.query("ROLLBACK")
+            return null
+        }
+        await client.query("UPDATE barbers SET active = false, updated_at = now() WHERE id = $1", [id])
+        const bookings = await releaseUpcomingBookings(client, barber.branch_id, barber.name)
+        if (barber.active || bookings.moved > 0) {
+            await createAuditEntry(
+                {
+                    branchId: barber.branch_id,
+                    actor,
+                    action: "barber_removed",
+                    description: departureDescription(`${barber.name} removed.`, bookings),
+                },
+                client,
+            )
+        }
+        await client.query("COMMIT")
+        return bookings
+    } catch (error) {
+        await client.query("ROLLBACK").catch(() => undefined)
+        throw error
+    } finally {
+        client.release()
+    }
 }

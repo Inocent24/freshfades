@@ -60,11 +60,36 @@ export interface UpdateBarberInput {
     branchId?: string
 }
 
-export async function updateBarberApi(id: string, patch: UpdateBarberInput): Promise<Barber> {
-    const { barber } = await api<{ barber: Barber }>(`/staff/${encodeURIComponent(id)}`, { method: "PATCH", body: patch })
-    return barber
+export interface CustomerToCall {
+    id: number
+    customerName: string
+    customerPhone: string
+    bookingDate: string
+    timeSlot: string
 }
 
-export async function deleteBarberApi(id: string): Promise<void> {
-    await api(`/staff/${encodeURIComponent(id)}`, { method: "DELETE" })
+/** What happened to a barber's upcoming bookings when they were removed or moved. */
+export interface ReleasedBookings {
+    moved: number
+    toCall: CustomerToCall[]
+}
+
+export const NO_RELEASED_BOOKINGS: ReleasedBookings = { moved: 0, toCall: [] }
+
+// `bookings` may be missing while the API is still on the previous release (they deploy separately).
+
+export async function updateBarberApi(
+    id: string,
+    patch: UpdateBarberInput,
+): Promise<{ barber: Barber; bookings: ReleasedBookings }> {
+    const { barber, bookings } = await api<{ barber: Barber; bookings?: ReleasedBookings }>(
+        `/staff/${encodeURIComponent(id)}`,
+        { method: "PATCH", body: patch },
+    )
+    return { barber, bookings: bookings ?? NO_RELEASED_BOOKINGS }
+}
+
+export async function deleteBarberApi(id: string): Promise<ReleasedBookings> {
+    const { bookings } = await api<{ bookings?: ReleasedBookings }>(`/staff/${encodeURIComponent(id)}`, { method: "DELETE" })
+    return bookings ?? NO_RELEASED_BOOKINGS
 }

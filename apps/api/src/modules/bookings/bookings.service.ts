@@ -112,10 +112,12 @@ export interface CreateBookingInput {
  * per-barber double-booking guard can't do its job. A barber who exists only at
  * another branch is a 403; an unknown or inactive one is a 400.
  */
-export async function assertBarberAtBranch(branchId: string, barber: string): Promise<void> {
+export async function assertBarberAtBranch(branchId: string, barber: string, db: Db = pool): Promise<void> {
     if (barber === ANY_BARBER) return
-    const result = await pool.query<{ branch_id: string; active: boolean }>(
-        "SELECT branch_id, active FROM barbers WHERE name = $1",
+    // Inside a transaction, lock the row so a barber being removed or moved is waited for and re-read.
+    const lock = db === pool ? "" : " FOR SHARE"
+    const result = await db.query<{ branch_id: string; active: boolean }>(
+        `SELECT branch_id, active FROM barbers WHERE name = $1${lock}`,
         [barber],
     )
     const here = result.rows.filter((row) => row.branch_id === branchId)
@@ -226,6 +228,8 @@ export async function createBooking(input: CreateBookingInput): Promise<Booking>
             await assertPhoneFreeOnDay(client, input.customerPhone, bookingDate)
         }
         await assertSlotHasRoom(client, input.branchId, bookingDate, input.timeSlot)
+        // Checked again under a row lock, so a barber removed since the check above can't get this booking.
+        await assertBarberAtBranch(input.branchId, input.barber, client)
         const result = await client.query<BookingRow>(
             `INSERT INTO bookings (branch_id, services, barber, customer_name, customer_phone, booking_date, time_slot, price, notes)
              VALUES ($1, $2, $3, $4, $5, $6::date, $7, $8, $9)

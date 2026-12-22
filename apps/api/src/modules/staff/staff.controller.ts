@@ -102,8 +102,9 @@ export async function updateBarberHandler(req: Request, res: Response, next: Nex
             throw new ApiError(400, "Unknown branch")
         }
 
-        const barber = await updateBarber(id, body)
-        res.json({ barber })
+        const updated = await updateBarber(id, body, user.username)
+        if (!updated) throw new ApiError(404, "Barber not found")
+        res.json(updated)
     } catch (error) {
         next(isUniqueViolation(error) ? new ApiError(409, "A barber with this name already exists at this branch") : error)
     }
@@ -121,8 +122,8 @@ export async function deleteBarberHandler(req: Request, res: Response, next: Nex
             throw new ApiError(403, "Cannot delete staff for another branch")
         }
 
-        await deactivateBarber(id)
-        res.json({ ok: true })
+        const bookings = await deactivateBarber(id, user.username)
+        res.json({ ok: true, bookings })
     } catch (error) {
         next(error)
     }

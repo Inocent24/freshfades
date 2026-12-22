@@ -14,6 +14,8 @@ const ACTION_TONE: Record<AuditAction, BadgeTone> = {
     inventory_updated: "amber",
     clock_in: "blue",
     clock_out: "neutral",
+    barber_removed: "red",
+    barber_moved: "amber",
     walkin_added: "blue",
     walkin_seated: "green",
     walkin_removed: "neutral",

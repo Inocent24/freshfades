@@ -1,12 +1,14 @@
-import { useEffect, useState } from "react"
-import { Skeleton } from "@/components/dashboard/primitives"
+import { useEffect, useRef, useState } from "react"
+import { Modal, Skeleton } from "@/components/dashboard/primitives"
+import { ConfirmDialog } from "@/components/dashboard/ConfirmDialog"
 import { Button } from "@/components/ui/button"
 import { BarbersTable } from "@/components/dashboard/BarbersTable"
 import { BarberFormModal } from "@/components/dashboard/BarberFormModal"
 import { BRANCHES } from "@/constants/branches"
 import { ApiRequestError } from "@/lib/api"
 import { toast } from "@/lib/toast"
-import { deleteBarberApi, fetchBarbers, type Barber } from "@/lib/staff"
+import { formatBookingDay } from "@/lib/bookings"
+import { deleteBarberApi, fetchBarbers, type Barber, type CustomerToCall } from "@/lib/staff"
 
 /**
  * Barber management. The manager passes their `branchId`: they see and edit only that branch's barbers (new ones are
@@ -18,6 +20,9 @@ export function BarbersPanel({ branchId }: { branchId?: string }) {
     const [loading, setLoading] = useState(true)
     const [showForm, setShowForm] = useState(false)
     const [editTarget, setEditTarget] = useState<Barber | null>(null)
+    const [removeTarget, setRemoveTarget] = useState<Barber | null>(null)
+    const [toCall, setToCall] = useState<CustomerToCall[]>([])
+    const removing = useRef(new Set<string>())
 
     const refetch = () => {
         const request =
@@ -38,13 +43,23 @@ export function BarbersPanel({ branchId }: { branchId?: string }) {
     }, [branchId])
 
     const remove = async (barber: Barber) => {
-        if (!confirm(`Remove ${barber.name}? This can't be undone from here.`)) return
+        setRemoveTarget(null)
+        if (removing.current.has(barber.id)) return
+        removing.current.add(barber.id)
         try {
-            await deleteBarberApi(barber.id)
-            toast.success("Barber removed")
+            const bookings = await deleteBarberApi(barber.id)
+            const { moved } = bookings
+            toast.success(
+                moved > 0
+                    ? `Barber removed. ${moved} ${moved === 1 ? "booking" : "bookings"} changed to Any Available.`
+                    : "Barber removed",
+            )
+            setToCall(bookings.toCall)
             refetch()
         } catch (error) {
             toast.error(error instanceof ApiRequestError ? error.message : "Could not remove the barber.")
+        } finally {
+            removing.current.delete(barber.id)
         }
     }
 
@@ -73,7 +88,7 @@ export function BarbersPanel({ branchId }: { branchId?: string }) {
                     title={branch ? branch.name : "All barbers"}
                     barbers={barbers}
                     onEdit={setEditTarget}
-                    onDelete={(barber) => void remove(barber)}
+                    onDelete={setRemoveTarget}
                 />
             )}
 
@@ -93,11 +108,52 @@ export function BarbersPanel({ branchId }: { branchId?: string }) {
                     barber={editTarget}
                     lockedBranchId={branchId}
                     onClose={() => setEditTarget(null)}
-                    onSaved={() => {
+                    onSaved={(bookings) => {
                         toast.success("Barber updated")
+                        setToCall(bookings.toCall)
                         refetch()
                     }}
                 />
+            )}
+
+            {removeTarget && (
+                <ConfirmDialog
+                    title={`Remove ${removeTarget.name}?`}
+                    message="Customers can no longer book them. Any upcoming bookings they have will change to Any Available, and customers keep the same time."
+                    confirmLabel="Remove"
+                    destructive
+                    onConfirm={() => void remove(removeTarget)}
+                    onCancel={() => setRemoveTarget(null)}
+                />
+            )}
+
+            {toCall.length > 0 && (
+                <Modal title="Customers to call" onClose={() => setToCall([])}>
+                    <p className="text-[13px] leading-relaxed text-muted-foreground">
+                        There are now more bookings than barbers at these times. Please call these customers to agree a new
+                        time.
+                    </p>
+                    <ul className="mt-4 max-h-[50vh] divide-y divide-border overflow-y-auto">
+                        {toCall.map((call) => (
+                            <li key={call.id} className="py-2.5">
+                                <p className="break-words text-[13px] font-semibold text-foreground">{call.customerName}</p>
+                                <p className="mt-0.5 text-xs text-muted-foreground">
+                                    {formatBookingDay(call.bookingDate)}, {call.timeSlot}
+                                </p>
+                                {call.customerPhone ? (
+                                    <a href={`tel:${call.customerPhone}`} className="text-xs font-semibold text-primary underline">
+                                        {call.customerPhone}
+                                    </a>
+                                ) : (
+                                    <p className="text-xs text-muted-foreground">No phone number</p>
+                                )}
+                            </li>
+                        ))}
+                    </ul>
+                    <div className="mt-5 flex justify-end">
+                        <Button onClick={() => setToCall([])}>Done</Button>
+                    </div>
+                </Modal>
             )}
         </div>
     )

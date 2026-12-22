@@ -11,6 +11,8 @@ export type AuditAction =
     | "inventory_updated"
     | "clock_in"
     | "clock_out"
+    | "barber_removed"
+    | "barber_moved"
     | "walkin_added"
     | "walkin_seated"
     | "walkin_removed"
@@ -37,6 +39,8 @@ export const AUDIT_ACTION_LABEL: Record<AuditAction, string> = {
     inventory_updated: "Inventory updated",
     clock_in: "Clock in",
     clock_out: "Clock out",
+    barber_removed: "Barber removed",
+    barber_moved: "Barber moved",
     walkin_added: "Walk-in added",
     walkin_seated: "Walk-in seated",
     walkin_removed: "Walk-in removed",
