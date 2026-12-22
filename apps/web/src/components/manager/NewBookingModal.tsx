@@ -36,7 +36,8 @@ export function NewBookingModal({
     const [error, setError] = useState<string | null>(null)
     const [slots, setSlots] = useState<string[]>([])
     const [slotsLoading, setSlotsLoading] = useState(false)
-    const [barbers, setBarbers] = useState<Barber[]>([])
+    // null until loaded, so an empty list only ever means the branch has no barbers.
+    const [barbers, setBarbers] = useState<Barber[] | null>(null)
     const [serviceNames, setServiceNames] = useState<string[]>([])
 
     useEffect(() => {
@@ -105,7 +106,8 @@ export function NewBookingModal({
 
     const normalisedPhone = normalizeMalawiPhone(customerPhone)
     const phoneError = normalisedPhone === null && phoneTouched ? MALAWI_PHONE_ERROR : null
-    const ready = customerName.trim().length > 0 && normalisedPhone !== null && service !== "" && barber !== "" && timeSlot !== ""
+    const noBarbers = barbers?.length === 0
+    const ready = !noBarbers && customerName.trim().length > 0 && normalisedPhone !== null && service !== "" && barber !== "" && timeSlot !== ""
 
     const submit = async () => {
         if (submitting) return
@@ -187,29 +189,33 @@ export function NewBookingModal({
                     <label htmlFor={`${fieldId}-barber`} className="mb-[5px] block text-xs font-medium text-muted-foreground">Barber</label>
                     <select id={`${fieldId}-barber`} value={barber} onChange={(e) => setBarber(e.target.value)} className={cn(inputClass, "cursor-pointer")}>
                         <option value="" disabled>Assign a barber…</option>
-                        {barbers.map((b) => (
+                        {barbers?.map((b) => (
                             <option key={b.id} value={b.name}>{b.name}</option>
                         ))}
                     </select>
                 </div>
                 <div>
                     <label htmlFor={`${fieldId}-time`} className="mb-[5px] block text-xs font-medium text-muted-foreground">Time slot</label>
-                    <select id={`${fieldId}-time`} value={timeSlot} onChange={(e) => setTimeSlot(e.target.value)} className={cn(inputClass, "cursor-pointer")}>
-                        {slotsLoading ? (
-                            <option value="" disabled>Loading…</option>
-                        ) : barber === "" ? (
-                            <option value="" disabled>Select a barber first…</option>
-                        ) : slots.length === 0 ? (
-                            <option value="" disabled>No available times</option>
-                        ) : (
-                            <>
-                                <option value="" disabled>Select a time…</option>
-                                {slots.map((slot) => (
-                                    <option key={slot} value={slot}>{slot}</option>
-                                ))}
-                            </>
-                        )}
-                    </select>
+                    {noBarbers ? (
+                        <p role="alert" className="text-[12px] font-medium text-destructive">This branch has no barbers. Add a barber before booking.</p>
+                    ) : (
+                        <select id={`${fieldId}-time`} value={timeSlot} onChange={(e) => setTimeSlot(e.target.value)} className={cn(inputClass, "cursor-pointer")}>
+                            {slotsLoading ? (
+                                <option value="" disabled>Loading…</option>
+                            ) : barber === "" ? (
+                                <option value="" disabled>Select a barber first…</option>
+                            ) : slots.length === 0 ? (
+                                <option value="" disabled>No available times</option>
+                            ) : (
+                                <>
+                                    <option value="" disabled>Select a time…</option>
+                                    {slots.map((slot) => (
+                                        <option key={slot} value={slot}>{slot}</option>
+                                    ))}
+                                </>
+                            )}
+                        </select>
+                    )}
                 </div>
                 <div>
                     <label htmlFor={`${fieldId}-notes`} className="mb-[5px] block text-xs font-medium text-muted-foreground">Notes (optional)</label>

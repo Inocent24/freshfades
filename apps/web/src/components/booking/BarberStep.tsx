@@ -39,7 +39,7 @@ export function BarberStep({
                 if (cancelled) return
                 const anyAvailable = BARBERS.find((barber) => barber.id === "any")
                 const mapped = apiBarbers.map((barber) => toDisplayBarber(barber.id, barber.branchId, barber.name))
-                setBarbers(anyAvailable ? [anyAvailable, ...mapped] : mapped)
+                setBarbers(anyAvailable && mapped.length > 0 ? [anyAvailable, ...mapped] : mapped)
                 setFailed(false)
                 setLoadedBranchId(branchId)
             })
@@ -54,6 +54,8 @@ export function BarberStep({
     }, [branchId, attempt])
 
     const loading = loadedBranchId !== branchId
+    // "Any Available" is only listed alongside real barbers, so an empty list means the branch has none.
+    const noBarbers = !loading && !failed && barbers?.length === 0
 
     const retry = () => {
         setFailed(false)
@@ -82,6 +84,10 @@ export function BarberStep({
                                 TRY AGAIN
                             </button>
                         </div>
+                    ) : noBarbers ? (
+                        <p role="status" className="text-sm text-foreground">
+                            This branch has no barbers available right now. Please choose another branch or call the shop.
+                        </p>
                     ) : (
                         barbers.map((barber) => {
                             const active = selected?.id === barber.id
@@ -139,7 +145,7 @@ export function BarberStep({
                 </div>
                 <StepActions>
                     <BackButton onClick={onBack} />
-                    <ContinueButton enabled={selected !== null} onClick={onContinue}>
+                    <ContinueButton enabled={selected !== null && !noBarbers} onClick={onContinue}>
                         CONTINUE →
                     </ContinueButton>
                     <CancelButton />

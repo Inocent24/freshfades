@@ -67,6 +67,12 @@ export class ShopClosedError extends Error {
     }
 }
 
+export class NoBarbersError extends Error {
+    constructor() {
+        super("This branch has no barbers available right now. Please choose another branch or call the shop.")
+    }
+}
+
 /** True when the branch has a 'closed' record for this date. An open day (even with an ended shift) or no record is not closed. */
 async function isShopClosed(db: Db, branchId: string, date: string): Promise<boolean> {
     const result = await db.query("SELECT 1 FROM branch_days WHERE branch_id = $1 AND day = $2::date AND status = 'closed'", [
@@ -165,10 +171,10 @@ async function lockSlot(db: Db, branchId: string, date: string, timeSlot: string
     await db.query("SELECT pg_advisory_xact_lock(hashtext($1 || ':' || $2::date::text || ':' || $3))", [branchId, date, timeSlot])
 }
 
-/** How many bookings a slot takes: one per active barber at the branch, at least one. */
+/** How many bookings a slot takes: one per active barber at the branch. */
 async function slotCapacity(db: Db, branchId: string): Promise<number> {
     const result = await db.query<{ count: string }>("SELECT count(*) AS count FROM barbers WHERE branch_id = $1 AND active = true", [branchId])
-    return Math.max(1, Number(result.rows[0].count))
+    return Number(result.rows[0].count)
 }
 
 /**
@@ -211,7 +217,9 @@ async function assertSlotHasRoom(db: Db, branchId: string, date: string, timeSlo
          WHERE branch_id = $1 AND booking_date = $2::date AND time_slot = $3 AND status != 'cancelled'`,
         [branchId, date, timeSlot],
     )
-    if (Number(booked.rows[0].count) >= (await slotCapacity(db, branchId))) throw new SlotFullError()
+    const capacity = await slotCapacity(db, branchId)
+    if (capacity === 0) throw new NoBarbersError()
+    if (Number(booked.rows[0].count) >= capacity) throw new SlotFullError()
 }
 
 export async function createBooking(input: CreateBookingInput): Promise<Booking> {

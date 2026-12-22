@@ -103,4 +103,46 @@ describe("slot capacity", () => {
         expect((await book({ barber: ANY })).status).toBe(201)
         expect((await setStatus(first.body.booking.id, "confirmed")).status).toBe(409)
     })
+
+    describe("with no active barbers", () => {
+        const message = "This branch has no barbers available right now. Please choose another branch or call the shop."
+        const removeBarbers = () => pool.query("UPDATE barbers SET active = false WHERE branch_id = 'mulanje'")
+        // A separate client address, so these don't use up the public booking limit of the tests above.
+        const post = (overrides: Record<string, unknown> = {}) => book({ barber: ANY, ...overrides }).set("X-Forwarded-For", "10.0.0.2")
+
+        it("refuses Any Available from a customer and from signed-in staff, and offers no slots", async () => {
+            await removeBarbers()
+            const customer = await post()
+            const staff = await post().set("Authorization", `Bearer ${tokenFor("mgr-mulanje")}`)
+            for (const res of [customer, staff]) {
+                expect(res.status).toBe(409)
+                expect(res.body.error).toBe(message)
+            }
+            expect(await availableFor(ANY)).toEqual([])
+        })
+
+        it("refuses to reconfirm a cancelled booking", async () => {
+            const first = await post()
+            expect(first.status).toBe(201)
+            expect((await setStatus(first.body.booking.id, "cancelled")).status).toBe(200)
+            await removeBarbers()
+            const res = await setStatus(first.body.booking.id, "confirmed")
+            expect(res.status).toBe(409)
+            expect(res.body.error).toBe(message)
+        })
+
+        it("leaves other branches bookable", async () => {
+            await removeBarbers()
+            const res = await post({ branchId: "salima-town", timeSlot: generateBranchSlots("salima-town")[0] })
+            expect(res.status).toBe(201)
+        })
+
+        it("takes bookings again once a barber is added", async () => {
+            await removeBarbers()
+            expect((await post()).status).toBe(409)
+            await addMphatso()
+            expect(await availableFor(ANY)).toContain(slots[0])
+            expect((await post()).status).toBe(201)
+        })
+    })
 })

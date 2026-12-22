@@ -7,6 +7,7 @@ import { createAuditEntry } from "../audit/audit.service"
 import {
     BarberBranchMismatchError,
     BarberForbiddenError,
+    NoBarbersError,
     PhoneBookingLimitError,
     PhoneDayBookingLimitError,
     ShopClosedError,
@@ -54,7 +55,12 @@ export async function create(req: Request, res: Response, next: NextFunction) {
             next(new ApiError(403, error.message))
             return
         }
-        if (error instanceof PhoneBookingLimitError || error instanceof PhoneDayBookingLimitError || error instanceof ShopClosedError) {
+        if (
+            error instanceof PhoneBookingLimitError ||
+            error instanceof PhoneDayBookingLimitError ||
+            error instanceof ShopClosedError ||
+            error instanceof NoBarbersError
+        ) {
             next(new ApiError(409, error.message))
             return
         }
@@ -99,6 +105,10 @@ export async function setStatus(req: Request, res: Response, next: NextFunction)
         const { status } = req.body as { status: BookingStatus }
         res.json({ booking: await updateBookingStatus(id, status) })
     } catch (error) {
+        if (error instanceof NoBarbersError) {
+            next(new ApiError(409, error.message))
+            return
+        }
         next(
             error instanceof SlotFullError || isUniqueViolation(error)
                 ? new ApiError(409, "This time slot has been taken by another booking.")
