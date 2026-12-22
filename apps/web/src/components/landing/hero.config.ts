@@ -53,7 +53,7 @@ export const HERO_PANELS: HeroPanel[] = [
 ]
 
 export const HERO_COPY = {
-    headline: ["Sharp", "Every time."],
+    headline: ["Fresh", "Every visit."],
     headlineAccent: "haircutz.",
     subheading: "Great hair doesn't happen by chance. Book your appointment and elevate your style.",
     cta: "BOOK YOUR CHAIR",
