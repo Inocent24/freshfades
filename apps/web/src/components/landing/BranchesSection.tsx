@@ -5,11 +5,13 @@ import { BRANCHES } from "@/constants/branches"
 import { LOCATION_CARD_IMAGE } from "@/constants/images"
 import { Reveal } from "@/components/Reveal"
 import kidsCarChair from "@/assets/tools/tool-kids-car-chair.webp"
+import hand from "@/assets/tools/tool-hand-scissors.webp"
 import { ToolDecor } from "@/components/ToolDecor"
 
 export function BranchesSection() {
     return (
-        <section id="branches" className="scroll-mt-[68px] bg-ff-beige px-12 py-24 max-md:px-6 lg:py-32">
+        <section id="branches" className="relative scroll-mt-[68px] bg-ff-beige px-12 py-24 max-md:px-6 lg:py-32">
+            <ToolDecor src={hand} width={550} height={367} className="left-0 -top-16 h-[117px] lg:-top-24 lg:h-[166px]" />
             <div className="mx-auto max-w-[1304px]">
                 <div className="relative mb-12 flex flex-wrap items-end justify-between gap-4">
                     <h2 className="font-condensed text-[clamp(36px,6vw,84px)] font-normal uppercase leading-[0.92] text-foreground">Find Us</h2>
