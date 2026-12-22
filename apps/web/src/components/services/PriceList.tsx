@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
-import { navigate, useHashQuery } from "@/lib/router"
+import { navigate, useRouteQuery } from "@/lib/router"
+import { RouteLink } from "@/components/RouteLink"
 import { IN_SHOP_SERVICES, OUTDOOR_SERVICES, type Service } from "@/constants/services"
 import { fetchServices, formatServicePrice, isAddonName, stripAddonSuffix, type ApiService } from "@/lib/services"
 
@@ -60,9 +61,59 @@ function ApiPriceRows({ services }: { services: ApiService[] }) {
     )
 }
 
+const PLACEHOLDER_BAR = "absolute inset-x-0 top-1/2 h-3 -translate-y-1/2 rounded bg-ff-ink/10 motion-safe:animate-pulse"
+
+/** Holds the space of the live rows while they load. The built-in text only sizes each row and is never shown. */
+function LoadingRows({ services }: { services: Service[] }) {
+    return (
+        <div aria-hidden className="mb-10 overflow-hidden rounded-[20px] border-2 border-t-0 border-ff-ink bg-ff-paper px-[26px]">
+            {services.map((service) => (
+                <div
+                    key={service.name}
+                    className="flex items-center justify-between gap-5 border-b border-ff-ink/15 py-[15px] last:border-b-0"
+                >
+                    <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                        <div className="flex items-center gap-2.5">
+                            <span className="relative text-sm font-medium tracking-[0.3px]">
+                                <span className="invisible">{service.name}</span>
+                                <span className={PLACEHOLDER_BAR} />
+                            </span>
+                            {service.addon && (
+                                <span className="invisible shrink-0 rounded-full border px-[7px] py-0.5 text-[11px] tracking-[0.8px]">
+                                    ADD-ON
+                                </span>
+                            )}
+                        </div>
+                        {/* Live rows without a plain "MK" price ("From …", quoted) carry a description line. */}
+                        {!service.price.startsWith("MK") && (
+                            <span className="invisible text-[11px]">{service.price}</span>
+                        )}
+                    </div>
+                    <span className="relative whitespace-nowrap font-condensed text-xl tabular-nums">
+                        <span className="invisible">{service.price}</span>
+                        <span className={PLACEHOLDER_BAR} />
+                    </span>
+                </div>
+            ))}
+        </div>
+    )
+}
+
+/** Sits over the heading bar so it never changes its height. */
+function LoadingStatus({ className }: { className: string }) {
+    return (
+        <p
+            role="status"
+            className={`absolute font-sans leading-none ${className}`}
+        >
+            Loading prices…
+        </p>
+    )
+}
+
 export function PriceList() {
-    // "#/services?view=mobile" shows only the outdoor/mobile section.
-    const mobileOnly = useHashQuery().get("view") === "mobile"
+    // "/services?view=mobile" shows only the outdoor/mobile section.
+    const mobileOnly = useRouteQuery().get("view") === "mobile"
 
     const [services, setServices] = useState<ApiService[] | null>(null)
     const [failed, setFailed] = useState(false)
@@ -76,36 +127,40 @@ export function PriceList() {
     const inShop = services?.filter((s) => s.category === "in-shop") ?? null
     const outdoor = services?.filter((s) => s.category === "outdoor") ?? null
 
+    const loading = services === null && !failed
+
     return (
         <section className="bg-card px-12 py-16 max-md:px-6">
             <div className="mx-auto max-w-[900px]">
                 {!mobileOnly && (
                     <>
-                        <div className="rounded-[20px] bg-ff-ink px-[26px] py-3.5">
+                        <div className="relative rounded-[20px] bg-ff-ink px-[26px] py-3.5">
                             <h2 className="font-condensed text-lg font-normal uppercase tracking-[0.06em] text-ff-beige">
                                 IN-SHOP SERVICES
                             </h2>
+                            {loading && <LoadingStatus className="right-4 top-1/2 -translate-y-1/2 text-xs text-ff-beige sm:right-[26px] sm:text-sm" />}
                         </div>
                         {failed ? (
                             <PriceRows services={IN_SHOP_SERVICES} />
                         ) : (
-                            inShop && <ApiPriceRows services={inShop} />
+                            inShop ? <ApiPriceRows services={inShop} /> : <LoadingRows services={IN_SHOP_SERVICES} />
                         )}
                     </>
                 )}
 
-                <div className="rounded-[20px] bg-ff-teal px-[26px] py-3.5">
+                <div className="relative rounded-[20px] bg-ff-teal px-[26px] py-3.5">
                     <h2 className="font-condensed text-lg font-normal uppercase tracking-[0.06em] text-ff-ink">
                         OUTDOOR / MOBILE SERVICES{" "}
                         <span className="font-sans text-[13px] font-normal normal-case tracking-normal text-ff-ink">
                             (within 20km)
                         </span>
                     </h2>
+                    {loading && mobileOnly && <LoadingStatus className="bottom-4 right-4 text-xs text-ff-ink sm:bottom-auto sm:right-[26px] sm:top-1/2 sm:-translate-y-1/2 sm:text-sm" />}
                 </div>
                 {failed ? (
                     <PriceRows services={OUTDOOR_SERVICES} />
                 ) : (
-                    outdoor && <ApiPriceRows services={outdoor} />
+                    outdoor ? <ApiPriceRows services={outdoor} /> : <LoadingRows services={OUTDOOR_SERVICES} />
                 )}
 
                 <button
@@ -117,12 +172,12 @@ export function PriceList() {
 
                 {mobileOnly && (
                     <div className="mt-4 text-center">
-                        <button
-                            onClick={() => navigate("services")}
-                            className="cursor-pointer bg-transparent text-[11px] font-semibold tracking-[2px] text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                        <RouteLink
+                            route="services"
+                            className="inline-block cursor-pointer bg-transparent text-[11px] font-semibold tracking-[2px] text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
                         >
                             VIEW FULL PRICE LIST
-                        </button>
+                        </RouteLink>
                     </div>
                 )}
             </div>

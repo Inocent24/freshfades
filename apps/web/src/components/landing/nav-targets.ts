@@ -9,6 +9,11 @@ export type HomeSection = "top" | "services" | "branches"
  */
 export type NavTarget = { route: Route } | { section: HomeSection } | null
 
+/** The page a nav target leads to; home-page sections are on "home". */
+export function targetRoute(target: NavTarget): Route {
+    return target && "route" in target ? target.route : "home"
+}
+
 function scrollToSection(section: HomeSection) {
     if (section === "top") {
         window.scrollTo({ top: 0, behavior: "smooth" })

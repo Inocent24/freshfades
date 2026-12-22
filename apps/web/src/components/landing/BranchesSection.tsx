@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils"
 import { navigate } from "@/lib/router"
+import { RouteLink } from "@/components/RouteLink"
 import { isOpenNow } from "@/lib/hours"
 import { BRANCHES } from "@/constants/branches"
 import { LOCATION_CARD_IMAGE } from "@/constants/images"
@@ -15,12 +16,12 @@ export function BranchesSection() {
             <div className="mx-auto max-w-[1304px]">
                 <div className="relative mb-12 flex flex-wrap items-end justify-between gap-4">
                     <h2 className="font-condensed text-[clamp(36px,6vw,84px)] font-normal uppercase leading-[0.92] text-foreground">Find Us</h2>
-                    <button
-                        onClick={() => navigate("locations")}
-                        className="cursor-pointer rounded-[14px] bg-ff-cobalt px-6 py-3 min-h-[44px] font-condensed text-base uppercase tracking-[0.06em] text-ff-porcelain transition-colors duration-150 hover:brightness-95"
+                    <RouteLink
+                        route="locations"
+                        className="cursor-pointer text-center rounded-[14px] bg-ff-cobalt px-6 py-3 min-h-[44px] font-condensed text-base uppercase tracking-[0.06em] text-ff-porcelain transition-colors duration-150 hover:brightness-95"
                     >
                         ALL LOCATIONS
-                    </button>
+                    </RouteLink>
                     <ToolDecor src={kidsCarChair} width={387} height={512} className="hidden lg:block right-[260px] -bottom-12 h-[240px]" />
                 </div>
                 <div className="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-4">

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react"
 import { preloadDashboards } from "@/lib/dashboard-pages"
 
 /**
- * Staff portal sign-in (#/admin, #/login still works): one raised neumorphic card holding the padlock panel and the form.
+ * Staff portal sign-in (/admin, /login still works): one raised neumorphic card holding the padlock panel and the form.
  */
 export default function LoginPage() {
     const [status, setStatus] = useState<LoginStatus>("idle")

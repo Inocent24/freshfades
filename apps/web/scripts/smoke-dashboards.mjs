@@ -260,9 +260,9 @@ async function main() {
 
     for (const r of roles) {
       const token = jwt.sign(r.claims, secret, { algorithm: 'HS256', expiresIn: '30m' })
-      await browser.go(`${WEB}/#/login`)
+      await browser.go(`${WEB}/login`)
       await browser.run(`(() => { localStorage.clear(); localStorage.setItem('ff_token', ${JSON.stringify(token)}); localStorage.setItem('ff_user', ${JSON.stringify(r.user)}); localStorage.setItem('ff_role', ${JSON.stringify(r.storedRole)}); localStorage.setItem('ff_branch', ${JSON.stringify(r.branch)}); localStorage.setItem('ff_must_change', ''); return 1 })()`)
-      await browser.go(`${WEB}/#/${r.route}`)
+      await browser.go(`${WEB}/${r.route}`)
       await browser.run('(location.reload(), 1)').catch(() => {})
       await sleep(1500)
 

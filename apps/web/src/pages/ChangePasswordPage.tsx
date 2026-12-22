@@ -8,7 +8,7 @@ function dashboardRoute(): "owner" | "manager" {
     return localStorage.getItem("ff_role") === "OWNER" ? "owner" : "manager"
 }
 
-/** #/change-password — forced after first sign-in with a temp password, or voluntary from the sidebar. */
+/** /change-password — forced after first sign-in with a temp password, or voluntary from the sidebar. */
 export default function ChangePasswordPage() {
     const forced = localStorage.getItem("ff_must_change") === "1"
 

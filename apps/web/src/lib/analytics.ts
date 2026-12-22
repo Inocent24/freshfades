@@ -1,4 +1,5 @@
 import { api } from "@/lib/api"
+import { currentRoute } from "@/lib/router"
 
 const SESSION_KEY = "ff_analytics_id"
 
@@ -12,9 +13,9 @@ function getAnalyticsId(): string {
     return id
 }
 
-/** The current page for logs, with the password-reset token left out (#/reset-password/<token> becomes #/reset-password). */
+/** The current page for logs: the path only, never the query or the password-reset token. */
 export function safePage(): string {
-    return window.location.hash.replace(/^(#\/reset-password)\/.*$/, "$1")
+    return currentRoute() === "reset-password" ? "/reset-password" : window.location.pathname
 }
 
 /** Removes reset links (reset-password/<anything>) from text before it is logged. */

@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
 import { cn } from "@/lib/utils"
 import { useRoute, type Route } from "@/lib/router"
-import { goToTarget, type NavTarget } from "@/components/landing/nav-targets"
+import { goToTarget, targetRoute, type NavTarget } from "@/components/landing/nav-targets"
+import { RouteLink } from "@/components/RouteLink"
 import freshFadesLogo from "@/assets/freshfades-logo-small.webp"
 
 interface NavLink {
@@ -37,7 +38,7 @@ export function Navbar() {
         return () => document.removeEventListener("keydown", onKeyDown)
     }, [mobileMenuOpen])
 
-    // The hash is the router, so the skip link moves focus itself instead of changing the URL.
+    // The skip link moves focus itself, so the address stays as it is.
     const skipToContent = (event: React.MouseEvent<HTMLAnchorElement>) => {
         event.preventDefault()
         const main = document.getElementById("main-content")
@@ -61,11 +62,11 @@ export function Navbar() {
             </a>
             <nav aria-label="Primary" className="fixed inset-x-0 top-0 z-[1000] h-[68px] border-b-2 border-ff-ink bg-background">
                 <div className="mx-auto flex h-full w-full max-w-[1400px] items-center gap-5 px-6 lg:px-12">
-                <button
-                    type="button"
+                <RouteLink
+                    route="home"
                     aria-label="FreshFades Shaves & Cuts, home"
                     className="flex shrink-0 cursor-pointer items-center gap-[11px] text-left"
-                    onClick={() => navigate({ section: "top" })}
+                    onNavigate={() => navigate({ section: "top" })}
                 >
                     <img src={freshFadesLogo} alt="" loading="eager" className="h-10 w-auto object-contain shrink-0" />
                     <span className="block">
@@ -76,15 +77,15 @@ export function Navbar() {
                             <span className="text-foreground">Cuts</span>
                         </span>
                     </span>
-                </button>
+                </RouteLink>
 
                 <div className="hidden flex-1 items-center justify-end gap-3 md:flex lg:gap-6">
                     {NAV_LINKS.map((link) => (
-                        <button
+                        <RouteLink
                             key={link.label}
-                            type="button"
+                            route={targetRoute(link.target)}
                             aria-current={link.activeOn === route ? "page" : undefined}
-                            onClick={() => navigate(link.target)}
+                            onNavigate={() => navigate(link.target)}
                             className={cn(
                                 "cursor-pointer whitespace-nowrap border-b-2 py-1 text-sm transition-colors",
                                 link.activeOn === route
@@ -93,7 +94,7 @@ export function Navbar() {
                             )}
                         >
                             {link.label}
-                        </button>
+                        </RouteLink>
                     ))}
                 </div>
 
@@ -131,15 +132,15 @@ export function Navbar() {
                         className="fixed inset-x-0 bottom-0 top-[68px] z-[999] flex flex-col gap-5 bg-ff-paper p-8 md:hidden"
                     >
                         {NAV_LINKS.map((link) => (
-                            <button
+                            <RouteLink
                                 key={link.label}
-                                type="button"
+                                route={targetRoute(link.target)}
                                 aria-current={link.activeOn === route ? "page" : undefined}
-                                onClick={() => navigate(link.target)}
+                                onNavigate={() => navigate(link.target)}
                                 className="cursor-pointer py-3 text-left font-condensed text-xl uppercase tracking-[0.04em] text-foreground"
                             >
                                 {link.label}
-                            </button>
+                            </RouteLink>
                         ))}
                         <button
                             onClick={() => navigate({ route: "book" })}

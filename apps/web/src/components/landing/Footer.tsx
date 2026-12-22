@@ -1,7 +1,8 @@
 import { ContactModal } from "@/components/landing/ContactModal"
-import { goToTarget, type NavTarget } from "@/components/landing/nav-targets"
+import { goToTarget, targetRoute, type NavTarget } from "@/components/landing/nav-targets"
+import { RouteLink } from "@/components/RouteLink"
 import { SOCIAL_LINKS } from "@/constants/social"
-import { navigate, useRoute, type Route } from "@/lib/router"
+import { useRoute, type Route } from "@/lib/router"
 import { cn } from "@/lib/utils"
 import freshFadesLogo from "@/assets/freshfades-logo.webp"
 import freshFadesLogoSmall from "@/assets/freshfades-logo-small.webp"
@@ -82,13 +83,14 @@ export function Footer() {
                         <h4 className={LABEL}>Explore</h4>
                         <div className="flex flex-col gap-2.5">
                             {FOOTER_LINKS.map((link) => (
-                                <button
+                                <RouteLink
                                     key={link.label}
-                                    onClick={() => goToTarget(link.target)}
+                                    route={targetRoute(link.target)}
+                                    onNavigate={() => goToTarget(link.target)}
                                     className={cn(LINK_BASE, COLUMN_LINK, LINK_IDLE)}
                                 >
                                     {link.label}
-                                </button>
+                                </RouteLink>
                             ))}
                         </div>
                     </nav>
@@ -96,12 +98,12 @@ export function Footer() {
                     <div>
                         <h4 className={LABEL}>Shop</h4>
                         <div className="flex flex-col gap-2.5">
-                            <button
-                                onClick={() => navigate("about")}
+                            <RouteLink
+                                route="about"
                                 className={cn(LINK_BASE, COLUMN_LINK, route === "about" ? LINK_ACTIVE : LINK_IDLE)}
                             >
                                 About Us
-                            </button>
+                            </RouteLink>
                             <ContactModal className={cn(LINK_BASE, COLUMN_LINK, LINK_IDLE)} />
                         </div>
                     </div>
@@ -132,13 +134,13 @@ export function Footer() {
                 <div className="mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
                     <div className="flex flex-wrap gap-x-8 gap-y-2">
                         {LEGAL_LINKS.map((link) => (
-                            <button
+                            <RouteLink
                                 key={link.label}
-                                onClick={() => navigate(link.route)}
+                                route={link.route}
                                 className={cn(LINK_BASE, LEGAL_LINK, link.route === route ? LINK_ACTIVE : LINK_IDLE)}
                             >
                                 {link.label}
-                            </button>
+                            </RouteLink>
                         ))}
                     </div>
                     <p className="font-mono text-[13px] tracking-wide text-ff-beige/70">

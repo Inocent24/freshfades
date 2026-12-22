@@ -9,7 +9,7 @@ import { BarberStep } from "@/components/booking/BarberStep"
 import { TimeStep } from "@/components/booking/TimeStep"
 import { DetailsStep } from "@/components/booking/DetailsStep"
 import { Confirmation } from "@/components/booking/Confirmation"
-import { currentRoute, useHashQuery } from "@/lib/router"
+import { currentQuery, currentRoute, replaceRoute, useRouteQuery } from "@/lib/router"
 import { useAnalytics } from "@/lib/use-analytics"
 import { api, ApiRequestError, type BookingPayload } from "@/lib/api"
 import { todayInBlantyre } from "@/lib/bookings"
@@ -49,18 +49,18 @@ function formatTotal(selected: BookableService[]): string {
 
 export default function BookingPage() {
     // A changed query (e.g. BOOK NOW while on "?view=mobile") starts a clean booking.
-    const query = useHashQuery().toString()
+    const query = useRouteQuery().toString()
     return <BookingFlow key={query} query={query} />
 }
 
 function BookingFlow({ query }: { query: string }) {
-    // "#/book?view=mobile" (Barber-on-the-Go CTAs) books outdoor services only.
+    // "/book?view=mobile" (Barber-on-the-Go CTAs) books outdoor services only.
     const mobile = new URLSearchParams(query).get("view") === "mobile"
     const flow = FLOW
     const analytics = useAnalytics()
 
     const [stepIndex, setStepIndex] = useState(0)
-    // "#/book?branch=<id>" (BOOK AT THIS LOCATION) preselects that branch.
+    // "/book?branch=<id>" (BOOK AT THIS LOCATION) preselects that branch.
     const [branch, setBranch] = useState<Branch | null>(
         () => BRANCHES.find((b) => b.id === new URLSearchParams(query).get("branch")) ?? null,
     )
@@ -135,10 +135,10 @@ function BookingFlow({ query }: { query: string }) {
         const onPopState = (event: PopStateEvent) => {
             // Leaving the booking page, or a different booking link (which remounts this component).
             if (currentRoute() !== "book") return
-            if (new URLSearchParams(window.location.hash.split("?")[1] ?? "").toString() !== query) return
+            if (new URLSearchParams(currentQuery()).toString() !== query) return
             // A finished booking must never lead back to a form that can be sent again.
             if (booked) {
-                window.location.replace("#/")
+                replaceRoute("home")
                 return
             }
             const state = event.state as { ffBookStep?: number } | null

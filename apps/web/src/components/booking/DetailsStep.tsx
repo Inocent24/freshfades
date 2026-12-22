@@ -169,11 +169,11 @@ export function DetailsStep({
 
                 <p className="mb-6 text-[13px] leading-relaxed text-muted-foreground">
                     By confirming, you agree to our{" "}
-                    <a href="#/terms" target="_blank" rel="noopener" className="font-medium text-foreground underline underline-offset-2">
+                    <a href="/terms" target="_blank" rel="noopener" className="font-medium text-foreground underline underline-offset-2">
                         Terms of Service
                     </a>{" "}
                     and{" "}
-                    <a href="#/privacy-policy" target="_blank" rel="noopener" className="font-medium text-foreground underline underline-offset-2">
+                    <a href="/privacy-policy" target="_blank" rel="noopener" className="font-medium text-foreground underline underline-offset-2">
                         Privacy Policy
                     </a>{" "}
                     (opens in a new tab).

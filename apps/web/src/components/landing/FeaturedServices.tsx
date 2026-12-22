@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils"
-import { navigate } from "@/lib/router"
+import { RouteLink } from "@/components/RouteLink"
 import { Reveal } from "@/components/Reveal"
 import clipperRed from "@/assets/tools/tool-clipper-red.webp"
 import { ToolDecor } from "@/components/ToolDecor"
@@ -43,12 +43,12 @@ export function FeaturedServices() {
                     <h2 className="font-condensed text-[clamp(36px,6vw,84px)] font-normal uppercase leading-[0.92] text-foreground">
                         <span>Services</span><br />and prices
                     </h2>
-                    <button
-                        onClick={() => navigate("services")}
-                        className="cursor-pointer rounded-[14px] bg-ff-cobalt px-6 py-3 min-h-[44px] font-condensed text-base uppercase tracking-[0.06em] text-ff-porcelain transition-colors duration-150 hover:brightness-95"
+                    <RouteLink
+                        route="services"
+                        className="cursor-pointer text-center rounded-[14px] bg-ff-cobalt px-6 py-3 min-h-[44px] font-condensed text-base uppercase tracking-[0.06em] text-ff-porcelain transition-colors duration-150 hover:brightness-95"
                     >
                         VIEW FULL PRICE LIST
-                    </button>
+                    </RouteLink>
                     <ToolDecor src={clipperRed} width={201} height={600} className="max-[359px]:hidden right-4 -top-[75px] h-[185px] rotate-[16deg] md:right-[260px] md:-top-[70px] md:h-[190px] lg:right-[330px] lg:-top-[100px] lg:h-[270px] lg:rotate-[20deg]" />
                 </div>
                 <div className="grid grid-cols-[repeat(auto-fit,minmax(230px,1fr))] gap-4 lg:grid-cols-4">
