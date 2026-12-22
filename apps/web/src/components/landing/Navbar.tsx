@@ -61,17 +61,17 @@ export function Navbar() {
                 Skip to main content
             </a>
             <nav aria-label="Primary" className="fixed inset-x-0 top-0 z-[1000] h-[68px] border-b-2 border-ff-ink bg-background">
-                <div className="mx-auto flex h-full w-full max-w-[1400px] items-center gap-5 px-6 lg:px-12">
+                <div className="mx-auto flex h-full w-full max-w-[1400px] items-center gap-5 px-6 lg:px-12 max-[409px]:gap-3 max-[384px]:gap-2.5 max-[384px]:px-5 max-[359px]:gap-2 max-[359px]:px-4">
                 <RouteLink
                     route="home"
                     aria-label="FreshFades Shaves & Cuts, home"
-                    className="flex shrink-0 cursor-pointer items-center gap-[11px] text-left"
+                    className="flex shrink-0 cursor-pointer items-center gap-[11px] text-left max-[359px]:gap-2"
                     onNavigate={() => navigate({ section: "top" })}
                 >
-                    <img src={freshFadesLogo} alt="" loading="eager" className="h-10 w-auto object-contain shrink-0" />
+                    <img src={freshFadesLogo} alt="" loading="eager" className="h-10 w-auto object-contain shrink-0 max-[384px]:h-9 max-[359px]:h-7" />
                     <span className="block">
-                        <span className="block font-condensed text-lg uppercase tracking-[0.06em] text-foreground">FRESHFADES</span>
-                        <span className="mt-0.5 block text-[13px] leading-none text-muted-foreground">
+                        <span className="block font-condensed text-lg uppercase tracking-[0.06em] text-foreground max-[359px]:text-[15px]">FRESHFADES</span>
+                        <span className="mt-0.5 block text-[13px] leading-none text-muted-foreground max-[359px]:text-[11px]">
                             <span className="text-foreground">Shaves</span>
                             <span className="text-muted-foreground mx-1">&</span>
                             <span className="text-foreground">Cuts</span>
@@ -114,7 +114,7 @@ export function Navbar() {
 
                 <button
                     onClick={() => navigate({ route: "book" })}
-                    className="shrink-0 cursor-pointer min-h-[44px] rounded-[14px] bg-ff-cobalt px-[22px] py-2.5 font-condensed text-base uppercase tracking-[0.06em] text-ff-porcelain transition-transform duration-150 hover:-translate-y-0.5"
+                    className="shrink-0 cursor-pointer min-h-[44px] rounded-[14px] bg-ff-cobalt px-[22px] py-2.5 font-condensed text-base uppercase tracking-[0.06em] text-ff-porcelain transition-transform duration-150 hover:-translate-y-0.5 whitespace-nowrap max-[409px]:px-[18px] max-[384px]:px-3.5 max-[359px]:px-3 max-[359px]:text-sm"
                 >
                     BOOK NOW
                 </button>
