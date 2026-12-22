@@ -118,7 +118,7 @@ export function ManagerRecordPayment({
     onInventoryRefresh: () => void
 }) {
     const fieldId = useId()
-    const [draft, setDraft, clearDraft] = useDraft(`payment:${branchId}`, EMPTY_DRAFT)
+    const [draft, setDraft, clearDraft, restoreDraft] = useDraft(`payment:${branchId}`, EMPTY_DRAFT)
     const { mode, customer, method, reference, notes, product, quantity } = draft
     // Only used when a selected service is ranged or quoted; fixed services are priced from the list.
     const { servicePrice } = draft
@@ -235,7 +235,7 @@ export function ManagerRecordPayment({
             clearDraft()
             setNowLabel(nowDisplay())
         } catch (error) {
-            setDraft((current) => current)
+            restoreDraft()
             toast.error(error instanceof ApiRequestError ? error.message : "Could not record the payment — try again.")
         } finally {
             setSaving(false)

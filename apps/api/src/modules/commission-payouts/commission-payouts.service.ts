@@ -6,6 +6,7 @@ import { blantyreDate } from "../../lib/commission-period"
 import { branchName } from "../../constants/directory"
 import { createAuditEntry } from "../audit/audit.service"
 import { commissionReport, type CommissionReport, type CommissionReportRow } from "../payments/payments.service"
+import { isUniqueViolation } from "../../lib/pg-errors"
 
 export interface CommissionPayout {
     id: number
@@ -130,7 +131,7 @@ export async function markPaid(
         return toPayout(inserted.rows[0])
     } catch (error) {
         await client.query("ROLLBACK").catch(() => {})
-        if ((error as { code?: string }).code === "23505") {
+        if (isUniqueViolation(error)) {
             throw new ApiError(409, "This barber is already marked paid for this week")
         }
         throw error

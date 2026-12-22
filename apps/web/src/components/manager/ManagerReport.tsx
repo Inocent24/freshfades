@@ -74,7 +74,7 @@ export function ManagerReport({
     const [sent, setSent] = useState(false)
     const [sending, setSending] = useState(false)
     // Keyed by day too, so yesterday's unsent notes never show up today.
-    const [draft, setDraft, clearDraft] = useDraft(`report:${branchName}:${todayInBlantyre()}`, EMPTY_NOTES)
+    const [draft, setDraft, clearDraft, restoreDraft] = useDraft(`report:${branchName}:${todayInBlantyre()}`, EMPTY_NOTES)
     const { issues, inventoryRequests, notes } = draft
 
     // Editing a note after sending makes the report sendable again.
@@ -94,7 +94,7 @@ export function ManagerReport({
             clearDraft()
             toast.success("Report sent to owner")
         } catch (error) {
-            setDraft((current) => current)
+            restoreDraft()
             toast.error(error instanceof ApiRequestError ? error.message : "Could not send the report — try again.")
         } finally {
             setSending(false)

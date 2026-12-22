@@ -56,7 +56,8 @@ export function InventoryPanel({
 }: {
     inventory: InventoryItem[]
     onAdjust: (item: InventoryItem, delta: number) => void
-    onAddItem: (input: { name: string; category: string; stock: number; price: number; imageUrl?: string }) => void
+    /** Returns whether the item was added — the form only clears and closes on true. */
+    onAddItem: (input: { name: string; category: string; stock: number; price: number; imageUrl?: string }) => Promise<boolean>
     /** Returns whether the removal succeeded — the panel only toasts/closes on true. */
     onRemove: (item: InventoryItem) => Promise<boolean>
     /** Returns whether the edit succeeded — the panel only toasts/closes on true. */
@@ -76,7 +77,7 @@ export function InventoryPanel({
     const [newImageFile, setNewImageFile] = useState<File | null>(null)
     const [newImagePreview, setNewImagePreview] = useState<string | null>(null)
     const [newImageError, setNewImageError] = useState<string | null>(null)
-    const [addSaving, setAddSaving] = useState(false)
+    const [addSaving, setAddSaving] = useState<"uploading" | "saving" | null>(null)
 
     const [deleteTarget, setDeleteTarget] = useState<InventoryItem | null>(null)
 
@@ -137,29 +138,30 @@ export function InventoryPanel({
     }
 
     const addItem = async () => {
-        if (!newName.trim() || !newStock || !newPrice) return
+        if (addSaving || !newName.trim() || !newStock || !newPrice) return
 
         let imageUrl: string | undefined
         if (newImageFile) {
-            setAddSaving(true)
+            setAddSaving("uploading")
             try {
                 imageUrl = await uploadInventoryImage(newImageFile)
             } catch (error) {
                 toast.error(error instanceof ApiRequestError ? error.message : "Could not upload the image.")
-                setAddSaving(false)
+                setAddSaving(null)
                 return
             }
-            setAddSaving(false)
         }
 
-        onAddItem({
+        setAddSaving("saving")
+        const ok = await onAddItem({
             name: newName.trim(),
             category: newCategory,
             stock: Math.max(0, parseInt(newStock) || 0),
             price: parseInt(newPrice.replace(/[^0-9]/g, "")) || 0,
             ...(imageUrl ? { imageUrl } : {}),
         })
-        toggleAdd()
+        setAddSaving(null)
+        if (ok) toggleAdd()
     }
 
     const openEdit = (item: InventoryItem) => {
@@ -252,6 +254,7 @@ export function InventoryPanel({
                     <h2 className="font-sans text-sm font-bold text-foreground">Stock items</h2>
                     <button
                         onClick={toggleAdd}
+                        disabled={addSaving !== null}
                         aria-expanded={showAdd}
                         className="neu-btn-primary cursor-pointer rounded-xl px-4 py-[7px] text-[11px] font-bold"
                     >
@@ -302,13 +305,14 @@ export function InventoryPanel({
                             <div className="flex gap-2">
                                 <button
                                     onClick={() => void addItem()}
-                                    disabled={addSaving}
+                                    disabled={addSaving !== null}
                                     className="neu-btn-primary cursor-pointer whitespace-nowrap rounded-xl px-[18px] py-[9px] text-[11px] font-bold disabled:cursor-not-allowed disabled:opacity-60"
                                 >
-                                    {addSaving ? "Uploading…" : "Save"}
+                                    {addSaving === "uploading" ? "Uploading…" : "Save"}
                                 </button>
                                 <button
                                     onClick={toggleAdd}
+                                    disabled={addSaving !== null}
                                     className="neu-btn cursor-pointer rounded-xl px-3 py-[9px] text-[13px] text-muted-foreground"
                                 >
                                     ✕

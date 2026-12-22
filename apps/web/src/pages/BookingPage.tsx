@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState, type ComponentProps } from "react"
 import { motion } from "motion/react"
 import { Navbar } from "@/components/landing/Navbar"
 import { Footer } from "@/components/landing/Footer"
@@ -66,16 +66,19 @@ function BookingFlow({ query }: { query: string }) {
     )
     const [services, setServices] = useState<BookableService[]>([])
     const [barber, setBarber] = useState<Barber | null>(null)
-    const [date, setDate] = useState<string>(todayInBlantyre())
-    const [time, setTime] = useState<string | null>(null)
+    const [today, setToday] = useState(todayInBlantyre)
     // Until the customer picks a date, a day with no times left moves on to tomorrow.
-    const [datePicked, setDatePicked] = useState(false)
-    const [showingTomorrow, setShowingTomorrow] = useState(false)
+    const [pickedDate, setPickedDate] = useState<string | null>(null)
+    const [todayFull, setTodayFull] = useState(false)
+    const date = pickedDate ?? (todayFull ? addDays(today, 1) : today)
+    const [time, setTime] = useState<string | null>(null)
     const [name, setName] = useState("")
     const [phone, setPhone] = useState("")
     const [location, setLocation] = useState("")
     const [submitting, setSubmitting] = useState(false)
     const [submitError, setSubmitError] = useState<string | null>(null)
+    // What was actually booked. The choices above can still change while the request is on its way.
+    const [receipt, setReceipt] = useState<ComponentProps<typeof Confirmation> | null>(null)
     const [bookableServices, setBookableServices] = useState<BookableService[] | undefined>(undefined)
 
     useEffect(() => {
@@ -168,20 +171,18 @@ function BookingFlow({ query }: { query: string }) {
 
     // The previously selected time may no longer be valid once branch, barber, or date changes.
     const onDateChange = (newDate: string) => {
-        setDate(newDate)
-        setDatePicked(true)
+        setPickedDate(newDate)
         setTime(null)
     }
     const showTomorrow = useCallback(() => {
-        setDate(addDays(todayInBlantyre(), 1))
-        setShowingTomorrow(true)
+        setTodayFull(true)
         setTime(null)
     }, [])
     // Another branch or barber may still have times today.
     const restartFromToday = () => {
-        if (datePicked) return
-        setDate(todayInBlantyre())
-        setShowingTomorrow(false)
+        if (pickedDate !== null) return
+        setToday(todayInBlantyre())
+        setTodayFull(false)
     }
     const onBranchSelect = (newBranch: Branch) => {
         if (newBranch.id !== branch?.id) restartFromToday()
@@ -195,6 +196,28 @@ function BookingFlow({ query }: { query: string }) {
         if (newBarber.id !== barber?.id) restartFromToday()
         setBarber(newBarber)
         setTime(null)
+    }
+
+    // "YYYY-MM-DD" -> "Jul 12" for a compact summary line; falls back silently if unparseable.
+    const formattedDate = new Date(`${date}T00:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })
+    const total = formatTotal(services)
+
+    // Legacy-shaped summary (joined service string + total price) for BarberStep/TimeStep context lines and DetailsStep's summary card.
+    const summary = {
+        branch: branch?.name ?? "",
+        service: services.map((s) => s.name).join(" + "),
+        barber: barber?.name ?? "",
+        time: time ? `${formattedDate} · ${time}` : "",
+        price: services.length > 0 ? total : "",
+    }
+
+    // Per-service summary for the confirmation screen, which lists each booked service with its own price.
+    const confirmationSummary = {
+        branch: summary.branch,
+        services: services.map((s) => ({ name: s.name, price: s.price })),
+        barber: summary.barber,
+        time: summary.time,
+        total,
     }
 
     // POST the booking to the API; only advance to the confirmation screen on success.
@@ -220,6 +243,12 @@ function BookingFlow({ query }: { query: string }) {
             bookingDate: date,
             ...(mobile && { notes: `Come to: ${location.trim()}` }),
         }
+        const sent: ComponentProps<typeof Confirmation> = {
+            firstName: name.trim().split(" ")[0] ?? "",
+            summary: confirmationSummary,
+            branch,
+            location: mobile ? location.trim() : undefined,
+        }
         try {
             // The API writes the booking_created audit entry server-side —
             // public visitors have no token to POST /api/audit with.
@@ -228,6 +257,7 @@ function BookingFlow({ query }: { query: string }) {
                 serviceCount: services.length,
                 total: services.reduce((sum, s) => sum + s.amount, 0),
             })
+            setReceipt(sent)
             next()
         } catch (error) {
             setSubmitError(
@@ -240,28 +270,6 @@ function BookingFlow({ query }: { query: string }) {
         } finally {
             setSubmitting(false)
         }
-    }
-
-    // "YYYY-MM-DD" -> "Jul 12" for a compact summary line; falls back silently if unparseable.
-    const formattedDate = new Date(`${date}T00:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })
-    const total = formatTotal(services)
-
-    // Legacy-shaped summary (joined service string + total price) for BarberStep/TimeStep context lines and DetailsStep's summary card.
-    const summary = {
-        branch: branch?.name ?? "",
-        service: services.map((s) => s.name).join(" + "),
-        barber: barber?.name ?? "",
-        time: time ? `${formattedDate} · ${time}` : "",
-        price: services.length > 0 ? total : "",
-    }
-
-    // Per-service summary for the confirmation screen, which lists each booked service with its own price.
-    const confirmationSummary = {
-        branch: summary.branch,
-        services: services.map((s) => ({ name: s.name, price: s.price })),
-        barber: summary.barber,
-        time: summary.time,
-        total,
     }
 
     // Past the last collect step = confirmation screen.
@@ -314,8 +322,8 @@ function BookingFlow({ query }: { query: string }) {
                             barberName={barber?.name ?? ""}
                             date={date}
                             onDateChange={onDateChange}
-                            onNoTimesToday={datePicked ? undefined : showTomorrow}
-                            showingTomorrow={showingTomorrow && !datePicked}
+                            onNoTimesToday={pickedDate === null ? showTomorrow : undefined}
+                            showingTomorrow={todayFull && pickedDate === null}
                             selected={time}
                             onSelect={setTime}
                             onBack={back}
@@ -339,14 +347,7 @@ function BookingFlow({ query }: { query: string }) {
                             error={submitError}
                         />
                     )}
-                    {current === null && (
-                        <Confirmation
-                            firstName={name.trim().split(" ")[0] ?? ""}
-                            summary={confirmationSummary}
-                            branch={branch}
-                            location={mobile ? location.trim() : undefined}
-                        />
-                    )}
+                    {current === null && receipt && <Confirmation {...receipt} />}
                 </motion.div>
             </main>
             <Footer />

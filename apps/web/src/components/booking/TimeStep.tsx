@@ -1,8 +1,9 @@
-import { useEffect, useId, useState } from "react"
+import { useId } from "react"
 import { cn } from "@/lib/utils"
 import { BackButton, CancelButton, ContinueButton, StepActions } from "@/components/booking/StepControls"
 import { ApiRequestError } from "@/lib/api"
-import { fetchAvailableSlots, todayInBlantyre } from "@/lib/bookings"
+import { todayInBlantyre } from "@/lib/bookings"
+import { useAvailableSlots } from "@/lib/use-available-slots"
 import { MAX_BOOKING_DAYS_AHEAD, addDays, bookingDateError } from "@/lib/booking-date"
 
 export function TimeStep({
@@ -32,52 +33,18 @@ export function TimeStep({
     onBack: () => void
     onContinue: () => void
 }) {
-    const [slots, setSlots] = useState<string[]>([])
-    const [loading, setLoading] = useState(false)
-    const [error, setError] = useState<string | null>(null)
     const dateId = useId()
     const dateErrorId = useId()
     const today = todayInBlantyre()
     // A typed date can be unreal (31 Feb), past, or years away; only a valid one loads times.
     const dateError = date ? bookingDateError(date, today) : "Please choose a date."
 
-    const slotsKey = branchId && barberName && date && !dateError ? `${branchId}|${barberName}|${date}` : null
-    const [slotsRequestedFor, setSlotsRequestedFor] = useState<string | null>(null)
-    if (slotsRequestedFor !== slotsKey) {
-        setSlotsRequestedFor(slotsKey)
-        if (slotsKey) {
-            setLoading(true)
-            setError(null)
-        }
-    }
-
-    useEffect(() => {
-        if (!branchId || !barberName || !date || dateError) return
-        let cancelled = false
-        // Stays in the loading state while moving to tomorrow, so "no slots" never flashes.
-        let movingOn = false
-        fetchAvailableSlots({ branchId, barber: barberName, date })
-            .then((result) => {
-                if (cancelled) return
-                if (result.length === 0 && date === today && onNoTimesToday) {
-                    movingOn = true
-                    onNoTimesToday()
-                    return
-                }
-                setSlots(result)
-            })
-            .catch((err) => {
-                if (cancelled) return
-                setError(err instanceof ApiRequestError ? err.message : "Could not load available times — please try again.")
-            })
-            .finally(() => {
-                if (cancelled || movingOn) return
-                setLoading(false)
-            })
-        return () => {
-            cancelled = true
-        }
-    }, [branchId, barberName, date, dateError, today, onNoTimesToday])
+    const { slots, loading, error } = useAvailableSlots({
+        branchId,
+        barber: barberName,
+        date: dateError ? "" : date,
+        onEmpty: date === today ? onNoTimesToday : undefined,
+    })
 
     return (
         <section className="min-h-[400px] bg-card px-12 pb-16 pt-[52px] max-md:px-6">
@@ -113,7 +80,9 @@ export function TimeStep({
                     <div role="status" className="mb-10 py-10 text-center text-sm text-muted-foreground">Loading available times…</div>
                 ) : error ? (
                     <div className="mb-10 flex items-center gap-2 rounded-[20px] border-2 border-destructive bg-ff-paper px-3.5 py-3">
-                        <p role="alert" className="text-[13px] font-medium text-destructive">{error}</p>
+                        <p role="alert" className="text-[13px] font-medium text-destructive">
+                            {error instanceof ApiRequestError ? error.message : "Could not load available times — please try again."}
+                        </p>
                     </div>
                 ) : slots.length === 0 ? (
                     <div role="status" className="mb-10 py-10 text-center text-sm text-muted-foreground">

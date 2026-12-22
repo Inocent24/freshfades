@@ -270,13 +270,15 @@ export default function ManagerDashboardPage() {
         stock: number
         price: number
         imageUrl?: string
-    }) => {
+    }): Promise<boolean> => {
         try {
             const item = await createInventoryItem(input)
             setInventory((current) => [...current, item])
             toast.success("Item added")
+            return true
         } catch (error) {
             handleLoadError(error, "Could not add the item.")
+            return false
         }
     }
 
@@ -391,7 +393,7 @@ export default function ManagerDashboardPage() {
                                 lowStockCount={inventory.filter((item) => item.stock <= 5).length}
                             />
                         )}
-                        {view === "appts" && <AppointmentsPanel branchId={branch.id} canCreate canMarkDone />}
+                        {view === "appts" && <AppointmentsPanel branchId={branch.id} />}
                         {view === "payments" && (
                             <ManagerRecordPayment
                                 branchId={branch.id}
@@ -418,7 +420,7 @@ export default function ManagerDashboardPage() {
                                 <InventoryPanel
                                     inventory={inventory}
                                     onAdjust={(item, delta) => void adjustInventory(item, delta)}
-                                    onAddItem={(input) => void addInventoryItem(input)}
+                                    onAddItem={(input) => addInventoryItem(input)}
                                     onRemove={(item) => removeInventoryItem(item)}
                                     onEdit={(item) => editInventoryItem(item)}
                                     canRequestRestock

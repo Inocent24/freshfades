@@ -3,16 +3,10 @@ import { ApiError } from "../../middleware/errorHandler"
 import { resolveStrictListBranch } from "../../lib/scope"
 import { bookingDateError, isRealDate } from "../../lib/booking-date"
 import { nowInBlantyre } from "./bookings.slots"
+import { isUniqueViolation } from "../../lib/pg-errors"
 import { createAuditEntry } from "../audit/audit.service"
 import {
-    BarberBranchMismatchError,
-    BarberForbiddenError,
-    NoBarbersError,
-    PhoneBookingLimitError,
-    PhoneDayBookingLimitError,
-    ShopClosedError,
     SlotFullError,
-    UnknownServiceError,
     createBooking,
     findBookingById,
     getAvailableSlots,
@@ -21,11 +15,6 @@ import {
     type BookingStatus,
     type CreateBookingInput,
 } from "./bookings.service"
-
-/** True when the error is a Postgres unique-violation (duplicate branch/barber/date/time). */
-function isUniqueViolation(error: unknown): boolean {
-    return typeof error === "object" && error !== null && (error as { code?: string }).code === "23505"
-}
 
 /**
  * Public — the customer booking wizard posts here. A signed-in manager (optionalAuth)
@@ -51,23 +40,6 @@ export async function create(req: Request, res: Response, next: NextFunction) {
         }).catch(() => {})
         res.status(201).json({ booking })
     } catch (error) {
-        if (error instanceof BarberForbiddenError) {
-            next(new ApiError(403, error.message))
-            return
-        }
-        if (
-            error instanceof PhoneBookingLimitError ||
-            error instanceof PhoneDayBookingLimitError ||
-            error instanceof ShopClosedError ||
-            error instanceof NoBarbersError
-        ) {
-            next(new ApiError(409, error.message))
-            return
-        }
-        if (error instanceof BarberBranchMismatchError || error instanceof UnknownServiceError) {
-            next(new ApiError(400, error.message))
-            return
-        }
         next(
             error instanceof SlotFullError || isUniqueViolation(error)
                 ? new ApiError(409, "This time slot is no longer available — please choose another.")
@@ -105,10 +77,6 @@ export async function setStatus(req: Request, res: Response, next: NextFunction)
         const { status } = req.body as { status: BookingStatus }
         res.json({ booking: await updateBookingStatus(id, status) })
     } catch (error) {
-        if (error instanceof NoBarbersError) {
-            next(new ApiError(409, error.message))
-            return
-        }
         next(
             error instanceof SlotFullError || isUniqueViolation(error)
                 ? new ApiError(409, "This time slot has been taken by another booking.")

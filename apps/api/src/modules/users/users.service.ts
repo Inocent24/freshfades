@@ -4,6 +4,8 @@ import { pool } from "../../config/db"
 import { ApiError } from "../../middleware/errorHandler"
 import { passwordProblem } from "../../lib/password-rules"
 import type { Role } from "../../types"
+import { isUniqueViolation } from "../../lib/pg-errors"
+import { withTransaction } from "../../lib/transaction"
 
 export interface ManagedUser {
     id: number
@@ -44,10 +46,6 @@ function toManagedUser(row: ManagedUserRow): ManagedUser {
         lastLoginAt: row.last_login_at,
         createdAt: row.created_at,
     }
-}
-
-function isUniqueViolation(error: unknown): boolean {
-    return typeof error === "object" && error !== null && "code" in error && error.code === "23505"
 }
 
 export async function listUsers(): Promise<ManagedUser[]> {
@@ -119,40 +117,36 @@ export async function updateUser(id: number, input: UpdateUserInput): Promise<Ma
     }
 
     params.push(id)
-    const client = await pool.connect()
     try {
-        await client.query("BEGIN")
-        const before = await client.query<{ email: string | null; is_active: boolean }>(
-            "SELECT email, is_active FROM users WHERE id = $1 FOR UPDATE",
-            [id],
-        )
-        if (!before.rows[0]) throw new ApiError(404, "User not found")
-        const emailChanged =
-            input.email !== undefined && input.email.toLowerCase() !== before.rows[0].email?.toLowerCase()
-        const deactivated = input.isActive === false && before.rows[0].is_active
-        // Ends old sessions for good, so reactivating the account doesn't revive them.
-        if (deactivated) fields.push("token_version = token_version + 1")
-
-        const result = await client.query<ManagedUserRow>(
-            `UPDATE users SET ${fields.join(", ")} WHERE id = $${params.length} RETURNING ${MANAGED_USER_COLUMNS}`,
-            params,
-        )
-        if (emailChanged || deactivated) {
-            await client.query(
-                "UPDATE password_reset_tokens SET used_at = now() WHERE user_id = $1 AND used_at IS NULL",
+        return await withTransaction(async (client) => {
+            const before = await client.query<{ email: string | null; is_active: boolean }>(
+                "SELECT email, is_active FROM users WHERE id = $1 FOR UPDATE",
                 [id],
             )
-        }
-        await client.query("COMMIT")
-        return toManagedUser(result.rows[0])
+            if (!before.rows[0]) throw new ApiError(404, "User not found")
+            const emailChanged =
+                input.email !== undefined && input.email.toLowerCase() !== before.rows[0].email?.toLowerCase()
+            const deactivated = input.isActive === false && before.rows[0].is_active
+            // Ends old sessions for good, so reactivating the account doesn't revive them.
+            if (deactivated) fields.push("token_version = token_version + 1")
+
+            const result = await client.query<ManagedUserRow>(
+                `UPDATE users SET ${fields.join(", ")} WHERE id = $${params.length} RETURNING ${MANAGED_USER_COLUMNS}`,
+                params,
+            )
+            if (emailChanged || deactivated) {
+                await client.query(
+                    "UPDATE password_reset_tokens SET used_at = now() WHERE user_id = $1 AND used_at IS NULL",
+                    [id],
+                )
+            }
+            return toManagedUser(result.rows[0])
+        })
     } catch (error) {
-        await client.query("ROLLBACK")
         if (isUniqueViolation(error)) {
             throw new ApiError(409, "Username or email already in use")
         }
         throw error
-    } finally {
-        client.release()
     }
 }
 

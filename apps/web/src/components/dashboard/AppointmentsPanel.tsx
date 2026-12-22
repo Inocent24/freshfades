@@ -36,6 +36,19 @@ const STATUS_TOAST: Partial<Record<BookingStatus, (name: string) => string>> = {
     no_show: (name) => `${name} marked as no-show`,
 }
 
+const CONFIRM_TEXT = {
+    cancelled: {
+        title: "Cancel this booking?",
+        confirmLabel: "Cancel booking",
+        message: (name: string, day: string, time: string) => `${name}'s booking on ${day} at ${time} will be cancelled, and the time opens up for someone else.`,
+    },
+    no_show: {
+        title: "Mark as a no-show?",
+        confirmLabel: "Mark no-show",
+        message: (name: string, day: string, time: string) => `${name} will be marked as not arriving for the booking on ${day} at ${time}.`,
+    },
+}
+
 const STATUS_OPTIONS = ["All Statuses", "Confirmed", "In Progress", "Completed", "No-show", "Cancelled"]
 
 const selectClass =
@@ -50,18 +63,10 @@ function branchName(branchId: string): string {
  * scopes the list to it) and may create bookings and set their status; the owner leaves it out and sees every branch,
  * with the branch next to each client.
  */
-export function AppointmentsPanel({
-    branchId,
-    canCreate = false,
-    canMarkDone = false,
-}: {
-    branchId?: string
-    canCreate?: boolean
-    canMarkDone?: boolean
-}) {
-    const showBranch = branchId === undefined
-    const grid = canMarkDone ? MANAGER_GRID : OWNER_GRID
-    const headers = canMarkDone
+export function AppointmentsPanel({ branchId }: { branchId?: string }) {
+    const isManager = branchId !== undefined
+    const grid = isManager ? MANAGER_GRID : OWNER_GRID
+    const headers = isManager
         ? ["Time", "Client", "Service", "Barber", "Price", "Status", "Action"]
         : ["Time", "Client", "Service", "Barber", "Price", "Status"]
     const [now, setNow] = useState(nowInBlantyre)
@@ -177,7 +182,7 @@ export function AppointmentsPanel({
                         <option key={name}>{name}</option>
                     ))}
                 </select>
-                {canCreate && (
+                {isManager && (
                     <>
                         <div className="flex-1" />
                         <button
@@ -214,7 +219,7 @@ export function AppointmentsPanel({
                                     <Cell as="div" className="min-w-0 max-xl:col-span-2 max-xl:row-start-2">
                                         <p className="text-[13px] font-semibold text-foreground max-xl:break-words xl:truncate">{booking.customerName}</p>
                                         <p className="text-[11px] text-muted-foreground max-xl:break-words xl:truncate">
-                                            {showBranch ? `${booking.customerPhone || "—"} · ${branchName(booking.branchId)}` : booking.customerPhone || "—"}
+                                            {!isManager ? `${booking.customerPhone || "—"} · ${branchName(booking.branchId)}` : booking.customerPhone || "—"}
                                         </p>
                                     </Cell>
                                     <Cell as="div" className="min-w-0 max-xl:col-span-2">
@@ -231,7 +236,7 @@ export function AppointmentsPanel({
                                             {apptStatusText(BOOKING_STATUS_LABEL[booking.status])}
                                         </Badge>
                                     </Cell>
-                                    {canMarkDone && (
+                                    {isManager && (
                                         <Cell as="div" className="flex gap-1.5 max-xl:col-span-2 max-xl:mt-1 max-xl:gap-2.5">
                                             <button
                                                 type="button"
@@ -273,13 +278,9 @@ export function AppointmentsPanel({
             {confirming && (
                 <ConfirmDialog
                     destructive
-                    title={confirming.status === "cancelled" ? "Cancel this booking?" : "Mark as a no-show?"}
-                    message={
-                        confirming.status === "cancelled"
-                            ? `${confirming.booking.customerName}'s booking on ${formatBookingDay(date)} at ${confirming.booking.timeSlot} will be cancelled, and the time opens up for someone else.`
-                            : `${confirming.booking.customerName} will be marked as not arriving for the booking on ${formatBookingDay(date)} at ${confirming.booking.timeSlot}.`
-                    }
-                    confirmLabel={confirming.status === "cancelled" ? "Cancel booking" : "Mark no-show"}
+                    title={CONFIRM_TEXT[confirming.status].title}
+                    message={CONFIRM_TEXT[confirming.status].message(confirming.booking.customerName, formatBookingDay(date), confirming.booking.timeSlot)}
+                    confirmLabel={CONFIRM_TEXT[confirming.status].confirmLabel}
                     onCancel={() => setConfirming(null)}
                     onConfirm={() => {
                         setConfirming(null)
@@ -288,7 +289,7 @@ export function AppointmentsPanel({
                 />
             )}
 
-            {canCreate && branchId !== undefined && showModal && (
+            {isManager && showModal && (
                 <NewBookingModal
                     branchId={branchId}
                     date={date}

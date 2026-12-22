@@ -4,10 +4,11 @@ import { Modal } from "@/components/dashboard/primitives"
 import { ApiRequestError } from "@/lib/api"
 import { MALAWI_PHONE_ERROR, normalizeMalawiPhone } from "@/lib/phone"
 import { MalawiPhoneInput } from "@/components/MalawiPhoneInput"
-import { createBookingApi, fetchAvailableSlots, formatBookingDay, type Booking } from "@/lib/bookings"
+import { createBookingApi, formatBookingDay, type Booking } from "@/lib/bookings"
 import { BOOKABLE_SERVICES } from "@/constants/services"
 import { fetchServices, isAddonName } from "@/lib/services"
 import { fetchActiveBarbersForBranch, type Barber } from "@/lib/staff"
+import { useAvailableSlots } from "@/lib/use-available-slots"
 
 const inputClass =
     "w-full rounded-md border border-border bg-card px-3 py-2 text-[13px] text-foreground outline-none placeholder:text-muted-foreground focus:border-primary"
@@ -34,8 +35,6 @@ export function NewBookingModal({
     const [notes, setNotes] = useState("")
     const [submitting, setSubmitting] = useState(false)
     const [error, setError] = useState<string | null>(null)
-    const [slots, setSlots] = useState<string[]>([])
-    const [slotsLoading, setSlotsLoading] = useState(false)
     // null until loaded, so an empty list only ever means the branch has no barbers.
     const [barbers, setBarbers] = useState<Barber[] | null>(null)
     const [serviceNames, setServiceNames] = useState<string[]>([])
@@ -72,37 +71,14 @@ export function NewBookingModal({
         }
     }, [branchId])
 
-    // Available times are barber-specific — refetch whenever the assigned barber changes,
-    // and drop any previously chosen time slot since it may no longer be valid.
+    // Available times are barber-specific, so drop any chosen time slot when the barber or day changes.
     const slotsKey = `${branchId}|${barber}|${date}`
-    const [slotsLoadedFor, setSlotsLoadedFor] = useState(slotsKey)
-    if (slotsLoadedFor !== slotsKey) {
-        setSlotsLoadedFor(slotsKey)
+    const [slotChosenFor, setSlotChosenFor] = useState(slotsKey)
+    if (slotChosenFor !== slotsKey) {
+        setSlotChosenFor(slotsKey)
         setTimeSlot("")
-        if (!barber) setSlots([])
-        else setSlotsLoading(true)
     }
-
-    useEffect(() => {
-        if (!barber) return
-        let cancelled = false
-        fetchAvailableSlots({ branchId, barber, date })
-            .then((result) => {
-                if (cancelled) return
-                setSlots(result)
-            })
-            .catch(() => {
-                if (cancelled) return
-                setSlots([])
-            })
-            .finally(() => {
-                if (cancelled) return
-                setSlotsLoading(false)
-            })
-        return () => {
-            cancelled = true
-        }
-    }, [branchId, barber, date])
+    const { slots, loading: slotsLoading, error: slotsError } = useAvailableSlots({ branchId, barber, date })
 
     const normalisedPhone = normalizeMalawiPhone(customerPhone)
     const phoneError = normalisedPhone === null && phoneTouched ? MALAWI_PHONE_ERROR : null
@@ -204,6 +180,8 @@ export function NewBookingModal({
                                 <option value="" disabled>Loading…</option>
                             ) : barber === "" ? (
                                 <option value="" disabled>Select a barber first…</option>
+                            ) : slotsError ? (
+                                <option value="" disabled>Select a time…</option>
                             ) : slots.length === 0 ? (
                                 <option value="" disabled>No available times</option>
                             ) : (
@@ -215,6 +193,9 @@ export function NewBookingModal({
                                 </>
                             )}
                         </select>
+                    )}
+                    {slotsError && !slotsLoading && (
+                        <p role="alert" className="mt-1.5 text-[12px] font-medium text-destructive">Could not load available times. Please try again.</p>
                     )}
                 </div>
                 <div>

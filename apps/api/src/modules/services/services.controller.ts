@@ -9,13 +9,9 @@ import {
     type CreateServiceInput,
     type UpdateServiceInput,
 } from "./services.service"
+import { isUniqueViolation } from "../../lib/pg-errors"
 
 const CATEGORIES = ["in-shop", "outdoor"]
-
-/** True when the error is a Postgres unique-violation (duplicate service name). */
-function isUniqueViolation(error: unknown): boolean {
-    return typeof error === "object" && error !== null && (error as { code?: string }).code === "23505"
-}
 
 /** Public — active services only. Optional ?category= filter (ignored unless a known category). */
 export async function list(req: Request, res: Response, next: NextFunction) {

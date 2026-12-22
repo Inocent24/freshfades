@@ -41,7 +41,7 @@ export function nowInBlantyre(): { date: string; time: string } {
         day: "2-digit",
         hour: "2-digit",
         minute: "2-digit",
-        hour12: false,
+        hourCycle: "h23",
     }).formatToParts(new Date())
     const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "00"
     return {

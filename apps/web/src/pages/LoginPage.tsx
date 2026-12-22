@@ -1,4 +1,4 @@
-import { LockPanel, type LoginStatus } from "@/components/login/BrandPanel"
+import { LockPanel, type LoginStatus } from "@/components/login/LockPanel"
 import { LoginForm } from "@/components/login/LoginForm"
 import { useEffect, useState } from "react"
 import { preloadDashboards } from "@/lib/dashboard-pages"

@@ -61,6 +61,10 @@ const remove = (id = "chisomo", user = "owner") => request(app).delete(`/api/sta
 const patch = (body: Record<string, unknown>, user = "owner") =>
     request(app).patch("/api/staff/chisomo").set(as(user)).send(body)
 
+const bookedAt = (id: number, time: string) => pool.query("UPDATE bookings SET created_at = $2 WHERE id = $1", [id, time])
+const pause = () => new Promise((resolve) => setTimeout(resolve, 300))
+const callIds = (res: request.Response) => (res.body.bookings.toCall as { id: number }[]).map((c) => c.id)
+
 const barbersOfBookings = async () =>
     (await pool.query<{ barber: string }>("SELECT barber FROM bookings ORDER BY id")).rows.map((r) => r.barber)
 const auditRows = async () =>
@@ -137,6 +141,75 @@ describe("removing a barber", () => {
         expect(res.body.bookings.toCall.map((c: { id: number }) => c.id)).toEqual([first, second, later])
     })
 
+    it("lists an Any Available customer who loses the barber they were counting on", async () => {
+        await addBarber("second", "Second One")
+        const any = await insert("Any Available")
+        await insert("Second One")
+
+        const res = await remove()
+
+        expect(res.body.bookings.moved).toBe(0)
+        expect(callIds(res)).toEqual([any])
+    })
+
+    it("lists Any Available customers already booked when the last barber leaves", async () => {
+        const later = await insert("Any Available", { slot: slots[1] })
+        const first = await insert("Any Available")
+        await insert("Any Available", { slot: slots[2], status: "cancelled" })
+
+        const res = await remove()
+
+        expect(res.body.bookings.moved).toBe(0)
+        expect(callIds(res)).toEqual([first, later])
+        expect(await auditRows()).toHaveLength(1)
+    })
+
+    it("lists only as many as the slot is over by, latest booking first, never a staying barber's", async () => {
+        await addBarber("second", "Second One")
+        await addBarber("third", "Third One")
+        const newest = await insert("Any Available")
+        const oldest = await insert("Any Available")
+        const staying = await insert("Second One")
+        await bookedAt(oldest, "2026-01-01T08:00:00Z")
+        await bookedAt(newest, "2026-01-02T08:00:00Z")
+        await bookedAt(staying, "2026-01-03T08:00:00Z")
+
+        const res = await remove()
+
+        expect(callIds(res)).toEqual([newest])
+    })
+
+    it("lists nobody when an already inactive barber is deleted, even from an over-full slot", async () => {
+        await insert("Any Available")
+        await insert("Any Available")
+
+        await addBarber("old", "Old One", "mulanje", false)
+        expect((await remove("old")).body.bookings).toEqual({ moved: 0, toCall: [] })
+        expect(await auditRows()).toEqual([])
+    })
+
+    it("counts a removal still in progress when a second barber is removed", async () => {
+        await addBarber("second", "Second One")
+        const held = await insert("Chisomo Phiri", { slot: slots[1] })
+        const any = await insert("Any Available")
+        const blocker = await pool.connect()
+        try {
+            await blocker.query("BEGIN")
+            // Holds the first removal between deactivating its barber and committing.
+            await blocker.query("SELECT 1 FROM bookings WHERE id = $1 FOR UPDATE", [held])
+            const first = remove().then((res) => res)
+            await pause()
+            const second = remove("second").then((res) => res)
+            await pause()
+            await blocker.query("COMMIT")
+
+            expect((await first).status).toBe(200)
+            expect(callIds(await second)).toEqual([any, held])
+        } finally {
+            blocker.release()
+        }
+    })
+
     it("leaves bookings with a re-hired namesake when the old inactive row is deleted", async () => {
         await addBarber("old-chisomo", "Chisomo Phiri", "mulanje", false)
         await insert("Chisomo Phiri")
@@ -184,6 +257,22 @@ describe("removing a barber", () => {
             removal.release()
         }
     })
+
+    it("does not count a barber being removed towards an Any Available booking", async () => {
+        const removal = await pool.connect()
+        try {
+            await removal.query("BEGIN")
+            await removal.query("UPDATE barbers SET active = false WHERE id = 'chisomo'")
+            const pending = book({ barber: "Any Available" }).then((res) => res)
+            await pause()
+            await removal.query("COMMIT")
+
+            expect((await pending).status).toBe(409)
+            expect(await barbersOfBookings()).toEqual([])
+        } finally {
+            removal.release()
+        }
+    })
 })
 
 describe("moving a barber to another branch", () => {
@@ -211,6 +300,25 @@ describe("moving a barber to another branch", () => {
         expect(res.body.barber.name).toBe("Chisomo Banda")
         expect(res.body.bookings.moved).toBe(1)
         expect(await barbersOfBookings()).toEqual(["Any Available"])
+    })
+
+    it("lists an Any Available customer at the old branch", async () => {
+        const any = await insert("Any Available")
+
+        const res = await patch({ branchId: "salima-town" })
+
+        expect(res.body.bookings.moved).toBe(0)
+        expect(callIds(res)).toEqual([any])
+    })
+
+    it("keeps a namesake's bookings when an inactive barber is renamed", async () => {
+        await addBarber("old-chisomo", "Chisomo Phiri", "mulanje", false)
+        await insert("Chisomo Phiri")
+
+        const res = await request(app).patch("/api/staff/old-chisomo").set(as("owner")).send({ name: "Old Chisomo" })
+
+        expect(res.status).toBe(200)
+        expect(await barbersOfBookings()).toEqual(["Chisomo Phiri"])
     })
 
     it("keeps a rename without a move as it was", async () => {

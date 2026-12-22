@@ -128,13 +128,15 @@ export default function OwnerDashboardPage() {
         }
     }
 
-    const addItem = async (input: { name: string; category: string; stock: number; price: number; imageUrl?: string }) => {
+    const addItem = async (input: { name: string; category: string; stock: number; price: number; imageUrl?: string }): Promise<boolean> => {
         try {
             const item = await createInventoryItem({ ...input, branchId })
             setInventory((current) => [...current, item])
             toast.success("Item added")
+            return true
         } catch (error) {
             toast.error(error instanceof ApiRequestError ? error.message : "Could not add the item.")
+            return false
         }
     }
 
@@ -263,7 +265,7 @@ export default function OwnerDashboardPage() {
                                 <InventoryPanel
                                     inventory={inventory}
                                     onAdjust={(item, delta) => void adjustItem(item, delta)}
-                                    onAddItem={(input) => void addItem(input)}
+                                    onAddItem={(input) => addItem(input)}
                                     onRemove={(item) => removeItem(item)}
                                     onEdit={(item) => editItem(item)}
                                 />

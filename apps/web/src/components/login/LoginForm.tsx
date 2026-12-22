@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils"
 import { navigate } from "@/lib/router"
 import { api, ApiRequestError, type LoginResponse } from "@/lib/api"
 import { Field } from "@/components/login/Field"
-import type { LoginStatus } from "@/components/login/BrandPanel"
+import type { LoginStatus } from "@/components/login/LockPanel"
 
 type Mode = "signin" | "forgot"
 

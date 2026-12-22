@@ -12,6 +12,7 @@ import {
     type InventoryItem,
     type UpdateInventoryItemInput,
 } from "./inventory.service"
+import { isUniqueViolation } from "../../lib/pg-errors"
 
 /** Public — the shop page's product catalog, deduped across branches. */
 export async function catalog(_req: Request, res: Response, next: NextFunction) {
@@ -20,11 +21,6 @@ export async function catalog(_req: Request, res: Response, next: NextFunction) 
     } catch (error) {
         next(error)
     }
-}
-
-/** True when the error is a Postgres unique-violation (duplicate branch/name). */
-function isUniqueViolation(error: unknown): boolean {
-    return typeof error === "object" && error !== null && (error as { code?: string }).code === "23505"
 }
 
 /** Loads the item and enforces manager branch scoping; throws 404/403 as needed. */

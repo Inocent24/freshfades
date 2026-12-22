@@ -14,6 +14,7 @@ import {
     type CreateBarberInput,
     type UpdateBarberInput,
 } from "./staff.service"
+import { isUniqueViolation } from "../../lib/pg-errors"
 
 /** Statuses are inherently per-branch — owners must pass ?branchId=. */
 export async function clock(req: Request, res: Response, next: NextFunction) {
@@ -54,11 +55,6 @@ export async function getBarbers(req: Request, res: Response, next: NextFunction
     } catch (error) {
         next(error)
     }
-}
-
-/** True when the error is a Postgres unique-violation (duplicate barber name at a branch). */
-function isUniqueViolation(error: unknown): boolean {
-    return typeof error === "object" && error !== null && (error as { code?: string }).code === "23505"
 }
 
 /** Public — active barbers only, for the booking wizard. */

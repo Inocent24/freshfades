@@ -24,9 +24,10 @@ function read<T>(key: string, initial: T): T {
 
 /**
  * Form state that survives view changes and refresh. Returns the value, its setter, and `clear`, which drops the
- * stored copy and leaves the screen as it is. Pass a constant as `initial`.
+ * stored copy and leaves the screen as it is, and `restore`, which stores the value on screen again (for when saving
+ * failed after `clear`). Pass a constant as `initial`.
  */
-export function useDraft<T>(key: string, initial: T): [T, (value: T | ((prev: T) => T)) => void, () => void] {
+export function useDraft<T>(key: string, initial: T): [T, (value: T | ((prev: T) => T)) => void, () => void, () => void] {
     const [state, setState] = useState(() => ({ key, value: read(key, initial) }))
     if (state.key !== key) setState({ key, value: read(key, initial) })
     const latest = useRef(state)
@@ -55,7 +56,9 @@ export function useDraft<T>(key: string, initial: T): [T, (value: T | ((prev: T)
         }
     }, [key])
 
-    return [state.value, set, clear]
+    const restore = useCallback(() => set((current) => current), [set])
+
+    return [state.value, set, clear, restore]
 }
 
 export function clearAllDrafts() {

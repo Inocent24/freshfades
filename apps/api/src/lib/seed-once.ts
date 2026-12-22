@@ -1,5 +1,5 @@
 import type { PoolClient } from "pg"
-import { pool } from "../config/db"
+import { withTransaction } from "./transaction"
 
 /**
  * Inserts default rows one time only. Migrations run on every production start, so without the
@@ -7,9 +7,7 @@ import { pool } from "../config/db"
  * marker is an existing database: it is only marked. `table` must be a constant, never user input.
  */
 export async function seedOnce(name: string, table: string, seed: (client: PoolClient) => Promise<void>): Promise<void> {
-    const client = await pool.connect()
-    try {
-        await client.query("BEGIN")
+    await withTransaction(async (client) => {
         // Held until the transaction ends, so two servers starting together can't both seed.
         await client.query("SELECT pg_advisory_xact_lock(hashtext('seed_once'))")
         await client.query(
@@ -21,11 +19,5 @@ export async function seedOnce(name: string, table: string, seed: (client: PoolC
             if (existing.rows.length === 0) await seed(client)
             await client.query("INSERT INTO seed_markers (name) VALUES ($1)", [name])
         }
-        await client.query("COMMIT")
-    } catch (error) {
-        await client.query("ROLLBACK")
-        throw error
-    } finally {
-        client.release()
-    }
+    })
 }
