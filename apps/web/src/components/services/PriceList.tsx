@@ -61,13 +61,24 @@ function ApiPriceRows({ services }: { services: ApiService[] }) {
     )
 }
 
-const PLACEHOLDER_BAR = "absolute inset-x-0 top-1/2 h-3 -translate-y-1/2 rounded bg-ff-ink/10 motion-safe:animate-pulse"
+const PLACEHOLDER_BAR = "absolute top-1/2 h-3 -translate-y-1/2 rounded bg-ff-ink/10 motion-safe:animate-pulse"
 
 /** Holds the space of the live rows while they load. The built-in text only sizes each row and is never shown. */
-function LoadingRows({ services }: { services: Service[] }) {
+/** The text a live row will carry, so its placeholder wraps the same way. */
+function sizingText({ name, price, addon }: Service, outdoor: boolean) {
+    if (name === "Travel Fees") return { name, price: "—", description: "Quoted based on distance", addon }
+    return {
+        name: outdoor ? `${name} (Mobile)` : name,
+        price: price.replace(/^From /, ""),
+        description: price.startsWith("From ") ? price : undefined,
+        addon,
+    }
+}
+
+function LoadingRows({ services, outdoor = false }: { services: Service[]; outdoor?: boolean }) {
     return (
         <div aria-hidden className="mb-10 overflow-hidden rounded-[20px] border-2 border-t-0 border-ff-ink bg-ff-paper px-[26px]">
-            {services.map((service) => (
+            {services.map((service) => sizingText(service, outdoor)).map((service) => (
                 <div
                     key={service.name}
                     className="flex items-center justify-between gap-5 border-b border-ff-ink/15 py-[15px] last:border-b-0"
@@ -76,7 +87,7 @@ function LoadingRows({ services }: { services: Service[] }) {
                         <div className="flex items-center gap-2.5">
                             <span className="relative text-sm font-medium tracking-[0.3px]">
                                 <span className="invisible">{service.name}</span>
-                                <span className={PLACEHOLDER_BAR} />
+                                <span className={`inset-x-0 ${PLACEHOLDER_BAR}`} />
                             </span>
                             {service.addon && (
                                 <span className="invisible shrink-0 rounded-full border px-[7px] py-0.5 text-[11px] tracking-[0.8px]">
@@ -84,14 +95,11 @@ function LoadingRows({ services }: { services: Service[] }) {
                                 </span>
                             )}
                         </div>
-                        {/* Live rows without a plain "MK" price ("From …", quoted) carry a description line. */}
-                        {!service.price.startsWith("MK") && (
-                            <span className="invisible text-[11px]">{service.price}</span>
-                        )}
+                        {service.description && <span className="invisible text-[11px]">{service.description}</span>}
                     </div>
                     <span className="relative whitespace-nowrap font-condensed text-xl tabular-nums">
                         <span className="invisible">{service.price}</span>
-                        <span className={PLACEHOLDER_BAR} />
+                        <span className={`right-0 w-full min-w-8 ${PLACEHOLDER_BAR}`} />
                     </span>
                 </div>
             ))}
@@ -160,7 +168,7 @@ export function PriceList() {
                 {failed ? (
                     <PriceRows services={OUTDOOR_SERVICES} />
                 ) : (
-                    outdoor ? <ApiPriceRows services={outdoor} /> : <LoadingRows services={OUTDOOR_SERVICES} />
+                    outdoor ? <ApiPriceRows services={outdoor} /> : <LoadingRows services={OUTDOOR_SERVICES} outdoor />
                 )}
 
                 <button
