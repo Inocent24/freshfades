@@ -1,6 +1,8 @@
 import { cn } from "@/lib/utils"
 import { navigate } from "@/lib/router"
 import { Reveal } from "@/components/Reveal"
+import clipperRed from "@/assets/tools/tool-clipper-red.webp"
+import { ToolDecor } from "@/components/ToolDecor"
 
 interface FeaturedService {
     name: string
@@ -37,7 +39,7 @@ export function FeaturedServices() {
     return (
         <section id="services" className="scroll-mt-[68px] bg-ff-paper px-12 py-24 max-md:px-6 lg:py-32">
             <div className="mx-auto max-w-[1304px]">
-                <div className="mb-12 flex flex-wrap items-end justify-between gap-4">
+                <div className="relative mb-12 flex flex-wrap items-end justify-between gap-4">
                     <h2 className="font-condensed text-[clamp(36px,6vw,84px)] font-normal uppercase leading-[0.92] text-foreground">
                         <span>Services</span><br />and prices
                     </h2>
@@ -47,6 +49,7 @@ export function FeaturedServices() {
                     >
                         VIEW FULL PRICE LIST
                     </button>
+                    <ToolDecor src={clipperRed} width={201} height={600} className="max-[359px]:hidden right-4 -top-[75px] h-[185px] rotate-[16deg] md:right-[260px] md:-top-[70px] md:h-[190px] lg:right-[330px] lg:-top-[100px] lg:h-[270px] lg:rotate-[20deg]" />
                 </div>
                 <div className="grid grid-cols-[repeat(auto-fit,minmax(230px,1fr))] gap-4 lg:grid-cols-4">
                     {FEATURED_SERVICES.map((service, index) => (

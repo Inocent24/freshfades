@@ -1,6 +1,8 @@
 import { navigate } from "@/lib/router"
 import { BRANCHES } from "@/constants/branches"
 import { BARBER_ON_THE_GO_IMAGE } from "@/constants/images"
+import barberChair from "@/assets/tools/tool-barber-chair.webp"
+import { ToolDecor } from "@/components/ToolDecor"
 
 export function BarberOnTheGo() {
     return (
@@ -29,11 +31,12 @@ export function BarberOnTheGo() {
                         <span className="block">Barber-on-the-Go</span>
                     </h2>
 
-                    <div className="mb-9 flex flex-wrap gap-3">
+                    <div className="relative mb-9 flex flex-wrap gap-3">
                         <div className="inline-flex flex-col items-center justify-center rounded-[20px] bg-ff-paper px-6 py-3">
                             <span className="text-[13px] font-semibold text-ff-ink">Available at</span>
                             <span className="mt-0.5 text-base font-bold text-ff-ink">All {BRANCHES.length} Branches</span>
                         </div>
+                        <ToolDecor src={barberChair} width={557} height={640} className="right-0 -top-3.5 h-[104px] xl:hidden" />
                     </div>
 
                     <div className="mb-9 flex items-center gap-3.5">
@@ -57,6 +60,7 @@ export function BarberOnTheGo() {
                             BOOK MOBILE SERVICE
                         </button>
                     </div>
+                    <ToolDecor src={barberChair} width={557} height={640} className="hidden xl:block bottom-5 right-[50px] h-[min(310px,calc(50svh-150px))]" />
                 </div>
             </div>
         </section>
