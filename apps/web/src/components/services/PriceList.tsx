@@ -12,7 +12,7 @@ function PriceRows({ services }: { services: Service[] }) {
                     key={service.name}
                     className="flex items-center justify-between gap-5 border-b border-ff-ink/15 py-[15px] last:border-b-0"
                 >
-                    <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                    <div className="flex min-w-0 flex-1 items-center gap-2.5 max-[359px]:flex-col max-[359px]:items-start max-[359px]:gap-1">
                         <span className="text-sm font-medium tracking-[0.3px] text-foreground">{service.name}</span>
                         {service.addon && (
                             <span className="shrink-0 rounded-full border border-ff-ink/40 px-[7px] py-0.5 text-[11px] tracking-[0.8px] text-muted-foreground">
@@ -20,7 +20,7 @@ function PriceRows({ services }: { services: Service[] }) {
                             </span>
                         )}
                     </div>
-                    <span className="whitespace-nowrap font-condensed text-xl tabular-nums text-foreground">
+                    <span className="whitespace-nowrap font-condensed text-xl tabular-nums text-foreground max-[359px]:max-w-24 max-[359px]:shrink-0 max-[359px]:whitespace-normal max-[359px]:text-right max-[359px]:leading-6">
                         {service.price}
                     </span>
                 </div>
@@ -38,7 +38,7 @@ function ApiPriceRows({ services }: { services: ApiService[] }) {
                     className="flex items-center justify-between gap-5 border-b border-ff-ink/15 py-[15px] last:border-b-0"
                 >
                     <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                        <div className="flex items-center gap-2.5">
+                        <div className="flex items-center gap-2.5 max-[359px]:flex-col max-[359px]:items-start max-[359px]:gap-1">
                             <span className="text-sm font-medium tracking-[0.3px] text-foreground">
                                 {stripAddonSuffix(service.name)}
                             </span>
@@ -52,7 +52,7 @@ function ApiPriceRows({ services }: { services: ApiService[] }) {
                             <span className="text-[11px] text-muted-foreground">{service.description}</span>
                         )}
                     </div>
-                    <span className="whitespace-nowrap font-condensed text-xl tabular-nums text-foreground">
+                    <span className="whitespace-nowrap font-condensed text-xl tabular-nums text-foreground max-[359px]:max-w-24 max-[359px]:shrink-0 max-[359px]:whitespace-normal max-[359px]:text-right max-[359px]:leading-6">
                         {formatServicePrice(service)}
                     </span>
                 </div>
@@ -84,7 +84,7 @@ function LoadingRows({ services, outdoor = false }: { services: Service[]; outdo
                     className="flex items-center justify-between gap-5 border-b border-ff-ink/15 py-[15px] last:border-b-0"
                 >
                     <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                        <div className="flex items-center gap-2.5">
+                        <div className="flex items-center gap-2.5 max-[359px]:flex-col max-[359px]:items-start max-[359px]:gap-1">
                             <span className="relative text-sm font-medium tracking-[0.3px]">
                                 <span className="invisible">{service.name}</span>
                                 <span className={`inset-x-0 ${PLACEHOLDER_BAR}`} />
@@ -97,7 +97,7 @@ function LoadingRows({ services, outdoor = false }: { services: Service[]; outdo
                         </div>
                         {service.description && <span className="invisible text-[11px]">{service.description}</span>}
                     </div>
-                    <span className="relative whitespace-nowrap font-condensed text-xl tabular-nums">
+                    <span className="relative whitespace-nowrap font-condensed text-xl tabular-nums max-[359px]:max-w-24 max-[359px]:shrink-0 max-[359px]:whitespace-normal max-[359px]:text-right max-[359px]:leading-6">
                         <span className="invisible">{service.price}</span>
                         <span className={`right-0 w-full min-w-8 ${PLACEHOLDER_BAR}`} />
                     </span>
