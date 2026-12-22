@@ -10,6 +10,12 @@ import heroFadeInBarbershop from "@/assets/hero/hero-fade-in-barbershop.webp"
 import heroFadeInBarbershopSmall from "@/assets/hero/hero-fade-in-barbershop-480.webp"
 import heroShortCurls from "@/assets/hero/hero-short-curls.webp"
 import heroShortCurlsSmall from "@/assets/hero/hero-short-curls-480.webp"
+import heroSilverWaves from "@/assets/hero/hero-silver-waves.webp"
+import heroSilverWavesSmall from "@/assets/hero/hero-silver-waves-480.webp"
+import heroHairlineTrim from "@/assets/hero/hero-hairline-trim.webp"
+import heroHairlineTrimSmall from "@/assets/hero/hero-hairline-trim-480.webp"
+import heroWavesBeard from "@/assets/hero/hero-waves-beard.webp"
+import heroWavesBeardSmall from "@/assets/hero/hero-waves-beard-480.webp"
 
 export type PanelTone = "orange" | "teal" | "yellow" | "pink" | "purple" | "lime" | "ink"
 
@@ -37,8 +43,11 @@ export interface HeroPanel {
 // Every panel is a photo from src/assets/hero, shown in its own colours.
 export const HERO_PANELS: HeroPanel[] = [
     { id: "photo-barber-at-work", tone: "ink", variant: "photo", image: { src: heroBarberAtWork, width: 768, height: 1024, small: heroBarberAtWorkSmall, smallWidth: 540, alt: "Barber focused on a cut" } },
+    { id: "photo-silver-waves", tone: "ink", variant: "photo", image: { src: heroSilverWaves, width: 768, height: 1152, small: heroSilverWavesSmall, smallWidth: 480, alt: "Bleached waves being lined up with a gold trimmer" } },
     { id: "photo-bright-smile", tone: "ink", variant: "photo", image: { src: heroBrightSmile, width: 768, height: 1152, small: heroBrightSmileSmall, smallWidth: 480, alt: "Client smiling with a fresh fade" } },
+    { id: "photo-hairline-trim", tone: "ink", variant: "photo", image: { src: heroHairlineTrim, width: 768, height: 1152, small: heroHairlineTrimSmall, smallWidth: 480, alt: "Hairline being trimmed, in black and white" } },
     { id: "photo-fade-in-barbershop", tone: "ink", variant: "photo", image: { src: heroFadeInBarbershop, width: 768, height: 1152, small: heroFadeInBarbershopSmall, smallWidth: 480, alt: "Fresh fade in the barbershop" } },
+    { id: "photo-waves-beard", tone: "ink", variant: "photo", image: { src: heroWavesBeard, width: 768, height: 1152, small: heroWavesBeardSmall, smallWidth: 480, alt: "Fresh waves with a full, shaped beard" } },
     { id: "photo-profile", tone: "ink", variant: "photo", image: { src: heroProfile, width: 768, height: 1152, small: heroProfileSmall, smallWidth: 480, alt: "Side profile of a fresh fade haircut" } },
     { id: "photo-short-curls", tone: "ink", variant: "photo", image: { src: heroShortCurls, width: 768, height: 1013, small: heroShortCurlsSmall, smallWidth: 546, alt: "Smiling client with short curls" } },
 ]
