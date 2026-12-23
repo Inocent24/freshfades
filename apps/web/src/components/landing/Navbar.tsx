@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils"
 import { useRoute, type Route } from "@/lib/router"
 import { goToTarget, targetRoute, type NavTarget } from "@/components/landing/nav-targets"
 import { RouteLink } from "@/components/RouteLink"
+import { ContactModal } from "@/components/landing/ContactModal"
 import freshFadesLogo from "@/assets/freshfades-logo-small.webp"
 
 interface NavLink {
@@ -21,6 +22,10 @@ const NAV_LINKS: NavLink[] = [
     { label: "Shop", target: { route: "shop" }, activeOn: "shop" },
 ]
 
+/** Outlined companion to BOOK NOW, used in the top bar and the phone menu. */
+const CONTACT_BUTTON =
+    "min-h-[44px] cursor-pointer rounded-[14px] border-2 border-ff-ink bg-transparent font-condensed text-base uppercase tracking-[0.06em] text-foreground transition-transform duration-150 hover:-translate-y-0.5"
+
 export function Navbar() {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
     const route = useRoute()
@@ -30,7 +35,8 @@ export function Navbar() {
     useEffect(() => {
         if (!mobileMenuOpen) return
         const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key !== "Escape") return
+            // defaultPrevented: the contact window already used this press to close itself.
+            if (event.key !== "Escape" || event.defaultPrevented) return
             setMobileMenuOpen(false)
             menuButtonRef.current?.focus()
         }
@@ -61,7 +67,7 @@ export function Navbar() {
                 Skip to main content
             </a>
             <nav aria-label="Primary" className="fixed inset-x-0 top-0 z-[1000] h-[68px] border-b-2 border-ff-ink bg-background">
-                <div className="mx-auto flex h-full w-full max-w-[1400px] items-center gap-5 px-6 lg:px-12 max-[409px]:gap-3 max-[384px]:gap-2.5 max-[384px]:px-5 max-[359px]:gap-2 max-[359px]:px-4">
+                <div className="mx-auto flex h-full w-full max-w-[1400px] items-center gap-5 px-6 lg:px-12 md:max-lg:gap-3 max-[409px]:gap-3 max-[384px]:gap-2.5 max-[384px]:px-5 max-[359px]:gap-2 max-[359px]:px-4">
                 <RouteLink
                     route="home"
                     aria-label="FreshFades Shaves & Cuts, home"
@@ -112,9 +118,14 @@ export function Navbar() {
                     <span className="block h-0.5 w-[22px] rounded-full bg-foreground" />
                 </button>
 
+                <ContactModal
+                    label="Contact"
+                    className={cn(CONTACT_BUTTON, "hidden shrink-0 whitespace-nowrap px-[22px] py-2 md:block md:max-lg:px-3.5")}
+                />
+
                 <button
                     onClick={() => navigate({ route: "book" })}
-                    className="shrink-0 cursor-pointer min-h-[44px] rounded-[14px] bg-ff-cobalt px-[22px] py-2.5 font-condensed text-base uppercase tracking-[0.06em] text-ff-porcelain transition-transform duration-150 hover:-translate-y-0.5 whitespace-nowrap max-[409px]:px-[18px] max-[384px]:px-3.5 max-[359px]:px-3 max-[359px]:text-sm"
+                    className="shrink-0 cursor-pointer min-h-[44px] rounded-[14px] bg-ff-cobalt px-[22px] py-2.5 font-condensed text-base uppercase tracking-[0.06em] text-ff-porcelain transition-transform duration-150 hover:-translate-y-0.5 whitespace-nowrap md:max-lg:px-3.5 max-[409px]:px-[18px] max-[384px]:px-3.5 max-[359px]:px-3 max-[359px]:text-sm"
                 >
                     BOOK NOW
                 </button>
@@ -129,7 +140,7 @@ export function Navbar() {
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
                         transition={{ duration: 0.2 }}
-                        className="fixed inset-x-0 bottom-0 top-[68px] z-[999] flex flex-col gap-5 bg-ff-paper p-8 md:hidden"
+                        className="fixed inset-x-0 bottom-0 top-[68px] z-[999] flex flex-col gap-5 overflow-y-auto bg-ff-paper p-8 md:hidden"
                     >
                         {NAV_LINKS.map((link) => (
                             <RouteLink
@@ -142,9 +153,10 @@ export function Navbar() {
                                 {link.label}
                             </RouteLink>
                         ))}
+                        <ContactModal label="Contact" className={cn(CONTACT_BUTTON, "mt-3 shrink-0 p-3.5")} />
                         <button
                             onClick={() => navigate({ route: "book" })}
-                            className="mt-3 min-h-[44px] cursor-pointer rounded-[14px] bg-ff-cobalt p-4 font-condensed text-base uppercase tracking-[0.06em] text-ff-porcelain transition-transform duration-150 hover:-translate-y-0.5"
+                            className="shrink-0 min-h-[44px] cursor-pointer rounded-[14px] bg-ff-cobalt p-4 font-condensed text-base uppercase tracking-[0.06em] text-ff-porcelain transition-transform duration-150 hover:-translate-y-0.5"
                         >
                             BOOK NOW
                         </button>
