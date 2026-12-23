@@ -19,6 +19,7 @@ import { fetchServices, formatServicePrice, isAddonName, stripMobileSuffix, type
 import { BRANCHES, type Branch } from "@/constants/branches"
 import type { Barber } from "@/constants/barbers"
 import { formatMK } from "@/lib/money"
+import { formatDayMonth } from "@/lib/dates"
 
 type StepId = "branch" | "service" | "barber" | "time" | "details"
 
@@ -40,7 +41,7 @@ const STEP_COMPLETION_EVENT: Record<StepId, string> = {
     details: "details_completed",
 }
 
-/** Sum of the selected services' amounts, formatted "MK10000"; "From " prefix when any selected service has no fixed price (amount 0) or is a range ("–" in its price label). Mirrors ServiceStep's own total so the summary and the step's live total always agree. */
+/** Sum of the selected services' amounts, formatted "MK10,000"; "From " prefix when any selected service has no fixed price (amount 0) or is a range ("–" in its price label). Mirrors ServiceStep's own total so the summary and the step's live total always agree. */
 function formatTotal(selected: BookableService[]): string {
     const sum = selected.reduce((total, service) => total + service.amount, 0)
     const approximate = selected.some((service) => service.amount === 0 || service.price.includes("–"))
@@ -198,8 +199,8 @@ function BookingFlow({ query }: { query: string }) {
         setTime(null)
     }
 
-    // "YYYY-MM-DD" -> "Jul 12" for a compact summary line; falls back silently if unparseable.
-    const formattedDate = new Date(`${date}T00:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })
+    // "YYYY-MM-DD" -> "12 Jul" for a compact summary line.
+    const formattedDate = formatDayMonth(date)
     const total = formatTotal(services)
 
     // Legacy-shaped summary (joined service string + total price) for BarberStep/TimeStep context lines and DetailsStep's summary card.

@@ -20,6 +20,7 @@ import {
     type CommissionReportRow,
     type CommissionTotals,
 } from "@/lib/commissions"
+import { formatDayMonth, formatWeekdayDate, formatWeekdayDayMonth } from "@/lib/dates"
 
 const PERIOD_OPTIONS: { value: CommissionPeriod; label: string }[] = [
     { value: "today", label: "Today" },
@@ -38,13 +39,8 @@ const TABLE_GRID_STATUS = "md:grid md:grid-cols-[1.6fr_1.4fr_0.8fr_1.1fr_0.7fr_1
 /** A barber's row the panel is asking the user to confirm marking paid or undoing. */
 type PayoutAction = { kind: "pay" | "void"; row: CommissionReportRow }
 
-/** Dates arrive as YYYY-MM-DD; parse and format in UTC so the viewer's time zone can't shift them. */
 function formatRange(from: string, to: string): string {
-    const part = (date: string, options: Intl.DateTimeFormatOptions) =>
-        new Date(`${date}T00:00:00Z`).toLocaleDateString("en-GB", { ...options, timeZone: "UTC" })
-    const day = (date: string) => `${part(date, { weekday: "short" })} ${part(date, { day: "numeric", month: "short" })}`
-    const year = part(to, { year: "numeric" })
-    return from === to ? `${day(from)} ${year}` : `${day(from)} – ${day(to)} ${year}`
+    return from === to ? formatWeekdayDate(from) : `${formatWeekdayDayMonth(from)} – ${formatWeekdayDate(to)}`
 }
 
 function Stat({ label, value, className }: { label: string; value: string | number; className?: string }) {
@@ -54,10 +50,6 @@ function Stat({ label, value, className }: { label: string; value: string | numb
             <span className={cn("text-[13px] font-semibold tabular-nums text-foreground", className)}>{value}</span>
         </div>
     )
-}
-
-function formatPaidDate(iso: string): string {
-    return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Africa/Blantyre" })
 }
 
 function StatusCell({
@@ -81,7 +73,7 @@ function StatusCell({
                 onClick={() => onAction({ kind: "pay", row })}
                 disabled={busy}
                 aria-label={`Mark ${row.barberName} as paid`}
-                className="neu-btn-primary cursor-pointer rounded-xl px-3.5 py-[7px] text-[11px] font-bold disabled:cursor-default disabled:opacity-40"
+                className="neu-btn-primary cursor-pointer rounded-xl px-3.5 py-[7px] text-[12px] font-bold disabled:cursor-default disabled:opacity-40"
             >
                 Mark as paid
             </button>
@@ -90,21 +82,21 @@ function StatusCell({
     return (
         <div className="flex flex-col items-start gap-0.5">
             <span className="text-[13px] font-semibold tabular-nums text-foreground">Paid {formatMk(payout.amount)}</span>
-            <span className="text-[11px] text-muted-foreground">
-                by {payout.paidBy} · {formatPaidDate(payout.paidAt)}
+            <span className="text-[12px] text-muted-foreground">
+                by {payout.paidBy} · {formatDayMonth(payout.paidAt)}
             </span>
             {payout.difference > 0 && (
-                <span className="text-[11px] font-semibold text-warn">{formatMk(payout.difference)} more owed</span>
+                <span className="text-[12px] font-semibold text-warn">{formatMk(payout.difference)} more owed</span>
             )}
             {payout.difference < 0 && (
-                <span className="text-[11px] font-semibold text-destructive">{formatMk(-payout.difference)} overpaid</span>
+                <span className="text-[12px] font-semibold text-destructive">{formatMk(-payout.difference)} overpaid</span>
             )}
             <button
                 type="button"
                 onClick={() => onAction({ kind: "void", row })}
                 disabled={busy}
                 aria-label={`Undo payout for ${row.barberName}`}
-                className="cursor-pointer text-[11px] font-semibold text-muted-foreground underline-offset-2 hover:text-destructive hover:underline disabled:cursor-default disabled:opacity-40"
+                className="cursor-pointer text-[12px] font-semibold text-muted-foreground underline-offset-2 hover:text-destructive hover:underline disabled:cursor-default disabled:opacity-40 max-md:min-h-11"
             >
                 Undo
             </button>
@@ -406,7 +398,7 @@ export function BarberCommissionPanel({ allowBranchFilter = false }: { allowBran
                     <button
                         onClick={() => void download()}
                         disabled={!report}
-                        className="neu-btn-primary cursor-pointer rounded-xl px-4 py-2 text-[11px] font-bold disabled:cursor-default disabled:opacity-40"
+                        className="neu-btn-primary cursor-pointer rounded-xl px-4 py-2 text-[12px] font-bold disabled:cursor-default disabled:opacity-40"
                     >
                         Download CSV ↓
                     </button>

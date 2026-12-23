@@ -34,7 +34,7 @@ export function DashboardTopBar({
                 </Button>
                 <div className="contents sm:block">
                     <h1 className="col-start-2 row-start-1 truncate text-[28px] text-foreground max-sm:text-[24px]">{title}</h1>
-                    <p className="col-span-2 col-start-1 row-start-2 mt-px truncate text-[11px] text-muted-foreground sm:mt-0.5">{subtitle}</p>
+                    <p className="col-span-2 col-start-1 row-start-2 mt-px truncate text-[12px] text-muted-foreground sm:mt-0.5">{subtitle}</p>
                 </div>
             </div>
             <div className="contents sm:flex sm:items-center sm:gap-2.5">

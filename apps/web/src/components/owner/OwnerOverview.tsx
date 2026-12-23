@@ -12,6 +12,7 @@ import { BOOKING_STATUS_LABEL, fetchBookings, todayInBlantyre, type Booking } fr
 import { ApiRequestError } from "@/lib/api"
 import { fetchExpenseSummary } from "@/lib/expenses"
 import type { OwnerView } from "@/pages/OwnerDashboardPage"
+import { formatWeekdayDayMonth } from "@/lib/dates"
 
 const WEEK_DAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
 
@@ -26,12 +27,6 @@ function last7Days(endOffset = 0): string[] {
         )
     }
     return days
-}
-
-/** "Mon 2 Nov" for a YYYY-MM-DD string. */
-function formatDayLabel(day: string): string {
-    const date = new Date(`${day}T12:00:00`)
-    return `${WEEK_DAY_LABELS[date.getDay()]} ${date.getDate()} ${date.toLocaleDateString("en-GB", { month: "short" })}`
 }
 
 function localDateOf(iso: string): string {
@@ -165,7 +160,7 @@ export function OwnerOverview({
                 <dd className={cn("mt-1.5 text-[26px] font-semibold leading-none tabular-nums", stat.negative ? "text-destructive" : "text-foreground")}>
                     {stat.value === null ? <Skeleton className="h-7 w-24" /> : stat.value}
                 </dd>
-                <dd className="mt-1.5 text-[11px] text-muted-foreground">{stat.negative ? "Loss: expenses exceed revenue" : "Revenue minus expenses"}</dd>
+                <dd className="mt-1.5 text-[12px] text-muted-foreground">{stat.negative ? "Loss: expenses exceed revenue" : "Revenue minus expenses"}</dd>
             </div>
         ))
 
@@ -184,7 +179,7 @@ export function OwnerOverview({
                 className="flex h-[150px] items-end gap-2 border-b border-border pb-2"
             >
                 {weeklyRevenue.map((value, index) => {
-                    const dayText = formatDayLabel(days[index])
+                    const dayText = formatWeekdayDayMonth(days[index])
                     const barHeight = value === 0 ? "2px" : `${Math.round((value / maxWeekly) * 100)}%`
                     const isMax = index === maxIndex
                     return (
@@ -208,7 +203,7 @@ export function OwnerOverview({
                                 />
                                 {isMax && (
                                     <span
-                                        className="pointer-events-none absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-[11px] font-semibold tabular-nums text-foreground"
+                                        className="pointer-events-none absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-[12px] font-semibold tabular-nums text-foreground"
                                         style={{ bottom: `calc(${barHeight} + 3px)` }}
                                     >
                                         {formatMk(value)}
@@ -216,14 +211,14 @@ export function OwnerOverview({
                                 )}
                                 {hoverDay === index && (
                                     <div
-                                        className="pointer-events-none absolute left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-md bg-foreground px-2 py-1 text-[11px] font-semibold text-background"
+                                        className="pointer-events-none absolute left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-md bg-foreground px-2 py-1 text-[12px] font-semibold text-background"
                                         style={{ bottom: `calc(${barHeight} + ${isMax ? 22 : 6}px)` }}
                                     >
                                         {dayText}: {formatMk(value)}
                                     </div>
                                 )}
                             </div>
-                            <span className="text-[11px] text-muted-foreground">
+                            <span className="text-[12px] text-muted-foreground">
                                 {WEEK_DAY_LABELS[new Date(`${days[index]}T12:00:00`).getDay()]}
                             </span>
                         </div>
@@ -264,7 +259,7 @@ export function OwnerOverview({
                                 <dd className="mt-1.5 text-[26px] font-semibold leading-none tabular-nums text-foreground">
                                     {stat.value === null ? <Skeleton className="h-7 w-12" /> : <AnimatedCount value={stat.value} />}
                                 </dd>
-                                <dd className="mt-1.5 text-[11px] text-muted-foreground">{stat.note}</dd>
+                                <dd className="mt-1.5 text-[12px] text-muted-foreground">{stat.note}</dd>
                             </div>
                         ))}
                         {profitTiles(revenueToday, expensesToday, "today")}
@@ -332,7 +327,7 @@ export function OwnerOverview({
             {/* Busy hours */}
             <Card className="mb-6 p-[22px]">
                 <h2 className="mb-1 font-sans text-sm font-bold text-foreground">Busy hours</h2>
-                <p className="mb-4 text-[11px] text-muted-foreground">Today's bookings by hour</p>
+                <p className="mb-4 text-[12px] text-muted-foreground">Today's bookings by hour</p>
                 <div className="flex flex-col gap-[7px]">
                     {/* Holds roughly the finished card's height so the panels below don't jump when bookings arrive. */}
                     {bookings === null && <div aria-hidden="true" className="h-[98px] rounded-lg neu-inset motion-safe:animate-pulse" />}
@@ -341,14 +336,14 @@ export function OwnerOverview({
                     )}
                     {heatmap.map((slot) => (
                         <div key={slot.hour} className="flex items-center gap-2">
-                            <span className="w-9 shrink-0 text-[11px] text-muted-foreground">{slot.hour}</span>
+                            <span className="w-9 shrink-0 text-[12px] text-muted-foreground">{slot.hour}</span>
                             <div className="h-3.5 flex-1 overflow-hidden rounded-[3px] bg-muted">
                                 <div
                                     className="h-full rounded-[3px] bg-primary"
                                     style={{ width: `${Math.round((slot.count / heatmapMax) * 100)}%` }}
                                 />
                             </div>
-                            <span className="w-4 text-right text-[11px] tabular-nums text-foreground">{slot.count}</span>
+                            <span className="w-4 text-right text-[12px] tabular-nums text-foreground">{slot.count}</span>
                         </div>
                     ))}
                 </div>
@@ -366,7 +361,7 @@ export function OwnerOverview({
                         <h2 className="font-sans text-sm font-bold text-foreground">Today's bookings</h2>
                         <button
                             onClick={() => onNav("appts")}
-                            className="-my-2 cursor-pointer bg-transparent py-2 text-xs font-semibold text-primary"
+                            className="-my-2 cursor-pointer bg-transparent py-2 text-xs font-semibold text-primary max-md:min-h-11"
                         >
                             View all →
                         </button>
@@ -382,7 +377,7 @@ export function OwnerOverview({
                                 </div>
                                 <div className="min-w-0 flex-1">
                                     <p className="truncate text-[13px] font-semibold text-foreground">{appt.customerName}</p>
-                                    <p className="text-[11px] text-muted-foreground">{appt.service} · {appt.barber}</p>
+                                    <p className="text-[12px] text-muted-foreground">{appt.service} · {appt.barber}</p>
                                 </div>
                                 <div className="shrink-0 text-right">
                                     <p className="text-xs font-semibold text-foreground">{appt.timeSlot}</p>
@@ -410,7 +405,7 @@ export function OwnerOverview({
                                 <div className="flex items-start justify-between">
                                     <div>
                                         <p className="text-xs font-bold text-foreground">{booking.customerName}</p>
-                                        <p className="mt-0.5 text-[11px] text-muted-foreground">
+                                        <p className="mt-0.5 text-[12px] text-muted-foreground">
                                             {booking.service} · {booking.timeSlot}
                                         </p>
                                     </div>

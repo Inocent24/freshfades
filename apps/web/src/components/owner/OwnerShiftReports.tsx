@@ -5,30 +5,15 @@ import { formatMk } from "@/components/dashboard/dashboard-data"
 import { BRANCHES } from "@/constants/branches"
 import { ApiRequestError } from "@/lib/api"
 import { fetchShiftReports, type ShiftReport } from "@/lib/shift-reports"
+import { formatDayMonthTime, formatWeekdayDate } from "@/lib/dates"
 
 const branchName = (branchId: string) => BRANCHES.find((b) => b.id === branchId)?.name ?? branchId
-
-function formatDay(day: string): string {
-    const [year, month, date] = day.split("-").map(Number)
-    return new Date(Date.UTC(year, month - 1, date)).toLocaleDateString("en-GB", {
-        weekday: "short",
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-        timeZone: "UTC",
-    })
-}
-
-function formatSent(iso: string): string {
-    const date = new Date(iso)
-    return `${date.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}, ${date.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`
-}
 
 function ReportNote({ label, text }: { label: string; text: string | null }) {
     if (!text || !text.trim()) return null
     return (
         <div>
-            <p className="mb-0.5 text-[11px] font-medium text-muted-foreground">{label}</p>
+            <p className="mb-0.5 text-[12px] font-medium text-muted-foreground">{label}</p>
             <p className="whitespace-pre-wrap break-words text-[13px] text-foreground">{text}</p>
         </div>
     )
@@ -90,10 +75,10 @@ export function OwnerShiftReports() {
                     <TableRow key={report.id} index={index} className="flex flex-col gap-3">
                         <div>
                             <p className="text-[13px] font-semibold text-foreground">
-                                {branchName(report.branchId)} · {formatDay(report.day)}
+                                {branchName(report.branchId)} · {formatWeekdayDate(report.day)}
                             </p>
-                            <p className="text-[11px] text-muted-foreground">
-                                Sent by {report.submittedBy} · {formatSent(report.createdAt)}
+                            <p className="text-[12px] text-muted-foreground">
+                                Sent by {report.submittedBy} · {formatDayMonthTime(report.createdAt)}
                             </p>
                         </div>
                         <dl className="grid grid-cols-3 gap-2 max-[420px]:grid-cols-1">
@@ -103,7 +88,7 @@ export function OwnerShiftReports() {
                                 { label: "No-shows", value: String(report.noShows) },
                             ].map((stat) => (
                                 <div key={stat.label} className="rounded-lg bg-muted/50 px-3 py-2 max-[420px]:flex max-[420px]:items-center max-[420px]:justify-between">
-                                    <dt className="text-[11px] text-muted-foreground">{stat.label}</dt>
+                                    <dt className="text-[12px] text-muted-foreground">{stat.label}</dt>
                                     <dd className="text-[13px] font-bold tabular-nums text-foreground">{stat.value}</dd>
                                 </div>
                             ))}

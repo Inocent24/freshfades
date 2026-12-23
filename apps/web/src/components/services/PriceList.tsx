@@ -15,7 +15,7 @@ function PriceRows({ services }: { services: Service[] }) {
                     <div className="flex min-w-0 flex-1 items-center gap-2.5 max-[359px]:flex-col max-[359px]:items-start max-[359px]:gap-1">
                         <span className="text-sm font-medium tracking-[0.3px] text-foreground">{service.name}</span>
                         {service.addon && (
-                            <span className="shrink-0 rounded-full border border-ff-ink/40 px-[7px] py-0.5 text-[11px] tracking-[0.8px] text-muted-foreground">
+                            <span className="shrink-0 rounded-full border border-ff-ink/40 px-[7px] py-0.5 text-[12px] tracking-[0.8px] text-muted-foreground">
                                 ADD-ON
                             </span>
                         )}
@@ -43,13 +43,13 @@ function ApiPriceRows({ services }: { services: ApiService[] }) {
                                 {stripAddonSuffix(service.name)}
                             </span>
                             {isAddonName(service.name) && (
-                                <span className="shrink-0 rounded-full border border-ff-ink/40 px-[7px] py-0.5 text-[11px] tracking-[0.8px] text-muted-foreground">
+                                <span className="shrink-0 rounded-full border border-ff-ink/40 px-[7px] py-0.5 text-[12px] tracking-[0.8px] text-muted-foreground">
                                     ADD-ON
                                 </span>
                             )}
                         </div>
                         {service.description && (
-                            <span className="text-[11px] text-muted-foreground">{service.description}</span>
+                            <span className="text-[12px] text-muted-foreground">{service.description}</span>
                         )}
                     </div>
                     <span className="whitespace-nowrap font-condensed text-xl tabular-nums text-foreground max-[359px]:max-w-24 max-[359px]:shrink-0 max-[359px]:whitespace-normal max-[359px]:text-right max-[359px]:leading-6">
@@ -90,12 +90,12 @@ function LoadingRows({ services, outdoor = false }: { services: Service[]; outdo
                                 <span className={`inset-x-0 ${PLACEHOLDER_BAR}`} />
                             </span>
                             {service.addon && (
-                                <span className="invisible shrink-0 rounded-full border px-[7px] py-0.5 text-[11px] tracking-[0.8px]">
+                                <span className="invisible shrink-0 rounded-full border px-[7px] py-0.5 text-[12px] tracking-[0.8px]">
                                     ADD-ON
                                 </span>
                             )}
                         </div>
-                        {service.description && <span className="invisible text-[11px]">{service.description}</span>}
+                        {service.description && <span className="invisible text-[12px]">{service.description}</span>}
                     </div>
                     <span className="relative whitespace-nowrap font-condensed text-xl tabular-nums max-[359px]:max-w-24 max-[359px]:shrink-0 max-[359px]:whitespace-normal max-[359px]:text-right max-[359px]:leading-6">
                         <span className="invisible">{service.price}</span>
@@ -182,7 +182,7 @@ export function PriceList() {
                     <div className="mt-4 text-center">
                         <RouteLink
                             route="services"
-                            className="inline-block cursor-pointer bg-transparent text-[11px] font-semibold tracking-[2px] text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                            className="inline-block cursor-pointer bg-transparent text-[12px] font-semibold tracking-[2px] text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
                         >
                             VIEW FULL PRICE LIST
                         </RouteLink>

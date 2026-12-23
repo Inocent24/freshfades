@@ -1,17 +1,17 @@
-/** The one place prices are formatted: "MK20000" — no thousands separator, no space. */
+/** The one place prices are formatted: "MK20,000" — thousands separators, no space. */
 export function formatMK(amount: number): string {
-    return `MK${Math.round(amount)}`
+    return `MK${formatAmount(amount)}`
 }
 
-/** Plain number for read-only amount fields (e.g. the record-payment total box). */
+/** The number alone, for read-only amount fields (e.g. the record-payment total box). Display only — never parse it. */
 export function formatAmount(amount: number): string {
-    return String(Math.round(amount))
+    return Math.round(amount).toLocaleString("en-US")
 }
 
 /**
- * Cleans a price that was stored as text (older bookings keep thousands separators):
- * "MK10,000", "MK 12,000" and "From MK25,000" become "MK10000", "MK12000" and "From MK25000".
+ * Cleans a price that was stored as text: "MK10000", "MK 10000" and "MK10,000" (also inside
+ * ranges and "From " prefixes) all become "MK10,000".
  */
 export function cleanPriceText(price: string): string {
-    return price.replace(/MK\s+(?=\d)/g, "MK").replace(/(\d),(?=\d{3}\b)/g, "$1")
+    return price.replace(/MK\s*(\d+(?:,\d{3})*)/g, (_, digits: string) => formatMK(Number(digits.replace(/,/g, ""))))
 }

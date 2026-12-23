@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { cn } from "@/lib/utils"
 import { Card } from "@/components/dashboard/primitives"
+import { formatDayMonth, formatWeekdayDayMonth } from "@/lib/dates"
 
 // ---- Bar chart (top services / top barbers) ----
 
@@ -24,7 +25,7 @@ export function AnalyticsBarChart({
     return (
         <Card className="p-[22px]">
             <h2 className="font-sans text-sm font-bold text-foreground">{title}</h2>
-            {subtitle && <p className="mt-0.5 text-[11px] text-muted-foreground">{subtitle}</p>}
+            {subtitle && <p className="mt-0.5 text-[12px] text-muted-foreground">{subtitle}</p>}
             {rows.length === 0 ? (
                 <p className="mt-6 text-[13px] text-muted-foreground">{emptyMessage}</p>
             ) : (
@@ -48,7 +49,7 @@ export function AnalyticsBarChart({
                                         style={{ width: `${Math.max(pct, 4)}%` }}
                                     />
                                     {hovered === index && (
-                                        <div className="absolute -top-8 left-0 rounded-md bg-foreground px-2 py-1 text-[11px] font-semibold text-background shadow-lg">
+                                        <div className="absolute -top-8 left-0 rounded-md bg-foreground px-2 py-1 text-[12px] font-semibold text-background shadow-lg">
                                             {row.name}: {row.count}
                                         </div>
                                     )}
@@ -86,15 +87,6 @@ function fillDailyGaps(data: { date: string; count: number }[]): { date: string;
         cursor.setDate(cursor.getDate() + 1)
     }
     return series.length > MAX_LINE_DAYS ? series.slice(-MAX_LINE_DAYS) : series
-}
-
-function shortDate(iso: string): string {
-    return new Date(`${iso}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short" })
-}
-
-function longDate(iso: string): string {
-    const date = new Date(`${iso}T12:00:00`)
-    return `${date.toLocaleDateString("en-GB", { weekday: "short" })} ${shortDate(iso)}`
 }
 
 export function AnalyticsLineChart({
@@ -140,7 +132,7 @@ export function AnalyticsLineChart({
     return (
         <Card className="p-[22px]">
             <h2 className="font-sans text-sm font-bold text-foreground">{title}</h2>
-            {subtitle && <p className="mt-0.5 text-[11px] text-muted-foreground">{subtitle}</p>}
+            {subtitle && <p className="mt-0.5 text-[12px] text-muted-foreground">{subtitle}</p>}
             {data.length === 0 ? (
                 <p className="mt-6 text-[13px] text-muted-foreground">No completed bookings in this period yet.</p>
             ) : (
@@ -204,11 +196,11 @@ export function AnalyticsLineChart({
                                     />
                                 ),
                         )}
-                        {/* Labels are HTML, not SVG text, so they stay 11px at every chart width. */}
+                        {/* Labels are HTML, not SVG text, so they stay 12px at every chart width. */}
                         {[lastIndex, ...(showPeak ? [peakIndex] : [])].map((i) => (
                             <span
                                 key={`v-${points[i].date}`}
-                                className="pointer-events-none absolute -translate-x-1/2 -translate-y-full pb-2.5 text-[11px] font-semibold tabular-nums text-foreground"
+                                className="pointer-events-none absolute -translate-x-1/2 -translate-y-full pb-2.5 text-[12px] font-semibold tabular-nums text-foreground"
                                 style={{ left: `${(points[i].x / width) * 100}%`, top: `${(points[i].y / height) * 100}%` }}
                             >
                                 {points[i].count}
@@ -216,14 +208,14 @@ export function AnalyticsLineChart({
                         ))}
                         {hoverIndex !== null && (
                             <div
-                                className="pointer-events-none absolute whitespace-nowrap rounded-md bg-foreground px-2 py-1 text-[11px] font-semibold text-background shadow-lg"
+                                className="pointer-events-none absolute whitespace-nowrap rounded-md bg-foreground px-2 py-1 text-[12px] font-semibold text-background shadow-lg"
                                 style={{
                                     left: `${(points[hoverIndex].x / width) * 100}%`,
                                     top: `${(points[hoverIndex].y / height) * 100}%`,
                                     transform: "translate(-50%, -140%)",
                                 }}
                             >
-                                {longDate(points[hoverIndex].date)}: {points[hoverIndex].count} completed
+                                {formatWeekdayDayMonth(points[hoverIndex].date)}: {points[hoverIndex].count} completed
                             </div>
                         )}
                     </div>
@@ -234,7 +226,7 @@ export function AnalyticsLineChart({
                                     <span
                                         key={`x-${p.date}`}
                                         className={cn(
-                                            "absolute top-0 whitespace-nowrap text-[11px] text-muted-foreground",
+                                            "absolute top-0 whitespace-nowrap text-[12px] text-muted-foreground",
                                             i === 0 && points.length > 1
                                                 ? ""
                                                 : i === lastIndex && points.length > 1
@@ -243,7 +235,7 @@ export function AnalyticsLineChart({
                                         )}
                                         style={{ left: `${(p.x / width) * 100}%` }}
                                     >
-                                        {shortDate(p.date)}
+                                        {formatDayMonth(p.date)}
                                     </span>
                                 ),
                         )}
@@ -271,7 +263,7 @@ export function AnalyticsFunnel({
     return (
         <Card className="p-[22px]">
             <h2 className="font-sans text-sm font-bold text-foreground">{title}</h2>
-            {subtitle && <p className="mt-0.5 text-[11px] text-muted-foreground">{subtitle}</p>}
+            {subtitle && <p className="mt-0.5 text-[12px] text-muted-foreground">{subtitle}</p>}
             <div className="mt-5 flex flex-col gap-2">
                 {stages.map((stage, index) => {
                     const pct = Math.max((stage.users / max) * 100, stage.users > 0 ? 6 : 0)

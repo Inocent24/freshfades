@@ -63,7 +63,7 @@ export async function updateService(id: number, patch: UpdateServiceInput): Prom
     return service
 }
 
-/** "MK10000"; ranges "MK10000 – MK20000"; "—" for price 0 (e.g. Travel Fees). */
+/** "MK10,000"; ranges "MK10,000 – MK20,000"; "—" for price 0 (e.g. Travel Fees). */
 export function formatServicePrice(service: Pick<ApiService, "price" | "priceMax">): string {
     if (service.price === 0) return "—"
     const min = formatMK(service.price)
@@ -96,7 +96,7 @@ export interface BookableService {
     amount: number
 }
 
-/** First number in a price label ("MK10000 – MK20000" → 10000; no digits → 0). */
+/** First number in a price label ("MK10,000 – MK20,000" → 10000; no digits → 0). */
 export function parsePriceLabel(label: string): number {
     const match = label.match(/[\d,]+/)
     return match ? Number(match[0].replace(/,/g, "")) : 0

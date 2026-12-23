@@ -23,8 +23,9 @@ import { ApiRequestError } from "@/lib/api"
 import { fetchServices, formatServicePrice, type ApiService } from "@/lib/services"
 import { toast } from "@/lib/toast"
 import type { StaffMember } from "@/components/manager/manager-data"
-import { formatAmount } from "@/lib/money"
+import { formatAmount, formatMK } from "@/lib/money"
 import { useDraft } from "@/lib/use-draft"
+import { formatDateTime } from "@/lib/dates"
 
 /** The unsent form, kept across view changes and refresh. */
 interface PaymentDraft {
@@ -76,7 +77,7 @@ function servicePriceBounds(names: string[], apiServices: ApiService[] | null): 
     return { min, max }
 }
 
-/** Display price of a service, parsed to a number ("MK10000" → 10000). */
+/** Display price of a service, parsed to a number ("MK10,000" → 10000). */
 function priceFor(serviceName: string): number | null {
     const price = [...BOOKABLE_SERVICES, ...BOOKABLE_OUTDOOR_SERVICES].find((s) => s.name === serviceName)?.price
     return price ? priceToAmount(price) : null
@@ -95,10 +96,6 @@ function FieldLabel({ children, htmlFor, id }: { children: React.ReactNode; html
 // Below xl there is too little room for nine columns, so each payment stacks as a card.
 const TABLE_GRID =
     "grid grid-cols-[56px_74px_1.1fr_1.3fr_0.9fr_0.9fr_0.9fr_1fr_56px] items-center gap-2 max-xl:grid-cols-2 max-xl:gap-x-3 max-xl:gap-y-1.5"
-
-function nowDisplay() {
-    return new Date().toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })
-}
 
 export function ManagerRecordPayment({
     branchId,
@@ -123,7 +120,7 @@ export function ManagerRecordPayment({
     // Only used when a selected service is ranged or quoted; fixed services are priced from the list.
     const { servicePrice } = draft
     const update = (changes: Partial<PaymentDraft>) => setDraft((current) => ({ ...current, ...changes }))
-    const [nowLabel, setNowLabel] = useState(nowDisplay)
+    const [nowLabel, setNowLabel] = useState(() => formatDateTime(new Date()))
 
     // Delete flow: fetch the server's preview, confirm in a modal, then delete.
     const [loadingDeleteId, setLoadingDeleteId] = useState<string | null>(null)
@@ -233,7 +230,7 @@ export function ManagerRecordPayment({
             // Reset for the next entry (the Service / Product Sale choice stays)
             setDraft((current) => ({ ...EMPTY_DRAFT, mode: current.mode }))
             clearDraft()
-            setNowLabel(nowDisplay())
+            setNowLabel(formatDateTime(new Date()))
         } catch (error) {
             restoreDraft()
             toast.error(error instanceof ApiRequestError ? error.message : "Could not record the payment — try again.")
@@ -284,7 +281,7 @@ export function ManagerRecordPayment({
                 <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
                     <div>
                         <h2 className="mb-1 font-sans text-sm font-bold text-foreground">Record payment</h2>
-                        <p className="text-[11px] text-muted-foreground">
+                        <p className="text-[12px] text-muted-foreground">
                             Customers pay after grooming via Mpamba, Airtel Money, bank transfer, or cash — record each payment here.
                         </p>
                     </div>
@@ -297,7 +294,7 @@ export function ManagerRecordPayment({
                                 aria-pressed={mode === option}
                                 onClick={() => update({ mode: option })}
                                 className={cn(
-                                    "cursor-pointer rounded-md border-none px-4 py-2 text-xs font-semibold",
+                                    "cursor-pointer rounded-md border-none px-4 py-2 text-xs font-semibold max-md:min-h-11",
                                     mode === option
                                         ? "bg-card text-foreground neu-raised-sm"
                                         : "bg-transparent text-muted-foreground hover:text-foreground",
@@ -325,7 +322,7 @@ export function ManagerRecordPayment({
                             <div>
                                 <FieldLabel id={`${fieldId}-services-label`}>Services rendered</FieldLabel>
                                 <div role="group" aria-labelledby={`${fieldId}-services-label`} className="max-h-[220px] overflow-y-auto rounded-xl neu-inset bg-card">
-                                    <p className="border-b border-border bg-muted px-3 py-1.5 text-[11px] font-bold text-foreground">
+                                    <p className="border-b border-border bg-muted px-3 py-1.5 text-[12px] font-bold text-foreground">
                                         In-shop
                                     </p>
                                     {inShopOptions.map((option) => (
@@ -345,7 +342,7 @@ export function ManagerRecordPayment({
                                             <span className="whitespace-nowrap text-xs text-muted-foreground">{option.price}</span>
                                         </label>
                                     ))}
-                                    <p className="border-b border-t border-border bg-muted px-3 py-1.5 text-[11px] font-bold text-foreground">
+                                    <p className="border-b border-t border-border bg-muted px-3 py-1.5 text-[12px] font-bold text-foreground">
                                         Outdoor / mobile
                                     </p>
                                     {outdoorOptions.map((option) => (
@@ -387,10 +384,10 @@ export function ManagerRecordPayment({
                                         onChange={(event) => update({ servicePrice: event.target.value })}
                                         className={inputClass}
                                     />
-                                    <p className="mt-1 text-[11px] text-muted-foreground">
+                                    <p className="mt-1 text-[12px] text-muted-foreground">
                                         {priceBounds.max === null
-                                            ? `At least MK${priceBounds.min}`
-                                            : `Between MK${priceBounds.min} and MK${priceBounds.max}`}
+                                            ? `At least ${formatMK(priceBounds.min)}`
+                                            : `Between ${formatMK(priceBounds.min)} and ${formatMK(priceBounds.max)}`}
                                     </p>
                                 </div>
                             ) : (
@@ -401,7 +398,7 @@ export function ManagerRecordPayment({
                                         readOnly
                                         className={cn(inputClass, "bg-muted text-muted-foreground")}
                                     />
-                                    <p className="mt-1 text-[11px] text-muted-foreground">From the price list</p>
+                                    <p className="mt-1 text-[12px] text-muted-foreground">From the price list</p>
                                 </div>
                             )}
                         </>
@@ -416,7 +413,7 @@ export function ManagerRecordPayment({
                                     ))}
                                 </select>
                                 {product && (
-                                    <p className={cn("mt-1 text-[11px]", stock > 0 ? "text-muted-foreground" : "font-semibold text-destructive")}>
+                                    <p className={cn("mt-1 text-[12px]", stock > 0 ? "text-muted-foreground" : "font-semibold text-destructive")}>
                                         {stock > 0 ? `${stock} in stock at this branch` : "Out of stock at this branch"}
                                     </p>
                                 )}
@@ -433,7 +430,7 @@ export function ManagerRecordPayment({
                                     className={inputClass}
                                 />
                                 {quantityValue > stock && stock > 0 && (
-                                    <p className="mt-1 text-[11px] font-semibold text-destructive">Only {stock} in stock</p>
+                                    <p className="mt-1 text-[12px] font-semibold text-destructive">Only {stock} in stock</p>
                                 )}
                             </div>
                             <div>
@@ -447,7 +444,7 @@ export function ManagerRecordPayment({
                                     readOnly
                                     className={cn(inputClass, "bg-muted font-bold text-foreground")}
                                 />
-                                <p className="mt-1 text-[11px] text-muted-foreground">Quantity × unit price</p>
+                                <p className="mt-1 text-[12px] text-muted-foreground">Quantity × unit price</p>
                             </div>
                         </>
                     )}
@@ -496,7 +493,7 @@ export function ManagerRecordPayment({
                     <div>
                         <FieldLabel htmlFor={`${fieldId}-timestamp`}>Timestamp</FieldLabel>
                         <input id={`${fieldId}-timestamp`} value={nowLabel} readOnly className={cn(inputClass, "bg-muted text-muted-foreground")} />
-                        <p className="mt-1 text-[11px] text-muted-foreground">Captured automatically at submission</p>
+                        <p className="mt-1 text-[12px] text-muted-foreground">Captured automatically at submission</p>
                     </div>
                 </div>
 
@@ -504,7 +501,7 @@ export function ManagerRecordPayment({
                     onClick={() => void record()}
                     disabled={!ready || saving}
                     className={cn(
-                        "mt-5 rounded-xl border-none px-8 py-3 text-xs font-bold",
+                        "mt-5 rounded-xl border-none px-8 py-3 text-xs font-bold max-md:min-h-11",
                         ready && !saving
                             ? "neu-btn-primary cursor-pointer"
                             : "cursor-not-allowed bg-border text-muted-foreground",
@@ -564,7 +561,7 @@ export function ManagerRecordPayment({
                                     disabled={loadingDeleteId === payment.id}
                                     title="Delete entry"
                                     aria-label={`Delete ${payment.service} payment of ${formatMk(payment.amount)}${payment.customer ? ` for ${payment.customer}` : ""}`}
-                                    className="flex min-h-6 min-w-6 cursor-pointer items-center justify-center rounded-[4px] bg-transparent p-1 text-base text-muted-foreground hover:text-destructive disabled:opacity-50 max-xl:min-h-9 max-xl:min-w-9"
+                                    className="flex min-h-6 min-w-6 cursor-pointer items-center justify-center rounded-[4px] bg-transparent p-1 text-base text-muted-foreground hover:text-destructive disabled:opacity-50 max-xl:min-h-9 max-xl:min-w-9 max-md:min-h-11 max-md:min-w-11"
                                 >
                                     <span aria-hidden="true">✕</span>
                                 </button>
@@ -586,7 +583,7 @@ export function ManagerRecordPayment({
                             ? `This payment belongs to order #${deleteTarget.preview.orderId}. Deleting it reverses the whole order and sets it back to pending.`
                             : "This payment will be deleted."}
                     </p>
-                    <p className="mb-1 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Payments to be deleted</p>
+                    <p className="mb-1 text-[12px] font-bold uppercase tracking-wide text-muted-foreground">Payments to be deleted</p>
                     <ul className="mb-3 space-y-1 text-[13px] text-foreground">
                         {deleteTarget.preview.payments.map((p) => (
                             <li key={p.id} className="flex justify-between gap-3">
@@ -600,7 +597,7 @@ export function ManagerRecordPayment({
                     </ul>
                     {deleteTarget.preview.stock.length > 0 && (
                         <>
-                            <p className="mb-1 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Stock</p>
+                            <p className="mb-1 text-[12px] font-bold uppercase tracking-wide text-muted-foreground">Stock</p>
                             <ul className="mb-3 space-y-1 text-[13px] text-foreground">
                                 {deleteTarget.preview.stock.map((line) => (
                                     <li key={`${line.inventoryItemId ?? "none"}-${line.name}`}>

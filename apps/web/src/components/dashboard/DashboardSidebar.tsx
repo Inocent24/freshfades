@@ -89,7 +89,7 @@ export function DashboardSidebar<V extends string>({
                                 type="button"
                                 onClick={() => setMoreOpen((open) => !open)}
                                 aria-expanded={showMore}
-                                className="mb-1 flex min-h-7 w-full cursor-pointer items-center justify-between rounded-lg border-none bg-transparent p-0 text-left text-xs font-medium text-muted-foreground hover:text-foreground"
+                                className="mb-1 flex min-h-7 w-full cursor-pointer items-center justify-between rounded-lg border-none bg-transparent p-0 text-left text-xs font-medium text-muted-foreground hover:text-foreground max-md:min-h-11"
                             >
                                 More
                                 <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" className={cn("transition-transform", showMore && "rotate-90")}>
@@ -116,7 +116,7 @@ export function DashboardSidebar<V extends string>({
                                             onCloseMobile()
                                         }}
                                         className={cn(
-                                            "relative flex w-full cursor-pointer items-center gap-[9px] rounded-xl bg-transparent px-[11px] py-[9px] text-left text-[13px]",
+                                            "relative flex w-full cursor-pointer items-center gap-[9px] rounded-xl bg-transparent px-[11px] py-[9px] text-left text-[13px] max-md:min-h-11",
                                             active
                                                 ? "font-semibold text-foreground"
                                                 : "text-muted-foreground hover:text-foreground",
@@ -133,7 +133,7 @@ export function DashboardSidebar<V extends string>({
                                             {item.icon}
                                             {item.label}
                                             {badgeCount > 0 && (
-                                                <span className="ml-auto flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold text-primary-foreground">
+                                                <span className="ml-auto flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-[12px] font-bold text-primary-foreground">
                                                     {badgeCount}
                                                 </span>
                                             )}
@@ -162,7 +162,7 @@ export function DashboardSidebar<V extends string>({
                             onClick={() => navigate("change-password")}
                             title="Change password"
                             aria-label="Change password"
-                            className="flex h-[30px] w-[30px] shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[rgb(248_247_255/0.06)] text-muted-foreground transition-colors hover:bg-[rgb(248_247_255/0.12)] hover:text-foreground"
+                            className="flex h-[30px] w-[30px] shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[rgb(248_247_255/0.06)] text-muted-foreground transition-colors hover:bg-[rgb(248_247_255/0.12)] hover:text-foreground max-md:min-h-11 max-md:min-w-11"
                         >
                             <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                                 <circle cx="6" cy="10" r="3" stroke="currentColor" strokeWidth="1.5" className="text-muted-foreground" />
@@ -174,7 +174,7 @@ export function DashboardSidebar<V extends string>({
                             onClick={signOut}
                             title="Sign out"
                             aria-label="Sign out"
-                            className="flex h-[30px] w-[30px] shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[rgb(248_247_255/0.06)] text-muted-foreground transition-colors hover:bg-[rgb(248_247_255/0.12)] hover:text-foreground"
+                            className="flex h-[30px] w-[30px] shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[rgb(248_247_255/0.06)] text-muted-foreground transition-colors hover:bg-[rgb(248_247_255/0.12)] hover:text-foreground max-md:min-h-11 max-md:min-w-11"
                         >
                             <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                                 <path d="M10 2l4 4-4 4M14 6H6a4 4 0 0 0 0 8h1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-muted-foreground" />

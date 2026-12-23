@@ -72,7 +72,7 @@ export function BarbersPanel({ branchId }: { branchId?: string }) {
                         {branch ? `Manage barbers at ${branch.name}` : "Manage barbers across all branches"}
                     </p>
                 </div>
-                <Button variant="default" onClick={() => setShowForm(true)}>
+                <Button className="max-md:min-h-11" variant="default" onClick={() => setShowForm(true)}>
                     Add Barber
                 </Button>
             </div>
@@ -141,7 +141,7 @@ export function BarbersPanel({ branchId }: { branchId?: string }) {
                                     {formatBookingDay(call.bookingDate)}, {call.timeSlot}
                                 </p>
                                 {call.customerPhone ? (
-                                    <a href={`tel:${call.customerPhone}`} className="text-xs font-semibold text-primary underline">
+                                    <a href={`tel:${call.customerPhone}`} className="text-xs font-semibold text-primary underline max-md:inline-flex max-md:min-h-11 max-md:items-center">
                                         {call.customerPhone}
                                     </a>
                                 ) : (
@@ -151,7 +151,7 @@ export function BarbersPanel({ branchId }: { branchId?: string }) {
                         ))}
                     </ul>
                     <div className="mt-5 flex justify-end">
-                        <Button onClick={() => setToCall([])}>Done</Button>
+                        <Button className="max-md:min-h-11" onClick={() => setToCall([])}>Done</Button>
                     </div>
                 </Modal>
             )}

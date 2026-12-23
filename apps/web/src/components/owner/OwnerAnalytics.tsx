@@ -12,6 +12,7 @@ import {
     type ErrorsReport,
     type EventsSummary,
 } from "@/lib/analytics-api"
+import { formatDayMonthTime } from "@/lib/dates"
 
 const PERIODS: AnalyticsPeriod[] = ["week", "month", "all"]
 const PERIOD_LABELS: Record<AnalyticsPeriod, string> = { week: "This week", month: "This month", all: "All time" }
@@ -63,7 +64,7 @@ export function OwnerAnalytics() {
                             key={option}
                             onClick={() => setPeriod(option)}
                             className={cn(
-                                "cursor-pointer rounded px-2.5 py-1 text-[11px] font-semibold",
+                                "cursor-pointer rounded px-2.5 py-1 text-[12px] font-semibold max-md:min-h-11 max-md:min-w-11",
                                 option === period ? "rounded-lg bg-card text-primary neu-raised-sm" : "text-muted-foreground",
                             )}
                         >
@@ -116,7 +117,7 @@ export function OwnerAnalytics() {
                             <Card key={kpi.label} className="p-5">
                                 <p className="mb-2.5 text-xs font-medium text-muted-foreground">{kpi.label}</p>
                                 <p className="font-sans text-[26px] font-semibold tabular-nums tracking-[-0.02em] text-foreground">{kpi.value}</p>
-                                <p className="mt-1.5 text-[11px] text-muted-foreground">{kpi.note}</p>
+                                <p className="mt-1.5 text-[12px] text-muted-foreground">{kpi.note}</p>
                             </Card>
                         ))}
                     </div>
@@ -188,9 +189,9 @@ export function OwnerAnalytics() {
                                 { label: "Page views", value: String(current.summary.pageViews.totalViews), note: `${current.summary.pageViews.uniqueUsers} unique visitors`, alert: false },
                             ].map((stat) => (
                                 <div key={stat.label} className="border-r border-border px-5 py-3.5 last:border-r-0 max-sm:border-b max-sm:border-r-0 max-sm:last:border-b-0">
-                                    <p className="text-[11px] font-medium text-muted-foreground">{stat.label}</p>
+                                    <p className="text-[12px] font-medium text-muted-foreground">{stat.label}</p>
                                     <p className={cn("mt-1 text-lg font-semibold tabular-nums", stat.alert ? "text-destructive" : "text-foreground")}>{stat.value}</p>
-                                    <p className="text-[11px] text-muted-foreground">{stat.note}</p>
+                                    <p className="text-[12px] text-muted-foreground">{stat.note}</p>
                                 </div>
                             ))}
                         </div>
@@ -208,8 +209,8 @@ export function OwnerAnalytics() {
                                     <span className="truncate text-[13px] font-medium text-foreground" title={err.message}>
                                         {err.message}
                                     </span>
-                                    <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">
-                                        {err.count}× · last {new Date(err.lastSeen).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}
+                                    <span className="shrink-0 text-[12px] tabular-nums text-muted-foreground">
+                                        {err.count}× · last {formatDayMonthTime(err.lastSeen)}
                                     </span>
                                 </div>
                             ))

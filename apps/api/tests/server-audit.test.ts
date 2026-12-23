@@ -50,7 +50,7 @@ describe("payments are audited by the server", () => {
                 branch_id: "mulanje",
                 actor: "mgr-mulanje",
                 action: "payment_recorded",
-                description: "MK10000 · Haircut & Shave · Chisomo Phiri · Mpamba — Tadala",
+                description: "MK10,000 · Haircut & Shave · Chisomo Phiri · Mpamba — Tadala",
             },
         ])
     })
@@ -67,7 +67,7 @@ describe("payments are audited by the server", () => {
                 branch_id: "mulanje",
                 actor: "mgr-mulanje",
                 action: "product_sale_recorded",
-                description: "MK30000 · 2× Pomade · Cash — Walk-in",
+                description: "MK30,000 · 2× Pomade · Cash — Walk-in",
             },
             { branch_id: "mulanje", actor: "mgr-mulanje", action: "inventory_low", description: "Pomade is low on stock (3 left)" },
         ])
@@ -112,9 +112,9 @@ describe("inventory changes are audited by the server", () => {
         expect((await request(app).delete(`/api/inventory/${id}`).set(as("mgr-mulanje"))).status).toBe(200)
 
         expect(await entries()).toEqual([
-            { branch_id: "mulanje", actor: "mgr-mulanje", action: "inventory_updated", description: "Item added: Wax (8 in stock @ MK5000)" },
-            { branch_id: "mulanje", actor: "mgr-mulanje", action: "inventory_updated", description: "Wax: price MK5000 → MK6000" },
-            { branch_id: "mulanje", actor: "mgr-mulanje", action: "inventory_updated", description: "Wax: stock 8 → 12; price MK6000 → MK6500" },
+            { branch_id: "mulanje", actor: "mgr-mulanje", action: "inventory_updated", description: "Item added: Wax (8 in stock @ MK5,000)" },
+            { branch_id: "mulanje", actor: "mgr-mulanje", action: "inventory_updated", description: "Wax: price MK5,000 → MK6,000" },
+            { branch_id: "mulanje", actor: "mgr-mulanje", action: "inventory_updated", description: "Wax: stock 8 → 12; price MK6,000 → MK6,500" },
             { branch_id: "mulanje", actor: "mgr-mulanje", action: "inventory_updated", description: "Wax: stock 12 → 3" },
             { branch_id: "mulanje", actor: "mgr-mulanje", action: "inventory_low", description: "Wax is low on stock (3 left)" },
             { branch_id: "mulanje", actor: "mgr-mulanje", action: "inventory_updated", description: "Item removed: Wax (3 in stock)" },

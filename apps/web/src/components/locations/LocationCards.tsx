@@ -5,7 +5,7 @@ import { LOCATION_CARD_IMAGE } from "@/constants/images"
 import { isOpenNow } from "@/lib/hours"
 
 function DetailLabel({ children }: { children: React.ReactNode }) {
-    return <p className="mb-1.5 text-[11px] font-semibold tracking-[2px] text-muted-foreground">{children}</p>
+    return <p className="mb-1.5 text-[12px] font-semibold tracking-[2px] text-muted-foreground">{children}</p>
 }
 
 function LocationCard({ branch }: { branch: Branch }) {
@@ -31,7 +31,7 @@ function LocationCard({ branch }: { branch: Branch }) {
                 />
                 <span
                     className={cn(
-                        "absolute right-3.5 top-3.5 rounded-full px-2.5 py-[5px] text-[11px] font-bold tracking-[1.2px]",
+                        "absolute right-3.5 top-3.5 rounded-full px-2.5 py-[5px] text-[12px] font-bold tracking-[1.2px]",
                         open ? "bg-ff-teal-light text-ff-ink" : "bg-ff-ink text-ff-beige",
                     )}
                 >

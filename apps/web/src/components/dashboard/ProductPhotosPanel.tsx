@@ -8,6 +8,7 @@ import { assetUrl, ApiRequestError } from "@/lib/api"
 import { toast } from "@/lib/toast"
 import { deleteServicePhoto, fetchServicePhotos, type ServicePhoto } from "@/lib/servicePhotos"
 import { BRANCHES } from "@/constants/branches"
+import { formatDate } from "@/lib/dates"
 
 function ServicePhotoCardSkeleton() {
     return (
@@ -64,7 +65,7 @@ export function ProductPhotosPanel() {
                         Upload photos of the products you use and sell — shown on the public shop page
                     </p>
                 </div>
-                <Button variant="default" onClick={() => setShowUpload(true)}>
+                <Button className="max-md:min-h-11" variant="default" onClick={() => setShowUpload(true)}>
                     Upload Photo
                 </Button>
             </div>
@@ -81,11 +82,7 @@ export function ProductPhotosPanel() {
                 ) : (
                     <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
                         {photos.map((photo) => {
-                            const uploadedOn = new Date(photo.createdAt).toLocaleDateString("en-GB", {
-                                day: "numeric",
-                                month: "short",
-                                year: "numeric",
-                            })
+                            const uploadedOn = formatDate(photo.createdAt)
                             const branchName = BRANCHES.find((branch) => branch.id === photo.branchId)?.name ?? "All Branches"
                             return (
                                 <div key={photo.id} className="group relative">
@@ -98,15 +95,15 @@ export function ProductPhotosPanel() {
                                         onClick={() => setDeleteTarget(photo)}
                                         title="Delete photo"
                                         aria-label="Delete photo"
-                                        className="absolute right-1.5 top-1.5 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border-none bg-black/50 text-sm leading-none text-white/80 transition-colors hover:bg-black/70 hover:text-destructive"
+                                        className="absolute right-1.5 top-1.5 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border-none bg-black/50 text-sm leading-none text-white/80 transition-colors hover:bg-black/70 hover:text-destructive max-md:min-h-11 max-md:min-w-11"
                                     >
                                         ×
                                     </button>
                                     <div className="mt-2 flex items-center gap-1.5">
                                         <Badge tone="gold">{photo.serviceName}</Badge>
                                     </div>
-                                    <p className="mt-1 text-[11px] text-muted-foreground">{branchName}</p>
-                                    <p className="mt-0.5 text-[11px] text-muted-foreground">{uploadedOn}</p>
+                                    <p className="mt-1 text-[12px] text-muted-foreground">{branchName}</p>
+                                    <p className="mt-0.5 text-[12px] text-muted-foreground">{uploadedOn}</p>
                                 </div>
                             )
                         })}

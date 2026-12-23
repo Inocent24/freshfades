@@ -1,4 +1,5 @@
 import { api, apiUpload } from "@/lib/api"
+import { shrinkImage } from "@/lib/shrink-image"
 
 // Branch stock — source of truth is the API's inventory_items table.
 
@@ -55,7 +56,7 @@ export async function deleteInventoryItem(id: number): Promise<void> {
 
 export async function uploadInventoryImage(file: File): Promise<string> {
     const formData = new FormData()
-    formData.append("image", file)
+    formData.append("image", await shrinkImage(file))
     const { imageUrl } = await apiUpload<{ imageUrl: string }>("/inventory/upload-image", formData)
     return imageUrl
 }

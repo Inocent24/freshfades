@@ -34,7 +34,7 @@ export function ManagerSidebarTop({
                     <p className="text-xs font-medium text-muted-foreground">Shift</p>
                     <span
                         className={cn(
-                            "rounded-[3px] px-2 py-[3px] text-[11px] font-bold",
+                            "rounded-[3px] px-2 py-[3px] text-[12px] font-bold",
                             shiftOpen ? "bg-ok-soft text-ok" : "bg-muted text-muted-foreground",
                         )}
                     >
@@ -45,7 +45,7 @@ export function ManagerSidebarTop({
                     onClick={onToggleShift}
                     disabled={!shiftLoaded}
                     className={cn(
-                        "w-full cursor-pointer rounded-[5px] border-none p-2 text-[11px] font-bold disabled:opacity-60",
+                        "w-full cursor-pointer rounded-[5px] border-none p-2 text-[12px] font-bold disabled:opacity-60 max-md:min-h-11",
                         shiftOpen ? "bg-danger-soft text-destructive" : "bg-ok-soft text-ok",
                     )}
                 >
@@ -55,12 +55,12 @@ export function ManagerSidebarTop({
                     <button
                         onClick={onMarkShopClosed}
                         disabled={!shiftLoaded}
-                        className="mt-1.5 w-full cursor-pointer rounded-[5px] border-none bg-transparent p-1.5 text-[11px] font-medium text-muted-foreground underline underline-offset-2 hover:text-foreground disabled:opacity-60"
+                        className="mt-1.5 w-full cursor-pointer rounded-[5px] border-none bg-transparent p-1.5 text-[12px] font-medium text-muted-foreground underline underline-offset-2 hover:text-foreground disabled:opacity-60 max-md:min-h-11"
                     >
                         Shop closed today
                     </button>
                 )}
-                <p className="mt-1.5 text-[11px] text-muted-foreground">
+                <p className="mt-1.5 text-[12px] text-muted-foreground">
                     {shopClosed
                         ? "Not trading today — excluded from the forecast"
                         : shiftOpen

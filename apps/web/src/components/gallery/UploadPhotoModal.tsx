@@ -6,7 +6,7 @@ import { uploadGalleryPhoto } from "@/lib/gallery"
 import type { GalleryCategory } from "@/constants/gallery"
 import { useEscapeClose } from "@/lib/use-escape"
 
-const MAX_FILE_BYTES = 5 * 1024 * 1024
+const MAX_FILE_BYTES = 20 * 1024 * 1024
 
 const CATEGORY_OPTIONS: { value: GalleryCategory; label: string }[] = [
     { value: "fades", label: "Fades" },
@@ -64,7 +64,7 @@ export function UploadPhotoModal({
             return
         }
         if (selected.size > MAX_FILE_BYTES) {
-            setFileErrorValue("That image is larger than 5MB — please choose a smaller file.")
+            setFileErrorValue("That image is larger than 20MB — please choose a smaller file.")
             setFileValue(null)
             return
         }
@@ -145,12 +145,12 @@ export function UploadPhotoModal({
                     </div>
                 )}
 
-                <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+                <p className="mb-2.5 text-[12px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
                     {isBeforeAfter ? "BEFORE PHOTO" : "PHOTO"}
                 </p>
                 <label className="mb-[22px] flex cursor-pointer items-center justify-between gap-3 rounded-[20px] border-2 border-ff-ink/70 bg-ff-paper px-4 py-[13px] font-sans text-sm text-muted-foreground hover:border-ff-ink">
                     <span className="truncate text-foreground">{file ? file.name : "Choose an image…"}</span>
-                    <span className="shrink-0 rounded-full bg-ff-ink px-3 py-1 text-[11px] font-bold tracking-[1px] text-ff-beige">
+                    <span className="shrink-0 rounded-full bg-ff-ink px-3 py-1 text-[12px] font-bold tracking-[1px] text-ff-beige">
                         BROWSE
                     </span>
                     <input
@@ -164,12 +164,12 @@ export function UploadPhotoModal({
 
                 {isBeforeAfter && (
                     <>
-                        <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">AFTER PHOTO</p>
+                        <p className="mb-2.5 text-[12px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">AFTER PHOTO</p>
                         <label className="mb-[22px] flex cursor-pointer items-center justify-between gap-3 rounded-[20px] border-2 border-ff-ink/70 bg-ff-paper px-4 py-[13px] font-sans text-sm text-muted-foreground hover:border-ff-ink">
                             <span className="truncate text-foreground">
                                 {afterFile ? afterFile.name : "Choose an image…"}
                             </span>
-                            <span className="shrink-0 rounded-full bg-ff-ink px-3 py-1 text-[11px] font-bold tracking-[1px] text-ff-beige">
+                            <span className="shrink-0 rounded-full bg-ff-ink px-3 py-1 text-[12px] font-bold tracking-[1px] text-ff-beige">
                                 BROWSE
                             </span>
                             <input
@@ -186,7 +186,7 @@ export function UploadPhotoModal({
                 {showPreview && beforePreviewUrl && afterPreviewUrl && (
                     <div className="mb-[22px] flex gap-3">
                         <div className="flex-1">
-                            <p className="mb-1.5 text-[11px] font-bold tracking-[1.5px] text-muted-foreground">BEFORE</p>
+                            <p className="mb-1.5 text-[12px] font-bold tracking-[1.5px] text-muted-foreground">BEFORE</p>
                             <img
                                 src={beforePreviewUrl}
                                 alt="Before preview"
@@ -194,7 +194,7 @@ export function UploadPhotoModal({
                             />
                         </div>
                         <div className="flex-1">
-                            <p className="mb-1.5 text-[11px] font-bold tracking-[1.5px] text-muted-foreground">AFTER</p>
+                            <p className="mb-1.5 text-[12px] font-bold tracking-[1.5px] text-muted-foreground">AFTER</p>
                             <img
                                 src={afterPreviewUrl}
                                 alt="After preview"
@@ -204,7 +204,7 @@ export function UploadPhotoModal({
                     </div>
                 )}
 
-                <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">CATEGORY</p>
+                <p className="mb-2.5 text-[12px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">CATEGORY</p>
                 <select aria-label="Category"
                     value={category}
                     onChange={onCategoryChange}
@@ -221,8 +221,8 @@ export function UploadPhotoModal({
                 </select>
 
                 <div className="mb-2.5 flex items-center justify-between">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">CAPTION (OPTIONAL)</p>
-                    <p className="text-[11px] text-muted-foreground">{caption.length}/100</p>
+                    <p className="text-[12px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">CAPTION (OPTIONAL)</p>
+                    <p className="text-[12px] text-muted-foreground">{caption.length}/100</p>
                 </div>
                 <input
                     value={caption}

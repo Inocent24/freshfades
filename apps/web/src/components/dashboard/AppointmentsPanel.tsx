@@ -28,7 +28,7 @@ const MANAGER_GRID = `grid grid-cols-[80px_1fr_1.2fr_1fr_0.8fr_0.8fr_220px] item
 const OWNER_GRID = `grid grid-cols-[1fr_1.4fr_1fr_1fr_0.8fr_0.8fr] items-center gap-2 ${STACKED}`
 
 const ACTION_BUTTON =
-    "neu-btn flex-auto cursor-pointer whitespace-nowrap rounded-xl px-2 py-[5px] text-[11px] font-medium text-muted-foreground hover:text-foreground disabled:cursor-default disabled:opacity-40 max-xl:min-h-9 max-xl:text-xs"
+    "neu-btn flex-auto cursor-pointer whitespace-nowrap rounded-xl px-2 py-[5px] text-[12px] font-medium text-muted-foreground hover:text-foreground disabled:cursor-default disabled:opacity-40 max-xl:min-h-9 max-xl:text-xs max-md:min-h-11"
 
 const STATUS_TOAST: Partial<Record<BookingStatus, (name: string) => string>> = {
     completed: (name) => `${name} marked as done`,
@@ -163,7 +163,7 @@ export function AppointmentsPanel({ branchId }: { branchId?: string }) {
                             aria-pressed={dayOffset === day.offset}
                             onClick={() => setDayOffset(day.offset)}
                             className={cn(
-                                "cursor-pointer rounded-xl px-3.5 py-2 text-xs font-semibold max-xl:min-h-9",
+                                "cursor-pointer rounded-xl px-3.5 py-2 text-xs font-semibold max-xl:min-h-9 max-md:min-h-11",
                                 dayOffset === day.offset ? "neu-btn-primary" : "neu-btn text-muted-foreground",
                             )}
                         >
@@ -218,13 +218,13 @@ export function AppointmentsPanel({ branchId }: { branchId?: string }) {
                                     <Cell className="text-[13px] font-semibold text-foreground">{booking.timeSlot}</Cell>
                                     <Cell as="div" className="min-w-0 max-xl:col-span-2 max-xl:row-start-2">
                                         <p className="text-[13px] font-semibold text-foreground max-xl:break-words xl:truncate">{booking.customerName}</p>
-                                        <p className="text-[11px] text-muted-foreground max-xl:break-words xl:truncate">
+                                        <p className="text-[12px] text-muted-foreground max-xl:break-words xl:truncate">
                                             {!isManager ? `${booking.customerPhone || "—"} · ${branchName(booking.branchId)}` : booking.customerPhone || "—"}
                                         </p>
                                     </Cell>
                                     <Cell as="div" className="min-w-0 max-xl:col-span-2">
                                         <p className="text-xs text-muted-foreground max-xl:break-words xl:truncate">{booking.service}</p>
-                                        {booking.notes && <p className="break-words text-[11px] text-foreground">{booking.notes}</p>}
+                                        {booking.notes && <p className="break-words text-[12px] text-foreground">{booking.notes}</p>}
                                     </Cell>
                                     <Cell className="text-xs text-muted-foreground max-xl:break-words xl:truncate">
                                         <span className="xl:hidden">Barber: </span>

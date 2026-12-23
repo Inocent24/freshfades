@@ -1,6 +1,7 @@
 import type { PoolClient } from "pg"
 import { pool } from "../../config/db"
 import { createAuditEntry } from "../audit/audit.service"
+import { formatMK } from "../../lib/money"
 
 type Db = Pick<typeof pool, "query">
 
@@ -170,7 +171,7 @@ export async function createItem(input: CreateInventoryItemInput, actor: string)
                 branchId: item.branchId,
                 actor,
                 action: "inventory_updated",
-                description: `Item added: ${item.name} (${item.stock} in stock @ MK${item.price})`,
+                description: `Item added: ${item.name} (${item.stock} in stock @ ${formatMK(item.price)})`,
             },
             client,
         )
@@ -203,7 +204,7 @@ function describeChanges(before: InventoryItem, after: InventoryItem): string | 
     if (before.name !== after.name) parts.push(`name ${before.name} → ${after.name}`)
     if (before.category !== after.category) parts.push(`category ${before.category} → ${after.category}`)
     if (before.stock !== after.stock) parts.push(`stock ${before.stock} → ${after.stock}`)
-    if (before.price !== after.price) parts.push(`price MK${before.price} → MK${after.price}`)
+    if (before.price !== after.price) parts.push(`price ${formatMK(before.price)} → ${formatMK(after.price)}`)
     if (before.imageUrl !== after.imageUrl) parts.push("image changed")
     return parts.length > 0 ? `${after.name}: ${parts.join("; ")}` : null
 }

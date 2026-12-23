@@ -116,7 +116,7 @@ export default function PrivacyPolicyPage() {
                             <div className="mb-14 text-center">
                                 <div className="mb-[22px] inline-flex items-center gap-2 rounded-full border-2 border-ff-ink bg-transparent px-4 py-[7px]">
                                     <span className="h-1.5 w-1.5 rounded-full bg-ff-ink" />
-                                    <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-foreground">SUPPORT</span>
+                                    <span className="text-[12px] font-semibold uppercase tracking-[0.22em] text-foreground">SUPPORT</span>
                                 </div>
                                 <h1 className="mb-4 font-condensed text-[clamp(44px,7vw,104px)] font-normal uppercase leading-[0.92] text-foreground">
                                     Privacy Policy

@@ -7,6 +7,7 @@ import { commissionReport, listPayments } from "../payments/payments.service"
 import { logCommissionAccess, resolveCommissionRequest } from "../payments/commission-request"
 import { listBookings } from "../bookings/bookings.service"
 import { listItems } from "../inventory/inventory.service"
+import { cleanPriceText } from "../../lib/money"
 
 // Owner-facing CSV reports, generated from the payments and bookings tables.
 // Managers are scoped to their own branch; owners may pass ?branchId=.
@@ -118,8 +119,7 @@ export async function appointmentsCsv(req: Request, res: Response, next: NextFun
                 booking.customerPhone || "—",
                 booking.service,
                 booking.barber,
-                // Older bookings stored "MK10,000"; export prices without thousands separators like the app shows them.
-                booking.price ? booking.price.replace(/MK\s+(?=\d)/g, "MK").replace(/(\d),(?=\d{3}\b)/g, "$1") : "—",
+                booking.price ? cleanPriceText(booking.price) : "—",
                 booking.status,
             ]),
         )

@@ -5,6 +5,7 @@ import { TableRow, EmptyState } from "@/components/dashboard/table"
 import { BRANCHES } from "@/constants/branches"
 import { toast } from "@/lib/toast"
 import { RESTOCK_STATUS_LABEL, RESTOCK_STATUS_TONE, type RestockRequest, type RestockStatus } from "@/lib/restock"
+import { formatDayMonth } from "@/lib/dates"
 
 export function OwnerRestockRequests({
     requests,
@@ -49,11 +50,11 @@ export function OwnerRestockRequests({
         <Card className="mb-5 overflow-hidden">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
                 <h2 className="font-sans text-sm font-bold text-foreground">Restock requests</h2>
-                <div className="flex items-center gap-2.5">
+                <div className="flex min-w-0 flex-wrap items-center gap-2.5">
                     <select aria-label="Filter by branch"
                         value={branchFilter}
                         onChange={(e) => setBranchFilter(e.target.value)}
-                        className="cursor-pointer rounded-md border border-border bg-card px-3 py-[7px] text-[13px] text-foreground outline-none focus:border-primary"
+                        className="max-w-full cursor-pointer rounded-md border border-border bg-card px-3 py-[7px] text-[13px] text-foreground outline-none focus:border-primary"
                     >
                         <option value="all">All Branches</option>
                         {BRANCHES.map((b) => (
@@ -63,7 +64,7 @@ export function OwnerRestockRequests({
                     <select aria-label="Filter by status"
                         value={statusFilter}
                         onChange={(e) => setStatusFilter(e.target.value as "all" | RestockStatus)}
-                        className="cursor-pointer rounded-md border border-border bg-card px-3 py-[7px] text-[13px] text-foreground outline-none focus:border-primary"
+                        className="max-w-full cursor-pointer rounded-md border border-border bg-card px-3 py-[7px] text-[13px] text-foreground outline-none focus:border-primary"
                     >
                         <option value="all">All Statuses</option>
                         <option value="pending">Pending</option>
@@ -82,13 +83,13 @@ export function OwnerRestockRequests({
                                 <p className="text-[13px] font-semibold text-foreground">
                                     {request.productName} · {branchName(request.branchId)}
                                 </p>
-                                <p className="text-[11px] text-muted-foreground">
+                                <p className="text-[12px] text-muted-foreground">
                                     {request.currentStock} in stock → requesting +{request.requestedQuantity} ·
                                     by {request.requestedBy} ·{" "}
-                                    {new Date(request.createdAt).toLocaleDateString("en-GB", { day: "2-digit", month: "short" })}
+                                    {formatDayMonth(request.createdAt)}
                                 </p>
                                 {request.reason && (
-                                    <p className="mt-0.5 text-[11px] italic text-muted-foreground">"{request.reason}"</p>
+                                    <p className="mt-0.5 text-[12px] italic text-muted-foreground">"{request.reason}"</p>
                                 )}
                             </div>
                             <Badge tone={RESTOCK_STATUS_TONE[request.status]}>
@@ -106,13 +107,13 @@ export function OwnerRestockRequests({
                                     />
                                     <button
                                         onClick={() => confirmReject(request)}
-                                        className="cursor-pointer whitespace-nowrap rounded-[5px] border-none bg-destructive px-3 py-1.5 text-[11px] font-bold text-destructive-foreground"
+                                        className="cursor-pointer whitespace-nowrap rounded-[5px] border-none bg-destructive px-3 py-1.5 text-[12px] font-bold text-destructive-foreground max-md:min-h-11"
                                     >
                                         Confirm reject
                                     </button>
                                     <button
                                         onClick={() => setRejectingId(null)}
-                                        className="neu-btn cursor-pointer whitespace-nowrap rounded-xl px-3 py-1.5 text-[11px] text-muted-foreground"
+                                        className="neu-btn cursor-pointer whitespace-nowrap rounded-xl px-3 py-1.5 text-[12px] text-muted-foreground"
                                     >
                                         Cancel
                                     </button>
@@ -121,13 +122,13 @@ export function OwnerRestockRequests({
                                 <div className="flex gap-2">
                                     <button
                                         onClick={() => setApproveTarget(request)}
-                                        className="neu-btn-primary cursor-pointer rounded-xl px-3.5 py-[7px] text-[11px] font-bold"
+                                        className="neu-btn-primary cursor-pointer rounded-xl px-3.5 py-[7px] text-[12px] font-bold"
                                     >
                                         Approve
                                     </button>
                                     <button
                                         onClick={() => startReject(request.id)}
-                                        className="neu-btn cursor-pointer rounded-xl px-3.5 py-[7px] text-[11px] font-bold text-muted-foreground hover:text-destructive"
+                                        className="neu-btn cursor-pointer rounded-xl px-3.5 py-[7px] text-[12px] font-bold text-muted-foreground hover:text-destructive"
                                     >
                                         Reject
                                     </button>

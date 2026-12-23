@@ -1,6 +1,8 @@
 import { pool } from "../../config/db"
 import { ApiError } from "../../middleware/errorHandler"
 import { createAuditEntry } from "../audit/audit.service"
+import { formatDay } from "../../lib/dates"
+import { formatMK } from "../../lib/money"
 
 export const EXPENSE_CATEGORIES = [
     "Product Purchase",
@@ -204,8 +206,8 @@ export async function createExpense(input: CreateExpenseInput): Promise<Expense>
                 action: "expense_created",
                 description:
                     input.category === "Product Purchase"
-                        ? `Recorded purchase of ${quantity} × ${productName} (MK${amount}) on ${expense.expenseDate}`
-                        : `Recorded ${input.category} expense of MK${amount} on ${expense.expenseDate}`,
+                        ? `Recorded purchase of ${quantity} × ${productName} (${formatMK(amount)}) on ${formatDay(expense.expenseDate)}`
+                        : `Recorded ${input.category} expense of ${formatMK(amount)} on ${formatDay(expense.expenseDate)}`,
             },
             client,
         )
@@ -252,8 +254,8 @@ export async function deleteExpense(id: number, actor: string): Promise<Expense>
                 action: "expense_deleted",
                 description:
                     expense.category === "Product Purchase"
-                        ? `Removed purchase of ${expense.quantity} × ${expense.productName} (MK${expense.amount}) dated ${expense.expenseDate}`
-                        : `Removed ${expense.category} expense of MK${expense.amount} dated ${expense.expenseDate}`,
+                        ? `Removed purchase of ${expense.quantity} × ${expense.productName} (${formatMK(expense.amount)}) dated ${formatDay(expense.expenseDate)}`
+                        : `Removed ${expense.category} expense of ${formatMK(expense.amount)} dated ${formatDay(expense.expenseDate)}`,
             },
             client,
         )

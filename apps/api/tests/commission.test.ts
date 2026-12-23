@@ -305,7 +305,7 @@ describe("audit trail", () => {
         expect(rows[0]).toMatchObject({
             actor: "owner",
             branch_id: "all",
-            description: "Viewed barber commission: All branches, 2026-03-02 to 2026-03-08",
+            description: "Viewed barber commission: All branches, 2 Mar 2026 to 8 Mar 2026",
         })
     })
 
@@ -385,7 +385,7 @@ describe("CSV export", () => {
         await get(csvUrl(), "owner")
         const exported = await auditRows("commission_exported")
         expect(exported).toHaveLength(1)
-        expect(exported[0].description).toBe("Exported barber commission CSV: All branches, 2026-03-02 to 2026-03-08")
+        expect(exported[0].description).toBe("Exported barber commission CSV: All branches, 2 Mar 2026 to 8 Mar 2026")
 
         await get(`/api/payments/commissions/report?${WEEK}&logView=1`, "owner")
         expect(await auditRows("commission_viewed")).toHaveLength(1)

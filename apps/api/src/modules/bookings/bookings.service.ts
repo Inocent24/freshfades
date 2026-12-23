@@ -3,6 +3,7 @@ import { ApiError } from "../../middleware/errorHandler"
 import { withTransaction } from "../../lib/transaction"
 import { generateBranchSlots, nowInBlantyre } from "./bookings.slots"
 import { bookingTimeError } from "../../lib/booking-date"
+import { formatMK } from "../../lib/money"
 
 export type BookingStatus = "confirmed" | "in_progress" | "completed" | "no_show" | "cancelled"
 
@@ -163,7 +164,7 @@ export class UnknownServiceError extends ApiError {
 
 /**
  * The booking price, derived from the services table — never from the client.
- * Format matches the web's formatTotal: "MK10000", prefixed "From " when any
+ * Format matches the web's formatTotal: "MK10,000", prefixed "From " when any
  * service is a range (price_max set) or has no fixed price (0).
  * Every name must be an active service — unknown names throw UnknownServiceError.
  */
@@ -181,7 +182,7 @@ export async function priceForServices(names: string[]): Promise<string> {
         sum += row.price
         if (row.price === 0 || row.price_max !== null) approximate = true
     }
-    return `${approximate ? "From " : ""}MK${sum}`
+    return `${approximate ? "From " : ""}${formatMK(sum)}`
 }
 
 /** Serialises concurrent bookings for one branch+date+slot until the transaction ends. */

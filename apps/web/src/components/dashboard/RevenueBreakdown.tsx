@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils"
 import { ListPlaceholder } from "@/components/dashboard/TopSellers"
 import { ApiRequestError } from "@/lib/api"
 import { fetchRevenueBreakdown, type RevenueBreakdownItem, type RevenueBreakdownResponse } from "@/lib/payments"
+import { formatDate } from "@/lib/dates"
 
 type Range = "month" | "30d" | "90d"
 const RANGES: Range[] = ["month", "30d", "90d"]
@@ -46,25 +47,27 @@ function BreakdownColumn({
                     const isTop = index === 0
                     return (
                         <div key={item.name} className={cn(isTop && "-mx-3 rounded-lg bg-primary/[0.07] px-3 py-2.5")}>
-                            <div className="mb-[7px] flex items-center justify-between gap-2">
-                                <span className="flex min-w-0 items-center gap-2">
+                            <div className="mb-[7px] flex items-baseline justify-between gap-2 sm:items-center">
+                                <span className="flex min-w-0 items-baseline gap-2 sm:items-center">
                                     <span
                                         className={cn(
-                                            "w-4 shrink-0 text-[11px] font-bold",
+                                            "w-4 shrink-0 text-[12px] font-bold",
                                             isTop ? "text-primary" : "text-muted-foreground",
                                         )}
                                     >
                                         {index + 1}
                                     </span>
-                                    <span
-                                        className={cn(
-                                            "truncate text-[13px] font-semibold",
-                                            isTop ? "text-primary" : "text-foreground",
-                                        )}
-                                    >
-                                        {item.name}
+                                    <span className="flex min-w-0 flex-col sm:flex-row sm:items-center sm:gap-2">
+                                        <span
+                                            className={cn(
+                                                "text-[13px] font-semibold sm:truncate",
+                                                isTop ? "text-primary" : "text-foreground",
+                                            )}
+                                        >
+                                            {item.name}
+                                        </span>
+                                        <span className="shrink-0 text-[12px] text-muted-foreground">{unitLabel(item.count)}</span>
                                     </span>
-                                    <span className="shrink-0 text-[11px] text-muted-foreground">{unitLabel(item.count)}</span>
                                 </span>
                                 <span className="shrink-0 text-[13px] font-bold tabular-nums text-foreground">
                                     {formatMk(item.revenue)}
@@ -73,7 +76,7 @@ function BreakdownColumn({
                             <div className="h-2 overflow-hidden rounded-[4px] bg-muted">
                                 <div className="h-full rounded-[4px] bg-primary" style={{ width: `${item.percentage}%` }} />
                             </div>
-                            <p className="mt-[5px] text-[11px] text-muted-foreground">{item.percentage}% of revenue</p>
+                            <p className="mt-[5px] text-[12px] text-muted-foreground">{item.percentage}% of revenue</p>
                         </div>
                     )
                 })}
@@ -115,17 +118,17 @@ export function RevenueBreakdown({ scopeLabel = "all branches" }: { scopeLabel?:
             <div className="mb-[18px] flex flex-wrap items-start justify-between gap-3">
                 <div>
                     <h2 className="font-sans text-sm font-bold text-foreground">Revenue breakdown</h2>
-                    <p className="mt-0.5 text-[11px] text-muted-foreground">
-                        Top earners by revenue share, {scopeLabel}{data ? ` · since ${data.since}` : ""}
+                    <p className="mt-0.5 text-[12px] text-muted-foreground">
+                        Top earners by revenue share, {scopeLabel}{data ? ` · since ${formatDate(data.since)}` : ""}
                     </p>
                 </div>
-                <div className="flex shrink-0 rounded-xl neu-inset p-1">
+                <div className="flex shrink-0 rounded-xl neu-inset p-1 max-sm:w-full">
                     {RANGES.map((option) => (
                         <button
                             key={option}
                             onClick={() => setRange(option)}
                             className={cn(
-                                "cursor-pointer rounded px-2.5 py-1 text-[11px] font-semibold",
+                                "cursor-pointer rounded px-2.5 py-1 text-[12px] font-semibold max-md:min-h-11 max-md:min-w-11 max-sm:flex-auto max-sm:whitespace-nowrap max-sm:px-0.5",
                                 option === range ? "rounded-lg bg-card text-primary neu-raised-sm" : "text-muted-foreground",
                             )}
                         >

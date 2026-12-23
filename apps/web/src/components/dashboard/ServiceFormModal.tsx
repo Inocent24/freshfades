@@ -95,7 +95,7 @@ export function ServiceFormModal({
                         title="Close"
                         aria-label="Close"
                         onClick={onClose}
-                        className="neu-btn flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl text-[15px] leading-none text-muted-foreground hover:text-foreground"
+                        className="neu-btn flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl text-[15px] leading-none text-muted-foreground hover:text-foreground max-md:min-w-11"
                     >
                         ✕
                     </button>
@@ -142,7 +142,7 @@ export function ServiceFormModal({
                 <input
                     value={description}
                     onChange={(event) => setDescription(event.target.value)}
-                    placeholder="e.g. From MK10000"
+                    placeholder="e.g. From MK10,000"
                     className={inputClass}
                 />
 

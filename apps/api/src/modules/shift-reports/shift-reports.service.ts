@@ -1,5 +1,6 @@
 import { pool } from "../../config/db"
 import { createAuditEntry } from "../audit/audit.service"
+import { formatMK } from "../../lib/money"
 
 export interface ShiftReport {
     id: number
@@ -103,7 +104,7 @@ export async function createShiftReport(input: CreateShiftReportInput): Promise<
                 branchId: input.branchId,
                 actor: input.submittedBy,
                 action: "shift_report_sent",
-                description: `Shift report sent: MK${t.revenue} from ${t.payments_count} payments`,
+                description: `Shift report sent: ${formatMK(t.revenue)} from ${t.payments_count} payments`,
             },
             client,
         )

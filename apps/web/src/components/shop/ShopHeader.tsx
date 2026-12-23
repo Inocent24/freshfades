@@ -22,7 +22,7 @@ export function ShopHeader({
     return (
         <section className="bg-background px-12 pb-14 pt-[72px] max-md:px-6">
             <div className="mx-auto max-w-[1100px]">
-                <p className="mb-3.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">THE FRESHFADES SHOP</p>
+                <p className="mb-3.5 text-[12px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">THE FRESHFADES SHOP</p>
                 <div className="mb-8 flex flex-wrap items-start justify-between gap-6">
                     <div>
                         <h1 className="mb-3 font-condensed text-[clamp(44px,7vw,104px)] uppercase leading-[0.92] text-foreground">

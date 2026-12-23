@@ -28,7 +28,7 @@ export function Badge({
     return (
         <span
             className={cn(
-                "whitespace-nowrap rounded-md px-2 py-[3px] text-[11px] font-bold",
+                "whitespace-nowrap rounded-md px-2 py-[3px] text-[12px] font-bold",
                 BADGE_TONES[tone],
                 className,
             )}
@@ -90,7 +90,7 @@ export function Modal({
                         type="button"
                         onClick={onClose}
                         aria-label="Close"
-                        className="neu-btn flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl text-lg leading-none text-muted-foreground"
+                        className="neu-btn flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl text-lg leading-none text-muted-foreground max-md:min-w-11"
                     >
                         <span aria-hidden="true">✕</span>
                     </button>

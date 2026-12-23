@@ -196,7 +196,7 @@ export default function OwnerDashboardPage() {
                 view={view}
                 onNav={setView}
                 top={<OwnerSidebarTop activeBranch={branchId} onSelectBranch={setBranchId} />}
-                footerDetail={<p className="text-[11px] text-muted-foreground">All Branches</p>}
+                footerDetail={<p className="text-[12px] text-muted-foreground">All Branches</p>}
                 badges={{ stock: pendingRestockCount }}
                 mobileOpen={mobileNavOpen}
                 onCloseMobile={() => setMobileNavOpen(false)}
@@ -225,7 +225,8 @@ export default function OwnerDashboardPage() {
                             <p role="alert" className="text-[13px] font-medium text-destructive">{apiError}</p>
                             <button
                                 onClick={() => setApiError(null)}
-                                className="ml-auto cursor-pointer bg-transparent p-1 text-destructive hover:text-destructive"
+                                aria-label="Dismiss"
+                                className="ml-auto cursor-pointer bg-transparent p-1 text-destructive hover:text-destructive max-md:min-h-11 max-md:min-w-11"
                             >
                                 ✕
                             </button>

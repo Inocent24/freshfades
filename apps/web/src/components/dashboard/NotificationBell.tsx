@@ -12,6 +12,7 @@ import {
     CATEGORY_TONE,
     type Notification,
 } from "@/lib/notifications"
+import { formatDayMonthTime } from "@/lib/dates"
 
 export function NotificationBell({ branchId }: { branchId?: string }) {
     const scopeId = branchId ?? "owner"
@@ -51,7 +52,7 @@ export function NotificationBell({ branchId }: { branchId?: string }) {
                 aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}
                 className="relative cursor-pointer border-none bg-transparent p-0"
             >
-                <div className="flex h-10 w-10 items-center justify-center neu-btn rounded-xl">
+                <div className="flex h-10 w-10 items-center justify-center neu-btn rounded-xl max-md:min-w-11">
                     <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                         <path
                             d="M8 2a5 5 0 0 1 5 5v2l1 2H2l1-2V7a5 5 0 0 1 5-5zM6.5 13a1.5 1.5 0 0 0 3 0"
@@ -63,7 +64,7 @@ export function NotificationBell({ branchId }: { branchId?: string }) {
                 </div>
                 {unread > 0 && (
                     <div aria-hidden="true" className="absolute -right-[5px] -top-[5px] flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1">
-                        <span className="text-[11px] font-bold text-primary-foreground">{unread > 9 ? "9+" : unread}</span>
+                        <span className="text-[12px] font-bold text-primary-foreground">{unread > 9 ? "9+" : unread}</span>
                     </div>
                 )}
             </PopoverTrigger>
@@ -73,7 +74,7 @@ export function NotificationBell({ branchId }: { branchId?: string }) {
                     <button
                         onClick={handleMarkAllRead}
                         disabled={unread === 0}
-                        className="cursor-pointer border-none bg-transparent text-[11px] font-semibold text-primary disabled:cursor-default disabled:opacity-40"
+                        className="cursor-pointer border-none bg-transparent text-[12px] font-semibold text-primary disabled:cursor-default disabled:opacity-40 max-md:min-h-11"
                     >
                         Mark all as read
                     </button>
@@ -91,13 +92,8 @@ export function NotificationBell({ branchId }: { branchId?: string }) {
                             >
                                 <div className="mb-1 flex items-center justify-between gap-2">
                                     <Badge tone={CATEGORY_TONE[n.category]}>{CATEGORY_LABEL[n.category]}</Badge>
-                                    <span className="shrink-0 text-[11px] text-muted-foreground">
-                                        {new Date(n.timestamp).toLocaleString("en-GB", {
-                                            day: "2-digit",
-                                            month: "short",
-                                            hour: "2-digit",
-                                            minute: "2-digit",
-                                        })}
+                                    <span className="shrink-0 text-[12px] text-muted-foreground">
+                                        {formatDayMonthTime(n.timestamp)}
                                     </span>
                                 </div>
                                 <p className="truncate text-[13px] text-foreground" title={n.description}>

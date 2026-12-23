@@ -30,7 +30,7 @@ export function ProductPhotoShowcase() {
     return (
         <section className="bg-background px-12 pb-14 pt-[72px] max-md:px-6">
             <div className="mx-auto max-w-[1100px]">
-                <p className="mb-3.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">FRESHFADES · PRODUCTS</p>
+                <p className="mb-3.5 text-[12px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">FRESHFADES · PRODUCTS</p>
                 <h2 className="mb-9 font-condensed text-[clamp(36px,6vw,84px)] uppercase leading-[0.92] text-foreground">
                     Products We Use & Sell
                 </h2>
@@ -74,7 +74,7 @@ export function ProductPhotoShowcase() {
                                 />
                                 <div className="pointer-events-none absolute inset-0 bg-ff-ink/55" />
                                 <div className="absolute inset-x-4 bottom-4">
-                                    <span className="text-[11px] font-bold tracking-[2.5px] text-white">
+                                    <span className="text-[12px] font-bold tracking-[2.5px] text-white">
                                         {photo.serviceName.toUpperCase()}
                                     </span>
                                 </div>

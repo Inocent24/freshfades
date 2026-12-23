@@ -51,7 +51,7 @@ export function RestockRequestModal({
             <div className="mb-4 flex flex-col gap-1">
                 <p className="text-xs font-medium text-muted-foreground">Product</p>
                 <p className="text-[13px] font-semibold text-foreground">{item.name}</p>
-                <p className="text-[11px] text-muted-foreground">Currently {item.stock} in stock</p>
+                <p className="text-[12px] text-muted-foreground">Currently {item.stock} in stock</p>
             </div>
 
             <div className="flex flex-col gap-3.5">

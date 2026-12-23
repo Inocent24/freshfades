@@ -161,13 +161,13 @@ export function OwnerExports() {
                 {exports.map((item) => (
                     <Card key={item.title} className="flex flex-col p-[22px]">
                         <h2 className="mb-1 font-sans text-sm font-bold text-foreground">{item.title}</h2>
-                        <p className="mb-3 text-[11px] leading-relaxed text-muted-foreground">{item.description}</p>
+                        <p className="mb-3 text-[12px] leading-relaxed text-muted-foreground">{item.description}</p>
                         <p className="mb-4 text-xs font-semibold text-foreground">{item.count}</p>
                         <button
                             onClick={item.run}
                             disabled={item.disabled}
                             className={cn(
-                                "mt-auto w-full rounded-xl border-none py-2.5 text-[11px] font-bold",
+                                "mt-auto w-full rounded-xl border-none py-2.5 text-[12px] font-bold max-md:min-h-11",
                                 item.disabled
                                     ? "cursor-not-allowed bg-border text-muted-foreground"
                                     : "neu-btn-primary cursor-pointer",

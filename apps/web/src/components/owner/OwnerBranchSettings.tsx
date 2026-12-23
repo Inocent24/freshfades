@@ -63,7 +63,7 @@ export function OwnerBranchSettings({ branchId, branchName }: { branchId: string
             <Card className="max-w-md overflow-hidden">
                 <div className="border-b border-border px-[22px] py-[18px]">
                     <h2 className="font-sans text-sm font-bold text-foreground">Daily revenue target — {branchName}</h2>
-                    <p className="mt-0.5 text-[11px] text-muted-foreground">
+                    <p className="mt-0.5 text-[12px] text-muted-foreground">
                         Sets the target shown on this branch's manager overview.
                     </p>
                 </div>
@@ -100,7 +100,7 @@ export function OwnerBranchSettings({ branchId, branchName }: { branchId: string
                                 <button
                                     onClick={handleSave}
                                     disabled={saving}
-                                    className="neu-btn-primary cursor-pointer whitespace-nowrap rounded-xl px-[18px] py-[9px] text-[11px] font-bold disabled:opacity-50"
+                                    className="neu-btn-primary cursor-pointer whitespace-nowrap rounded-xl px-[18px] py-[9px] text-[12px] font-bold disabled:opacity-50"
                                 >
                                     {saving ? "Saving…" : "Save"}
                                 </button>
@@ -108,7 +108,7 @@ export function OwnerBranchSettings({ branchId, branchName }: { branchId: string
                                     <button
                                         onClick={() => setConfirmRemove(true)}
                                         disabled={saving}
-                                        className="neu-btn cursor-pointer whitespace-nowrap rounded-xl px-[18px] py-[9px] text-[11px] font-semibold text-muted-foreground disabled:opacity-50"
+                                        className="neu-btn cursor-pointer whitespace-nowrap rounded-xl px-[18px] py-[9px] text-[12px] font-semibold text-muted-foreground disabled:opacity-50"
                                     >
                                         Remove target
                                     </button>

@@ -9,7 +9,7 @@ function toBookable(list: { name: string; price: string }[]): BookableService[] 
     return list.map((service) => ({ name: service.name, price: service.price, amount: parsePriceLabel(service.price) }))
 }
 
-/** Sum of the selected services' amounts, formatted "MK10000"; "From " prefix when any selected service has no fixed price (amount 0) or is a range ("–" in its price label). */
+/** Sum of the selected services' amounts, formatted "MK10,000"; "From " prefix when any selected service has no fixed price (amount 0) or is a range ("–" in its price label). */
 function formatTotal(selected: BookableService[]): string {
     const sum = selected.reduce((total, service) => total + service.amount, 0)
     const approximate = selected.some((service) => service.amount === 0 || service.price.includes("–"))
@@ -94,7 +94,7 @@ export function ServiceStep({
                 </div>
                 {selected.length > 0 && (
                     <div className="mb-10 flex items-center justify-between gap-4 rounded-[20px] border-2 border-ff-ink bg-ff-teal px-5 py-4">
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-ff-ink">TOTAL</p>
+                        <p className="text-[12px] font-semibold uppercase tracking-[0.22em] text-ff-ink">TOTAL</p>
                         <p className="whitespace-nowrap font-condensed text-2xl tabular-nums text-ff-ink">{formatTotal(selected)}</p>
                     </div>
                 )}

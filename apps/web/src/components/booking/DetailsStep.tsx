@@ -40,7 +40,7 @@ function Input({
     const errorId = useId()
     return (
         <div>
-            <label htmlFor={inputId} className="mb-2.5 block text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">{label}</label>
+            <label htmlFor={inputId} className="mb-2.5 block text-[12px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">{label}</label>
             <input
                 id={inputId}
                 type={type}
@@ -120,7 +120,7 @@ export function DetailsStep({
                     <Input label="FULL NAME" type="text" autoComplete="name" placeholder="e.g. Chisomo Banda" value={name} onChange={onNameChange} />
                 </div>
                 <div className={mobile ? "mb-5" : "mb-9"}>
-                    <label htmlFor={phoneId} className="mb-2.5 block text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+                    <label htmlFor={phoneId} className="mb-2.5 block text-[12px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
                         PHONE NUMBER
                     </label>
                     <MalawiPhoneInput
@@ -156,7 +156,7 @@ export function DetailsStep({
                 )}
 
                 <div className="mb-9 rounded-[20px] border-2 border-ff-ink bg-ff-paper px-[22px] py-5">
-                    <p className="mb-3.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">BOOKING SUMMARY</p>
+                    <p className="mb-3.5 text-[12px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">BOOKING SUMMARY</p>
                     <div className="flex flex-col gap-2.5">
                         <SummaryRow label="Branch" value={summary.branch} />
                         <SummaryRow label="Service" value={summary.service} />

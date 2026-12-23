@@ -1,4 +1,5 @@
 import { api, apiUpload } from "@/lib/api"
+import { shrinkImage } from "@/lib/shrink-image"
 
 // Product photos — source of truth is the API's service_photos table, shown on the public shop page.
 
@@ -26,7 +27,7 @@ export async function uploadServicePhoto(input: {
     branchId?: string
 }): Promise<ServicePhoto> {
     const formData = new FormData()
-    formData.append("image", input.image)
+    formData.append("image", await shrinkImage(input.image))
     formData.append("serviceName", input.serviceName)
     if (input.branchId) formData.append("branchId", input.branchId)
     const { photo } = await apiUpload<{ photo: ServicePhoto }>("/service-photos", formData)

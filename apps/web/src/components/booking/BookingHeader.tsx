@@ -14,7 +14,7 @@ export function BookingHeader({
     return (
         <section className="bg-background px-12 pb-12 pt-[72px] max-md:px-6">
             <div className="mx-auto max-w-[680px] text-center">
-                <p className="mb-3.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+                <p className="mb-3.5 text-[12px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
                     FRESHFADES BARBERSHOP
                 </p>
                 <h1 className="mb-3.5 font-condensed text-[clamp(44px,7vw,104px)] uppercase leading-[0.92] text-foreground">
@@ -43,7 +43,7 @@ export function BookingHeader({
                             >
                                 {index + 1}
                             </div>
-                            <p className="text-[11px] tracking-[0.5px] text-muted-foreground">
+                            <p className="text-[12px] tracking-[0.5px] text-muted-foreground">
                                 {label}
                                 {step > index + 1 && <span className="sr-only"> (completed)</span>}
                             </p>

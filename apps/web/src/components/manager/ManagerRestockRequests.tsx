@@ -1,5 +1,6 @@
 import { Badge, Card } from "@/components/dashboard/primitives"
 import { RESTOCK_STATUS_LABEL, RESTOCK_STATUS_TONE, type RestockRequest } from "@/lib/restock"
+import { formatDayMonth } from "@/lib/dates"
 
 export function ManagerRestockRequests({ requests }: { requests: RestockRequest[] }) {
     return (
@@ -20,15 +21,15 @@ export function ManagerRestockRequests({ requests }: { requests: RestockRequest[
                                 {RESTOCK_STATUS_LABEL[request.status]}
                             </Badge>
                         </div>
-                        <p className="text-[11px] text-muted-foreground">
-                            Requested {new Date(request.createdAt).toLocaleDateString("en-GB", { day: "2-digit", month: "short" })}
+                        <p className="text-[12px] text-muted-foreground">
+                            Requested {formatDayMonth(request.createdAt)}
                             {request.reason && <> · "{request.reason}"</>}
                         </p>
                         {request.status === "rejected" && request.reviewNote && (
-                            <p className="text-[11px] font-medium text-destructive">Rejected: {request.reviewNote}</p>
+                            <p className="text-[12px] font-medium text-destructive">Rejected: {request.reviewNote}</p>
                         )}
                         {request.status === "approved" && request.reviewNote && (
-                            <p className="text-[11px] text-ok">Note: {request.reviewNote}</p>
+                            <p className="text-[12px] text-ok">Note: {request.reviewNote}</p>
                         )}
                     </div>
                 ))

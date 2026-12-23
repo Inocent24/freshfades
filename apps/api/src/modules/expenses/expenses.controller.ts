@@ -1,4 +1,5 @@
 import type { NextFunction, Request, Response } from "express"
+import { z } from "zod"
 import { ApiError } from "../../middleware/errorHandler"
 import { resolveStrictListBranch, resolveWriteBranch } from "../../lib/scope"
 import {
@@ -9,21 +10,18 @@ import {
     type CreateExpenseInput,
 } from "./expenses.service"
 
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
-
-function optionalDate(value: unknown, name: string): string | undefined {
+function optionalDate(value: unknown): string | undefined {
     if (value === undefined || value === "") return undefined
-    if (typeof value !== "string" || !DATE_RE.test(value) || Number.isNaN(Date.parse(value))) {
-        throw new ApiError(400, `${name} must be YYYY-MM-DD`)
-    }
-    return value
+    const parsed = z.iso.date().safeParse(value)
+    if (!parsed.success) throw new ApiError(400, "Choose a real date")
+    return parsed.data
 }
 
 function filtersFrom(req: Request) {
     return {
         branchId: resolveStrictListBranch(req, req.query.branchId),
-        from: optionalDate(req.query.from, "from"),
-        to: optionalDate(req.query.to, "to"),
+        from: optionalDate(req.query.from),
+        to: optionalDate(req.query.to),
     }
 }
 

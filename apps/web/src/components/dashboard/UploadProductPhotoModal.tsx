@@ -6,7 +6,7 @@ import { uploadServicePhoto } from "@/lib/servicePhotos"
 import { BRANCHES } from "@/constants/branches"
 import { useEscapeClose } from "@/lib/use-escape"
 
-const MAX_FILE_BYTES = 5 * 1024 * 1024
+const MAX_FILE_BYTES = 20 * 1024 * 1024
 
 const PRODUCT_OPTIONS = ["Pomade", "Beard Oil", "Hair Wax", "Shampoo", "Conditioner"]
 
@@ -39,7 +39,7 @@ export function UploadProductPhotoModal({
             return
         }
         if (selected.size > MAX_FILE_BYTES) {
-            setFileError("That image is larger than 5MB — please choose a smaller file.")
+            setFileError("That image is larger than 20MB — please choose a smaller file.")
             setFile(null)
             return
         }
@@ -88,7 +88,7 @@ export function UploadProductPhotoModal({
                         title="Close"
                         aria-label="Close"
                         onClick={onClose}
-                        className="neu-btn flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl text-[15px] leading-none text-muted-foreground hover:text-foreground"
+                        className="neu-btn flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl text-[15px] leading-none text-muted-foreground hover:text-foreground max-md:min-w-11"
                     >
                         ✕
                     </button>
@@ -104,7 +104,7 @@ export function UploadProductPhotoModal({
                 <p className="mb-2.5 text-xs font-medium text-primary">Photo</p>
                 <label className="neu-btn mb-[22px] flex cursor-pointer items-center justify-between gap-3 rounded-xl px-4 py-[13px] font-sans text-sm text-muted-foreground">
                     <span className="truncate text-foreground">{file ? file.name : "Choose an image…"}</span>
-                    <span className="shrink-0 rounded-full bg-primary/15 px-3 py-1 text-[11px] font-bold text-primary">
+                    <span className="shrink-0 rounded-full bg-primary/15 px-3 py-1 text-[12px] font-bold text-primary">
                         Browse
                     </span>
                     <input

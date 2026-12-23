@@ -4,6 +4,7 @@ import { BRANCH_COMMISSION_RATES, barberName, branchName } from "../../constants
 import { resolveCommissionPeriod } from "../../lib/commission-period"
 import { createAuditEntry } from "../audit/audit.service"
 import { auditLowStock } from "../inventory/inventory.service"
+import { formatMK } from "../../lib/money"
 
 export type PaymentType = "service" | "product"
 export type PaymentMethod = "mpamba" | "airtel" | "bank" | "cash"
@@ -126,7 +127,7 @@ async function priceServicePayment(input: CreatePaymentInput): Promise<{ service
         if (given === undefined || !Number.isInteger(given) || given < min || tooHigh) {
             throw new ApiError(
                 400,
-                unbounded ? `Service price must be at least MK${min}` : `Service price must be between MK${min} and MK${max}`,
+                unbounded ? `Service price must be at least ${formatMK(min)}` : `Service price must be between ${formatMK(min)} and ${formatMK(max)}`,
             )
         }
         servicePrice = given
@@ -141,11 +142,11 @@ const METHOD_LABELS: Record<PaymentMethod, string> = {
     cash: "Cash",
 }
 
-/** Same wording the web app used to post itself: "MK10000 · 2× Item · Barber · Mpamba — Customer". */
+/** Same wording the web app used to post itself: "MK10,000 · 2× Item · Barber · Mpamba — Customer". */
 function describePayment(payment: Payment): string {
     const item = (payment.type === "service" ? payment.serviceName : payment.productName) ?? ""
     const barber = payment.type === "service" ? payment.barberName : ""
-    return `MK${Math.round(payment.totalAmount)} · ${payment.quantity ? `${payment.quantity}× ` : ""}${item}${barber ? ` · ${barber}` : ""} · ${METHOD_LABELS[payment.method]}${payment.customerName ? ` — ${payment.customerName}` : ""}`
+    return `${formatMK(payment.totalAmount)} · ${payment.quantity ? `${payment.quantity}× ` : ""}${item}${barber ? ` · ${barber}` : ""} · ${METHOD_LABELS[payment.method]}${payment.customerName ? ` — ${payment.customerName}` : ""}`
 }
 
 async function auditPayment(client: Pick<typeof pool, "query">, payment: Payment): Promise<void> {
@@ -396,7 +397,7 @@ function describeDeletion(plan: DeletePreview): string {
         parts.push(`order #${plan.orderId} set back to pending`)
         parts.push(`reversed payments ${plan.payments.map((p) => `#${p.id}`).join(", ")}`)
     } else if (plan.payment.type === "service") {
-        parts.push(`${plan.payment.serviceName ?? "service"}, MK${plan.payment.totalAmount}`)
+        parts.push(`${plan.payment.serviceName ?? "service"}, ${formatMK(plan.payment.totalAmount)}`)
     }
     const restored = plan.stock.filter((line) => line.restored)
     if (restored.length > 0) parts.push(`stock restored: ${restored.map((l) => `${l.quantity}× ${l.name}`).join(", ")}`)

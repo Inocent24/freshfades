@@ -12,7 +12,7 @@ const GRID = "grid grid-cols-[2fr_1fr_120px_1fr_1fr_120px] items-center gap-2"
 /** Each item on phones: product + status on one line, stepper / price / actions on the next. */
 const ROW_PHONE = "max-md:flex max-md:flex-wrap max-md:items-center max-md:gap-x-3 max-md:gap-y-2"
 
-const MAX_FILE_BYTES = 3 * 1024 * 1024
+const MAX_FILE_BYTES = 20 * 1024 * 1024
 
 const inputClass =
     "w-full rounded-md border border-border bg-card px-2.5 py-2 text-[13px] text-foreground outline-none placeholder:text-muted-foreground focus:border-primary"
@@ -21,7 +21,7 @@ function StepperButton({ label, onClick }: { label: string; onClick: () => void 
     return (
         <button
             onClick={onClick}
-            className="neu-btn flex h-8 w-8 cursor-pointer max-md:h-9 max-md:w-9 items-center justify-center rounded-xl text-sm leading-none text-muted-foreground hover:text-foreground"
+            className="neu-btn flex h-8 w-8 cursor-pointer max-md:min-h-11 max-md:min-w-11 items-center justify-center rounded-xl text-sm leading-none text-muted-foreground hover:text-foreground"
         >
             {label}
         </button>
@@ -128,7 +128,7 @@ export function InventoryPanel({
             return
         }
         if (selected.size > MAX_FILE_BYTES) {
-            setNewImageError("That image is larger than 3MB — please choose a smaller file.")
+            setNewImageError("That image is larger than 20MB — please choose a smaller file.")
             setNewImageFile(null)
             setNewImagePreview(null)
             return
@@ -192,7 +192,7 @@ export function InventoryPanel({
             return
         }
         if (selected.size > MAX_FILE_BYTES) {
-            setEditImageError("That image is larger than 3MB — please choose a smaller file.")
+            setEditImageError("That image is larger than 20MB — please choose a smaller file.")
             setEditImageFile(null)
             setEditImagePreview(null)
             return
@@ -256,7 +256,7 @@ export function InventoryPanel({
                         onClick={toggleAdd}
                         disabled={addSaving !== null}
                         aria-expanded={showAdd}
-                        className="neu-btn-primary cursor-pointer rounded-xl px-4 py-[7px] text-[11px] font-bold"
+                        className="neu-btn-primary cursor-pointer rounded-xl px-4 py-[7px] text-[12px] font-bold"
                     >
                         Add item
                     </button>
@@ -270,7 +270,7 @@ export function InventoryPanel({
                             ) : (
                                 <ProductPlaceholder className="h-12 w-12" />
                             )}
-                            <label className="neu-btn cursor-pointer rounded-xl px-3 py-[7px] text-[11px] font-semibold text-muted-foreground hover:text-foreground">
+                            <label className="neu-btn cursor-pointer rounded-xl px-3 py-[7px] text-[12px] font-semibold text-muted-foreground hover:text-foreground">
                                 Choose image…
                                 <input
                                     type="file"
@@ -306,7 +306,7 @@ export function InventoryPanel({
                                 <button
                                     onClick={() => void addItem()}
                                     disabled={addSaving !== null}
-                                    className="neu-btn-primary cursor-pointer whitespace-nowrap rounded-xl px-[18px] py-[9px] text-[11px] font-bold disabled:cursor-not-allowed disabled:opacity-60"
+                                    className="neu-btn-primary cursor-pointer whitespace-nowrap rounded-xl px-[18px] py-[9px] text-[12px] font-bold disabled:cursor-not-allowed disabled:opacity-60"
                                 >
                                     {addSaving === "uploading" ? "Uploading…" : "Save"}
                                 </button>
@@ -360,7 +360,7 @@ export function InventoryPanel({
                                         onClick={() => onRequestRestock(item)}
                                         title="Request restock"
                                         aria-label={`Request restock: ${item.name}`}
-                                        className="flex min-h-7 min-w-7 max-md:min-h-10 max-md:min-w-10 cursor-pointer items-center justify-center rounded-[4px] bg-transparent p-1 text-sm text-muted-foreground hover:text-primary"
+                                        className="flex min-h-7 min-w-7 max-md:min-h-11 max-md:min-w-11 cursor-pointer items-center justify-center rounded-[4px] bg-transparent p-1 text-sm text-muted-foreground hover:text-primary"
                                     >
                                         ↑
                                     </button>
@@ -369,7 +369,7 @@ export function InventoryPanel({
                                     onClick={() => openEdit(item)}
                                     title="Edit"
                                     aria-label={`Edit ${item.name}`}
-                                    className="flex min-h-7 min-w-7 max-md:min-h-10 max-md:min-w-10 cursor-pointer items-center justify-center rounded-[4px] bg-transparent p-1 text-muted-foreground hover:text-foreground"
+                                    className="flex min-h-7 min-w-7 max-md:min-h-11 max-md:min-w-11 cursor-pointer items-center justify-center rounded-[4px] bg-transparent p-1 text-muted-foreground hover:text-foreground"
                                 >
                                     <svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none">
                                         <path
@@ -385,7 +385,7 @@ export function InventoryPanel({
                                     onClick={() => setDeleteTarget(item)}
                                     title="Remove"
                                     aria-label={`Remove ${item.name}`}
-                                    className="flex min-h-7 min-w-7 max-md:min-h-10 max-md:min-w-10 cursor-pointer items-center justify-center rounded-[4px] bg-transparent p-1 text-base text-muted-foreground hover:text-destructive"
+                                    className="flex min-h-7 min-w-7 max-md:min-h-11 max-md:min-w-11 cursor-pointer items-center justify-center rounded-[4px] bg-transparent p-1 text-base text-muted-foreground hover:text-destructive"
                                 >
                                     ✕
                                 </button>
@@ -408,7 +408,7 @@ export function InventoryPanel({
                                 ) : (
                                     <ProductPlaceholder className="h-14 w-14" />
                                 )}
-                                <label className="neu-btn cursor-pointer rounded-xl px-3 py-[7px] text-[11px] font-semibold text-muted-foreground hover:text-foreground">
+                                <label className="neu-btn cursor-pointer rounded-xl px-3 py-[7px] text-[12px] font-semibold text-muted-foreground hover:text-foreground">
                                     Choose image…
                                     <input
                                         type="file"
@@ -438,10 +438,10 @@ export function InventoryPanel({
                         </div>
                     </div>
                     <div className="mt-5 flex justify-end gap-2">
-                        <Button variant="outline" onClick={closeEdit}>
+                        <Button className="max-md:min-h-11" variant="outline" onClick={closeEdit}>
                             Cancel
                         </Button>
-                        <Button onClick={() => void saveEdit()} disabled={editSaving}>
+                        <Button className="max-md:min-h-11" onClick={() => void saveEdit()} disabled={editSaving}>
                             {editSaving ? "Saving…" : "Save"}
                         </Button>
                     </div>

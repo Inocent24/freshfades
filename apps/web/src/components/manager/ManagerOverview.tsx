@@ -114,7 +114,7 @@ export function ManagerOverview({
                                 <dd className="mt-1.5 text-[26px] font-semibold leading-none tabular-nums text-foreground">
                                     <AnimatedCount value={stat.value} />
                                 </dd>
-                                <dd className="mt-1.5 text-[11px] text-muted-foreground">{stat.note}</dd>
+                                <dd className="mt-1.5 text-[12px] text-muted-foreground">{stat.note}</dd>
                             </div>
                         ))}
                     </dl>
@@ -176,7 +176,7 @@ export function ManagerOverview({
                             <h2 className="font-sans text-sm font-bold text-foreground">Staff on duty</h2>
                             <button
                                 onClick={() => onNav("staff")}
-                                className="-my-2 cursor-pointer bg-transparent py-2 text-xs font-semibold text-primary"
+                                className="-my-2 cursor-pointer bg-transparent py-2 text-xs font-semibold text-primary max-md:min-h-11"
                             >
                                 Manage staff
                             </button>
@@ -188,7 +188,7 @@ export function ManagerOverview({
                                     <InitialAvatar initial={member.initial} />
                                     <div className="min-w-0 flex-1">
                                         <p className="truncate text-xs font-semibold text-foreground">{member.name}</p>
-                                        <p className="truncate text-[11px] text-muted-foreground">
+                                        <p className="truncate text-[12px] text-muted-foreground">
                                             {member.role}, {member.clientsToday} clients today
                                         </p>
                                     </div>
@@ -233,7 +233,7 @@ export function ManagerOverview({
                         <h2 className="font-sans text-sm font-bold text-foreground">Today's bookings</h2>
                         <button
                             onClick={() => onNav("appts")}
-                            className="-my-2 cursor-pointer bg-transparent py-2 text-xs font-semibold text-primary"
+                            className="-my-2 cursor-pointer bg-transparent py-2 text-xs font-semibold text-primary max-md:min-h-11"
                         >
                             View all →
                         </button>
@@ -249,7 +249,7 @@ export function ManagerOverview({
                                 </div>
                                 <div className="min-w-0 flex-1">
                                     <p className="truncate text-[13px] font-semibold text-foreground">{appt.customerName}</p>
-                                    <p className="text-[11px] text-muted-foreground">{appt.service} · {appt.barber}</p>
+                                    <p className="text-[12px] text-muted-foreground">{appt.service} · {appt.barber}</p>
                                 </div>
                                 <div className="shrink-0 text-right">
                                     <p className="text-xs font-semibold text-foreground">{appt.timeSlot}</p>
@@ -265,14 +265,14 @@ export function ManagerOverview({
                 {/* Busy hours */}
                 <Card className="p-[22px]">
                     <h2 className="mb-1 font-sans text-sm font-bold text-foreground">Busy hours</h2>
-                    <p className="mb-4 text-[11px] text-muted-foreground">Today's bookings by hour</p>
+                    <p className="mb-4 text-[12px] text-muted-foreground">Today's bookings by hour</p>
                     <div className="flex flex-col gap-2">
                         {heatmap.length === 0 && (
                             <p className="text-[13px] text-muted-foreground">No bookings for today yet.</p>
                         )}
                         {heatmap.map((slot) => (
                             <div key={slot.hour} className="flex items-center gap-2">
-                                <span className="w-9 shrink-0 text-[11px] text-muted-foreground">{slot.hour}</span>
+                                <span className="w-9 shrink-0 text-[12px] text-muted-foreground">{slot.hour}</span>
                                 <div className="h-3.5 flex-1 overflow-hidden rounded-[3px] bg-muted">
                                     <div
                                         className={cn(
@@ -282,7 +282,7 @@ export function ManagerOverview({
                                         style={{ width: `${Math.round((slot.count / heatmapMax) * 100)}%` }}
                                     />
                                 </div>
-                                <span className="w-3.5 text-right text-[11px] text-muted-foreground">{slot.count}</span>
+                                <span className="w-3.5 text-right text-[12px] text-muted-foreground">{slot.count}</span>
                             </div>
                         ))}
                     </div>
@@ -305,7 +305,7 @@ export function ManagerOverview({
                                 <div className="flex items-start justify-between">
                                     <div>
                                         <p className="text-xs font-bold text-foreground">{booking.customerName}</p>
-                                        <p className="mt-0.5 text-[11px] text-muted-foreground">
+                                        <p className="mt-0.5 text-[12px] text-muted-foreground">
                                             {booking.service} · {booking.timeSlot}
                                         </p>
                                     </div>

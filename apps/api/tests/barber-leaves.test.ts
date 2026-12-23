@@ -3,6 +3,7 @@ import request from "supertest"
 import { app } from "../src/app"
 import { pool } from "../src/config/db"
 import { addDays } from "../src/lib/booking-date"
+import { formatDay } from "../src/lib/dates"
 import { generateBranchSlots, nowInBlantyre } from "../src/modules/bookings/bookings.slots"
 import { nextPhone, resetDb, seedBarbers, seedUsers, setupTestDb, tokenFor } from "./helpers"
 
@@ -125,7 +126,7 @@ describe("removing a barber", () => {
                 branch_id: "mulanje",
                 actor: "owner",
                 action: "barber_removed",
-                description: `Chisomo Phiri removed. 2 upcoming bookings changed to Any Available. 1 customer to call: ${tomorrow()} ${SLOT}.`,
+                description: `Chisomo Phiri removed. 2 upcoming bookings changed to Any Available. 1 customer to call: ${formatDay(tomorrow())} ${SLOT}.`,
             },
         ])
     })

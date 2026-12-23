@@ -39,7 +39,7 @@ function Lightbox({ photo, onClose }: { photo: GalleryPhoto; onClose: () => void
                                 className="relative h-full w-1/2 bg-contain bg-center bg-no-repeat"
                                 style={{ backgroundImage: `url('${assetUrl(photo.url)}')` }}
                             >
-                                <span className="absolute left-2 top-2 rounded-full bg-ff-ink/70 px-2 py-1 text-[11px] font-bold tracking-[1.5px] text-white">
+                                <span className="absolute left-2 top-2 rounded-full bg-ff-ink/70 px-2 py-1 text-[12px] font-bold tracking-[1.5px] text-white">
                                     BEFORE
                                 </span>
                             </div>
@@ -47,7 +47,7 @@ function Lightbox({ photo, onClose }: { photo: GalleryPhoto; onClose: () => void
                                 className="relative h-full w-1/2 bg-contain bg-center bg-no-repeat"
                                 style={{ backgroundImage: `url('${assetUrl(photo.afterUrl)}')` }}
                             >
-                                <span className="absolute left-2 top-2 rounded-full bg-ff-ink/70 px-2 py-1 text-[11px] font-bold tracking-[1.5px] text-white">
+                                <span className="absolute left-2 top-2 rounded-full bg-ff-ink/70 px-2 py-1 text-[12px] font-bold tracking-[1.5px] text-white">
                                     AFTER
                                 </span>
                             </div>
@@ -61,7 +61,7 @@ function Lightbox({ photo, onClose }: { photo: GalleryPhoto; onClose: () => void
                 </div>
                 <div className="absolute inset-x-0 -bottom-10 text-center">
                     {!(photo.category === "before-after" && photo.afterUrl) && (
-                        <span className="text-[11px] tracking-[2px] text-white/80">{categoryLabel(photo.category)}</span>
+                        <span className="text-[12px] tracking-[2px] text-white/80">{categoryLabel(photo.category)}</span>
                     )}
                     <p className="mt-1 font-condensed text-lg uppercase leading-[0.92] text-white">{photoCaption(photo)}</p>
                 </div>
@@ -99,7 +99,7 @@ export function GallerySection() {
             </AnimatePresence>
 
             <div className="mx-auto max-w-[1100px]">
-                <p className="mb-3.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">FRESHFADES · OUR WORK</p>
+                <p className="mb-3.5 text-[12px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">FRESHFADES · OUR WORK</p>
                 <div className="mb-9 flex flex-wrap items-end justify-between gap-4">
                     <h1 className="font-condensed text-[clamp(44px,7vw,104px)] font-normal uppercase leading-[0.92] text-foreground">Our Work</h1>
                     <p className="max-w-[340px] text-[15px] leading-[1.7] text-muted-foreground">
@@ -157,7 +157,7 @@ export function GallerySection() {
                                                 className="relative h-full w-1/2 bg-cover bg-center"
                                                 style={{ backgroundImage: `url('${assetUrl(photo.url)}')` }}
                                             >
-                                                <span className="absolute left-2 top-2 rounded-full bg-ff-ink/70 px-2 py-1 text-[11px] font-bold tracking-[1.5px] text-white">
+                                                <span className="absolute left-2 top-2 rounded-full bg-ff-ink/70 px-2 py-1 text-[12px] font-bold tracking-[1.5px] text-white">
                                                     BEFORE
                                                 </span>
                                             </div>
@@ -165,7 +165,7 @@ export function GallerySection() {
                                                 className="relative h-full w-1/2 bg-cover bg-center"
                                                 style={{ backgroundImage: `url('${assetUrl(photo.afterUrl)}')` }}
                                             >
-                                                <span className="absolute left-2 top-2 rounded-full bg-ff-ink/70 px-2 py-1 text-[11px] font-bold tracking-[1.5px] text-white">
+                                                <span className="absolute left-2 top-2 rounded-full bg-ff-ink/70 px-2 py-1 text-[12px] font-bold tracking-[1.5px] text-white">
                                                     AFTER
                                                 </span>
                                             </div>
@@ -179,7 +179,7 @@ export function GallerySection() {
                                     <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[45%] bg-ff-ink/55" />
                                     <div className="absolute inset-x-4 bottom-4">
                                         {!(photo.category === "before-after" && photo.afterUrl) && (
-                                            <span className="text-[11px] font-bold tracking-[2.5px] text-white">
+                                            <span className="text-[12px] font-bold tracking-[2.5px] text-white">
                                                 {categoryLabel(photo.category)}
                                             </span>
                                         )}

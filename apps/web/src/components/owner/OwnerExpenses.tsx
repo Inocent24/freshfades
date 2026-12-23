@@ -19,6 +19,7 @@ import {
 } from "@/lib/expenses"
 import { fetchInventory, type InventoryItem } from "@/lib/inventory"
 import { toast } from "@/lib/toast"
+import { formatDate } from "@/lib/dates"
 
 const inputClass =
     "w-full rounded-md border border-border bg-card px-3 py-[9px] text-[13px] text-foreground outline-none focus:border-primary"
@@ -205,7 +206,7 @@ export function OwnerExpenses() {
                     aria-label="Branch"
                     value={branchFilter}
                     onChange={(e) => setBranchFilter(e.target.value)}
-                    className="cursor-pointer rounded-md border border-border bg-card px-3 py-[7px] text-[13px] text-foreground outline-none focus:border-primary"
+                    className="min-w-0 max-w-full cursor-pointer rounded-md border border-border bg-card px-3 py-[7px] text-[13px] text-foreground outline-none focus:border-primary"
                 >
                     <option value="all">All Branches</option>
                     {BRANCHES.map((b) => (
@@ -217,11 +218,11 @@ export function OwnerExpenses() {
                     type="month"
                     value={month}
                     onChange={(e) => e.target.value && setMonth(e.target.value)}
-                    className="rounded-md border border-border bg-card px-3 py-[6px] text-[13px] text-foreground outline-none focus:border-primary"
+                    className="min-w-0 max-w-full rounded-md border border-border bg-card px-3 py-[6px] text-[13px] text-foreground outline-none focus:border-primary"
                 />
                 <button
                     onClick={() => (showForm ? setShowForm(false) : openForm())}
-                    className="neu-btn-primary ml-auto cursor-pointer whitespace-nowrap rounded-xl px-[18px] py-[9px] text-[11px] font-bold"
+                    className="neu-btn-primary ml-auto cursor-pointer whitespace-nowrap rounded-xl px-[18px] py-[9px] text-[12px] font-bold"
                 >
                     {showForm ? "Close" : "Add expense"}
                 </button>
@@ -243,7 +244,7 @@ export function OwnerExpenses() {
                             {formatMk(summary.total)}
                         </p>
                     )}
-                    <p className="mt-1.5 text-[11px] text-muted-foreground">
+                    <p className="mt-1.5 text-[12px] text-muted-foreground">
                         {branchFilter === "all" ? "All branches" : branchName(branchFilter)}
                     </p>
                 </Card>
@@ -355,7 +356,7 @@ export function OwnerExpenses() {
                         </div>
                     </div>
                     {isPurchase && (
-                        <p className="mt-3 text-[11px] text-muted-foreground">
+                        <p className="mt-3 text-[12px] text-muted-foreground">
                             Stock is added to this branch's inventory and shows in the shop.
                         </p>
                     )}
@@ -363,7 +364,7 @@ export function OwnerExpenses() {
                         <button
                             onClick={() => void submit()}
                             disabled={saving}
-                            className="neu-btn-primary cursor-pointer whitespace-nowrap rounded-xl px-[18px] py-[9px] text-[11px] font-bold disabled:cursor-not-allowed disabled:opacity-60"
+                            className="neu-btn-primary cursor-pointer whitespace-nowrap rounded-xl px-[18px] py-[9px] text-[12px] font-bold disabled:cursor-not-allowed disabled:opacity-60"
                         >
                             {saving ? "Saving…" : "Save expense"}
                         </button>
@@ -385,16 +386,19 @@ export function OwnerExpenses() {
                     <EmptyState message="No expenses recorded for this period." />
                 ) : (
                     expenses.map((expense, index) => (
-                        <TableRow key={expense.id} index={index} className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                            <span className="w-24 shrink-0 text-xs tabular-nums text-muted-foreground">{expense.expenseDate}</span>
-                            <span className="w-24 shrink-0 text-[13px] text-foreground">{branchName(expense.branchId)}</span>
-                            <span className="w-40 shrink-0 text-[13px] font-semibold text-foreground">{expense.category}</span>
-                            <span className="min-w-0 flex-1 text-[13px] text-muted-foreground">{describe(expense)}</span>
-                            <span className="shrink-0 text-[13px] font-bold tabular-nums text-foreground">{formatMk(expense.amount)}</span>
+                        <TableRow key={expense.id} index={index} className="flex flex-wrap items-center gap-x-4 gap-y-1 max-md:grid max-md:grid-cols-[auto_minmax(0,1fr)_auto] max-md:gap-x-1.5">
+                            {/* One run of text on phones; `contents` keeps the two desktop columns. */}
+                            <span className="contents max-md:order-3 max-md:col-span-2 max-md:block max-md:min-w-0 max-md:text-xs max-md:text-muted-foreground">
+                                <span className="w-24 shrink-0 text-xs tabular-nums text-muted-foreground">{formatDate(expense.expenseDate)}</span>{" "}
+                                <span className="w-24 shrink-0 text-[13px] text-foreground max-md:text-xs max-md:text-muted-foreground max-md:before:mr-1.5 max-md:before:content-['·']">{branchName(expense.branchId)}</span>
+                            </span>
+                            <span className="w-40 shrink-0 text-[13px] font-semibold text-foreground max-md:order-1 max-md:col-span-2 max-md:w-auto">{expense.category}</span>
+                            <span className={cn("min-w-0 flex-1 text-[13px] text-muted-foreground max-md:order-5 max-md:col-span-2 max-md:col-start-1 max-md:break-words", describe(expense) === "—" && "max-md:hidden")}>{describe(expense)}</span>
+                            <span className="shrink-0 text-[13px] font-bold tabular-nums text-foreground max-md:order-2 max-md:justify-self-end">{formatMk(expense.amount)}</span>
                             <button
                                 onClick={() => setDeleteTarget(expense)}
                                 aria-label={`Delete ${expense.category} expense of ${formatMk(expense.amount)}`}
-                                className="neu-btn cursor-pointer rounded-xl px-3 py-[6px] text-[11px] font-semibold text-destructive"
+                                className="neu-btn cursor-pointer rounded-xl px-3 py-[6px] text-[12px] font-semibold text-destructive max-md:col-start-3 max-md:row-span-2 max-md:row-start-2 max-md:justify-self-end"
                             >
                                 Delete
                             </button>

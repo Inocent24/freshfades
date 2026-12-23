@@ -111,7 +111,7 @@ export function OwnerRevenue({ monthLabel }: { monthLabel: string }) {
                     <Card key={item.label} className="p-5">
                         <p className="mb-2.5 text-xs font-medium text-muted-foreground">{item.label}</p>
                         <p className="font-sans text-[26px] font-semibold tabular-nums tracking-[-0.02em] text-foreground">{item.value}</p>
-                        <p className="mt-1.5 text-[11px] text-muted-foreground">{item.note}</p>
+                        <p className="mt-1.5 text-[12px] text-muted-foreground">{item.note}</p>
                     </Card>
                 ))}
             </div>
@@ -129,7 +129,7 @@ export function OwnerRevenue({ monthLabel }: { monthLabel: string }) {
                 {/* Branch revenue comparison */}
                 <Card className="p-6">
                     <h2 className="mb-1 font-sans text-sm font-bold text-foreground">All-branch revenue — {monthLabel}</h2>
-                    <p className="mb-6 text-[11px] text-muted-foreground">Recorded payments across all {BRANCHES.length} locations</p>
+                    <p className="mb-6 text-[12px] text-muted-foreground">Recorded payments across all {BRANCHES.length} locations</p>
                     <div className="flex flex-col gap-[18px]">
                         {branchRows.map((branch, index) => (
                             <div key={branch.name}>
@@ -143,7 +143,7 @@ export function OwnerRevenue({ monthLabel }: { monthLabel: string }) {
                                         style={{ width: `${Math.round((branch.total / maxBranchTotal) * 100)}%` }}
                                     />
                                 </div>
-                                <p className="mt-[5px] text-[11px] text-muted-foreground">
+                                <p className="mt-[5px] text-[12px] text-muted-foreground">
                                     {branch.count} {branch.count === 1 ? "payment" : "payments"}
                                     {branch.count > 0 && <> · avg {formatMk(branch.avg)}/visit</>}
                                 </p>
@@ -155,7 +155,7 @@ export function OwnerRevenue({ monthLabel }: { monthLabel: string }) {
                 {/* Payment method breakdown */}
                 <Card className="p-6">
                     <h2 className="mb-1 font-sans text-sm font-bold text-foreground">Payment methods — {monthLabel}</h2>
-                    <p className="mb-6 text-[11px] text-muted-foreground">Mpamba vs Airtel vs Bank vs Cash</p>
+                    <p className="mb-6 text-[12px] text-muted-foreground">Mpamba vs Airtel vs Bank vs Cash</p>
                     <div className="flex flex-col gap-[18px]">
                         {METHOD_ORDER.map((method) => {
                             const entry = totals.methods[method]
@@ -175,7 +175,7 @@ export function OwnerRevenue({ monthLabel }: { monthLabel: string }) {
                                             style={{ width: `${pct}%` }}
                                         />
                                     </div>
-                                    <p className="mt-[5px] text-[11px] text-muted-foreground">
+                                    <p className="mt-[5px] text-[12px] text-muted-foreground">
                                         {pct}% of revenue · {entry.count} {entry.count === 1 ? "payment" : "payments"}
                                     </p>
                                 </div>

@@ -132,7 +132,7 @@ export function ManagerReport({
                     <Card key={kpi.label} className="px-5 py-[18px]">
                         <p className="mb-2.5 text-xs font-medium text-muted-foreground">{kpi.label}</p>
                         <p className="font-sans text-2xl font-semibold tabular-nums tracking-[-0.02em] text-foreground">{kpi.value}</p>
-                        {kpi.note && <p className="mt-1.5 text-[11px] text-muted-foreground">{kpi.note}</p>}
+                        {kpi.note && <p className="mt-1.5 text-[12px] text-muted-foreground">{kpi.note}</p>}
                     </Card>
                 ))}
             </div>
@@ -141,7 +141,7 @@ export function ManagerReport({
                 {/* End-of-day notes form */}
                 <Card className="p-6">
                     <h2 className="mb-1 font-sans text-sm font-bold text-foreground">End-of-day notes</h2>
-                    <p className="mb-4 text-[11px] text-muted-foreground">Send daily summary to owner</p>
+                    <p className="mb-4 text-[12px] text-muted-foreground">Send daily summary to owner</p>
                     <div className="flex flex-col gap-3">
                         <NotesField id="report-issues" label="Issues / Incidents" placeholder="Any incidents, complaints, or issues today..." height={80} value={issues} onChange={edit("issues")} />
                         <NotesField id="report-inventory" label="Inventory Requests" placeholder="Products that need restocking..." height={60} value={inventoryRequests} onChange={edit("inventoryRequests")} />
@@ -167,7 +167,7 @@ export function ManagerReport({
                                 <p className="mb-1 text-xs font-medium text-primary">Auto-generated</p>
                                 <h2 className="font-sans text-sm font-bold text-foreground">Daily summary</h2>
                             </div>
-                            <span className="text-[11px] text-muted-foreground">{branchName}</span>
+                            <span className="text-[12px] text-muted-foreground">{branchName}</span>
                         </div>
                         <div className="flex flex-col gap-3">
                             {summaryLines.map((line) => (
@@ -191,7 +191,7 @@ export function ManagerReport({
             <Card className="mb-5 overflow-hidden">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-[22px] py-[18px]">
                     <h2 className="font-sans text-sm font-bold text-foreground">Weekly wages — this week</h2>
-                    <span className="text-[11px] text-muted-foreground">
+                    <span className="text-[12px] text-muted-foreground">
                         Commission on recorded service payments
                     </span>
                 </div>
@@ -212,7 +212,7 @@ export function ManagerReport({
                                 </div>
                                 <div>
                                     <span className="text-[13px] font-semibold text-foreground">{member.name}</span>
-                                    <p className="text-[11px] text-muted-foreground">
+                                    <p className="text-[12px] text-muted-foreground">
                                         {entry ? `${entry.rate}% commission` : "No service payments this week"}
                                     </p>
                                 </div>

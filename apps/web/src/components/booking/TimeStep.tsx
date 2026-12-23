@@ -53,7 +53,7 @@ export function TimeStep({
                 <p className="mb-9 text-sm text-muted-foreground">{contextLine}</p>
 
                 <div className="mb-7">
-                    <label htmlFor={dateId} className="mb-2.5 block text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">DATE</label>
+                    <label htmlFor={dateId} className="mb-2.5 block text-[12px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">DATE</label>
                     <input
                         id={dateId}
                         type="date"

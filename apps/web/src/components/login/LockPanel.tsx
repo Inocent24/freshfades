@@ -62,7 +62,7 @@ export function LockPanel({ status = "idle" }: { status?: LoginStatus }) {
                 <img src={freshFadesLogo} alt="FreshFades" loading="eager" className="h-8 w-auto shrink-0 object-contain lg:h-12" />
                 <div>
                     <p className="font-display text-xs font-bold tracking-[1px] text-foreground lg:text-base">FRESHFADES</p>
-                    <p className="text-[10px] text-muted-foreground lg:text-[11px]">Shaves &amp; Cuts</p>
+                    <p className="text-[12px] text-muted-foreground">Shaves &amp; Cuts</p>
                 </div>
             </div>
 
@@ -126,9 +126,9 @@ export function LockPanel({ status = "idle" }: { status?: LoginStatus }) {
                 </div>
             </div>
 
-            <div className="relative z-[2] flex items-center justify-between gap-3">
-                <p className="whitespace-nowrap text-[9px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Secure access</p>
-                <p className="flex items-center gap-1.5 whitespace-nowrap text-[9px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+            <div className="relative z-[2] flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                <p className="whitespace-nowrap text-[12px] font-semibold uppercase tracking-[0.04em] text-muted-foreground lg:tracking-[0.14em]">Secure access</p>
+                <p className="flex items-center gap-1.5 whitespace-nowrap text-[12px] font-semibold uppercase tracking-[0.04em] text-muted-foreground lg:tracking-[0.14em]">
                     <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-green-500 shadow-[0_0_6px_rgba(34,197,94,0.7)]" />
                     System protected
                 </p>

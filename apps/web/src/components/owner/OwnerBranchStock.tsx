@@ -74,15 +74,15 @@ export function OwnerBranchStock() {
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-4">
                     <div>
                         <h2 className="font-sans text-sm font-bold text-foreground">Stock across branches</h2>
-                        <p className="mt-0.5 text-[11px] text-muted-foreground">
+                        <p className="mt-0.5 text-[12px] text-muted-foreground">
                             Low-stock rows highlighted · click the flag on a branch cell to request a restock
                         </p>
                     </div>
-                    <span className="text-[11px] text-muted-foreground">
+                    <span className="text-[12px] text-muted-foreground">
                         {flaggedCount} restock {flaggedCount === 1 ? "request" : "requests"} flagged
                     </span>
                 </div>
-                <div className={cn(grid, "border-b border-border bg-muted px-5 py-3")}>
+                <div className={cn(grid, "border-b border-border bg-muted px-5 py-3 max-md:hidden")}>
                     <span className="text-xs font-medium text-muted-foreground">Product</span>
                     {BRANCHES.map((branch) => (
                         <span key={branch.id} className="text-xs font-medium text-muted-foreground">
@@ -99,12 +99,13 @@ export function OwnerBranchStock() {
                     const total = stocks.reduce((sum, { item }) => sum + (item?.stock ?? 0), 0)
                     const isLow = stocks.some(({ item }) => item !== null && item.stock <= LOW_THRESHOLD)
                     return (
-                        <div key={name} className={cn(`${grid} border-b border-muted px-5 py-3 last:border-b-0`, isLow && "bg-warn-soft")}>
-                            <span className="truncate text-[13px] font-semibold text-foreground">{name}</span>
+                        <div key={name} className={cn(`${grid} border-b border-muted px-5 py-3 last:border-b-0 max-md:grid-cols-[minmax(0,1fr)_auto] max-md:gap-y-1`, isLow && "bg-warn-soft")}>
+                            <span className="text-[13px] font-semibold text-foreground max-md:break-words md:truncate">{name}</span>
                             {stocks.map(({ branch, item }) => {
                                 const flagged = flags.includes(flagKey(branch.id, name))
                                 return (
-                                    <span key={branch.id} className="flex items-center gap-1.5">
+                                    <span key={branch.id} className="flex items-center gap-1.5 max-md:order-1 max-md:col-span-2 max-md:min-h-11">
+                                        <span className="mr-auto text-[13px] text-muted-foreground md:hidden">{branch.name}</span>
                                         {item === null ? (
                                             <span className="text-xs text-muted-foreground">—</span>
                                         ) : (
@@ -119,7 +120,7 @@ export function OwnerBranchStock() {
                                                 aria-label={flagged ? `Clear restock flag: ${name}` : `Flag ${name} for restock`}
                                                 aria-pressed={flagged}
                                                 className={cn(
-                                                    "inline-flex min-h-6 min-w-6 cursor-pointer items-center justify-center rounded-[4px] border-none px-1.5 py-0.5 text-[11px] font-bold",
+                                                    "inline-flex min-h-6 min-w-6 max-md:min-h-11 max-md:min-w-11 cursor-pointer items-center justify-center rounded-[4px] border-none px-1.5 py-0.5 text-[12px] font-bold",
                                                     flagged
                                                         ? "bg-warn text-white"
                                                         : "bg-muted text-foreground hover:text-warn",
@@ -131,7 +132,10 @@ export function OwnerBranchStock() {
                                     </span>
                                 )
                             })}
-                            <span className="text-[13px] font-bold tabular-nums text-foreground">{total}</span>
+                            <span className="text-[13px] font-bold tabular-nums text-foreground">
+                                <span className="md:hidden">Total </span>
+                                {total}
+                            </span>
                         </div>
                     )
                 })}

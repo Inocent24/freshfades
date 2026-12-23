@@ -35,13 +35,13 @@ export function BarbersTable({
                                             {barber.active ? "Active" : "Inactive"}
                                         </Badge>
                                     </div>
-                                    <p className="mt-0.5 truncate text-[11px] text-muted-foreground">{branchName}</p>
+                                    <p className="mt-0.5 truncate text-[12px] text-muted-foreground">{branchName}</p>
                                 </div>
                                 <div className="flex shrink-0 gap-1.5">
-                                    <Button variant="outline" size="sm" onClick={() => onEdit?.(barber)}>
+                                    <Button className="max-md:min-h-11" variant="outline" size="sm" onClick={() => onEdit?.(barber)}>
                                         Edit
                                     </Button>
-                                    <Button variant="ghost" size="sm" onClick={() => onDelete?.(barber)}>
+                                    <Button className="max-md:min-h-11" variant="ghost" size="sm" onClick={() => onDelete?.(barber)}>
                                         Delete
                                     </Button>
                                 </div>

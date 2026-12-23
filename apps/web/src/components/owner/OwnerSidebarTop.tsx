@@ -19,7 +19,7 @@ export function OwnerSidebarTop({
                         key={branch.id}
                         onClick={() => onSelectBranch(branch.id)}
                         className={cn(
-                            "mb-0.5 flex w-full cursor-pointer items-center gap-2 rounded-[7px] border-none px-2.5 py-2 text-left",
+                            "mb-0.5 flex w-full cursor-pointer items-center gap-2 rounded-[7px] border-none px-2.5 py-2 text-left max-md:min-h-11",
                             active ? "bg-[rgb(248_247_255/0.1)]" : "bg-transparent hover:bg-[rgb(248_247_255/0.06)]",
                         )}
                     >

@@ -4,6 +4,7 @@ import { createAuditEntry } from "../audit/audit.service"
 import { branchName } from "../../constants/directory"
 import { releaseUpcomingBookings, type ReleasedBookings } from "../bookings/bookings.service"
 import { withTransaction } from "../../lib/transaction"
+import { formatDay } from "../../lib/dates"
 
 type Db = Pick<typeof pool, "query">
 
@@ -201,7 +202,7 @@ function departureDescription(headline: string, { moved, toCall }: ReleasedBooki
     const parts = [headline]
     if (moved > 0) parts.push(`${moved} upcoming ${moved === 1 ? "booking" : "bookings"} changed to Any Available.`)
     if (toCall.length > 0) {
-        const times = toCall.map((call) => `${call.bookingDate} ${call.timeSlot}`).join(", ")
+        const times = toCall.map((call) => `${formatDay(call.bookingDate)} ${call.timeSlot}`).join(", ")
         parts.push(`${toCall.length} ${toCall.length === 1 ? "customer" : "customers"} to call: ${times}.`)
     }
     return parts.join(" ")

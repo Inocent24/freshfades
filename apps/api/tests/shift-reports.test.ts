@@ -73,7 +73,7 @@ describe("sending a shift report", () => {
         expect((await send({})).status).toBe(201)
         const audit = (await pool.query("SELECT branch_id, actor, action, description FROM audit_log")).rows
         expect(audit).toEqual([
-            { branch_id: "mulanje", actor: "mgr-mulanje", action: "shift_report_sent", description: "Shift report sent: MK10000 from 1 payments" },
+            { branch_id: "mulanje", actor: "mgr-mulanje", action: "shift_report_sent", description: "Shift report sent: MK10,000 from 1 payments" },
         ])
     })
 

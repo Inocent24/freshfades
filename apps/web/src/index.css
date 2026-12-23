@@ -376,6 +376,15 @@ a:focus-visible,
         outline: 2px solid var(--ring);
         outline-offset: 3px;
     }
+    /* Phones: full-size tap targets. Links and labels are inline, so they need a box to centre in. */
+    @media (max-width: 767px) {
+        .neu-btn, .neu-btn-primary { min-height: 44px; }
+        a.neu-btn, a.neu-btn-primary, label.neu-btn, label.neu-btn-primary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+    }
 }
 
 /* Hyper Cobalt #0038FF for fills (buttons, chips, active states) and small blue text alike: it is

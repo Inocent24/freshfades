@@ -24,10 +24,10 @@ export function ConfirmDialog({
         <Modal title={title} onClose={onCancel} initialFocusRef={cancelRef}>
             <p className="text-[13px] leading-relaxed text-muted-foreground">{message}</p>
             <div className="mt-5 flex justify-end gap-2">
-                <Button ref={cancelRef} variant="outline" onClick={onCancel}>
+                <Button className="max-md:min-h-11" ref={cancelRef} variant="outline" onClick={onCancel}>
                     Cancel
                 </Button>
-                <Button variant={destructive ? "destructive" : "default"} onClick={onConfirm}>
+                <Button className="max-md:min-h-11" variant={destructive ? "destructive" : "default"} onClick={onConfirm}>
                     {confirmLabel}
                 </Button>
             </div>

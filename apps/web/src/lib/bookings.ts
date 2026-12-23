@@ -1,6 +1,7 @@
 import type { ApptStatus } from "@/components/dashboard/dashboard-data"
 import { cleanPriceText } from "@/lib/money"
 import { api } from "@/lib/api"
+import { formatWeekdayDayMonth } from "@/lib/dates"
 
 /** The date (YYYY-MM-DD) and time (HH:MM) in Africa/Blantyre right now, whatever the device's own timezone. */
 export function nowInBlantyre(): { date: string; time: string } {
@@ -22,14 +23,9 @@ export function todayInBlantyre(): string {
     return nowInBlantyre().date
 }
 
-/** "2026-12-24" -> "Thu, 24 Dec". */
+/** "2026-12-24" -> "Thu 24 Dec". */
 export function formatBookingDay(ymd: string): string {
-    return new Date(`${ymd}T00:00:00Z`).toLocaleDateString("en-GB", {
-        timeZone: "UTC",
-        weekday: "short",
-        day: "numeric",
-        month: "short",
-    })
+    return formatWeekdayDayMonth(ymd)
 }
 
 export async function fetchAvailableSlots(input: { branchId: string; barber: string; date: string }): Promise<string[]> {

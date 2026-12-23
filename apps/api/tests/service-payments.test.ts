@@ -67,7 +67,7 @@ describe("service payment pricing", () => {
     it("requires a servicePrice inside the range for a ranged service", async () => {
         const missing = await pay({ services: [GREY] })
         expect(missing.status).toBe(400)
-        expect(missing.body.error).toBe("Service price must be between MK10000 and MK20000")
+        expect(missing.body.error).toBe("Service price must be between MK10,000 and MK20,000")
         expect((await pay({ services: [GREY], servicePrice: 9999 })).status).toBe(400)
         expect((await pay({ services: [GREY], servicePrice: 20001 })).status).toBe(400)
         expect(await stored()).toEqual([])
@@ -80,7 +80,7 @@ describe("service payment pricing", () => {
     it("treats a quoted service (Travel Fees) as at-least with no upper bound", async () => {
         const low = await pay({ services: ["Beard Trim (Mobile)", "Travel Fees"], servicePrice: 9999 })
         expect(low.status).toBe(400)
-        expect(low.body.error).toBe("Service price must be at least MK10000")
+        expect(low.body.error).toBe("Service price must be at least MK10,000")
         const ok = await pay({ services: ["Beard Trim (Mobile)", "Travel Fees"], servicePrice: 40000 })
         expect(ok.status).toBe(201)
         expect(ok.body.payment.totalAmount).toBe(40000)
@@ -109,7 +109,7 @@ describe("ranged and quoted service pricing", () => {
     it("rejects a below-minimum price", async () => {
         const res = await pay({ services: [GREY], servicePrice: 9000 })
         expect(res.status).toBe(400)
-        expect(res.body.error).toBe("Service price must be between MK10000 and MK20000")
+        expect(res.body.error).toBe("Service price must be between MK10,000 and MK20,000")
         expect(await stored()).toEqual([])
     })
 

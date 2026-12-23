@@ -12,11 +12,12 @@ import {
     type CreateUserResult,
     type ManagedUser,
 } from "@/lib/users"
+import { formatDate } from "@/lib/dates"
 
 const TABLE_GRID = "grid grid-cols-[1.1fr_1.4fr_0.8fr_1.1fr_1.1fr_0.8fr_1.6fr] items-center gap-2"
 /** Below xl each user stacks as a card instead of a table row. */
 const ROW_STACKED = "max-xl:flex max-xl:flex-wrap max-xl:gap-x-3 max-xl:gap-y-1.5"
-const ACTION_SIZE = "max-xl:min-h-9 max-xl:text-xs"
+const ACTION_SIZE = "max-xl:min-h-9 max-xl:text-xs max-md:min-h-11"
 
 const inputClass =
     "w-full rounded-md border border-border bg-card px-2.5 py-2 text-[13px] text-foreground outline-none placeholder:text-muted-foreground focus:border-primary"
@@ -28,11 +29,7 @@ function branchName(branchId: string | null): string {
 
 function formatLastLogin(lastLoginAt: string | null): string {
     if (!lastLoginAt) return "Never"
-    return new Date(lastLoginAt).toLocaleDateString("en-GB", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-    })
+    return formatDate(lastLoginAt)
 }
 
 /** Confirms an invite/reset email went out; when it failed, shows the one-time link to copy and pass on. */
@@ -84,7 +81,7 @@ function LinkSentPanel({ result, kind, onDone }: { result: CreateUserResult; kin
                 />
                 <button
                     onClick={copy}
-                    className="neu-btn cursor-pointer whitespace-nowrap rounded-xl px-2.5 py-1 text-[11px] font-semibold text-foreground"
+                    className="neu-btn cursor-pointer whitespace-nowrap rounded-xl px-2.5 py-1 text-[12px] font-semibold text-foreground"
                 >
                     {copied ? "Copied ✓" : "Copy"}
                 </button>
@@ -221,7 +218,7 @@ export function OwnerManageUsers() {
                 <h2 className="font-sans text-sm font-bold text-foreground">Manage users</h2>
                 <button
                     onClick={openAdd}
-                    className="neu-btn-primary cursor-pointer rounded-xl px-4 py-[7px] text-[11px] font-bold"
+                    className="neu-btn-primary cursor-pointer rounded-xl px-4 py-[7px] text-[12px] font-bold"
                 >
                     Add user
                 </button>
@@ -263,20 +260,20 @@ export function OwnerManageUsers() {
                                         <>
                                             <button
                                                 onClick={() => openEdit(user)}
-                                                className={cn("neu-btn cursor-pointer rounded-xl px-2 py-1 text-[11px] font-semibold text-foreground", ACTION_SIZE)}
+                                                className={cn("neu-btn cursor-pointer rounded-xl px-2 py-1 text-[12px] font-semibold text-foreground", ACTION_SIZE)}
                                             >
                                                 Edit
                                             </button>
                                             <button
                                                 onClick={() => setResetTarget(user)}
-                                                className={cn("neu-btn cursor-pointer rounded-xl px-2 py-1 text-[11px] font-semibold text-foreground", ACTION_SIZE)}
+                                                className={cn("neu-btn cursor-pointer rounded-xl px-2 py-1 text-[12px] font-semibold text-foreground", ACTION_SIZE)}
                                             >
                                                 Reset password
                                             </button>
                                             <button
                                                 onClick={() => (user.isActive ? setDeactivateTarget(user) : void toggleActive(user))}
                                                 className={cn(
-                                                    "cursor-pointer rounded-[4px] border px-2 py-1 text-[11px] font-semibold",
+                                                    "cursor-pointer rounded-[4px] border px-2 py-1 text-[12px] font-semibold",
                                                     ACTION_SIZE,
                                                     user.isActive
                                                         ? "border-destructive/30 bg-danger-soft text-destructive"

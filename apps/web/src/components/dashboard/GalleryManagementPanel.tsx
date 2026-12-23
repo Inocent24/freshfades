@@ -7,6 +7,7 @@ import { UploadPhotoModal } from "@/components/gallery/UploadPhotoModal"
 import { assetUrl, ApiRequestError } from "@/lib/api"
 import { toast } from "@/lib/toast"
 import { deleteGalleryPhoto, fetchGalleryPhotos, type GalleryPhoto } from "@/lib/gallery"
+import { formatDate } from "@/lib/dates"
 
 const CATEGORY_LABELS: Record<GalleryPhoto["category"], string> = {
     fades: "Fades",
@@ -71,7 +72,7 @@ export function GalleryManagementPanel({ branchId }: { branchId?: string }) {
                         Upload and manage photos for the public gallery
                     </p>
                 </div>
-                <Button variant="default" onClick={() => setShowUpload(true)}>
+                <Button className="max-md:min-h-11" variant="default" onClick={() => setShowUpload(true)}>
                     Upload Photo
                 </Button>
             </div>
@@ -88,11 +89,7 @@ export function GalleryManagementPanel({ branchId }: { branchId?: string }) {
                 ) : (
                     <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
                         {photos.map((photo) => {
-                            const uploadedOn = new Date(photo.createdAt).toLocaleDateString("en-GB", {
-                                day: "numeric",
-                                month: "short",
-                                year: "numeric",
-                            })
+                            const uploadedOn = formatDate(photo.createdAt)
                             return (
                                 <div key={photo.id} className="group relative">
                                     {photo.category === "before-after" && photo.afterUrl ? (
@@ -103,7 +100,7 @@ export function GalleryManagementPanel({ branchId }: { branchId?: string }) {
                                                     alt={photo.caption ? `${photo.caption} — before` : "Before"}
                                                     className="h-full w-full object-cover"
                                                 />
-                                                <span className="absolute bottom-1 left-1 rounded bg-black/50 px-1.5 py-0.5 text-[11px] font-bold text-white/80">
+                                                <span className="absolute bottom-1 left-1 rounded bg-black/50 px-1.5 py-0.5 text-[12px] font-bold text-white/80">
                                                     Before
                                                 </span>
                                             </div>
@@ -113,7 +110,7 @@ export function GalleryManagementPanel({ branchId }: { branchId?: string }) {
                                                     alt={photo.caption ? `${photo.caption} — after` : "After"}
                                                     className="h-full w-full object-cover"
                                                 />
-                                                <span className="absolute bottom-1 right-1 rounded bg-black/50 px-1.5 py-0.5 text-[11px] font-bold text-white/80">
+                                                <span className="absolute bottom-1 right-1 rounded bg-black/50 px-1.5 py-0.5 text-[12px] font-bold text-white/80">
                                                     After
                                                 </span>
                                             </div>
@@ -130,7 +127,7 @@ export function GalleryManagementPanel({ branchId }: { branchId?: string }) {
                                         onClick={() => setDeleteTarget(photo)}
                                         title="Delete photo"
                                         aria-label="Delete photo"
-                                        className="absolute right-1.5 top-1.5 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border-none bg-black/50 text-sm leading-none text-white/80 transition-colors hover:bg-black/70 hover:text-destructive"
+                                        className="absolute right-1.5 top-1.5 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border-none bg-black/50 text-sm leading-none text-white/80 transition-colors hover:bg-black/70 hover:text-destructive max-md:min-h-11 max-md:min-w-11"
                                     >
                                         ×
                                     </button>
@@ -140,7 +137,7 @@ export function GalleryManagementPanel({ branchId }: { branchId?: string }) {
                                             <Badge tone={CATEGORY_TONES[photo.category]}>{CATEGORY_LABELS[photo.category]}</Badge>
                                         </div>
                                     )}
-                                    <p className="mt-1.5 text-[11px] text-muted-foreground">{uploadedOn}</p>
+                                    <p className="mt-1.5 text-[12px] text-muted-foreground">{uploadedOn}</p>
                                 </div>
                             )
                         })}

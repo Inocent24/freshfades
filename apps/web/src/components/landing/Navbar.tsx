@@ -71,7 +71,7 @@ export function Navbar() {
                     <img src={freshFadesLogo} alt="" loading="eager" className="h-10 w-auto object-contain shrink-0 max-[384px]:h-9 max-[359px]:h-7" />
                     <span className="block">
                         <span className="block font-condensed text-lg uppercase tracking-[0.06em] text-foreground max-[359px]:text-[15px]">FRESHFADES</span>
-                        <span className="mt-0.5 block text-[13px] leading-none text-muted-foreground max-[359px]:text-[11px]">
+                        <span className="mt-0.5 block text-[13px] leading-none text-muted-foreground max-[359px]:text-[12px]">
                             <span className="text-foreground">Shaves</span>
                             <span className="text-muted-foreground mx-1">&</span>
                             <span className="text-foreground">Cuts</span>

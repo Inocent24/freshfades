@@ -335,7 +335,7 @@ export default function ManagerDashboardPage() {
                         onMarkShopClosed={() => setConfirmShopClosed(true)}
                     />
                 }
-                footerDetail={<p className="truncate text-[11px] text-muted-foreground">{branch.name}</p>}
+                footerDetail={<p className="truncate text-[12px] text-muted-foreground">{branch.name}</p>}
                 mobileOpen={mobileNavOpen}
                 onCloseMobile={() => setMobileNavOpen(false)}
             />
@@ -364,7 +364,8 @@ export default function ManagerDashboardPage() {
                             <p role="alert" className="text-[13px] font-medium text-destructive">{apiError}</p>
                             <button
                                 onClick={() => setApiError(null)}
-                                className="ml-auto cursor-pointer bg-transparent p-1 text-destructive hover:text-destructive"
+                                aria-label="Dismiss"
+                                className="ml-auto cursor-pointer bg-transparent p-1 text-destructive hover:text-destructive max-md:min-h-11 max-md:min-w-11"
                             >
                                 ✕
                             </button>

@@ -40,7 +40,7 @@ function ServiceGroup({
                                     </Badge>
                                 </div>
                                 {service.description && (
-                                    <p className="mt-0.5 text-[11px] text-muted-foreground md:truncate">{service.description}</p>
+                                    <p className="mt-0.5 text-[12px] text-muted-foreground md:truncate">{service.description}</p>
                                 )}
                             </div>
                             <div className="max-md:flex max-md:flex-wrap max-md:items-center max-md:justify-between max-md:gap-x-3 max-md:gap-y-2 md:contents">
@@ -48,10 +48,10 @@ function ServiceGroup({
                                 {formatServicePrice(service)}
                             </span>
                             <div className="flex shrink-0 gap-1.5">
-                                <Button variant="outline" size="sm" onClick={() => onEdit(service)}>
+                                <Button className="max-md:min-h-11" variant="outline" size="sm" onClick={() => onEdit(service)}>
                                     Edit
                                 </Button>
-                                <Button variant="ghost" size="sm" onClick={() => onToggleActive(service)}>
+                                <Button className="max-md:min-h-11" variant="ghost" size="sm" onClick={() => onToggleActive(service)}>
                                     {service.active ? "Deactivate" : "Activate"}
                                 </Button>
                             </div>
@@ -110,7 +110,7 @@ export function ServicesPricingPanel() {
                     <h2 className="font-sans text-base font-bold text-foreground">Services & pricing</h2>
                     <p className="mt-0.5 text-[13px] text-muted-foreground">Manage the public price list</p>
                 </div>
-                <Button variant="default" onClick={() => setShowForm(true)}>
+                <Button className="max-md:min-h-11" variant="default" onClick={() => setShowForm(true)}>
                     Add Service
                 </Button>
             </div>

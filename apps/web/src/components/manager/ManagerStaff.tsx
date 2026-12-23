@@ -62,7 +62,7 @@ export function ManagerStaff({
                                 <InitialAvatar initial={member.initial} size={48} />
                                 <div className="flex-1">
                                     <p className="text-sm font-bold text-foreground">{member.name}</p>
-                                    <p className="mt-0.5 text-[11px] text-muted-foreground">{member.role}</p>
+                                    <p className="mt-0.5 text-[12px] text-muted-foreground">{member.role}</p>
                                 </div>
                                 <Badge tone={onDuty ? "green" : "neutral"}>{onDuty ? "On duty" : "Off"}</Badge>
                             </div>
@@ -79,8 +79,8 @@ export function ManagerStaff({
                             </div>
                             <div>
                                 <div className="mb-[5px] flex justify-between">
-                                    <span className="text-[11px] text-muted-foreground">Share of today's revenue</span>
-                                    <span className="text-[11px] font-semibold text-foreground">{member.sharePct}%</span>
+                                    <span className="text-[12px] text-muted-foreground">Share of today's revenue</span>
+                                    <span className="text-[12px] font-semibold text-foreground">{member.sharePct}%</span>
                                 </div>
                                 <div className="h-[5px] overflow-hidden rounded-[3px] bg-muted">
                                     <div
@@ -92,7 +92,7 @@ export function ManagerStaff({
                             <button
                                 onClick={() => onToggleClock(index)}
                                 className={cn(
-                                    "mt-3.5 w-full cursor-pointer rounded-md border-none p-[9px] text-[11px] font-bold",
+                                    "mt-3.5 w-full cursor-pointer rounded-md border-none p-[9px] text-[12px] font-bold max-md:min-h-11",
                                     onDuty ? "bg-danger-soft text-destructive" : "bg-ok-soft text-ok",
                                 )}
                             >

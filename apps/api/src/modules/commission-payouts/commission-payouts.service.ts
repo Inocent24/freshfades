@@ -7,6 +7,8 @@ import { branchName } from "../../constants/directory"
 import { createAuditEntry } from "../audit/audit.service"
 import { commissionReport, type CommissionReport, type CommissionReportRow } from "../payments/payments.service"
 import { isUniqueViolation } from "../../lib/pg-errors"
+import { formatDay } from "../../lib/dates"
+import { formatMK } from "../../lib/money"
 
 export interface CommissionPayout {
     id: number
@@ -104,7 +106,7 @@ export async function markPaid(
     if (row.commission !== expectedAmount) {
         throw new ApiError(
             409,
-            `The commission for this week changed to MK${row.commission.toLocaleString("en-US")}. Please review it and try again.`,
+            `The commission for this week changed to ${formatMK(row.commission)}. Please review it and try again.`,
         )
     }
 
@@ -123,7 +125,7 @@ export async function markPaid(
                 branchId,
                 actor,
                 action: "commission_paid",
-                description: `Marked ${row.barberName} paid MK${row.commission.toLocaleString("en-US")} commission for ${weekStart} to ${sunday} (${branchName(branchId)})`,
+                description: `Marked ${row.barberName} paid ${formatMK(row.commission)} commission for ${formatDay(weekStart)} to ${formatDay(sunday)} (${branchName(branchId)})`,
             },
             client,
         )
@@ -173,7 +175,7 @@ export async function voidPayout(id: number, actor: string): Promise<CommissionP
                 branchId: payout.branchId,
                 actor,
                 action: "commission_payout_voided",
-                description: `Undid ${payout.barberName}'s MK${payout.amount.toLocaleString("en-US")} commission payout for week of ${payout.weekStart} (${branchName(payout.branchId)})`,
+                description: `Undid ${payout.barberName}'s ${formatMK(payout.amount)} commission payout for week of ${formatDay(payout.weekStart)} (${branchName(payout.branchId)})`,
             },
             client,
         )

@@ -14,7 +14,7 @@ export interface StageTile {
     /** Section name, as in the sidebar. */
     label: string
     icon: React.ReactNode
-    /** Live number for the section ("8", "MK56000"). Leave out when there is nothing to count. */
+    /** Live number for the section ("8", "MK56,000"). Leave out when there is nothing to count. */
     figure?: string
     /** What the figure counts, or a short note when there is no figure. */
     caption: string
@@ -75,7 +75,7 @@ function TileFace({ tile, large }: { tile: StageTile; large?: boolean }) {
             </span>
             <span className="mt-auto block text-left">
                 <span className={cn("block font-medium", large ? "text-[17px]" : "text-[13px]")}>{tile.label}</span>
-                <span className="mt-0.5 block text-[11px] text-muted-foreground">{tile.caption}</span>
+                <span className="mt-0.5 block text-[12px] text-muted-foreground">{tile.caption}</span>
             </span>
         </>
     )
@@ -183,7 +183,7 @@ export function OverviewStage({
                                 aria-controls={`${baseId}-panel`}
                                 tabIndex={index === tabIndex ? 0 : -1}
                                 onClick={() => selectTab(index)}
-                                className="ff-pill shrink-0"
+                                className="ff-pill shrink-0 max-md:min-h-11"
                             >
                                 {tab.label}
                             </button>

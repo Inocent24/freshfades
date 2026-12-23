@@ -4,18 +4,12 @@ import { AnimatedMoney, Delta } from "@/components/dashboard/MoneyMotion"
 import { formatMk } from "@/components/dashboard/dashboard-data"
 import { ApiRequestError } from "@/lib/api"
 import { fetchForecast, type ForecastPoint, type ForecastResponse } from "@/lib/forecast"
+import { formatWeekdayDayMonth } from "@/lib/dates"
 
 const MODEL_LABEL: Record<ForecastResponse["model"], string> = {
     xgboost: "XGBoost",
     weekday_avg: "Weekday average",
     naive: "Simple average",
-}
-
-/** "Sat 7 Nov" for a YYYY-MM-DD (or ISO) date string. */
-function formatDayLabel(dateStr: string): string {
-    const date = new Date(`${dateStr.slice(0, 10)}T12:00:00`)
-    const weekday = date.toLocaleDateString("en-GB", { weekday: "short" })
-    return `${weekday} ${date.getDate()} ${date.toLocaleDateString("en-GB", { month: "short" })}`
 }
 
 function splitText(point: ForecastPoint): string {
@@ -84,7 +78,7 @@ export function OwnerForecast({
             <div className="mb-[22px] flex items-start justify-between gap-3 xl:pr-[160px]">
                 <div>
                     <h2 className="mb-0.5 font-sans text-sm font-bold text-foreground">Revenue forecast, next 7 days</h2>
-                    <p className="text-[11px] text-muted-foreground">{branchName}</p>
+                    <p className="text-[12px] text-muted-foreground">{branchName}</p>
                     {forecast.model !== "xgboost" && (
                         <p className="mt-1 text-xs text-muted-foreground">
                             {forecast.model === "naive"
@@ -97,7 +91,7 @@ export function OwnerForecast({
             </div>
             <div className="mt-auto flex h-[130px] items-end gap-2 border-b border-border pb-2">
                 {forecast.forecast.map((point, index) => {
-                    const dayText = formatDayLabel(point.date)
+                    const dayText = formatWeekdayDayMonth(point.date.slice(0, 10))
                     const barHeight = `${Math.round((point.revenue / maxForecast) * 100)}%`
                     const isLabelled = index === labelIndex
                     const split = splitText(point).trim().replace(/^\(|\)$/g, "")
@@ -119,7 +113,7 @@ export function OwnerForecast({
                                 />
                                 {isLabelled && (
                                     <span
-                                        className="pointer-events-none absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-[11px] font-semibold tabular-nums text-foreground"
+                                        className="pointer-events-none absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-[12px] font-semibold tabular-nums text-foreground"
                                         style={{ bottom: `calc(${barHeight} + 3px)` }}
                                     >
                                         {formatMk(point.revenue)}
@@ -127,7 +121,7 @@ export function OwnerForecast({
                                 )}
                                 {hoverIndex === index && (
                                     <div
-                                        className="pointer-events-none absolute left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-md bg-foreground px-2 py-1 text-[11px] font-semibold text-background"
+                                        className="pointer-events-none absolute left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-md bg-foreground px-2 py-1 text-[12px] font-semibold text-background"
                                         style={{ bottom: `calc(${barHeight} + ${isLabelled ? 22 : 6}px)` }}
                                     >
                                         <div>
@@ -137,7 +131,7 @@ export function OwnerForecast({
                                     </div>
                                 )}
                             </div>
-                            <span className="text-[11px] text-muted-foreground">
+                            <span className="text-[12px] text-muted-foreground">
                                 {new Date(`${point.date.slice(0, 10)}T12:00:00`).toLocaleDateString("en-GB", { weekday: "short" })}
                             </span>
                         </div>
@@ -149,7 +143,7 @@ export function OwnerForecast({
                     aria-hidden="true"
                     className="inline-block h-[10px] w-[10px] rounded-[2px] border-2 border-dashed border-primary bg-primary/15"
                 />
-                <span className="text-[11px] text-muted-foreground">Forecast (not actual sales)</span>
+                <span className="text-[12px] text-muted-foreground">Forecast (not actual sales)</span>
             </div>
             <div className="mt-3.5 flex items-center justify-between">
                 <p className="text-xs text-muted-foreground">Projected next 7 days</p>
@@ -163,7 +157,7 @@ export function OwnerForecast({
                 </div>
             )}
             {hasSplit && (
-                <p className="mt-1 text-right text-[11px] tabular-nums text-muted-foreground">
+                <p className="mt-1 text-right text-[12px] tabular-nums text-muted-foreground">
                     Haircuts {formatMk(haircutTotal)} · Cosmetics {formatMk(cosmeticsTotal)}
                 </p>
             )}

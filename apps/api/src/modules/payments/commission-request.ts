@@ -3,6 +3,7 @@ import { resolveStrictListBranch } from "../../lib/scope"
 import { resolveCommissionPeriod, type ResolvedPeriod } from "../../lib/commission-period"
 import { branchName } from "../../constants/directory"
 import { createAuditEntryDeduped } from "../audit/audit.service"
+import { formatDay } from "../../lib/dates"
 
 /** Shared by the report and the CSV so both enforce the same scope and period rules. Branch is checked first. */
 export function resolveCommissionRequest(req: Request): { branchId?: string; period: ResolvedPeriod } {
@@ -24,6 +25,6 @@ export async function logCommissionAccess(
         branchId: branchId ?? "all",
         actor: req.user!.username,
         action,
-        description: `${verb}: ${where}, ${period.from} to ${period.to}`,
+        description: `${verb}: ${where}, ${formatDay(period.from)} to ${formatDay(period.to)}`,
     })
 }

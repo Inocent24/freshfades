@@ -39,7 +39,7 @@ function TopItemsCard({
             <div className="mb-[18px] flex flex-wrap items-start justify-between gap-3">
                 <div>
                     <h2 className="font-sans text-sm font-bold text-foreground">{title}</h2>
-                    <p className="mt-0.5 text-[11px] text-muted-foreground">{subtitle}</p>
+                    <p className="mt-0.5 text-[12px] text-muted-foreground">{subtitle}</p>
                 </div>
                 <div className="flex shrink-0 rounded-xl neu-inset p-1">
                     {PERIODS.map((option) => (
@@ -47,7 +47,7 @@ function TopItemsCard({
                             key={option}
                             onClick={() => setPeriod(option)}
                             className={cn(
-                                "cursor-pointer rounded px-2.5 py-1 text-[11px] font-semibold",
+                                "cursor-pointer rounded px-2.5 py-1 text-[12px] font-semibold max-md:min-h-11 max-md:min-w-11",
                                 option === period ? "rounded-lg bg-card text-primary neu-raised-sm" : "text-muted-foreground",
                             )}
                         >
@@ -65,11 +65,13 @@ function TopItemsCard({
                 <div className="flex flex-col gap-[14px]">
                     {rows.map((row, index) => (
                         <div key={row.name}>
-                            <div className="mb-[7px] flex items-center justify-between gap-2">
-                                <span className="flex min-w-0 items-center gap-2">
+                            <div className="mb-[7px] flex items-baseline justify-between gap-2 sm:items-center">
+                                <span className="flex min-w-0 items-baseline gap-2 sm:items-center">
                                     <span className="w-4 shrink-0 text-xs font-medium text-muted-foreground">{index + 1}</span>
-                                    <span className="truncate text-[13px] font-semibold text-foreground">{row.name}</span>
-                                    <span className="shrink-0 text-[11px] text-muted-foreground">{unitLabel(row.count)}</span>
+                                    <span className="flex min-w-0 flex-col sm:flex-row sm:items-center sm:gap-2">
+                                        <span className="text-[13px] font-semibold text-foreground sm:truncate">{row.name}</span>
+                                        <span className="shrink-0 text-[12px] text-muted-foreground">{unitLabel(row.count)}</span>
+                                    </span>
                                 </span>
                                 <span className="shrink-0 text-[13px] font-bold tabular-nums text-foreground">
                                     {formatMk(row.revenue)}
@@ -81,7 +83,7 @@ function TopItemsCard({
                                     style={{ width: `${Math.round((row.revenue / topRevenue) * 100)}%` }}
                                 />
                             </div>
-                            <p className="mt-[5px] text-[11px] text-muted-foreground">
+                            <p className="mt-[5px] text-[12px] text-muted-foreground">
                                 {row.pct}% of {revenueNoun} revenue
                             </p>
                         </div>
@@ -109,7 +111,7 @@ function TopItemsPlaceholder({ title, subtitle }: { title: string; subtitle: str
             <div className="mb-[18px] flex flex-wrap items-start justify-between gap-3">
                 <div>
                     <h2 className="font-sans text-sm font-bold text-foreground">{title}</h2>
-                    <p className="mt-0.5 text-[11px] text-muted-foreground">{subtitle}</p>
+                    <p className="mt-0.5 text-[12px] text-muted-foreground">{subtitle}</p>
                 </div>
                 <div aria-hidden="true" className="h-[30px] w-[190px] rounded-xl neu-inset" />
             </div>

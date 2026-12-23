@@ -66,7 +66,7 @@ export function OwnerStaff() {
                                             </div>
                                             <div className="min-w-0">
                                                 <p className="truncate text-[13px] font-semibold text-foreground">{row.barber}</p>
-                                                <p className="truncate text-[11px] text-muted-foreground">{branchName}</p>
+                                                <p className="truncate text-[12px] text-muted-foreground">{branchName}</p>
                                             </div>
                                         </div>
                                         <span className={cn("text-[13px] font-semibold text-foreground", FIGURE)}>

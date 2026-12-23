@@ -1,4 +1,5 @@
 import { api, apiUpload } from "@/lib/api"
+import { shrinkImage } from "@/lib/shrink-image"
 
 // Gallery photos — source of truth is the API's gallery_photos table.
 
@@ -29,8 +30,8 @@ export async function uploadGalleryPhoto(input: {
     caption?: string
 }): Promise<GalleryPhoto> {
     const formData = new FormData()
-    formData.append("image", input.image)
-    if (input.afterImage) formData.append("afterImage", input.afterImage)
+    formData.append("image", await shrinkImage(input.image))
+    if (input.afterImage) formData.append("afterImage", await shrinkImage(input.afterImage))
     formData.append("category", input.category)
     if (input.caption) formData.append("caption", input.caption)
     const { photo } = await apiUpload<{ photo: GalleryPhoto }>("/gallery/upload", formData)

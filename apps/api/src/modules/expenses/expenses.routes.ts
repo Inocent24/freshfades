@@ -5,10 +5,7 @@ import { requireAuth, requireOwner } from "../../middleware/auth"
 import { create, list, remove, summary } from "./expenses.controller"
 import { EXPENSE_CATEGORIES, INVENTORY_CATEGORIES } from "./expenses.service"
 
-const dateSchema = z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/, "expenseDate must be YYYY-MM-DD")
-    .refine((value) => !Number.isNaN(Date.parse(value)), "expenseDate is not a valid date")
+const dateSchema = z.iso.date("Choose a real date")
 
 const purchaseSchema = z
     .object({

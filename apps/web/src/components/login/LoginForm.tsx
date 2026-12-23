@@ -93,7 +93,7 @@ export function LoginForm({ status, onStatusChange }: { status: LoginStatus; onS
                     transition={{ duration: 0.32, ease: [0.23, 1, 0.32, 1] }}
                     className="w-full max-w-[380px]"
                 >
-                    <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.22em] text-primary">Staff portal</p>
+                    <p className="mb-2 text-[12px] font-semibold uppercase tracking-[0.22em] text-primary">Staff portal</p>
                     <h1 className="mb-1.5 font-sans text-[28px] font-semibold tracking-[-0.02em] text-foreground">Forgot password</h1>
                     <p className="mb-8 text-[13px] text-muted-foreground">
                         Enter your account email and we'll send you a reset link
@@ -164,7 +164,7 @@ export function LoginForm({ status, onStatusChange }: { status: LoginStatus; onS
                 transition={{ duration: 0.32, ease: [0.23, 1, 0.32, 1] }}
                 className="w-full max-w-[380px]"
             >
-                <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.22em] text-primary">Staff portal</p>
+                <p className="mb-2 text-[12px] font-semibold uppercase tracking-[0.22em] text-primary">Staff portal</p>
                 <h1 className="mb-1.5 font-sans text-[28px] font-semibold tracking-[-0.02em] text-foreground">Sign in</h1>
                 <p className="mb-8 text-[13px] text-muted-foreground">
                     Enter your credentials to access the dashboard
