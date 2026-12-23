@@ -16,22 +16,22 @@ const FEATURED_SERVICES: FeaturedService[] = [
     {
         name: "Haircut & Shave",
         blurb: "A fade or cut, finished with a clean, close shave.",
-        price: "MK10000",
+        price: "MK10,000",
     },
     {
         name: "Magic Powder Shave",
         blurb: "A razor-free shave done with shaving powder instead of a blade.",
-        price: "MK12000",
+        price: "MK12,000",
     },
     {
         name: "Facial Steaming",
         blurb: "Warm steam that cleans and softens the skin on your face.",
-        price: "MK15000",
+        price: "MK15,000",
     },
     {
         name: "Hair Designs",
         blurb: "Lines, parts and patterns cut into your hair to your design.",
-        price: "From MK10000",
+        price: "From MK10,000",
     },
 ]
 
@@ -40,8 +40,8 @@ export function FeaturedServices() {
         <section id="services" className="scroll-mt-[68px] bg-ff-paper px-12 py-24 max-md:px-6 lg:py-32">
             <div className="mx-auto max-w-[1304px]">
                 <div className="relative mb-12 flex flex-wrap items-end justify-between gap-4">
-                    <h2 className="font-condensed text-[clamp(36px,6vw,84px)] font-normal uppercase leading-[0.92] text-foreground">
-                        <span>Services</span><br />and prices
+                    <h2 className="font-condensed text-[clamp(36px,6vw,84px)] font-normal uppercase leading-[0.92] text-foreground max-md:whitespace-nowrap max-[359px]:text-[32px]">
+                        <span>Services</span>{" "}<br className="max-md:hidden" />and prices
                     </h2>
                     <RouteLink
                         route="services"
@@ -49,7 +49,7 @@ export function FeaturedServices() {
                     >
                         VIEW FULL PRICE LIST
                     </RouteLink>
-                    <ToolDecor src={clipperRed} width={201} height={600} className="max-[359px]:hidden right-4 -top-[75px] h-[185px] rotate-[16deg] md:right-[260px] md:-top-[70px] md:h-[190px] lg:right-[330px] lg:-top-[100px] lg:h-[270px] lg:rotate-[20deg]" />
+                    <ToolDecor src={clipperRed} width={201} height={600} className="right-2 bottom-full mb-3 h-[120px] rotate-[16deg] md:bottom-auto md:mb-0 md:right-[260px] md:-top-[70px] md:h-[190px] lg:right-[330px] lg:-top-[100px] lg:h-[270px] lg:rotate-[20deg]" />
                 </div>
                 <div className="grid grid-cols-[repeat(auto-fit,minmax(230px,1fr))] gap-4 lg:grid-cols-4">
                     {FEATURED_SERVICES.map((service, index) => (
