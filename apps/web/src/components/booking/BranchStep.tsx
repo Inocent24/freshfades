@@ -56,7 +56,7 @@ export function BranchStep({
                         )
                     })}
                 </div>
-                <StepActions>
+                <StepActions stick={selected !== null}>
                     <ContinueButton enabled={selected !== null} onClick={onContinue}>
                         CONTINUE →
                     </ContinueButton>

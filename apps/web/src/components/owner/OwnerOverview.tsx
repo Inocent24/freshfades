@@ -148,11 +148,12 @@ export function OwnerOverview({
 
     const profitTiles = (revenue: number | null, expenses: number | null, label: string) =>
         [
-            { label: `Expenses ${label}`, value: expenses === null ? null : formatMk(expenses), negative: false },
+            { label: `Expenses ${label}`, value: expenses === null ? null : formatMk(expenses), negative: false, caption: "From recorded expenses" },
             {
                 label: `Net profit ${label}`,
                 value: revenue === null || expenses === null ? null : `${revenue - expenses < 0 ? "−" : ""}${formatMk(Math.abs(revenue - expenses))}`,
                 negative: revenue !== null && expenses !== null && revenue - expenses < 0,
+                caption: revenue !== null && expenses !== null && revenue - expenses < 0 ? "Loss: expenses exceed revenue" : "Revenue minus expenses",
             },
         ].map((stat) => (
             <div key={stat.label} className="rounded-2xl neu-inset p-4">
@@ -160,7 +161,7 @@ export function OwnerOverview({
                 <dd className={cn("mt-1.5 text-[26px] font-semibold leading-none tabular-nums", stat.negative ? "text-destructive" : "text-foreground")}>
                     {stat.value === null ? <Skeleton className="h-7 w-24" /> : stat.value}
                 </dd>
-                <dd className="mt-1.5 text-[12px] text-muted-foreground">{stat.negative ? "Loss: expenses exceed revenue" : "Revenue minus expenses"}</dd>
+                <dd className="mt-1.5 text-[12px] text-muted-foreground">{stat.caption}</dd>
             </div>
         ))
 
